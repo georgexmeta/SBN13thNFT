@@ -91,7 +91,7 @@ button{font:inherit;color:inherit}
 #s-tv.tvoff #pwr i{animation:pwrpulse 1.6s ease-in-out infinite}
 @keyframes pwrpulse{50%{box-shadow:0 0 0 3px #ff6b5e,0 0 26px #ff6b5e}}
 /* ---------- hotspots ---------- */
-.lakelife{position:absolute;pointer-events:none;overflow:hidden}
+.lakelife{position:absolute;pointer-events:none;overflow:hidden;filter:url(#boil2)}
 .lakelife>*{position:absolute;pointer-events:none}
 .lakelife .star{width:.28%;aspect-ratio:1;border-radius:50%;background:#fffbe8;box-shadow:0 0 6px 2px rgba(255,248,210,.75);translate:-50% -50%;animation:twinkle var(--d,3s) ease-in-out infinite;animation-delay:var(--dl,0s)}
 @keyframes twinkle{0%,100%{opacity:.15;scale:.6}50%{opacity:1;scale:1.15}}
@@ -114,7 +114,7 @@ button{font:inherit;color:inherit}
 #signSpot.found{cursor:pointer;background:radial-gradient(closest-side,rgba(190,215,255,.16),transparent);box-shadow:0 0 0 2px rgba(190,215,255,.0),0 0 40px 8px rgba(160,195,255,.28);animation:signglow 2.4s ease-in-out infinite alternate}
 @keyframes signglow{from{box-shadow:0 0 26px 4px rgba(160,195,255,.16)}to{box-shadow:0 0 46px 10px rgba(160,195,255,.34)}}
 /* Something under the rug (George 2026-11-28): the centre of the rug's front edge is lifted; clay eyes sit under it and only the pupils follow the mouse */
-.rlift{position:absolute;left:43.05%;top:81.57%;width:16.17%;aspect-ratio:475/260;pointer-events:none;z-index:3}
+.rlift{position:absolute;left:43.05%;top:81.57%;width:16.17%;aspect-ratio:475/260;pointer-events:none;z-index:3;filter:url(#boil2)}
 .rlift>img{position:absolute;inset:0;width:100%;height:100%}
 .rlift .balls{position:absolute;inset:0;-webkit-mask:url(img/rug-eyemask.png?v=2) center/100% 100% no-repeat;mask:url(img/rug-eyemask.png?v=2) center/100% 100% no-repeat}
 .rlift .iris{position:absolute;width:4.6%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle at 36% 34%,rgba(255,240,220,.85) 0 9%,transparent 13%),radial-gradient(closest-side,#070101 0 58%,#4a0707 78%,rgba(90,10,10,.5) 90%,transparent)}
@@ -461,7 +461,7 @@ button{font:inherit;color:inherit}
 <div class="viewport" id="vp">
   <div class="stage" id="stage">
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="boil" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence id="boilT" type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="heat" x="-10%" y="-20%" width="120%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.03 0.09" numOctaves="2" seed="3" result="n"><animate attributeName="baseFrequency" dur="2.6s" values="0.03 0.09;0.035 0.13;0.028 0.1;0.03 0.09" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G"><animate attributeName="scale" dur="1.3s" values="7;12;8;11;7" repeatCount="indefinite"/></feDisplacementMap></filter></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="boil" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence id="boilT" type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="boil2" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence id="boil2T" type="fractalNoise" baseFrequency="0.05" numOctaves="1" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="heat" x="-10%" y="-20%" width="120%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.03 0.09" numOctaves="2" seed="3" result="n"><animate attributeName="baseFrequency" dur="2.6s" values="0.03 0.09;0.035 0.13;0.028 0.1;0.03 0.09" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G"><animate attributeName="scale" dur="1.3s" values="7;12;8;11;7" repeatCount="indefinite"/></feDisplacementMap></filter></svg>
     <section class="scene" id="s-exterior" data-crumb="The lake">
       <img class="bg" src="img/exterior.jpg?v=7" alt="A pressed-clay relief of a log cabin on a little island, lit windows and an open front door, pine trees, a red clay moon on a lavender sky" width="1344" height="768">
       <div class="fx" id="fx-exterior" aria-hidden="true"></div>
@@ -977,11 +977,13 @@ button{font:inherit;color:inherit}
     L.appendChild(R);
     var IR=R.querySelectorAll('.iris'), C=[[39.6,62.5],[58.7,62.5]], look=null, pup={x:0,y:0}, last=0;
     window.addEventListener('pointermove',function(e){ if(cur!=='inside') return; var r=R.getBoundingClientRect(); look={x:e.clientX-(r.left+r.width*.49), y:e.clientY-(r.top+r.height*.62), w:r.width}; last=Date.now() },{passive:true});
-    function frame(){ requestAnimationFrame(frame); if(cur!=='inside') return;
+    var rq=-1;
+    function frame(now){ requestAnimationFrame(frame); if(cur!=='inside') return;
+      var q=Math.floor(now/(1000/12)); if(q===rq) return; rq=q; // pupils hop on twos like moved clay
       var tx=0, ty=0;
       if(look&&Date.now()-last<6000){ var d=Math.hypot(look.x,look.y)||1, m=Math.min(1,d/(look.w*.9)); tx=look.x/d*m; ty=look.y/d*m }
       else { var t=Date.now()/1000; tx=Math.sin(t*.37)*.6; ty=Math.sin(t*.23)*.3 }
-      pup.x+=(tx-pup.x)*.12; pup.y+=(ty-pup.y)*.12;
+      pup.x+=(tx-pup.x)*.4; pup.y+=(ty-pup.y)*.4;
       for(var i=0;i<2;i++){ IR[i].style.left=(C[i][0]+pup.x*3.4)+'%'; IR[i].style.top=(C[i][1]+pup.y*3.2)+'%' }
     }
     requestAnimationFrame(frame);
@@ -1058,8 +1060,9 @@ button{font:inherit;color:inherit}
     (function tick(){ var t=Math.floor((performance.now()-t0)/SM)*SM; if(t>=dur){ an.finish(); res(); return } an.currentTime=t; setTimeout(tick,SM/2) })() }) }
   function hold(n){ return new Promise(function(r){ setTimeout(r,n*SM) }) }
   var boilT=0;
-  function boil(on){ var tb=$('boilT'); clearInterval(boilT); hand.classList.toggle('boil',on); if(!on||!tb) return;
-    boilT=setInterval(function(){ tb.setAttribute('seed',1+Math.floor(Math.random()*90)) },SM*2) }
+  function boil(on){ hand.classList.toggle('boil',on) }
+  // clay boil everywhere: reseed the turbulence every two poses
+  setInterval(function(){ if(document.hidden) return; var a=$('boilT'), b=$('boil2T'); if(a&&hand.classList.contains('boil')) a.setAttribute('seed',1+Math.floor(Math.random()*90)); if(b) b.setAttribute('seed',1+Math.floor(Math.random()*90)) },SM*2);
   function toss3d(D3,a,b,done){
     dz.querySelectorAll('.die3').forEach(function(e){ e.remove() }); D3.clear();
     var fist=$('handFist'), open=$('handOpen');
@@ -1433,7 +1436,9 @@ button{font:inherit;color:inherit}
     function clear(){ timers.forEach(clearTimeout); timers=[]; acts=[]; LL.innerHTML='' }
     // path animation helper: f(t) -> {x,y,s?,img?}; t from 0..1 over dur ms
     function run(e,dur,f,done){ var a={e:e,t0:performance.now(),dur:dur,f:f,done:done}; acts.push(a); return a }
+    var lastQ=-1;
     function frame(now){ requestAnimationFrame(frame); if(cur!=='dock') return;
+      now=Math.floor(now/SM)*SM; if(now===lastQ) return; lastQ=now; // stop-motion: one pose every 1/12 s
       for(var i=acts.length-1;i>=0;i--){ var a=acts[i], t=Math.min(1,(now-a.t0)/a.dur), p=a.f(t,now);
         a.e.style.left=p.x+'%'; a.e.style.top=p.y+'%'; if(p.o!=null) a.e.style.opacity=p.o; if(p.tf!=null) a.e.style.transform=p.tf;
         if(t>=1){ acts.splice(i,1); if(a.done) a.done() } } }
