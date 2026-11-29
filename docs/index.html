@@ -452,6 +452,18 @@ button{font:inherit;color:inherit}
 .trimhud{border-radius:20px!important;border:0!important;background:linear-gradient(180deg,#3d2a23,#22150f)!important;box-shadow:inset 0 2px 1px rgba(255,236,214,.2),inset 0 -5px 4px rgba(0,0,0,.45),0 5px 0 #120a07,0 12px 20px rgba(0,0,0,.6)!important;font-weight:500}
 .crumb{font-size:13px!important;letter-spacing:.1em!important;color:#d8c7b5!important;text-shadow:0 2px 0 rgba(0,0,0,.6)}
 .hot .ring{box-shadow:0 0 18px var(--glow,var(--candle)),inset 0 0 12px var(--glow,var(--candle)),0 4px 8px rgba(0,0,0,.5)}
+/* ---------- Quieter markers (George 2026-11-29): small soft dots, faded labels that brighten on hover ---------- */
+.hot{gap:5px}
+.hot .ring{width:20px;height:20px;border:1.5px solid rgba(255,240,215,.5);background:rgba(20,12,8,.25);box-shadow:0 0 6px rgba(0,0,0,.4)!important;animation:softpulse 3.4s ease-in-out infinite}
+.hot .ring::after{inset:6px;background:rgba(255,240,215,.75)}
+@keyframes softpulse{50%{opacity:.5}}
+.hot .tag{opacity:.62;font-size:11.5px!important;padding:4px 10px 6px!important;box-shadow:inset 0 1px 1px rgba(255,236,214,.18),inset 0 -2px 2px rgba(0,0,0,.4),0 2px 0 #170d0a,0 4px 8px rgba(0,0,0,.45)!important;transition:opacity .2s}
+.hot:hover .tag,.hot:focus-visible .tag{opacity:1}
+.hot:hover .ring,.hot:focus-visible .ring{border-color:var(--glow,var(--candle));opacity:1;animation:none}
+.hide::before{border-width:1px!important}
+.hide:hover::before,.hide:focus-visible::before{border-color:rgba(233,196,106,.4)!important;background:radial-gradient(closest-side,rgba(233,196,106,.08),transparent)!important}
+.hide.vis::before{border-color:rgba(233,196,106,.22);animation:softpulse 3.4s ease-in-out infinite}
+.hide.vis.done::before{border-color:rgba(200,200,200,.12)}
 </style>
 
 <div class="bar">
@@ -486,7 +498,7 @@ button{font:inherit;color:inherit}
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="boil" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence id="boilT" type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="boil2" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence id="boil2T" type="fractalNoise" baseFrequency="0.05" numOctaves="1" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="heat" x="-10%" y="-20%" width="120%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.03 0.09" numOctaves="2" seed="3" result="n"><animate attributeName="baseFrequency" dur="2.6s" values="0.03 0.09;0.035 0.13;0.028 0.1;0.03 0.09" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G"><animate attributeName="scale" dur="1.3s" values="7;12;8;11;7" repeatCount="indefinite"/></feDisplacementMap></filter></svg>
     <section class="scene" id="s-exterior" data-crumb="The lake">
-      <img class="bg" src="img/exterior.jpg?v=8" alt="A pressed-clay relief of a log cabin on a little island, a cobblestone path up to the porch splitting into a left trail through dead twisted trees and a right trail into the pines, lit windows and an open front door, pine trees, a red clay moon on a lavender sky" width="1344" height="768">
+      <img class="bg" id="extImg" src="img/exterior.jpg?v=8" alt="A pressed-clay relief of a log cabin on a little island, a cobblestone path up to the porch splitting into a left trail through dead twisted trees and a right trail into the pines, lit windows and an open front door, pine trees, a red clay moon on a lavender sky" width="1344" height="768">
       <div class="fx" id="fx-exterior" aria-hidden="true"></div>
       <div class="fog"></div>
       <div class="intro"><img src="img/title.png" alt="" width="720" height="198"><p>A cabin by the lake. The door's open.</p></div>
@@ -528,7 +540,7 @@ button{font:inherit;color:inherit}
         <button type="button" id="chUp" style="left:67.91%;top:40.36%" aria-label="Channel up"><i></i><span>CH &#9650;</span></button>
         <button type="button" id="chDn" style="left:67.91%;top:48.73%" aria-label="Channel down"><i></i><span>CH &#9660;</span></button>
       </div>
-      <button class="hot" id="tvHot" style="left:42%;top:85%;--glow:#bcd3ff" data-card="tv" aria-label="Insert a tape"><span class="ring"></span><span class="tag">Insert a tape</span></button>
+      <button class="hot" id="tvHot" style="left:42%;top:78%;--glow:#bcd3ff" data-card="tv" aria-label="Insert a tape"><span class="ring"></span><span class="tag">Insert a tape</span></button>
     </section>
 
     <section class="scene" id="s-tree" data-crumb="Nightmare Xmas tree" data-back="inside" style="--glow:#9be06f">
@@ -1451,6 +1463,8 @@ button{font:inherit;color:inherit}
     var phChanged=DOCK_PH!==ph; DOCK_PH=ph; if(cur==='dock'){ K.dock(ph); if(phChanged&&window.LAKELIFE) LAKELIFE.start() }
     var img=$('dockImg'), src='img/dock-'+((/[?&]lake=(dawn|day|dusk|night)/.exec(location.search)||[])[1]||ph)+(LAKE_OPEN?'-open':'')+'.jpg?v='+(LAKE_OPEN?7:8);
     if(img.getAttribute('src')!==src) img.setAttribute('src',src);
+    var eph=(/[?&]lake=(dawn|day|dusk|night)/.exec(location.search)||[])[1]||ph, ex=$('extImg'), esrc=eph==='night'?'img/exterior.jpg?v=8':'img/exterior-'+eph+'.jpg?v=1';
+    if(ex.getAttribute('src')!==esrc) ex.setAttribute('src',esrc);
     var after=now>=t.set, before=now<t.rise;
     $('dockClock').innerHTML=fmt(now)+'<small>'+(before?'Sunrise at '+fmt(t.rise):after?'Sun set at '+fmt(t.set):'Sunset at '+fmt(t.set))+'</small>';
     $('dh').textContent=DOCK_TEXT[ph][0]; $('dockP').textContent=DOCK_TEXT[ph][1];
