@@ -231,16 +231,17 @@ button{font:inherit;color:inherit}
 .kgate{margin:0 0 10px;padding:8px 12px;border-radius:10px;font-size:13px;font-weight:600;background:rgba(255,107,94,.12);border:1px solid rgba(255,107,94,.35);color:#ffb3aa}
 .kgate.ok{background:rgba(155,224,111,.12);border-color:rgba(155,224,111,.4);color:#c8f0ad}
 .boxes span{width:26px;height:26px;border-radius:3px;background:repeating-linear-gradient(135deg,#eee 0 4px,#111 4px 8px);border:2px solid #6b2b1a;box-shadow:0 0 0 2px #2a1a0e}
+.boxes span.sp{background:repeating-linear-gradient(135deg,#d9cdf5 0 5px,#7a5fd6 5px 9px);border-color:#7a4a22}
 
 /* ---------- box opening ---------- */
 .giftwrap{position:relative;width:min(220px,50%);margin:4px auto 12px;aspect-ratio:1;max-width:100%}
 .giftwrap img,.giftwrap video{width:100%;height:100%;object-fit:contain;border-radius:4px;display:block}
-.giftwrap.shake video{animation:rattle .12s linear 8}
+.giftwrap.shake video,.giftwrap.shake img{animation:rattle .12s linear 8}
 @keyframes rattle{0%{transform:rotate(0)}25%{transform:rotate(-4deg) translate(-3px,1px)}75%{transform:rotate(4deg) translate(3px,-1px)}100%{transform:rotate(0)}}
 .burst{position:absolute;inset:-30%;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(circle,rgba(255,240,120,.95),rgba(155,224,111,.5) 35%,transparent 65%)}
 .giftwrap.open .burst{animation:burst 1.2s ease-out forwards}
 @keyframes burst{0%{opacity:0;transform:scale(.3)}25%{opacity:1}100%{opacity:0;transform:scale(1.3)}}
-.giftwrap.open video{filter:brightness(1.6) saturate(.4) blur(1px);transition:filter .6s}
+.giftwrap.open video,.giftwrap.open img{filter:brightness(1.6) saturate(.4) blur(1px);transition:filter .6s}
 .eyes{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);display:flex;gap:14px;opacity:0}
 .eyes i{width:14px;height:9px;border-radius:50%;background:#ffe14d;box-shadow:0 0 12px #ffe14d}
 .giftwrap.open .eyes{animation:eyes 2.6s .9s ease-in-out forwards}
@@ -552,7 +553,7 @@ button{font:inherit;color:inherit}
 <div class="card off" id="c-peddler" role="dialog" aria-labelledby="ph">
   <div class="eyebrow">The Melding Peddler</div>
   <h2 id="ph">How many boxes are yours?</h2>
-  <p class="say" id="psay">&hellip;come closer. Earn me thirteen good karma first. Then show me your wallet, and for every three Claysons I wrap you a box.</p>
+  <p class="say" id="psay">&hellip;come closer. Earn me thirteen good karma first. Then show me your wallet. Every three Claysons gets you a Nightmare Box, and every seven gets you something special.</p>
   <p class="kgate" id="kgate"></p>
   <form class="row" id="pform">
     <label for="wallet" class="crumb" style="flex-basis:100%">Wallet address</label>
@@ -560,7 +561,7 @@ button{font:inherit;color:inherit}
     <button class="btn red" type="submit">Ask him</button>
   </form>
   <div class="result" id="presult" aria-live="polite"></div>
-  <div class="demo">Rule: earn 13 good karma by playing the games and searching the cabin, then check in. 1 Nightmare Box for every 3 Claysons, starting at 6 held. Counts come from the Nov 25 holder snapshot for now; the final snapshot is taken before the drop.</div>
+  <div class="demo">Rule: earn 13 good karma by playing the games and searching the cabin, then check in. 1 Nightmare Box for every 3 Claysons (3 or more held), plus 1 Special Box for every 7. Counts come from the Nov 25 holder snapshot for now; the final snapshot is taken before the drop.</div>
 </div>
 
 <!-- Late Night Horror Quiz -->
@@ -608,7 +609,7 @@ button{font:inherit;color:inherit}
   </div>
   <div id="topen" hidden>
   <h2 id="th">Open it, or leave it chained?</h2>
-  <div class="giftwrap" id="gift"><video autoplay muted loop playsinline poster="img/nightmare-box.jpg" aria-label="Your Nightmare Box, chained and padlocked, slowly turning"><source src="media/box-spin.webm" type="video/webm"><source src="media/box-spin.mp4" type="video/mp4"></video><div class="burst"></div><div class="eyes"><i></i><i></i></div></div>
+  <div class="giftwrap" id="gift"><img src="img/box-still.png?v=2" alt="Your Nightmare Box: black-and-white striped, wrapped in rusty chains and a padlock, yellow eyes peeking out under the lid" style="animation:jiggle 3.2s ease-in-out infinite"><div class="burst"></div><div class="eyes"><i></i><i></i></div></div>
   <p id="tsay">Something under the lid is breathing. The padlock is already loose.</p>
   <div class="row" id="trow">
     <button class="btn green" type="button" id="open">Open it</button>
@@ -1154,21 +1155,21 @@ button{font:inherit;color:inherit}
     setTimeout(upd,300) })();
   window.addEventListener('hashchange',function(){ var n=location.hash.slice(1); if(n&&n!==cur) show(n) });
 
-  // ---- Box rule (George): 1 Nightmare Box per 3 Claysons; holders need 6+ for now (Black Friday post) ----
-  var PER_BOX=3, MIN_HELD=6, KARMA_NEED=13, verified=null;
+  // ---- Box rule (George 2026-11-29): 1 Nightmare Box per 3 Claysons (3+ held), plus 1 Special Box per 7 ----
+  var PER_BOX=3, MIN_HELD=3, PER_SPECIAL=7, KARMA_NEED=13, verified=null;
   window.__gate=function(){ gate() };
   function gate(){ var g=K.st.good, ok=g>=KARMA_NEED, el=$('kgate'); if(!el) return; el.className='kgate'+(ok?' ok':'');
     el.innerHTML=ok?'&#9650; '+g+' good karma. The Peddler will see you now.':'&#9650; '+g+' of '+KARMA_NEED+' good karma. Play the games and search the cabin to earn the rest.' }
-  function setBoxes(n){
-    verified=n; var L=$('under'); L.innerHTML='';
-    $('tlocked').hidden=n>0; $('topen').hidden=!(n>0);
-    if(n===0) $('tlockedP').textContent='Still bare. The Peddler checked: you need '+MIN_HELD+' Claysons for your first box, then one more for every '+PER_BOX+'.';
-    $('treeTag').textContent=n>0?(n+' box'+(n===1?'':'es')+' for you'):'Under the tree';
-    $('th').textContent=n>0?(n===1?'One box, just for you. Open it, or leave it chained?':n+' boxes, all yours. Open one, or leave them chained?'):'';
-    if(!(n>0)) return;
+  function setBoxes(n,sp){
+    sp=sp||0; verified=n; var tot=n+sp; var L=$('under'); L.innerHTML='';
+    $('tlocked').hidden=tot>0; $('topen').hidden=!(tot>0);
+    if(n===0) $('tlockedP').textContent='Still bare. The Peddler checked: you need '+MIN_HELD+' Claysons for your first box, one for every '+PER_BOX+', and a special one for every '+PER_SPECIAL+'.';
+    $('treeTag').textContent=tot>0?(tot+' box'+(tot===1?'':'es')+' for you'):'Under the tree';
+    $('th').textContent=tot>0?(tot===1?'One box, just for you. Open it, or leave it chained?':tot+' boxes, all yours'+(sp?' ('+sp+' special)':'')+'. Open one, or leave them chained?'):'';
+    if(!(tot>0)) return;
     var slots=layout(MAX_BOXES);
-    slots.slice(0,Math.min(n,slots.length)).forEach(function(sl,k){
-      var im=document.createElement('img'); im.src='img/box-still.png'; im.alt=''; im.className='ubox';
+    slots.slice(0,Math.min(tot,slots.length)).forEach(function(sl,k){
+      var im=document.createElement('img'); im.src=k<sp?'img/box-special.png':'img/box-still.png?v=2'; im.alt=''; im.className='ubox';
       im.style.left=sl.x+'%'; im.style.top=sl.y+'%'; im.style.width=sl.w+'%'; im.style.zIndex=sl.z;
       im.style.animationDelay=(k*0.08)+'s, '+(k*0.37)+'s'; L.appendChild(im);
     });
@@ -1177,7 +1178,7 @@ button{font:inherit;color:inherit}
   var MAX_BOXES=14;
   function layout(max){
     // Sized for the biggest holder (George's wallet: 43 Claysons = 14 boxes). A front row, a back row, then boxes stacked on top.
-    var cx=42.5, H=1.4; // box height in stage-% per 1% of width (16:9 stage, still is 240x206)
+    var cx=42.5, H=1.7; // box height in stage-% per 1% of width (16:9 stage, still is 240x206)
     var front=[0,-1,1,-2,2,-3].map(function(i){return {x:cx+3.4+i*7.2,y:94,w:6.4,z:3}}),
         back=[0,-1,1,-2,2].map(function(i){return {x:cx+3.4+(i-0.5)*7.2,y:86.5,w:5.4,z:1}}),
         out=front.concat(back);
@@ -1189,7 +1190,7 @@ button{font:inherit;color:inherit}
 
   // ---- Peddler ----
   var holders=null;
-  fetch('holders.json').then(function(r){return r.json()}).then(function(j){holders=j; var m=0; for(var k in j){ var b=j[k]>=MIN_HELD?Math.floor(j[k]/PER_BOX):0; if(b>m) m=b } if(m) MAX_BOXES=m; }).catch(function(){});
+  fetch('holders.json').then(function(r){return r.json()}).then(function(j){holders=j; var m=0; for(var k in j){ var b=j[k]>=MIN_HELD?Math.floor(j[k]/PER_BOX)+Math.floor(j[k]/PER_SPECIAL):0; if(b>m) m=b } if(m) MAX_BOXES=m; }).catch(function(){});
   var Q=["Careful. It's still warm.","That one screamed when I found it. Good sign.","Everything has a price. Yours is… interesting.","Mind the drip. It's not water.","I trade in what the fog leaves behind."];
   $('pform').addEventListener('submit',function(e){
     e.preventDefault();
@@ -1200,10 +1201,12 @@ button{font:inherit;color:inherit}
     var n=holders[a]||0;
     if(!n){ setBoxes(0); $('psay').textContent='No Claysons in there. No Claysons, no boxes. Come back with clay on your hands.'; out.innerHTML=''; return }
     $('psay').textContent=Q[Math.floor(Math.random()*Q.length)]; K.done('peddler');
-    var boxes=n>=MIN_HELD?Math.floor(n/PER_BOX):0;
-    setBoxes(boxes);
-    if(!boxes){ $('psay').textContent='Only '+n+'? Bring me six and we\u2019ll talk. One box for every three.'; out.innerHTML='<b>0 Nightmare Boxes</b>You hold '+n+' Clayson'+(n===1?'':'s')+'. Hold 6 or more to qualify.'; return }
-    var html='<b>'+boxes+' Nightmare Box'+(boxes===1?'':'es')+'</b>You hold '+n+' Clayson'+(n===1?'':'s')+'. The Peddler has set aside:<div class="boxes">';
+    var boxes=n>=MIN_HELD?Math.floor(n/PER_BOX):0, sp=Math.floor(n/PER_SPECIAL);
+    setBoxes(boxes,sp);
+    if(!boxes){ $('psay').textContent='Only '+n+'? Bring me three and we\u2019ll talk. One box for every three.'; out.innerHTML='<b>0 Nightmare Boxes</b>You hold '+n+' Clayson'+(n===1?'':'s')+'. Hold 3 or more to qualify.'; return }
+    if(sp) $('psay').textContent='Seven or more\u2026 these are not for everyone. I keep the special ones for you.';
+    var html='<b>'+boxes+' Nightmare Box'+(boxes===1?'':'es')+(sp?' + '+sp+' Special Box'+(sp===1?'':'es'):'')+'</b>You hold '+n+' Clayson'+(n===1?'':'s')+'. The Peddler has set aside:<div class="boxes">';
+    for(var i=0;i<Math.min(sp,40);i++) html+='<span class="sp" title="Special Box"></span>';
     for(var i=0;i<Math.min(boxes,40);i++) html+='<span></span>';
     out.innerHTML=html+(boxes>40?'<em style="color:var(--ash);font-size:12px;align-self:center">+'+(boxes-40)+' more</em>':'')+'</div><div class="row" style="margin-top:12px"><button class="btn green" type="button" id="toTree">They\u2019re under the tree &rarr;</button></div>';
     $('toTree').addEventListener('click',function(){ show('tree') });
