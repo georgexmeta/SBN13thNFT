@@ -365,7 +365,7 @@ button{font:inherit;color:inherit}
 .die3 .rest{position:absolute;left:-10%;bottom:-9%;width:120%;height:auto;opacity:0;filter:brightness(.78) sepia(.18) drop-shadow(0 3px 3px rgba(0,0,0,.6))}
 .die3 .sh{position:absolute;left:-18%;right:-18%;bottom:-30%;height:46%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.85),rgba(0,0,0,.45) 55%,transparent);filter:blur(1.5px)}
 #s-peddler.rolling .hot{opacity:0;pointer-events:none;transition:opacity .3s}
-.hand img{display:block;width:100%;height:auto}#handOpen{position:absolute;left:0;top:0;opacity:0}
+.hand img{display:block;width:100%;height:auto}.hand.boil img{filter:url(#boil)}#handOpen{position:absolute;left:0;top:0;opacity:0}
 .dz .dice3d{position:absolute;inset:0;width:100%;height:100%}
 .hand{position:absolute;z-index:5;width:52%;height:auto;left:80%;top:110%;pointer-events:none;will-change:transform,left,top;filter:drop-shadow(-10px 22px 22px rgba(0,0,0,.7)) brightness(.7) sepia(.2);transform-origin:96% 86%}
 .hide{position:absolute;z-index:5;width:5.2%;aspect-ratio:1;translate:-50% -50%;border:0;padding:0;background:none;border-radius:50%;cursor:zoom-in;-webkit-tap-highlight-color:transparent}
@@ -461,7 +461,7 @@ button{font:inherit;color:inherit}
 <div class="viewport" id="vp">
   <div class="stage" id="stage">
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="heat" x="-10%" y="-20%" width="120%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.03 0.09" numOctaves="2" seed="3" result="n"><animate attributeName="baseFrequency" dur="2.6s" values="0.03 0.09;0.035 0.13;0.028 0.1;0.03 0.09" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G"><animate attributeName="scale" dur="1.3s" values="7;12;8;11;7" repeatCount="indefinite"/></feDisplacementMap></filter></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="boil" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence id="boilT" type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="heat" x="-10%" y="-20%" width="120%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.03 0.09" numOctaves="2" seed="3" result="n"><animate attributeName="baseFrequency" dur="2.6s" values="0.03 0.09;0.035 0.13;0.028 0.1;0.03 0.09" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G"><animate attributeName="scale" dur="1.3s" values="7;12;8;11;7" repeatCount="indefinite"/></feDisplacementMap></filter></svg>
     <section class="scene" id="s-exterior" data-crumb="The lake">
       <img class="bg" src="img/exterior.jpg?v=7" alt="A pressed-clay relief of a log cabin on a little island, lit windows and an open front door, pine trees, a red clay moon on a lavender sky" width="1344" height="768">
       <div class="fx" id="fx-exterior" aria-hidden="true"></div>
@@ -1051,32 +1051,41 @@ button{font:inherit;color:inherit}
     var t=setTimeout(function(){ t=null; throwDiceCSS(a,b,done) },5000);
     D3.load(dz).then(function(){ if(!t) return; clearTimeout(t); toss3d(D3,a,b,done) },function(){ if(!t) return; clearTimeout(t); throwDiceCSS(a,b,done) });
   }
+  // Stop-motion (George 2026-11-29): every move steps at 12 poses a second ("on twos"), held poses, and a clay boil
+  var SM=1000/12;
+  function sm(el,kf,dur,ease){ return new Promise(function(res){
+    var an=el.animate(kf,{duration:dur,easing:ease||'linear',fill:'forwards'}); an.pause(); var t0=performance.now();
+    (function tick(){ var t=Math.floor((performance.now()-t0)/SM)*SM; if(t>=dur){ an.finish(); res(); return } an.currentTime=t; setTimeout(tick,SM/2) })() }) }
+  function hold(n){ return new Promise(function(r){ setTimeout(r,n*SM) }) }
+  var boilT=0;
+  function boil(on){ var tb=$('boilT'); clearInterval(boilT); hand.classList.toggle('boil',on); if(!on||!tb) return;
+    boilT=setInterval(function(){ tb.setAttribute('seed',1+Math.floor(Math.random()*90)) },SM*2) }
   function toss3d(D3,a,b,done){
     dz.querySelectorAll('.die3').forEach(function(e){ e.remove() }); D3.clear();
-    var fist=$('handFist'), open=$('handOpen'), E='cubic-bezier(.45,0,.55,1)';
+    var fist=$('handFist'), open=$('handOpen');
     fist.getAnimations().concat(open.getAnimations(),hand.getAnimations()).forEach(function(x){ x.cancel() }); fist.style.opacity=1; open.style.opacity=0;
-    var a1=hand.animate([{left:'80%',top:'110%',transform:'rotate(14deg)'},{left:'53%',top:'35.5%',transform:'rotate(-6deg)',offset:.78,easing:'cubic-bezier(.3,.7,.4,1)'},{left:'51.6%',top:'33.6%',transform:'rotate(-3deg)'}],{duration:950,easing:'cubic-bezier(.22,.9,.3,1)',fill:'forwards'});
-    a1.onfinish=function(){
-      // loose shake: the dice rattle in the fist, then a wind-up
-      var sh=hand.animate([
-        {transform:'rotate(-3deg)',easing:E},
-        {transform:'translate(.6%,-2.2%) rotate(3deg)',easing:E},
-        {transform:'translate(-.3%,1.4%) rotate(-5deg)',easing:E},
-        {transform:'translate(.7%,-2.4%) rotate(4deg)',easing:E},
-        {transform:'translate(-.2%,1.2%) rotate(-4deg)',easing:E},
-        {transform:'translate(2.2%,-3%) rotate(9deg)'}],{duration:1050,fill:'forwards'});
-      sh.onfinish=function(){
-        // the flick: fast forward and down, fingers open part-way through
-        var fl=hand.animate([{left:'51.6%',top:'33.6%',transform:'translate(2.2%,-3%) rotate(9deg)'},{left:'47%',top:'37.5%',transform:'translate(0,0) rotate(-15deg)'}],{duration:280,easing:'cubic-bezier(.5,0,.15,1)',fill:'forwards'});
-        setTimeout(function(){
-          open.animate([{opacity:0},{opacity:1}],{duration:90,fill:'forwards'}); fist.animate([{opacity:1},{opacity:0}],{duration:90,delay:70,fill:'forwards'});
-          D3.toss(a,b,function(){ setTimeout(done,250) });
-        },150);
-        fl.onfinish=function(){
-          hand.animate([{left:'47%',top:'37.5%',transform:'rotate(-15deg)'},{left:'48%',top:'38.5%',transform:'rotate(-11deg)',offset:.3,easing:'ease-in-out'},{left:'82%',top:'112%',transform:'rotate(12deg)'}],{duration:1300,easing:'cubic-bezier(.5,0,.6,1)',fill:'forwards'})
-        };
-      };
-    };
+    boil(true);
+    var P=function(l,t,tf){ return {left:l+'%',top:t+'%',transform:tf} };
+    sm(hand,[P(80,110,'rotate(14deg)'),P(52.6,34.6,'rotate(-7deg) scale(1.02,.98)'),P(51.6,33.6,'rotate(-3deg)')],1000,'cubic-bezier(.2,.9,.3,1)')
+    .then(function(){ return hold(3) })
+    // the rattle: four hard shakes, each pose held two frames
+    .then(function(){ return sm(hand,[
+        {transform:'rotate(-3deg)'},{transform:'translate(.8%,-2.6%) rotate(4deg) scale(.98,1.03)'},{transform:'translate(-.4%,1.6%) rotate(-6deg) scale(1.03,.97)'},
+        {transform:'translate(.9%,-2.8%) rotate(5deg) scale(.98,1.03)'},{transform:'translate(-.3%,1.4%) rotate(-5deg) scale(1.03,.97)'},{transform:'rotate(-3deg)'}],830) })
+    // anticipation: big wind-up, stretched, held
+    .then(function(){ return sm(hand,[{transform:'rotate(-3deg)'},{transform:'translate(3%,-4.5%) rotate(13deg) scale(.96,1.06)'}],330,'ease-out') })
+    .then(function(){ return hold(4) })
+    // the flick: three frames, a smear on the middle one, fingers open as the dice leave
+    .then(function(){
+      setTimeout(function(){ fist.style.opacity=0; open.style.opacity=1; D3.toss(a,b,function(){ setTimeout(done,250) }) },SM*1.5);
+      return sm(hand,[{left:'51.6%',top:'33.6%',transform:'translate(3%,-4.5%) rotate(13deg) scale(.96,1.06)'},
+        {left:'49%',top:'35.6%',transform:'translate(1%,-1%) rotate(-4deg) scale(1.12,.9) skewX(-8deg)',offset:.5},
+        {left:'47%',top:'37.5%',transform:'rotate(-16deg) scale(1.02,.98)'}],250) })
+    // follow-through: settle wobble, hold, then pull back out of frame
+    .then(function(){ return sm(hand,[{left:'47%',top:'37.5%',transform:'rotate(-16deg) scale(1.02,.98)'},{left:'47.4%',top:'37.9%',transform:'rotate(-12deg) scale(.99,1.01)'},{left:'47.2%',top:'37.7%',transform:'rotate(-13deg)'}],250) })
+    .then(function(){ return hold(5) })
+    .then(function(){ return sm(hand,[{left:'47.2%',top:'37.7%',transform:'rotate(-13deg)'},{left:'82%',top:'112%',transform:'rotate(12deg)'}],1000,'cubic-bezier(.5,0,.7,1)') })
+    .then(function(){ boil(false) });
   }
   $('roll').addEventListener('click',function(){
     if(rolling) return;
@@ -1487,4 +1496,4 @@ button{font:inherit;color:inherit}
   show(location.hash.slice(1)||'exterior');
 })();
 </script>
-<script type="module">import * as D from "./media/dice3d.js?v=3"; window.DICE3D=D; if(location.hash==="#peddler") D.load(document.getElementById("dz")).catch(function(){});</script>
+<script type="module">import * as D from "./media/dice3d.js?v=4"; window.DICE3D=D; if(location.hash==="#peddler") D.load(document.getElementById("dz")).catch(function(){});</script>

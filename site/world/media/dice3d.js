@@ -2,7 +2,7 @@
 // Physics runs ahead of time, then the faces are painted so the side that lands up shows the rolled number.
 const THREE_URL='https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
 const CANNON_URL='https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js';
-let T,C,ready=null,renderer,scene,camera,mats,host,dice=[],raf=0,shadowPlane;
+let T,C,ready=null,renderer,scene,camera,mats,host,dice=[],holders=[],raf=0,shadowPlane;
 const S=0.36, HALF=S/2, FELT={x:3.05,z:0.58};
 
 function claySkin(v){ // canvas texture: bone-coloured clay with pressed-in pips
@@ -42,7 +42,7 @@ function init(dz){
   shadowPlane=new T.Mesh(new T.PlaneGeometry(8,2.4),new T.ShadowMaterial({opacity:.55}));shadowPlane.rotation.x=-Math.PI/2;shadowPlane.receiveShadow=true;scene.add(shadowPlane);
   mats={};for(let v=1;v<=6;v++)mats[v]=claySkin(v);
   const geo=roundedCube(S,S*.2,6);
-  for(let k=0;k<2;k++){const m=new T.Mesh(geo,[mats[1],mats[1],mats[1],mats[1],mats[1],mats[1]]);m.castShadow=true;m.visible=false;scene.add(m);dice.push(m)}
+  for(let k=0;k<2;k++){const m=new T.Mesh(geo,[mats[1],mats[1],mats[1],mats[1],mats[1],mats[1]]);m.castShadow=true;m.visible=false;const g=new T.Group();g.add(m);scene.add(g);dice.push(m);holders.push(g)}
   const fit=()=>{const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();draw()};
   new ResizeObserver(fit).observe(host);fit();
 }
@@ -91,9 +91,14 @@ export function toss(a,b,onLand,speed=1){
   let r=null;for(let t=0;t<40;t++){const q=simulate();if(!r||q.pen<r.pen)r=q;if(q.ok)break}
   paint(dice[0],r.up[0],a);paint(dice[1],r.up[1],b);
   dice.forEach(d=>d.visible=true);
-  const F=r.F,t0=performance.now();let landed=false;
-  const step=now=>{const i=Math.max(0,Math.min(F.length-1,Math.floor((now-t0)/1000*60*speed)));
-    F[i].forEach((s,k)=>{dice[k].position.set(s[0],s[1],s[2]);dice[k].quaternion.set(s[3],s[4],s[5],s[6])});draw();
-    if(i<F.length-1) raf=requestAnimationFrame(step); else if(!landed){landed=true;onLand&&onLand()}};
+  // stop-motion playback: one pose every 1/12 s (5 physics frames), a squash on each bounce, a little clay boil
+  const F=r.F,t0=performance.now();let landed=false,last=-1;
+  const hits=[0,1].map(k=>{const h=new Set();for(let i=2;i<F.length;i++){const v0=F[i-1][k][1]-F[i-2][k][1],v1=F[i][k][1]-F[i-1][k][1];if(v0<-.004&&v1>-.001&&F[i][k][1]<HALF*1.5)h.add(i)}return h});
+  const step=now=>{const pose=Math.max(0,Math.floor((now-t0)/(1000/12)*speed)),i=Math.min(F.length-1,pose*5);
+    if(i!==last){last=i;
+      F[i].forEach((s,k)=>{const g=holders[k];let hit=false;for(let j=i-4;j<=i;j++)if(hits[k].has(j))hit=true;
+        const sq=hit?.8:1,st=hit?1.11:1,b=i<F.length-1?1+(Math.random()-.5)*.03:1;
+        g.position.set(s[0],s[1]-(1-sq)*HALF,s[2]);g.scale.set(st*b,sq*b,st*b);dice[k].quaternion.set(s[3],s[4],s[5],s[6])});draw()}
+    if(i<F.length-1) raf=requestAnimationFrame(step); else if(!landed){landed=true;holders.forEach(g=>g.scale.set(1,1,1));draw();onLand&&onLand()}};
   raf=requestAnimationFrame(step);return true;
 }
