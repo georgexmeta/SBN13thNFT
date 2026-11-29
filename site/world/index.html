@@ -712,7 +712,8 @@ button{font:inherit;color:inherit}
   <div class="giftwrap" id="gift"><img src="img/box-still.png?v=2" alt="Your Nightmare Box: black-and-white striped, wrapped in rusty chains and a padlock, yellow eyes peeking out under the lid" style="animation:jiggle 3.2s ease-in-out infinite"><div class="burst"></div><div class="eyes"><i></i><i></i></div></div>
   <p id="tsay">Something under the lid is breathing. The padlock is already loose.</p>
   <div class="row" id="trow">
-    <button class="btn green" type="button" id="open">Open it</button>
+    <button class="btn green" type="button" id="open">Open a Nightmare Box</button>
+    <button class="btn green" type="button" id="openSp" hidden>Open a Special Box</button>
     <button class="btn" type="button" id="keep">Leave it chained</button>
   </div>
   </div>
@@ -1263,7 +1264,7 @@ button{font:inherit;color:inherit}
   function gate(){ var g=K.st.good, ok=g>=KARMA_NEED, el=$('kgate'); if(!el) return; el.className='kgate'+(ok?' ok':'');
     el.innerHTML=ok?'&#9650; '+g+' good karma. The Peddler will see you now.':'&#9650; '+g+' of '+KARMA_NEED+' good karma. Play the games and search the cabin to earn the rest.' }
   function setBoxes(n,sp){
-    sp=sp||0; verified=n; var tot=n+sp; var L=$('under'); L.innerHTML='';
+    sp=sp||0; verified=n; var tot=n+sp; $('openSp').hidden=!sp; $('open').hidden=!n; var L=$('under'); L.innerHTML='';
     $('tlocked').hidden=tot>0; $('topen').hidden=!(tot>0);
     if(n===0) $('tlockedP').textContent='Still bare. The Peddler checked: you need '+MIN_HELD+' Claysons for your first box, one for every '+PER_BOX+', and a special one for every '+PER_SPECIAL+'.';
     $('treeTag').textContent=tot>0?(tot+' box'+(tot===1?'':'es')+' for you'):'Under the tree';
@@ -1410,11 +1411,17 @@ button{font:inherit;color:inherit}
 
   // ---- Tree ----
   var gift=$('gift');
-  $('open').addEventListener('click',function(){
-    K.done('openbox');
-    gift.classList.remove('open'); gift.classList.add('shake'); $('tsay').textContent='The chains rattle…';
-    setTimeout(function(){ gift.classList.remove('shake'); gift.classList.add('open'); $('tsay').textContent='The lid lifts an inch. Two yellow eyes. Then it slams shut again. (What comes out is revealed later.)'; },1000);
-  });
+  // George 2026-11-29: each box type needs its own key. Nightmare Box key: behind the hockey mask. Special Box key: solve the woodshed murder.
+  function tryOpen(special){
+    var gi=gift.querySelector('img'); gi.src=special?'img/box-special.png':'img/box-still.png?v=2';
+    gift.classList.remove('open'); gift.classList.add('shake');
+    var has=special?K.st.spKey:K.st.boxKey;
+    if(!has){ $('tsay').innerHTML=special?'The lavender padlock won’t budge. You need <b>the Special Box key</b>. The detective keeps it for whoever solves the murder in the woodshed.':'The padlock won’t budge. You need <b>the Nightmare Box key</b>. It’s hidden somewhere in the cabin.'; setTimeout(function(){ gift.classList.remove('shake') },1000); return }
+    K.done('openbox'); $('tsay').textContent='The key turns. The chains rattle…';
+    setTimeout(function(){ gift.classList.remove('shake'); gift.classList.add('open'); $('tsay').textContent=special?'The lavender lid lifts. Something hums inside, low and sweet. Then it slams shut. (What’s inside is revealed at the drop.)':'The lid lifts an inch. Two yellow eyes. Then it slams shut again. (What comes out is revealed at the drop.)'; },1000);
+  }
+  $('open').addEventListener('click',function(){ tryOpen(false) });
+  $('openSp').addEventListener('click',function(){ tryOpen(true) });
   $('keep').addEventListener('click',function(){ gift.classList.remove('open','shake'); $('tsay').textContent='Wise. It stays chained under the tree. For now.'; K.done('patience') });
 
   // ---- Dock: the lake matches the visitor's own time of day ----
@@ -1558,14 +1565,14 @@ button{font:inherit;color:inherit}
       $('caseclues').innerHTML=C.clues.length?C.clues.map(function(k){ return '<li>'+CL[k]+'</li>' }).join(''):'<li>No clues yet. Search the woodshed, then follow the prints around the lake.</li>';
       $('caseacc').hidden=C.res!=null;
       var s=$('casesay');
-      if(C.res==='win') s.textContent='“The '+WEP[V[0]].toLowerCase()+'. Of course it was. Good work. Case closed, until the next body washes up on Friday.”';
+      if(C.res==='win') s.textContent='“The '+WEP[V[0]].toLowerCase()+'. Of course it was. Good work. Keep that lavender key, it opens the Special Boxes. Case closed, until the next body washes up on Friday.”';
       else if(C.res==='lose') s.textContent='“Wrong. The trail’s gone cold. Come back Friday, there’s always another one.”';
       else s.textContent=C.clues.length?'“Keep going. Find the wound, find where the weapon has been, find how heavy it was. Then tell me.”':'“Dewey the camp cook. Dead in his own woodshed. I need the murder weapon. Search everything, and follow the prints around the lake.”';
     }
     var wb=$('caseweps'); Object.keys(WEP).forEach(function(k){ var b=document.createElement('button'); b.type='button'; b.textContent=WEP[k]; wb.appendChild(b);
       b.addEventListener('click',function(){ if(C.res!=null) return;
         if(C.clues.length<1){ $('casesay').textContent='“On what evidence? Go find me at least one clue first.”'; return }
-        if(k===V[0]){ var r=reward(); C.res='win'; K.add(r,0); K.toast('<b>Case closed.</b> It was the '+WEP[k].toLowerCase()+'.<br><small>+'+r+' good karma</small>') }
+        if(k===V[0]){ var r=reward(); C.res='win'; K.add(r,0); var nk=!K.st.spKey; K.st.spKey=1; K.toast('<b>Case closed.</b> It was the '+WEP[k].toLowerCase()+'.'+(nk?' The detective tosses you a lavender key: <b>the Special Box key.</b>':'')+'<br><small>+'+r+' good karma</small>') }
         else { C.res='lose'; K.add(0,2); K.toast('<b>Wrong weapon.</b> The trail goes cold.<br><small>+2 bad karma &middot; a new case on Friday</small>',true) }
         K.save(); refresh() }) });
     function openCase(){ closeCard(); refresh(); openCard=$('c-case'); openCard.classList.remove('off') }
@@ -1601,7 +1608,7 @@ button{font:inherit;color:inherit}
   // ---- Hiding places (George 2026-11-28): the key to the lake is hidden somewhere in the cabin. 13 spots to search. ----
   (function(){
     // Set KEY_SPOT to a spot id below once the key exists; until then every spot is empty.
-    var KEY_SPOT=null;
+    var KEY_SPOT='mask'; // George 2026-11-29: the Nightmare Box key hangs behind the hockey mask
     var SPOTS=[
       ['porch','exterior',44.5,75.5,'Under the porch steps','You reach under the porch steps. Something wet brushes your fingers. Nothing you want to keep.'],
       ['frame','inside',26.9,40,'Behind the picture frame','A note about the artist, a dried-out moth, and a lot of dust.'],
@@ -1631,9 +1638,9 @@ button{font:inherit;color:inherit}
         var first=!S[s[0]]; S[s[0]]=1; b.classList.add('done'); K.save(); if(first) K.add(1,0);
         var n=SPOTS.filter(function(q){ return S[q[0]] }).length;
         setTimeout(function(){
-          if(KEY_SPOT===s[0]){ K.toast('<b>'+s[4]+'.</b> Something cold and heavy. <b>The key to the lake.</b>'); return }
+          if(KEY_SPOT===s[0]){ if(!K.st.boxKey){ K.st.boxKey=1; K.save(); K.add(2,0); K.toast('<b>'+s[4]+'.</b> A little iron key hangs on the nail, tied with a striped ribbon. <b>The Nightmare Box key.</b><br><small>+2 good karma &middot; it opens the striped boxes under the tree</small>') } else K.toast('<b>'+s[4]+'.</b> Just the nail where the Nightmare Box key hung, and thirteen tally marks.'); return }
           K.toast('<b>'+s[4]+'.</b> '+s[5]+'<br><small>'+(first?'+1 good karma &middot; searched '+n+' of 13 hiding places':'Already searched')+'</small>');
-          if(first&&n===13) setTimeout(function(){ K.toast('Every hiding place searched. <b>The key isn’t in the cabin.</b> Try the woods, down the right-hand trail.') },3800);
+          if(first&&n===13) setTimeout(function(){ K.toast('Every hiding place searched. <b>The key to the lake isn’t in the cabin.</b> Try the woods, down the right-hand trail.') },3800);
         },450);
       });
     });
