@@ -372,6 +372,26 @@ button{font:inherit;color:inherit}
 .hide{position:absolute;z-index:5;width:5.2%;aspect-ratio:1;translate:-50% -50%;border:0;padding:0;background:none;border-radius:50%;cursor:zoom-in;-webkit-tap-highlight-color:transparent}
 .hide::before{content:'';position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(233,196,106,0);transition:border-color .25s,background .25s}
 .hide:hover::before,.hide:focus-visible::before{border-color:rgba(233,196,106,.75);background:radial-gradient(closest-side,rgba(233,196,106,.16),transparent)}
+.hide.vis::before{border-color:rgba(233,196,106,.5);animation:vispulse 2.6s ease-in-out infinite}.hide.vis.done::before{border-color:rgba(200,200,200,.25);animation:none}
+@keyframes vispulse{50%{transform:scale(1.15);border-color:rgba(233,196,106,.85)}}
+.npc{position:absolute;z-index:6;bottom:-1%;height:auto;translate:-50% 0;border:0;padding:0;background:none;cursor:pointer;filter:drop-shadow(0 10px 14px rgba(0,0,0,.6)) brightness(.92);transform-origin:50% 100%;-webkit-tap-highlight-color:transparent}
+.npc img{display:block;width:100%;height:auto;filter:url(#boil2)}
+.npc:hover{filter:drop-shadow(0 10px 14px rgba(0,0,0,.6)) brightness(1.05)}
+.npc.narr{left:7.5%;width:13%;animation:narrsway 2.2s steps(6) infinite alternate}
+.npc.det{left:91%;width:15%;animation:narrsway 3.4s steps(5) infinite alternate-reverse}
+@keyframes narrsway{from{rotate:-1.2deg}to{rotate:1.6deg}}
+.bubble{position:absolute;z-index:7;left:14.5%;bottom:24%;max-width:min(34%,340px);background:#f3e6d0;color:#2a1a0e;font-family:var(--mono);font-size:clamp(11px,1.15vw,14px);line-height:1.35;padding:10px 14px 12px;border-radius:16px 16px 16px 4px;box-shadow:0 6px 18px rgba(0,0,0,.5);opacity:0;transition:opacity .35s;pointer-events:none}
+.bubble.on{opacity:1}
+.bubble b{color:#8a0d12}
+.casepill{position:fixed;z-index:31;right:max(16px,env(safe-area-inset-right,0px));top:calc(100px + env(safe-area-inset-top,0px));appearance:none;cursor:pointer;border:0;border-radius:999px;padding:7px 14px 9px;background:linear-gradient(180deg,#3d2a23,#24170f);color:var(--bone);font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:.06em;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.casepill[hidden]{display:none}
+.musicbtn{position:fixed;z-index:31;left:max(16px,env(safe-area-inset-left,0px));top:calc(56px + env(safe-area-inset-top,0px));appearance:none;cursor:pointer;border:0;border-radius:999px;padding:7px 14px 9px;background:linear-gradient(180deg,#3d2a23,#24170f);color:var(--bone);font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:.06em;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.musicbtn.on{color:#9be06f}
+.clues{margin:6px 0 10px;padding-left:18px;font-size:14px}.clues li{margin:4px 0}
+.weps{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:8px 0}
+.weps button{appearance:none;border:2px solid #6b2b1a;background:#2a1a0e;color:var(--bone);border-radius:12px;padding:9px 8px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.weps button:hover{border-color:#e9c46a}
+.keyimg{display:block;width:min(90px,24%);margin:4px auto 10px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6));animation:narrsway 1.6s steps(4) infinite alternate}
 .hide.done{cursor:pointer}.hide.done:hover::before{border-color:rgba(200,200,200,.35)}
 .hide .gl{position:absolute;left:50%;top:50%;width:22%;aspect-ratio:1;translate:-50% -50%;opacity:0;background:radial-gradient(closest-side,#fff,rgba(255,240,190,.6) 40%,transparent);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
 .hide.glint .gl{animation:glint 1.4s ease-in-out}
@@ -441,6 +461,8 @@ button{font:inherit;color:inherit}
 </div>
 <div class="hint" id="hint">Swipe to look around</div>
 <button class="edge l" id="edgeL" type="button" aria-label="Look left">&#8249;</button><button class="edge r" id="edgeR" type="button" aria-label="Look right">&#8250;</button>
+<button class="musicbtn" id="musicbtn" type="button" aria-pressed="false" aria-label="Music">&#9835; Music off</button>
+<button class="casepill" id="casepill" type="button" hidden aria-label="Open the case file">&#128269; Case file</button>
 <button class="kpill" id="kpill" type="button" aria-label="Your karma and haunted objectives"><span class="g" id="kg">&#9650; 0</span><span class="b" id="kb">&#9660; 0</span><span class="n" id="kn">0/13</span></button>
 <div class="pview off" id="pview" role="dialog" aria-modal="true" aria-label="The artist's portrait" aria-hidden="true">
   <div class="pflip" id="pflip">
@@ -531,7 +553,67 @@ button{font:inherit;color:inherit}
       <div class="clock" id="dockClock" aria-live="polite"></div>
     </section>
 
+    <section class="scene" id="s-woods" data-crumb="The woods" data-back="exterior">
+      <img class="bg" src="img/woods.jpg?v=1" alt="A clay clearing in the pine woods at night: an old stone well, a stitched burlap scarecrow, a stump with an axe stuck in it, a rusty bear trap, a hollow fallen log and two dead trees hung with lanterns" width="1344" height="768">
+      <div class="fog"></div>
+      <button class="npc narr" type="button" data-npc="woods" aria-label="Talk to the old hermit"><img src="img/narrator.png?v=1" alt="" width="390" height="520"></button>
+      <div class="bubble" id="bub-woods" aria-live="polite"></div>
+    </section>
+
+    <section class="scene" id="s-shed" data-crumb="The woodshed" data-back="exterior">
+      <img class="bg" src="img/shed.jpg?v=1" alt="A clay crime scene in an open woodshed by the lake: the camp cook lies dead against a chopping block inside a chalk outline, a splitting axe by the woodpile, a cracked window, a hanging lantern, yellow tape across the posts and muddy boot prints leading away" width="1344" height="768">
+      <button class="hot right" style="left:93%;top:38%" data-go="camp" aria-label="Follow the boot prints to the campsite"><span class="ring"></span><span class="tag">The campsite</span></button>
+      <button class="npc narr" type="button" data-npc="shed" aria-label="Talk to the old hermit"><img src="img/narrator.png?v=1" alt="" width="390" height="520"></button>
+      <button class="npc det" type="button" data-case="1" aria-label="Talk to the detective"><img src="img/detective.png?v=1" alt="" width="434" height="520"></button>
+      <div class="bubble" id="bub-shed" aria-live="polite"></div>
+    </section>
+
+    <section class="scene" id="s-camp" data-crumb="The campsite" data-back="shed">
+      <img class="bg" src="img/camp.jpg?v=1" alt="An abandoned clay campsite on the lake shore: a sagging tent, a fire ring with dying embers and an iron poker, an overturned cooler of hot dogs, a torn plaid scrap snagged on a branch, the cabin lit up across the water" width="1344" height="768">
+      <button class="hot right" style="left:93%;top:62%" data-go="boathouse" aria-label="Walk along the shore to the boathouse"><span class="ring"></span><span class="tag">The boathouse</span></button>
+      <button class="npc narr" type="button" data-npc="camp" aria-label="Talk to the old hermit"><img src="img/narrator.png?v=1" alt="" width="390" height="520"></button>
+      <div class="bubble" id="bub-camp" aria-live="polite"></div>
+    </section>
+
+    <section class="scene" id="s-boathouse" data-crumb="The boathouse" data-back="camp">
+      <img class="bg" src="img/boathouse.jpg?v=1" alt="Inside an old clay boathouse lit by one lantern: a rack of canoe paddles, an upturned canoe, a fishing gaff hanging on nails over tangled nets, an open tackle box, a coil of rope and deep boot prints in the mud out back" width="1344" height="768">
+      <button class="hot right" style="left:93%;top:78%" data-go="reeds" aria-label="Wade out to the reeds on the far shore"><span class="ring"></span><span class="tag">The reeds</span></button>
+      <button class="npc narr" type="button" data-npc="boathouse" aria-label="Talk to the old hermit"><img src="img/narrator.png?v=1" alt="" width="390" height="520"></button>
+      <div class="bubble" id="bub-boathouse" aria-live="polite"></div>
+    </section>
+
+    <section class="scene" id="s-reeds" data-crumb="The reeds" data-back="boathouse">
+      <img class="bg" src="img/reeds.jpg?v=1" alt="The far shore of the clay lake at night: tall reeds and cattails, a rusty boat anchor half buried in the mud, a half-sunk rowboat, lily pads with a fat frog, the chained dock and the lit cabin across the misty water" width="1344" height="768">
+      <button class="hot" style="left:50%;top:86%" data-go="shed" aria-label="Go back to the woodshed"><span class="ring"></span><span class="tag">Back to the woodshed</span></button>
+      <button class="npc narr" type="button" data-npc="reeds" aria-label="Talk to the old hermit"><img src="img/narrator.png?v=1" alt="" width="390" height="520"></button>
+      <div class="bubble" id="bub-reeds" aria-live="polite"></div>
+    </section>
+
   </div>
+</div>
+
+<!-- Murder mystery case file -->
+<div class="card off" id="c-case" role="dialog" aria-labelledby="caseh" style="--glow:#e9c46a">
+  <div class="eyebrow">Case file &middot; The Woodshed</div>
+  <h2 id="caseh">Who did this to Dewey?</h2>
+  <p class="say" id="casesay"></p>
+  <p class="eyebrow" id="caseleft"></p>
+  <ul class="clues" id="caseclues"></ul>
+  <div id="caseacc">
+    <p style="font-size:14px;margin:6px 0 2px">Name the murder weapon. Name it early and the reward is bigger. Guess wrong and you take 2 bad karma, and the case goes cold until next week.</p>
+    <div class="weps" id="caseweps"></div>
+  </div>
+  <div class="demo">A new case washes up every Friday. Each visitor gets their own version, so don't trust anyone else's answer.</div>
+</div>
+
+<!-- Woods: the key -->
+<div class="card off" id="c-key" role="dialog" aria-labelledby="keyh" style="--glow:#9fc6ff">
+  <div class="eyebrow">The woods</div>
+  <h2 id="keyh">The key to the lake</h2>
+  <img class="keyimg" src="img/key.png?v=1" alt="A rusty clay skeleton key with a grinning skull for a handle" width="130" height="300">
+  <p>Cold, heavy and wet. A grinning little skull for a handle. It smells like the bottom of the lake.</p>
+  <p>Take it to the dock behind the cabin. The padlock has been waiting.</p>
+  <div class="row"><button class="btn green" type="button" id="toDock">Go to the dock &rarr;</button></div>
 </div>
 
 <!-- Karma -->
@@ -692,9 +774,10 @@ button{font:inherit;color:inherit}
   })();
   $('kpill').addEventListener('click',function(e){ e.stopPropagation(); var c=$('c-karma'); if(openCard===c){ closeCard(); return } closeCard(); openCard=c; c.classList.remove('off') });
   $('secret').addEventListener('click',function(e){ e.stopPropagation(); if(!K.done('secret')) K.toast('The antlers twitch. You already found this one.') });
-  $('trailL').addEventListener('click',function(){ K.toast('The fog is too thick tonight. <b>Something happened in the woodshed.</b> Come back soon.') });
-  $('trailR').addEventListener('click',function(){ K.toast('The pines close in. <b>Somewhere out there is the key to the dock.</b> Come back soon.') });
+  $('trailL').addEventListener('click',function(){ show('shed','9% 72%') });
+  $('trailR').addEventListener('click',function(){ show('woods','91% 72%') });
   $('padlock').addEventListener('click',function(e){ e.stopPropagation();
+    if(K.st.key && !K.st.dockOpen && window.__unlockDock){ __unlockDock(); return }
     if(DOCK_PH==='night' && !LAKE_OPEN_EARLY()){ if(!K.done('rattle')) K.toast('The chain clanks. Something below the water clanks back.',true) }
     else K.toast('The padlock is cold. Come back at night.') });
   // ---- Late Night Horror Quiz: 13 s per question, level up every 3 right, 13 in a row wins ----
@@ -1115,7 +1198,7 @@ button{font:inherit;color:inherit}
   });
   // keep the dice on the felt until the next throw; clear when leaving the room
   var vp=$('vp'), cur=null, openCard=null;
-  var SCENES=['exterior','inside','peddler','tree','dock','tv'];
+  var SCENES=['exterior','inside','peddler','tree','dock','tv','woods','shed','camp','boathouse','reeds'];
 
   function closeCard(){ if(openCard){openCard.classList.add('off');openCard=null} }
   function center(){ vp.scrollLeft=(vp.scrollWidth-vp.clientWidth)/2; $('hint').hidden=vp.scrollWidth<=vp.clientWidth+4; if(window.__edges) setTimeout(__edges,50) }
@@ -1137,6 +1220,7 @@ button{font:inherit;color:inherit}
     $('crumb').textContent=next.dataset.crumb;
     var b=next.dataset.back; $('back').hidden=!b; $('back').dataset.go=b||'';
     try{ if(location.hash.slice(1)!==name) history.replaceState(null,'','#'+name) }catch(e){ }
+    if(window.__scene) __scene(name);
     requestAnimationFrame(center);
   }
   document.querySelectorAll('.hot').forEach(function(h){
@@ -1341,8 +1425,13 @@ button{font:inherit;color:inherit}
     night:['The lake is very still tonight','The moon is up, the dock is chained, and 1,300 Claysons are somewhere out in the trees.']
   };
   // After the holidays (George): the sign comes down and the Clayson sinks back to the bottom until Fri Aug 13, 2027.
-  var LAKE_OPEN=new Date()>=new Date(2027,0,2);
-  if(LAKE_OPEN){
+  var LAKE_OPEN=new Date()>=new Date(2027,0,2)||!!K.st.dockOpen;
+  window.__unlockDock=function(){
+    K.st.dockOpen=1; K.save(); K.add(5,0); LAKE_OPEN=true; openLake(); dockPhase();
+    K.toast('The skull key turns. <b>The padlock drops into the lake.</b> The chain slides off the dock after it.<br><small>+5 good karma &middot; the dock is open</small>');
+  };
+  if(LAKE_OPEN) openLake();
+  function openLake(){
     $('insideImg').src='img/inside-open.jpg?v=9';
     $('dockImg').alt='Layered clay lake view from the dock: stacked mountains, puffy clay clouds, calm empty water past the bare dock posts';
     var ss=$('signSpot'); ss.style.left='30%'; ss.style.top='60%'; ss.style.width='30%'; ss.style.height='15%'; ss.setAttribute('aria-label','Look out over the lake');
@@ -1351,6 +1440,7 @@ button{font:inherit;color:inherit}
     DOCK_TEXT.day[1]='The water is calm and the sun is high. Nothing stirs. Not yet.';
     DOCK_TEXT.dusk[1]='The sky is burning out behind the mountains. The bed at the bottom of the lake is taken again.';
     DOCK_TEXT.night[1]='The moon is up and the dock is open. The lake is very quiet now that he is home.';
+    if(K.st.dockOpen && new Date()<new Date(2027,0,2)) $('dockLore').textContent='You unlocked it. The chain is gone and the sign is down. Whatever was waiting under the dock has gone quiet. For now.';
   }
   function dockPhase(){
     var d=new Date(), now=d.getHours()*60+d.getMinutes(), t=sunTimes(d), ph;
@@ -1369,6 +1459,129 @@ button{font:inherit;color:inherit}
   }
   dockPhase(); setInterval(dockPhase,60000);
 
+
+  // ---- Trails (George 2026-11-29): right trail = woods key hunt, left trail = murder mystery around the lake ----
+  (function(){
+    function dust(sc,b){ var r=b.getBoundingClientRect(), R=sc.getBoundingClientRect();
+      for(var k=0;k<9;k++){ (function(){ var d=document.createElement('i'); d.className='dust'; d.style.left=((r.left+r.width/2-R.left)/R.width*100)+'%'; d.style.top=((r.top+r.height/2-R.top)/R.height*100)+'%'; sc.appendChild(d);
+        var a=Math.random()*6.28, v=20+Math.random()*40; d.animate([{transform:'translate(-50%,-50%)',opacity:.9},{transform:'translate('+(Math.cos(a)*v)+'px,'+(Math.sin(a)*v-20)+'px) scale(.4)',opacity:0}],{duration:700+Math.random()*400,easing:'ease-out',fill:'forwards'}).onfinish=function(){ d.remove() } })() } }
+    function spot(scene,x,y,label,fn,done){ var sc=$('s-'+scene), b=document.createElement('button'); b.type='button'; b.className='hide vis'+(done?' done':'');
+      b.style.left=x+'%'; b.style.top=y+'%'; b.title=label; b.setAttribute('aria-label','Search: '+label); b.innerHTML='<i class="gl"></i>'; sc.appendChild(b);
+      b.addEventListener('click',function(e){ e.stopPropagation(); b.classList.remove('search'); void b.offsetWidth; b.classList.add('search'); dust(sc,b); setTimeout(function(){ fn(b) },420) }); return b }
+    // the crazy narrator: a speech bubble per scene, click him for the next line
+    var bubT={};
+    function say(scene,html,ms){ var el=$('bub-'+scene); if(!el) return; if(vp.scrollWidth>vp.clientWidth+4){ K.toast('<b>The hermit:</b> '+html); return } el.innerHTML=html; el.classList.add('on'); clearTimeout(bubT[scene]); bubT[scene]=setTimeout(function(){ el.classList.remove('on') },ms||9000) }
+    var NARR={
+      woods:['Heh! Another one on the right-hand trail. Looking for the <b>key to the dock</b>, are we?','I saw who hid it. I see everything. Ask the one who <b>never blinks</b>.','The trees don’t talk. The scarecrow does. Heh heh heh.','Mind the trap, friend. It bites.'],
+      shed:['Welcome, welcome! Last night somebody did in <b>Dewey the camp cook</b>. Right here. With his apron still on.','The detective can’t find the <b>weapon</b>. Search the woodshed, then follow the prints <b>around the lake</b>.','Around this lake, <b>everything</b> is a weapon. Hee hee!','Talk to the detective when you think you know. Not before. She bites harder than the trap.'],
+      camp:['Dewey cooked here every night. Hot dogs. Always hot dogs.','Something ran through this camp in a hurry. Look at the mess!','I sleep in that tent sometimes. Don’t tell anyone.'],
+      boathouse:['The boathouse! Nobody’s rowed a boat here since ’83.','Paddles, hooks, nets, rope. A murderer’s gift shop. Heh!','Mud out back. Mud remembers <b>how heavy</b> you were.'],
+      reeds:['The far shore. The frogs saw it all. The frogs never talk.','Things that sink come back up here. Eventually.','Back to the woodshed when you’re ready. The detective is waiting.']
+    }, nIdx={};
+    document.querySelectorAll('.npc[data-npc]').forEach(function(n){ n.addEventListener('click',function(e){ e.stopPropagation(); var k=n.dataset.npc, L=NARR[k]; nIdx[k]=((nIdx[k]==null?-1:nIdx[k])+1)%L.length; say(k,L[nIdx[k]]) }) });
+
+    // ===== Right trail: the woods key hunt. Scarecrow -> well -> hollow log. =====
+    var W=K.st.woods||{step:0,seen:{}}; K.st.woods=W;
+    var WOODS=[
+      ['scarecrow',55,40,'The scarecrow',function(){ if(W.step===0){ W.step=1; return 'The scarecrow’s stitched head creaks round to look at you. A voice like dry straw: <b>“I watched him lower it into the dark, where the water used to be.”</b>' } return 'The scarecrow stares. It has said all it is going to say.' }],
+      ['well',42,62,'The old well',function(){ if(W.step===1){ W.step=2; return 'You crank the bucket up. No key, just a wet scrap of paper: <b>“Too obvious. It sleeps where the axe can’t reach, inside the tree that already fell.”</b>' } if(W.step>1) return 'The bucket swings, empty.'; return 'You drop a pebble down the well. It takes far too long to land.' }],
+      ['log',72,65,'The hollow log',function(){ if(W.step===2){ W.step=3; K.st.key=1; K.save(); K.add(3,0); setTimeout(function(){ closeCard(); openCard=$('c-key'); openCard.classList.remove('off') },300); return 'You reach deep inside the hollow log. Slime, beetles... and something cold and heavy. <b>The key to the lake!</b><br><small>+3 good karma</small>' } if(W.step>2) return 'Just beetles now.'; return 'You peer into the hollow log. Too dark. Something in there clicks at you.' }],
+      ['stump',61,57,'The stump and the axe',function(){ return 'The axe is stuck fast in the stump. Whatever it is guarding, the axe can reach it.' }],
+      ['trap',54,68,'The bear trap',function(first){ if(first){ K.add(0,1); return '<b>SNAP!</b> The trap bites your sleeve. You get away, but the woods heard that.<br><small>+1 bad karma</small>' } return 'You give the trap a wide berth this time.' }],
+      ['lanternL',34,45,'The left lantern',function(){ return 'The lantern swings with no wind. Someone wants this clearing lit.' }],
+      ['lanternR',70.5,49,'The right lantern',function(){ return 'Moths bump the glass. One of them has a face.' }],
+      ['mush',32,70,'The mushrooms',function(){ return 'You crouch by the mushrooms. They lean away from you.' }]
+    ];
+    WOODS.forEach(function(w){ spot('woods',w[1],w[2],w[3],function(b){ var first=!W.seen[w[0]]; W.seen[w[0]]=1; b.classList.add('done'); var msg=w[4](first); K.save(); K.toast('<b>'+w[3]+'.</b> '+msg) },W.seen[w[0]]) });
+    $('toDock').addEventListener('click',function(){ closeCard(); show('dock') });
+
+    // ===== Left trail: the murder mystery. 4 versions, a new case every Friday. =====
+    var WEP={axe:'Splitting axe',poker:'Fire poker',paddle:'Canoe paddle',gaff:'Fishing gaff',anchor:'Boat anchor'};
+    // each version: [weapon, wound, residue, weight]
+    var VER=[['anchor','blunt','wet','heavy'],['gaff','hole','wet','light'],['poker','hole','soot','light'],['paddle','blunt','wet','light']];
+    var CL={
+      blunt:'<b>The wound.</b> A big round dent on the back of Dewey’s head. No cut at all. Something <b>blunt</b> did this.',
+      hole:'<b>The wound.</b> One small, deep hole under his ear, like something <b>pointed</b> went in and came back out.',
+      wet:'<b>The torn sleeve.</b> A scrap of Dewey’s shirt on the branch, soaked in <b>lake water</b> and green slime. The weapon came out of the lake.',
+      soot:'<b>The torn sleeve.</b> A scrap of Dewey’s shirt on the branch, smeared with <b>black soot</b>. The weapon was in a fire.',
+      heavy:'<b>The boot prints.</b> They sink deep into the mud out back. Whoever walked here was carrying something <b>very heavy</b>.',
+      light:'<b>The boot prints.</b> Quick, shallow prints in the mud out back. Whoever walked here was carrying something <b>light</b>.'
+    };
+    var day=Math.floor(Date.now()/864e5), wk=Math.floor((day-1)/7); // weeks roll over on Fridays
+    if(K.st.cseed==null){ K.st.cseed=Math.floor(Math.random()*4); K.save() }
+    var C=K.st.case; if(!C||C.wk!==wk){ C={wk:wk,v:(wk+K.st.cseed)%4,used:0,seen:{},clues:[],res:null}; K.st.case=C; K.save() }
+    var V=VER[C.v], MAXS=13;
+    var MYS=[
+      ['shed','body',51,60,'The body',function(){ return clue(V[1]) }],
+      ['shed','axe',33,77,'The splitting axe',function(){ return 'The splitting axe. A sharp clean blade with cobwebs on the handle. Nobody has swung this in weeks.' }],
+      ['shed','block',39,63,'The chopping block',function(){ return 'Chopping block. Old cuts, old stains, nothing fresh.' }],
+      ['shed','window',63,31,'The cracked window',function(){ return 'Cracked from the outside. Someone was watching Dewey cook.' }],
+      ['shed','prints',74,86,'The boot prints',function(){ return 'Muddy prints head out the door and along the shore, toward the campsite.' }],
+      ['camp','poker',47,74,'The fire poker',function(){ return 'An iron fire poker with a sharp pointed tip, black with soot. Light enough to swing with one hand. Wiped clean.' }],
+      ['camp','flannel',87,43,'The torn scrap',function(){ return clue(V[2]) }],
+      ['camp','tent',30,60,'The tent',function(){ return 'Inside the tent: a sleeping bag, a jar of pickled eggs, and a drawing of Dewey with the eyes scratched out.' }],
+      ['camp','cooler',86,77,'The cooler',function(){ return 'Kicked over in a hurry. Hot dogs everywhere. Dewey would never.' }],
+      ['boathouse','paddles',21,46,'The paddle rack',function(){ return 'A canoe paddle: flat, wooden, blunt at the end, still dripping lake water. Light as anything. Hung back in the wrong slot.' }],
+      ['boathouse','gaff',50,40,'The fishing gaff',function(){ return 'A long pole with a pointed iron hook, wet and smelling of the lake. Light enough to swing. Hung back up a little crooked.' }],
+      ['boathouse','mud',34,88,'The mud out back',function(){ return clue(V[3]) }],
+      ['boathouse','tackle',77,61,'The tackle box',function(){ return 'Lures, line and one very old fingernail. Not a weapon. Probably.' }],
+      ['reeds','anchor',24,52,'The boat anchor',function(){ return 'A rusty iron anchor, blunt and very heavy, dripping with lake mud. You can barely lift one end.' }],
+      ['reeds','rowboat',75,63,'The rowboat',function(){ return 'Half sunk. Someone rowed it across the lake last night and didn’t bother to tie it up.' }],
+      ['reeds','frog',85,56,'The frog',function(){ return 'The frog looks at you. You look at the frog. The frog knows.' }]
+    ];
+    function clue(k){ if(C.clues.indexOf(k)<0){ C.clues.push(k); K.save() } return CL[k]+'<br><small>Added to your case file.</small>' }
+    MYS.forEach(function(m){ spot(m[0],m[2],m[3],m[4],function(b){
+      var first=!C.seen[m[1]];
+      if(first && C.res==null && C.used>=MAXS){ K.toast('You’re out of searches. Time to name the weapon. Talk to the detective.'); return }
+      if(first){ C.seen[m[1]]=1; C.used++; b.classList.add('done') }
+      var msg=m[5](); K.save(); refresh();
+      K.toast('<b>'+m[4]+'.</b> '+msg+(first&&C.res==null?'<br><small>'+(MAXS-C.used)+' of '+MAXS+' searches left</small>':''));
+    },C.seen[m[1]]) });
+    function reward(){ return 3+Math.floor((MAXS-C.used)/2) }
+    function refresh(){
+      $('caseleft').textContent=C.res==null?(MAXS-C.used)+' of '+MAXS+' searches left · name it now for +'+reward()+' good karma':'';
+      $('caseclues').innerHTML=C.clues.length?C.clues.map(function(k){ return '<li>'+CL[k]+'</li>' }).join(''):'<li>No clues yet. Search the woodshed, then follow the prints around the lake.</li>';
+      $('caseacc').hidden=C.res!=null;
+      var s=$('casesay');
+      if(C.res==='win') s.textContent='“The '+WEP[V[0]].toLowerCase()+'. Of course it was. Good work. Case closed, until the next body washes up on Friday.”';
+      else if(C.res==='lose') s.textContent='“Wrong. The trail’s gone cold. Come back Friday, there’s always another one.”';
+      else s.textContent=C.clues.length?'“Keep going. Find the wound, find where the weapon has been, find how heavy it was. Then tell me.”':'“Dewey the camp cook. Dead in his own woodshed. I need the murder weapon. Search everything, and follow the prints around the lake.”';
+    }
+    var wb=$('caseweps'); Object.keys(WEP).forEach(function(k){ var b=document.createElement('button'); b.type='button'; b.textContent=WEP[k]; wb.appendChild(b);
+      b.addEventListener('click',function(){ if(C.res!=null) return;
+        if(C.clues.length<1){ $('casesay').textContent='“On what evidence? Go find me at least one clue first.”'; return }
+        if(k===V[0]){ var r=reward(); C.res='win'; K.add(r,0); K.toast('<b>Case closed.</b> It was the '+WEP[k].toLowerCase()+'.<br><small>+'+r+' good karma</small>') }
+        else { C.res='lose'; K.add(0,2); K.toast('<b>Wrong weapon.</b> The trail goes cold.<br><small>+2 bad karma &middot; a new case on Friday</small>',true) }
+        K.save(); refresh() }) });
+    function openCase(){ closeCard(); refresh(); openCard=$('c-case'); openCard.classList.remove('off') }
+    document.querySelector('.npc.det').addEventListener('click',function(e){ e.stopPropagation(); openCase() });
+    $('casepill').addEventListener('click',function(e){ e.stopPropagation(); if(openCard===$('c-case')){ closeCard(); return } openCase() });
+    var MYSTERY=['shed','camp','boathouse','reeds'], greeted={};
+    window.__scene=function(name){
+      $('casepill').hidden=MYSTERY.indexOf(name)<0;
+      if(NARR[name] && !greeted[name]){ greeted[name]=1; setTimeout(function(){ if(cur===name){ nIdx[name]=0; say(name,NARR[name][0],10000) } },900) }
+      if(name==='woods' && W.step>=3) setTimeout(function(){ if(cur==='woods') say('woods','You found it! Now go on, the <b>dock</b> is waiting. Heh.') },900);
+    };
+    if(cur) __scene(cur);
+  })();
+  // ---- Music (George 2026-11-29): track A outside, track B inside the cabin. Starts on the first tap unless muted; ducks under the VHS tapes. ----
+  (function(){
+    var btn=$('musicbtn'), T={out:new Audio('media/theme-outside.mp3?v=1'),in:new Audio('media/theme-inside.mp3?v=1')}, VOL=.45, want='out', on=false, duck=false;
+    T.out.loop=T.in.loop=true; T.out.preload=T.in.preload='none'; T.out.volume=T.in.volume=0;
+    var pref=null; try{ pref=localStorage.getItem('cabin:music') }catch(e){}
+    var INSIDE=['inside','peddler','tv','tree','dock'];
+    function fade(a,to,ms){ clearInterval(a._f); var from=a.volume, t0=performance.now(); if(to>0&&a.paused) a.play().catch(function(){});
+      a._f=setInterval(function(){ var k=Math.min(1,(performance.now()-t0)/ms); a.volume=Math.max(0,Math.min(1,from+(to-from)*k)); if(k>=1){ clearInterval(a._f); if(to===0) a.pause() } },50) }
+    function mix(){ ['out','in'].forEach(function(k){ fade(T[k],(on&&!duck&&k===want)?VOL:0,1200) }) }
+    function ui(){ btn.classList.toggle('on',on); btn.setAttribute('aria-pressed',on); btn.innerHTML=on?'&#9835; Music on':'&#9835; Music off' }
+    function set(v){ on=v; try{ localStorage.setItem('cabin:music',v?'on':'off') }catch(e){} ui(); mix() }
+    btn.addEventListener('click',function(e){ e.stopPropagation(); set(!on) });
+    if(pref!=='off') document.addEventListener('pointerdown',function first(e){ document.removeEventListener('pointerdown',first,true); if(e.target===btn) return; on=true; ui(); mix() },true);
+    var prev=window.__scene; window.__scene=function(n){ if(prev) prev(n); want=INSIDE.indexOf(n)>=0?'in':'out'; if(on) mix() };
+    document.addEventListener('play',function(e){ if(e.target.tagName==='VIDEO'&&!e.target.muted){ duck=true; mix() } },true);
+    ['pause','ended'].forEach(function(ev){ document.addEventListener(ev,function(e){ if(e.target.tagName==='VIDEO'){ duck=false; mix() } },true) });
+    if(cur) want=INSIDE.indexOf(cur)>=0?'in':'out';
+  })();
 
   // ---- Hiding places (George 2026-11-28): the key to the lake is hidden somewhere in the cabin. 13 spots to search. ----
   (function(){
@@ -1405,7 +1618,7 @@ button{font:inherit;color:inherit}
         setTimeout(function(){
           if(KEY_SPOT===s[0]){ K.toast('<b>'+s[4]+'.</b> Something cold and heavy. <b>The key to the lake.</b>'); return }
           K.toast('<b>'+s[4]+'.</b> '+s[5]+'<br><small>'+(first?'+1 good karma &middot; searched '+n+' of 13 hiding places':'Already searched')+'</small>');
-          if(first&&n===13) setTimeout(function(){ K.toast('Every hiding place searched. <b>The key isn’t here... yet.</b>') },3800);
+          if(first&&n===13) setTimeout(function(){ K.toast('Every hiding place searched. <b>The key isn’t in the cabin.</b> Try the woods, down the right-hand trail.') },3800);
         },450);
       });
     });
