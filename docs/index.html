@@ -1992,12 +1992,14 @@ button{font:inherit;color:inherit}
       kst.style.width=w+'px'; kst.style.height=h+'px'; kst.style.left=(r.width-w)/2+'px'; kst.style.top=(r.height-h)/2+'px' }
     window.addEventListener('resize',fitK);
     var FAR={night:[64.6,58.2],dawn:[58,57.6],day:[74.4,57.8],dusk:[38.7,58.1]};
+    // George 2026-12-01: the first sighting is tiny, up by the furthest trees on the far hills
+    var TREES={night:[55.8,40.6],dawn:[40.9,43],day:[38.4,44.3],dusk:[51.3,41.1]};
     function lakePh(){ return (/[?&]lake=(dawn|day|dusk|night)/.exec(location.search)||[])[1]||DOCK_PH }
     function dockK(){ var sc=$('s-dock'), ph=lakePh(); sc.classList.remove('ph-night','ph-dawn','ph-day','ph-dusk'); sc.classList.add('ph-'+ph);
       if(st.dockOpen||st.krampusDefeated){ kd.style.display='none'; return }
       var c=st.case||{}, stage=Math.max(prox()>=8?2:prox()>=5?1:0, c.res==='win'?2:(c.clues||[]).length>=2?1:0);
-      var P=stage===0?[FAR[ph]||FAR.night,8]:stage===1?[[44.6,72.9],15]:[[52,78.5],27];
-      kd.style.display=''; kd.style.left=P[0][0]+'%'; kd.style.top=P[0][1]+'%'; kd.style.height=P[1]+'%'; kd.classList.toggle('wade',stage>0); kd.dataset.stage=stage }
+      var P=stage===0?[TREES[ph]||TREES.night,4.5]:stage===1?[FAR[ph]||FAR.night,8]:[[44.6,72.9],15];
+      kd.style.display=''; kd.style.left=P[0][0]+'%'; kd.style.top=P[0][1]+'%'; kd.style.height=P[1]+'%'; kd.classList.toggle('wade',stage>1); kd.dataset.stage=stage }
     // he sways a frame at a time, like he's being nudged between shots
     setInterval(function(){ if(cur!=='dock'||kd.style.display==='none') return; kd.style.rotate=(Math.random()*2-1).toFixed(1)+'deg'; kd.style.translate='calc(-50% + '+(Math.random()*2-1).toFixed(1)+'px) -100%' },1000/6);
 
