@@ -1610,6 +1610,9 @@ button{font:inherit;color:inherit}
     if(img.getAttribute('src')!==src) img.setAttribute('src',src);
     var eph=(/[?&]lake=(dawn|day|dusk|night)/.exec(location.search)||[])[1]||ph, ex=$('extImg'), esrc=eph==='night'?'img/exterior.jpg?v=9':'img/exterior-'+eph+'.jpg?v=2';
     if(ex.getAttribute('src')!==esrc) ex.setAttribute('src',esrc);
+    // George 2026-12-01: every location around the lake follows the visitor's time of day too
+    ['woods','shed','camp','boathouse','reeds'].forEach(function(n){ var im=document.querySelector('#s-'+n+' img.bg'); if(!im) return; if(!im.dataset.night) im.dataset.night=im.getAttribute('src');
+      var want=eph==='night'?im.dataset.night:'img/'+n+'-'+eph+'.jpg?v='+(n==='shed'?2:1); if(im.getAttribute('src')!==want) im.setAttribute('src',want) });
     var after=now>=t.set, before=now<t.rise;
     $('dockClock').innerHTML=fmt(now)+'<small>'+(before?'Sunrise at '+fmt(t.rise):after?'Sun set at '+fmt(t.set):'Sunset at '+fmt(t.set))+'</small>';
     $('dh').textContent=DOCK_TEXT[ph][0]; $('dockP').textContent=DOCK_TEXT[ph][1];
