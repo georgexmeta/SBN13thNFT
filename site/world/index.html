@@ -1389,7 +1389,7 @@ button{font:inherit;color:inherit}
     var RPC='https://rpc.mainnet.chain.robinhood.com', CA='0xebeea5e9b5483d53df59da10dd753ee5a33baa19', SEA='0x0000000000000068f116a894984e2db1123eb395',
       TR='0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef', OF='0x9d9af8e38d66c62e2c12f0225249fd9d721c54b83f48d9352c97c6cacdcb6f31',
       ZERO='0x0000000000000000000000000000000000000000000000000000000000000000', SPAN=9900000;
-    var tok={}, last=0, sales=[], seenTx={}, salesReady=false, live=false, subs=[], busy=false;
+    var tok={}, last=0, sales=[], seenTx={}, salesReady=false, live=false, subs=[], busy=false, checked=0, fast=false;
     function rpc(calls){ var body=JSON.stringify(calls.map(function(c,i){ return {jsonrpc:'2.0',id:i,method:c[0],params:c[1]} })), tries=0;
       return (function go(){ return fetch(RPC,{method:'POST',headers:{'Content-Type':'application/json'},body:body}).then(function(r){ if(!r.ok) throw r.status; return r.json() })
         .then(function(j){ if(!Array.isArray(j)) j=[j]; var out=[]; j.forEach(function(x){ if(x.error) throw x.error; out[x.id]=x.result }); return out })
@@ -1420,7 +1420,7 @@ button{font:inherit;color:inherit}
     function poll(){ if(busy) return Promise.resolve(); busy=true;
       return rpc([['eth_blockNumber',[]]]).then(function(r){ var head=parseInt(r[0],16); if(!last) last=head-SPAN;
         if(head<=last) return;
-        return logs(last+1,head).then(function(L){ L.forEach(function(l){ tok[parseInt(l.topics[3],16)]='0x'+l.topics[2].slice(26) }); last=head; live=true;
+        return logs(last+1,head).then(function(L){ checked=Date.now(); L.forEach(function(l){ tok[parseInt(l.topics[3],16)]='0x'+l.topics[2].slice(26) }); last=head; live=true;
           var p=Promise.resolve(0), first=!salesReady;
           if(!salesReady){ // first pass: the most recent sales, looking back up to ~3 weeks
             p=logs(head-2*SPAN,head).then(function(A){ salesReady=true; return addSales(txsOf(A).slice(0,16)) }) }
@@ -1428,7 +1428,11 @@ button{font:inherit;color:inherit}
           return p.then(function(n){ emit(); if(!first&&n) subs.forEach(function(f){ if(f.sold) f.sold(sales.slice(0,n)) }) }) }) })
       .catch(function(){}).then(function(){ busy=false }) }
     return {
-      start:function(snap){ for(var a in snap){ if(a==='_block') continue; snap[a].forEach(function(id){ tok[id]=a }) } last=snap._block||0; emit(); poll(); setInterval(function(){ if(!document.hidden) poll() },30000) },
+      start:function(snap){ for(var a in snap){ if(a==='_block') continue; snap[a].forEach(function(id){ tok[id]=a }) } last=snap._block||0; emit(); poll();
+        // every 6 s while someone watches channel 00, every 20 s otherwise; catch up the moment the tab comes back
+        (function loop(){ setTimeout(function(){ if(!document.hidden) poll(); loop() },fast?6000:20000) })();
+        document.addEventListener('visibilitychange',function(){ if(!document.hidden) poll() }) },
+      fast:function(v){ var was=fast; fast=!!v; if(v&&!was) poll() }, checked:function(){ return checked },
       on:function(f,sold){ if(sold) f.sold=sold; subs.push(f) },
       sales:function(){ return sales }, live:function(){ return live }, poll:poll
     };
@@ -1499,13 +1503,18 @@ button{font:inherit;color:inherit}
     }
     // Channel 00: the live Claysons sales feed, newest first
     function ago(t){ if(!t) return ''; var m=Math.max(0,Math.round((Date.now()-t)/6e4)); return m<1?'just now':m<60?m+'m ago':m<1440?Math.round(m/60)+'h ago':Math.round(m/1440)+'d ago' }
-    function market(fresh){ var S=CHAIN.sales(), ol=$('mkt'); fresh=fresh||{};
-      ol.innerHTML=S.slice(0,5).map(function(x){ return '<li'+(fresh[x.tx+x.id]?' class="new"':'')+'><i data-id="'+x.id+'"></i><span>Clayson #'+x.id+'<small>'+(x.kind==='bid'?'offer taken':'bought')+' &middot; '+ago(x.ts)+'</small></span><b>'+(+x.eth.toFixed(4))+' '+x.cur+'</b></li>' }).join('');
-      [].forEach.call(ol.querySelectorAll('i[data-id]'),function(e){ labelArt(e,+e.dataset.id) });
-      $('mktft').textContent=CHAIN.live()?(S.length?'Live on Robinhood Chain \u00b7 updates every 30 s':'No sales yet. The lake is quiet.'):'Tuning in to the chain\u2026' }
+    function market(fresh){ var S=CHAIN.sales(), ol=$('mkt'), G=[]; fresh=fresh||{};
+      // one row per trade: a sweep of 8 offers in one transaction is one row, not 8
+      S.forEach(function(x){ var g=G[G.length-1]; if(g&&g.tx===x.tx&&g.kind===x.kind) g.items.push(x); else G.push({tx:x.tx,kind:x.kind,ts:x.ts,cur:x.cur,items:[x]}) });
+      ol.innerHTML=G.slice(0,5).map(function(g){ var n=g.items.length, x=g.items[0], tot=g.items.reduce(function(a,y){ return a+y.eth },0), nw=g.items.some(function(y){ return fresh[y.tx+y.id] });
+        return '<li'+(nw?' class="new"':'')+'><i data-id="'+x.id+'"></i><span>'+(n>1?n+' Claysons <small style="display:inline;opacity:.8">#'+g.items.slice(0,3).map(function(y){return y.id}).join(' #')+(n>3?'…':'')+'</small>':'Clayson #'+x.id)+'<small>'+(g.kind==='bid'?(n>1?'offers taken':'offer taken'):(n>1?'swept':'bought'))+' &middot; '+ago(g.ts)+'</small></span><b>'+(+tot.toFixed(4))+' '+g.cur+(n>1?'<small style="display:block;font-size:.72em;opacity:.75;text-align:right">'+(+(tot/n).toFixed(4))+' each</small>':'')+'</b></li>' }).join('');
+      [].forEach.call(ol.querySelectorAll('i[data-id]'),function(e){ labelArt(e,+e.dataset.id) }); foot() }
+    function foot(){ var S=CHAIN.sales(), c=CHAIN.checked(), sec=c?Math.max(0,Math.round((Date.now()-c)/1000)):0;
+      $('mktft').textContent=CHAIN.live()?(S.length?'Live on Robinhood Chain \u00b7 checked '+(sec<3?'just now':sec+' s ago')+(S[0]&&S[0].ts?' \u00b7 last sale '+ago(S[0].ts):''):'No sales yet. The lake is quiet.'):'Tuning in to the chain\u2026' }
+    setInterval(function(){ var w=on&&ch===0&&!scr.classList.contains('playing'); CHAIN.fast(w); if(w) foot() },1000);
     CHAIN.on(function(){ if(on&&ch===0&&!scr.classList.contains('playing')) market() },function(n){ var f={}; n.forEach(function(x){ f[x.tx+x.id]=1 }); if(on&&ch===0) market(f);
       var x=n[0]; K.toast('<b>Sold on the lake:</b> Clayson #'+x.id+' for '+(+x.eth.toFixed(4))+' '+x.cur+(n.length>1?' (+'+(n.length-1)+' more)':'')+'<br><small>Live on TV channel 00</small>') });
-    setInterval(function(){ if(on&&ch===0&&!scr.classList.contains('playing')) market() },60000);
+    setInterval(function(){ if(on&&ch===0&&!scr.classList.contains('playing')) market() },15000);
     function power(v){
       on=v; $('pwr').setAttribute('aria-pressed',on); scr.classList.remove('pon','poff'); void scr.offsetWidth;
       scr.classList.toggle('off',!on); scr.classList.add(on?'pon':'poff'); $('s-tv').classList.toggle('tvoff',!on); if(!on&&openCard===$('c-tv')) closeCard(); tune();
