@@ -1609,7 +1609,7 @@ button{font:inherit;color:inherit}
     var phChanged=DOCK_PH!==ph; DOCK_PH=ph; if(cur==='dock'){ K.dock(ph); if(phChanged&&window.LAKELIFE) LAKELIFE.start() }
     var img=$('dockImg'), src='img/dock-'+((/[?&]lake=(dawn|day|dusk|night)/.exec(location.search)||[])[1]||ph)+(LAKE_OPEN?'-open':'')+'.jpg?v='+(LAKE_OPEN?7:8);
     // George 2026-12-01: Krampus is sculpted into the lake view itself (3 distances per time of day), not a flat cut-out
-    if(!LAKE_OPEN&&window.__kStage>=0) src='img/dock-'+((/[?&]lake=(dawn|day|dusk|night)/.exec(location.search)||[])[1]||ph)+'-k'+window.__kStage+'.jpg?v=2';
+    if(!LAKE_OPEN&&window.__kStage>=0) src='img/dock-'+((/[?&]lake=(dawn|day|dusk|night)/.exec(location.search)||[])[1]||ph)+'-k'+window.__kStage+'.jpg?v=3';
     if(img.getAttribute('src')!==src) img.setAttribute('src',src);
     var eph=(/[?&]lake=(dawn|day|dusk|night)/.exec(location.search)||[])[1]||ph, ex=$('extImg'), esrc=eph==='night'?'img/exterior.jpg?v=9':'img/exterior-'+eph+'.jpg?v=2';
     if(ex.getAttribute('src')!==esrc) ex.setAttribute('src',esrc);
