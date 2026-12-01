@@ -513,6 +513,22 @@ button{font:inherit;color:inherit}
   filter:drop-shadow(0 1px 1px rgba(30,20,50,.35));animation:snowf 14s steps(70) infinite}
 @keyframes snowf{from{background-position:0 0,0 0,0 0,0 0,0 0,0 0}to{background-position:60px 380px,60px 380px,60px 380px,60px 380px,-80px 680px,-80px 680px}}
 @media (prefers-reduced-motion:reduce){.snowfall{animation:none}}
+/* George 2026-12-01: phones turned sideways. Fit the whole 16:9 scene in the short screen and slim the chrome */
+@media (orientation:landscape) and (max-height:520px){
+  .viewport{min-height:0;overflow-x:hidden}
+  .stage,.stage[class]{height:100%;width:auto;min-width:0;aspect-ratio:16/9;top:0;transform:none;margin:0 auto}
+  .bar{padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px}
+  .bar img{height:22px}
+  .back{padding:5px 11px;font-size:11px}
+  .intro{width:24%;bottom:1.5%;left:17%}.intro p{font-size:8px;letter-spacing:.14em}
+  .bubble{font-size:10px;padding:7px 10px 8px;max-width:30%}
+  .toast{top:calc(6px + env(safe-area-inset-top,0px));font-size:12px;max-width:52vw}
+  .snowfall{background-size:110px 110px,110px 110px,110px 110px,110px 110px,190px 190px,190px 190px}
+  .card{max-height:calc(100dvh - 56px - env(safe-area-inset-top,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:14px 18px!important;font-size:14px}
+  .card h2{font-size:22px!important;margin-bottom:4px}
+  .card p{margin-bottom:8px;line-height:1.4}
+  .card .say{font-size:14px;margin-bottom:8px}
+}
 @keyframes pumpk{from{rotate:-3deg}to{rotate:3deg}}
 .fight .boards{opacity:0;transition:opacity .6s}.fight .peekbg{transform:none!important}
 .arena{position:absolute;inset:0;z-index:7;cursor:crosshair;display:none}
