@@ -1,6 +1,7 @@
 import json, urllib.request, time
 RPC="https://rpc.mainnet.chain.robinhood.com"; C="0xebeea5e9b5483d53df59da10dd753ee5a33baa19"
 own={}
+b0=json.load(urllib.request.urlopen(urllib.request.Request(RPC,json.dumps({"jsonrpc":"2.0","id":1,"method":"eth_blockNumber","params":[]}).encode(),{"Content-Type":"application/json","User-Agent":"Mozilla/5.0"}),timeout=30))["result"]
 for s in range(1,1301,10):
     batch=[{"jsonrpc":"2.0","id":i,"method":"eth_call","params":[{"to":C,"data":"0x6352211e"+hex(i)[2:].rjust(64,"0")},"latest"]} for i in range(s,min(s+10,1301))]
     for t in range(6):
@@ -11,5 +12,8 @@ for s in range(1,1301,10):
     time.sleep(0.4)
 w={}
 for i,a in sorted(own.items()): w.setdefault(a.lower(),[]).append(i)
+w["_block"]=int(b0,16)  # the page replays Transfer logs after this block, so holdings stay live
 json.dump(w,open("site/world/owners.json","w"),separators=(",",":"))
-print(len(own),len(w),len(w.get("0xe7d8a2c008a24c9877447df0876af436ab217041",[])))
+h={a:len(v) for a,v in w.items() if a!="_block"}
+json.dump(dict(sorted(h.items(),key=lambda x:-x[1])),open("site/world/holders.json","w"),separators=(",",":"))
+print(len(own),len(w)-1,len(w.get("0xe7d8a2c008a24c9877447df0876af436ab217041",[])))
