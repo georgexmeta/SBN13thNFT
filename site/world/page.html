@@ -503,7 +503,8 @@ button{font:inherit;color:inherit}
 .fight .boards{opacity:0;transition:opacity .6s}.fight .peekbg{transform:none!important}
 .arena{position:absolute;inset:0;z-index:7;cursor:crosshair;display:none}
 .fight .arena{display:block}body.infight .edge,.fight .clock{display:none!important}
-.kr{position:absolute;translate:-50% -100%;transform-origin:50% 100%}
+.kr{position:absolute;translate:-50% -100%;transform-origin:50% 100%;filter:drop-shadow(0 6px 6px rgba(0,0,0,.55)) brightness(.8) saturate(.85)}
+.kr::after{content:'';position:absolute;left:10%;right:10%;bottom:-3%;height:6%;border-radius:50%;background:radial-gradient(closest-side,rgba(120,180,255,.35),transparent);pointer-events:none}
 .kr i{position:absolute;display:block;background:url(img/krampus.png?v=1) no-repeat;background-size:200% 300%}
 .kr.hit{filter:brightness(1.8) sepia(.6) hue-rotate(-20deg)}
 .gun{position:absolute;right:2%;bottom:-2%;width:clamp(120px,22vw,300px);pointer-events:none;transform-origin:90% 90%;filter:drop-shadow(0 10px 12px rgba(0,0,0,.6))}
@@ -1602,6 +1603,8 @@ button{font:inherit;color:inherit}
     else ph='night';
     var phChanged=DOCK_PH!==ph; DOCK_PH=ph; if(cur==='dock'){ K.dock(ph); if(phChanged&&window.LAKELIFE) LAKELIFE.start() }
     var img=$('dockImg'), src='img/dock-'+((/[?&]lake=(dawn|day|dusk|night)/.exec(location.search)||[])[1]||ph)+(LAKE_OPEN?'-open':'')+'.jpg?v='+(LAKE_OPEN?7:8);
+    // George 2026-12-01: Krampus is sculpted into the lake view itself (3 distances per time of day), not a flat cut-out
+    if(!LAKE_OPEN&&window.__kStage>=0) src='img/dock-'+((/[?&]lake=(dawn|day|dusk|night)/.exec(location.search)||[])[1]||ph)+'-k'+window.__kStage+'.jpg?v=1';
     if(img.getAttribute('src')!==src) img.setAttribute('src',src);
     var eph=(/[?&]lake=(dawn|day|dusk|night)/.exec(location.search)||[])[1]||ph, ex=$('extImg'), esrc=eph==='night'?'img/exterior.jpg?v=9':'img/exterior-'+eph+'.jpg?v=2';
     if(ex.getAttribute('src')!==esrc) ex.setAttribute('src',esrc);
@@ -2005,10 +2008,10 @@ button{font:inherit;color:inherit}
     var TREES={night:[41.8,50.5],dawn:[48.7,45.8],day:[55.2,52.6],dusk:[42.6,44.9]}; // between the cluster of 3 trees (George 2026-12-01)
     function lakePh(){ return (/[?&]lake=(dawn|day|dusk|night)/.exec(location.search)||[])[1]||DOCK_PH }
     function dockK(){ var sc=$('s-dock'), ph=lakePh(); sc.classList.remove('ph-night','ph-dawn','ph-day','ph-dusk'); sc.classList.add('ph-'+ph);
-      if(st.dockOpen||st.krampusDefeated){ kd.style.display='none'; return }
+      if(st.dockOpen||st.krampusDefeated){ kd.style.display='none'; if(window.__kStage!==-1){ window.__kStage=-1; dockPhase() } return }
       var c=st.case||{}, stage=Math.max(prox()>=10?2:prox()>=8?1:0, c.res==='win'?1:0);
       var P=stage===0?[TREES[ph]||TREES.night,5]:stage===1?[FAR[ph]||FAR.night,8]:[[44.6,72.9],15];
-      kd.style.display=''; kd.style.left=P[0][0]+'%'; kd.style.top=P[0][1]+'%'; kd.style.height=P[1]+'%'; kd.classList.toggle('wade',stage>1); kd.dataset.stage=stage }
+      kd.style.display='none'; kd.dataset.stage=stage; if(window.__kStage!==stage){ window.__kStage=stage; dockPhase() } }
     // he sways a frame at a time, like he's being nudged between shots
     setInterval(function(){ if(cur!=='dock'||kd.style.display==='none') return; kd.style.rotate=(Math.random()*2-1).toFixed(1)+'deg'; kd.style.translate='calc(-50% + '+(Math.random()*2-1).toFixed(1)+'px) -100%' },1000/6);
 
