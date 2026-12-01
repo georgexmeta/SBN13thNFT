@@ -537,7 +537,7 @@ button{font:inherit;color:inherit}
 <button class="kpill" id="kpill" type="button" aria-label="Your karma and haunted objectives"><span class="g" id="kg">&#9650; 0</span><span class="b" id="kb">&#9660; 0</span><span class="n" id="kn">0/13</span></button>
 <div class="pview off" id="pview" role="dialog" aria-modal="true" aria-label="The artist's portrait" aria-hidden="true">
   <div class="pflip" id="pflip">
-    <div class="pface pfront"><img class="pimg" src="img/artist.webp?v=1" alt="Portrait of the artist: a grey clay figure in a black hoodie and cap, a paisley bandana over his face, holding a dripping red paint roller and a spray can"><img class="pfr" src="img/frame-front.webp?v=1" alt=""></div>
+    <div class="pface pfront"><img class="pimg" src="img/artist.webp?v=2" alt="Portrait of the artist: a green clay creature in a mustard hoodie dripping with slime, one riveted metal eye and one crystal eye, gold grills and a purple tongue, holding a green paint roller and a spray can"><img class="pfr" src="img/frame-front.webp?v=1" alt=""></div>
     <div class="pface pback"><img src="img/frame-back.webp?v=1" alt="">
       <div class="pnote" tabindex="0">
         <h3>The artist</h3>
@@ -634,7 +634,7 @@ button{font:inherit;color:inherit}
     </section>
 
     <section class="scene" id="s-shed" data-crumb="The woodshed" data-back="exterior">
-      <img class="bg" src="img/shed.jpg?v=2" alt="A clay crime scene in an open woodshed by the lake: the artist lies dead against a chopping block inside a chalk outline, a splitting axe by the woodpile, a cracked window, a hanging lantern, yellow tape across the posts and muddy boot prints leading away" width="1344" height="768">
+      <img class="bg" src="img/shed.jpg?v=3" alt="The artist's woodshed studio turned crime scene: the artist, a green clay creature in a slime-dripping mustard hoodie, lies dead inside a chalk outline by the chopping block, his green paint roller and a spray can dropped beside him, an easel with a green splatter painting, canvases, shelves of spray cans and paint tins, the splitting axe, a cracked window, a lantern, yellow tape across the posts and muddy prints leading away" width="1344" height="768">
       <button class="hot right" style="left:93%;top:38%" data-go="camp" aria-label="Follow the boot prints to the campsite"><span class="ring"></span><span class="tag">The campsite</span></button>
       <button class="npc narr" type="button" data-npc="shed" aria-label="Talk to the old hermit"><img src="img/narrator.png?v=1" alt="" width="390" height="520"></button>
       <button class="npc det" type="button" data-case="1" aria-label="Talk to the detective"><img src="img/detective.png?v=1" alt="" width="434" height="520"></button>
@@ -1632,7 +1632,7 @@ button{font:inherit;color:inherit}
     function say(scene,html,ms){ var el=$('bub-'+scene); if(!el) return; if(vp.scrollWidth>vp.clientWidth+4){ K.toast('<b>The hermit:</b> '+html); return } el.innerHTML=html; el.classList.add('on'); clearTimeout(bubT[scene]); bubT[scene]=setTimeout(function(){ el.classList.remove('on') },ms||9000) }
     var NARR={
       woods:['Heh! Another one on the right-hand trail. Looking for the <b>key to the dock</b>, are we?','I saw who hid it. I see everything. Ask the one who <b>never blinks</b>.','The trees don’t talk. The scarecrow does. Heh heh heh.','Mind the trap, friend. It bites.'],
-      shed:['Welcome, welcome! Last night somebody did in <b>the artist</b>. The one who made every Clayson. Right here, paint roller still in his hand.','The detective can’t find the <b>weapon</b>. Search the woodshed, then follow the prints <b>around the lake</b>.','Around this lake, <b>everything</b> is a weapon. Hee hee!','Talk to the detective when you think you know. Not before. She bites harder than the trap.'],
+      shed:['Welcome, welcome! Last night somebody did in <b>the artist</b>. The one who made every Clayson. Right here in his own studio, paint roller still dripping beside him.','The detective can’t find the <b>weapon</b>. Search the woodshed, then follow the prints <b>around the lake</b>.','Around this lake, <b>everything</b> is a weapon. Hee hee!','Talk to the detective when you think you know. Not before. She bites harder than the trap.'],
       camp:['The artist camped here every night. Sketching by the fire. Always sketching.','Something ran through this camp in a hurry. Look at the mess!','I sleep in that tent sometimes. Don’t tell anyone.'],
       boathouse:['The boathouse! Nobody’s rowed a boat here since ’83.','Paddles, hooks, nets, rope. A murderer’s gift shop. Heh!','Mud out back. Mud remembers <b>how heavy</b> you were.'],
       reeds:['The far shore. The frogs saw it all. The frogs never talk.','Things that sink come back up here. Eventually.','Back to the woodshed when you’re ready. The detective is waiting.']
@@ -1661,8 +1661,8 @@ button{font:inherit;color:inherit}
     var CL={
       blunt:'<b>The wound.</b> A big round dent on the back of the artist’s head. No cut at all. Something <b>blunt</b> did this.',
       hole:'<b>The wound.</b> One small, deep hole under his ear, like something <b>pointed</b> went in and came back out.',
-      wet:'<b>The torn sleeve.</b> A scrap of the artist’s black hoodie on the branch, soaked in <b>lake water</b> and green slime. The weapon came out of the lake.',
-      soot:'<b>The torn sleeve.</b> A scrap of the artist’s black hoodie on the branch, smeared with <b>black soot</b>. The weapon was in a fire.',
+      wet:'<b>The torn sleeve.</b> A scrap of the artist’s mustard hoodie on the branch, soaked in <b>lake water</b> and green slime. The weapon came out of the lake.',
+      soot:'<b>The torn sleeve.</b> A scrap of the artist’s mustard hoodie on the branch, smeared with <b>black soot</b>. The weapon was in a fire.',
       heavy:'<b>The boot prints.</b> They sink deep into the mud out back. Whoever walked here was carrying something <b>very heavy</b>.',
       light:'<b>The boot prints.</b> Quick, shallow prints in the mud out back. Whoever walked here was carrying something <b>light</b>.'
     };
@@ -1963,7 +1963,7 @@ button{font:inherit;color:inherit}
         K.toast('The padlock won’t give. You need '+miss.join(' and ')+'.<br><small>Keys '+st.keys.length+'/3 &middot; good karma '+st.good+'/13</small>',true); return true }
       crack(1); stutter(); window.__unlockDock(); K.add(5,0);
       milestone('img/harpoon-gun.png?v=1','The Golden Harpoon Gun','The third key turns and the chain drops into the lake. Hanging inside the boathouse door all along: a <b>golden harpoon gun</b>.<br><small>+5 good karma</small>','Take it',function(){
-        milestone('img/krampus.png?v=1','It was Krampus','Not a camp cook. Not the hermit. The hoof prints, the lake water, the bells at night. <b>Krampus killed the artist.</b> He is coming across the water now. Land <b>13 harpoon hits</b> before he reaches the dock.','Fight',function(){ G.fight() }) });
+        milestone('img/krampus.png?v=1','It was Krampus','Not a rival painter. Not the hermit. The hoof prints, the lake water, the bells at night. <b>Krampus killed the artist.</b> He is coming across the water now. Land <b>13 harpoon hits</b> before he reaches the dock.','Fight',function(){ G.fight() }) });
       return true };
 
     // ---------- first visits ----------
