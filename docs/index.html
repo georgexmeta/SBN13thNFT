@@ -1414,7 +1414,7 @@ button{font:inherit;color:inherit}
       return chunks(txs.map(function(h){ return ['eth_getTransactionReceipt',[h]] }),8).then(function(rcs){
         var bl={}; rcs.forEach(function(r){ if(r) bl[r.blockNumber]=1 });
         return chunks(Object.keys(bl).map(function(b){ return ['eth_getBlockByNumber',[b,false]] }),8).then(function(bs){ var ts={}; bs.forEach(function(b){ if(b) ts[b.number]=parseInt(b.timestamp,16)*1000 });
-          var n=0; rcs.forEach(function(r){ if(!r) return; parse(r,ts[r.blockNumber]).forEach(function(s){ sales.push(s); n++ }) });
+          var n=0; rcs.forEach(function(r){ if(!r) return; parse(r,ts[r.blockNumber]).forEach(function(s){ if(sales.some(function(o){ return o.tx===s.tx&&o.id===s.id })) return; sales.push(s); n++ }) });
           sales.sort(function(a,b){ return b.blk-a.blk||b.id-a.id }); if(sales.length>40) sales.length=40; return n }) }) }
     function txsOf(L){ var t=[]; L.forEach(function(l){ if(l.topics[1]!==ZERO&&t.indexOf(l.transactionHash)<0) t.push(l.transactionHash) }); return t.reverse() }
     function poll(){ if(busy) return Promise.resolve(); busy=true;
@@ -1431,7 +1431,9 @@ button{font:inherit;color:inherit}
       start:function(snap){ for(var a in snap){ if(a==='_block') continue; snap[a].forEach(function(id){ tok[id]=a }) } last=snap._block||0; emit(); poll();
         // every 6 s while someone watches channel 00, every 20 s otherwise; catch up the moment the tab comes back
         (function loop(){ setTimeout(function(){ if(!document.hidden) poll(); loop() },fast?6000:20000) })();
-        document.addEventListener('visibilitychange',function(){ if(!document.hidden) poll() }) },
+        document.addEventListener('visibilitychange',function(){ if(!document.hidden) poll() })
+        // George 2026-12-01: every 13 minutes, re-read the whole recent sales history from scratch so nothing can slip through
+        setInterval(function(){ if(busy) return; salesReady=false; seenTx={}; last=Math.max(0,last-200000); poll() },13*60000) },
       fast:function(v){ var was=fast; fast=!!v; if(v&&!was) poll() }, checked:function(){ return checked },
       on:function(f,sold){ if(sold) f.sold=sold; subs.push(f) },
       sales:function(){ return sales }, live:function(){ return live }, poll:poll
