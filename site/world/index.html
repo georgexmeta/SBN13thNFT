@@ -502,7 +502,8 @@ button{font:inherit;color:inherit}
 #s-dock.ph-day .kdock{filter:brightness(.85) saturate(.75)}#s-dock.ph-dawn .kdock,#s-dock.ph-dusk .kdock{filter:brightness(.7) saturate(.7) sepia(.15)}
 .kdock.wade{clip-path:inset(0 0 22% 0)}
 .vign{position:fixed;inset:0;z-index:12;pointer-events:none;opacity:0;transition:opacity 2s;background:radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(60,0,0,.55) 100%)}
-.pumpkin{position:absolute;z-index:6;width:4.2%;translate:-50% -90%;border:0;padding:0;background:none;cursor:pointer;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6)) drop-shadow(0 0 10px rgba(120,255,90,.35));animation:pumpk 2.4s steps(4) infinite alternate}
+.pumpkin{position:absolute;z-index:6;width:5.7%;translate:-50% -87%;transform-origin:50% 87%;border:0;padding:0;background:none;cursor:pointer;animation:pumpk 2.4s steps(4) infinite alternate}
+.pumpkin:hover{filter:brightness(1.12)}
 .pumpkin img{display:block;width:100%;height:auto}
 @keyframes pumpk{from{rotate:-3deg}to{rotate:3deg}}
 .fight .boards{opacity:0;transition:opacity .6s}.fight .peekbg{transform:none!important}
@@ -1616,6 +1617,7 @@ button{font:inherit;color:inherit}
     // George 2026-12-01: every location around the lake follows the visitor's time of day too
     ['woods','shed','camp','boathouse','reeds'].forEach(function(n){ var im=document.querySelector('#s-'+n+' img.bg'); if(!im) return; if(!im.dataset.night) im.dataset.night=im.getAttribute('src');
       var want=eph==='night'?im.dataset.night:'img/'+n+'-'+eph+'.jpg?v='+(n==='shed'?2:1); if(im.getAttribute('src')!==want) im.setAttribute('src',want) });
+    window.__eph=eph; document.querySelectorAll('.pumpkin img').forEach(function(i){ var w='img/pumpkin-'+eph+'.png?v=1'; if(i.getAttribute('src')!==w) i.setAttribute('src',w) });
     var after=now>=t.set, before=now<t.rise;
     $('dockClock').innerHTML=fmt(now)+'<small>'+(before?'Sunrise at '+fmt(t.rise):after?'Sun set at '+fmt(t.set):'Sunset at '+fmt(t.set))+'</small>';
     $('dh').textContent=DOCK_TEXT[ph][0]; $('dockP').textContent=DOCK_TEXT[ph][1];
@@ -2031,14 +2033,14 @@ button{font:inherit;color:inherit}
       try{ localStorage.setItem('cabin:karma',JSON.stringify(keep)); localStorage.removeItem('claysons:gameState') }catch(e){} location.hash=''; location.reload() });
 
     // ---------- pumpkins: 7 across the camp sites, each one takes back bad karma ----------
-    var PUMP=[['p1','woods',23,71],['p2','woods',86,76],['p3','shed',22,50],['p4','camp',18,44],['p5','camp',64,88],['p6','boathouse',62,82],['p7','reeds',38,72]];
+    var PUMP=[['p1','woods',23,71],['p2','woods',86,76],['p3','shed',22,50],['p4','camp',31,66],['p5','camp',64,88],['p6','boathouse',62,82],['p7','reeds',38,72]];
     PUMP.forEach(function(q){ if(st.pumpkins.indexOf(q[0])>=0) return; var sc=$('s-'+q[1]); if(!sc) return;
       var b=document.createElement('button'); b.type='button'; b.className='pumpkin'; b.style.left=q[2]+'%'; b.style.top=q[3]+'%'; b.setAttribute('aria-label','Pick up the grinning pumpkin');
-      b.innerHTML='<img src="img/pumpkin.png?v=1" alt="" width="220" height="213">'; sc.appendChild(b);
+      b.innerHTML='<img src="img/pumpkin-'+(window.__eph||'night')+'.png?v=1" alt="" width="240" height="228">'; sc.appendChild(b);
       b.addEventListener('click',function(e){ e.stopPropagation(); if(st.pumpkins.indexOf(q[0])>=0) return; st.pumpkins.push(q[0]); squish(1); dentAt(b);
         b.animate([{transform:'none',opacity:1},{transform:'translateY(-30%) scale(1.25)',opacity:1,offset:.4},{transform:'translateY(-60%) scale(.2)',opacity:0}],{duration:600,easing:'steps(5)',fill:'forwards'}).onfinish=function(){ b.remove() };
         var n=st.pumpkins.length;
-        if(n===7){ var was=st.bad; st.bad=0; K.save(); K.add(0,0); milestone('img/pumpkin.png?v=1','All 7 pumpkins','The grins all turn toward the lake at once. Your bad karma is wiped clean'+(was?' (−'+was+')':'')+'.<br><small>Krampus loses your scent. For now.</small>') }
+        if(n===7){ var was=st.bad; st.bad=0; K.save(); K.add(0,0); milestone('img/pumpkin-'+(window.__eph||'night')+'.png?v=1','All 7 pumpkins','The grins all turn toward the lake at once. Your bad karma is wiped clean'+(was?' (−'+was+')':'')+'.<br><small>Krampus loses your scent. For now.</small>') }
         else { var took=st.bad>0; K.add(0,-1); K.toast('<b>Pumpkin '+n+' of 7.</b> '+(took?'It grins and eats a little of your bad karma.<br><small>−1 bad karma</small>':'It grins at you. Nothing bad to eat yet.')+'<br><small>Find all 7 to wipe your bad karma clean.</small>') } }) });
 
     // ---------- the fight: Golden Harpoon Gun vs Krampus, 13 hits ----------
