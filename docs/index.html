@@ -464,6 +464,43 @@ button{font:inherit;color:inherit}
 .hide:hover::before,.hide:focus-visible::before{border-color:rgba(233,196,106,.4)!important;background:radial-gradient(closest-side,rgba(233,196,106,.08),transparent)!important}
 .hide.vis::before{border-color:rgba(233,196,106,.22);animation:softpulse 3.4s ease-in-out infinite}
 .hide.vis.done::before{border-color:rgba(200,200,200,.12)}
+/* ---------- Krampus game (George 2026-12-01) ---------- */
+.schooser{position:absolute;z-index:9;translate:-50% -130%;display:flex;gap:6px;padding:6px;border-radius:16px;background:linear-gradient(180deg,#3d2a23,#24170f);box-shadow:0 6px 16px rgba(0,0,0,.6)}
+.schooser button{appearance:none;border:0;border-radius:999px;padding:6px 11px 8px;font-family:var(--clay);font-weight:600;font-size:12px;cursor:pointer;color:var(--bone);background:#4a332a;white-space:nowrap}
+.schooser button.c{background:#3f6a2e}.schooser button.r{background:#7a2219}
+.stut{animation:stut .24s steps(2) 1}
+@keyframes stut{0%{transform:translate(2px,-1px)}50%{transform:translate(-2px,1px)}100%{transform:none}}
+.dent{position:absolute;z-index:8;width:46px;height:46px;translate:-50% -50%;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(0,0,0,.35),rgba(0,0,0,.12) 60%,transparent);animation:dent .5s steps(3) forwards}
+@keyframes dent{to{opacity:0;transform:scale(1.4)}}
+.kprints{position:absolute;inset:0;z-index:4;pointer-events:none}
+.kprints i{position:absolute;width:1.1%;aspect-ratio:.7;border-radius:45% 45% 50% 50%;background:radial-gradient(ellipse at 50% 40%,rgba(30,16,10,.75),rgba(30,16,10,.45) 70%,transparent 72%);box-shadow:0 1px 0 rgba(255,255,255,.08)}
+.kprints i::after{content:'';position:absolute;left:46%;top:0;width:8%;height:100%;background:rgba(80,60,40,.6)}
+.kglimpse{position:absolute;z-index:4;pointer-events:none;filter:brightness(.55) saturate(.6) drop-shadow(0 6px 10px rgba(0,0,0,.6));transition:opacity .2s steps(2)}
+.kdock{position:absolute;z-index:2;pointer-events:none;translate:-50% -100%;height:auto;filter:brightness(.6) saturate(.6)}
+#s-dock.ph-day .kdock{filter:brightness(.85) saturate(.75)}#s-dock.ph-dawn .kdock,#s-dock.ph-dusk .kdock{filter:brightness(.7) saturate(.7) sepia(.15)}
+.kdock.wade{clip-path:inset(0 0 22% 0)}
+.vign{position:fixed;inset:0;z-index:12;pointer-events:none;opacity:0;transition:opacity 2s;background:radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(60,0,0,.55) 100%)}
+.pumpkin{position:absolute;z-index:6;width:4.2%;translate:-50% -90%;border:0;padding:0;background:none;cursor:pointer;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6)) drop-shadow(0 0 10px rgba(120,255,90,.35));animation:pumpk 2.4s steps(4) infinite alternate}
+.pumpkin img{display:block;width:100%;height:auto}
+@keyframes pumpk{from{rotate:-3deg}to{rotate:3deg}}
+.fight .boards{opacity:0;transition:opacity .6s}.fight .peekbg{transform:none!important}
+.arena{position:absolute;inset:0;z-index:7;cursor:crosshair;display:none}
+.fight .arena{display:block}body.infight .edge,.fight .clock{display:none!important}
+.kr{position:absolute;translate:-50% -100%;transform-origin:50% 100%}
+.kr i{position:absolute;display:block;background:url(img/krampus.png?v=1) no-repeat;background-size:200% 300%}
+.kr.hit{filter:brightness(1.8) sepia(.6) hue-rotate(-20deg)}
+.gun{position:absolute;right:2%;bottom:-2%;width:clamp(120px,22vw,300px);pointer-events:none;transform-origin:90% 90%;filter:drop-shadow(0 10px 12px rgba(0,0,0,.6))}
+.gun.kick{animation:kick .25s steps(3)}
+@keyframes kick{0%{transform:translate(3%,4%) rotate(4deg)}100%{transform:none}}
+.harp{position:absolute;height:3px;background:linear-gradient(90deg,#c9a23a,#fff3b0);transform-origin:0 50%;pointer-events:none;border-radius:2px}
+.hud{position:absolute;left:50%;top:12%;translate:-50% 0;z-index:8;font-family:var(--clay);font-weight:600;font-size:clamp(14px,1.8vw,22px);color:#ffe08a;text-shadow:0 2px 0 #000;background:rgba(20,10,8,.6);padding:6px 16px 8px;border-radius:999px;pointer-events:none}
+.chunk{position:absolute;z-index:9;border-radius:40% 55% 45% 50%;background:#2a1d16;pointer-events:none;box-shadow:inset 0 2px 2px rgba(255,255,255,.12)}
+.overlay{position:fixed;inset:0;z-index:60;display:grid;place-items:center;align-content:center;gap:14px;padding:24px 16px;text-align:center;background:radial-gradient(ellipse at 50% 45%,rgba(70,6,6,.92),rgba(5,0,0,.97));color:var(--bone)}
+.overlay[hidden]{display:none}
+.overlay img{width:min(260px,52vw);height:auto;filter:drop-shadow(0 10px 20px #000);animation:pumpk 1.4s steps(3) infinite alternate}
+.overlay h2{font-family:var(--clay);font-size:clamp(26px,5vw,44px);margin:0;color:#ff6b5e}
+.overlay p{max-width:520px;margin:0;font-size:15px;line-height:1.5}
+.overlay.gold{background:radial-gradient(ellipse at 50% 45%,rgba(70,50,6,.92),rgba(5,3,0,.97))}.overlay.gold h2{color:#ffe08a}
 </style>
 
 <div class="bar">
@@ -564,6 +601,7 @@ button{font:inherit;color:inherit}
       </div>
       <img class="boards" src="img/boards.webp?v=6" alt="" aria-hidden="true">
       <div class="clock" id="dockClock" aria-live="polite"></div>
+      <div class="arena" id="arena" aria-label="Fire the harpoon at Krampus"><div class="hud" id="hud"></div><img class="gun" id="gun" src="img/harpoon-gun.png?v=1" alt=""></div>
     </section>
 
     <section class="scene" id="s-woods" data-crumb="The woods" data-back="exterior">
@@ -608,7 +646,7 @@ button{font:inherit;color:inherit}
 <!-- Murder mystery case file -->
 <div class="card off" id="c-case" role="dialog" aria-labelledby="caseh" style="--glow:#e9c46a">
   <div class="eyebrow">Case file &middot; The Woodshed</div>
-  <h2 id="caseh">Who did this to Dewey?</h2>
+  <h2 id="caseh">Who killed the artist?</h2>
   <p class="say" id="casesay"></p>
   <p class="eyebrow" id="caseleft"></p>
   <ul class="clues" id="caseclues"></ul>
@@ -616,6 +654,7 @@ button{font:inherit;color:inherit}
     <p style="font-size:14px;margin:6px 0 2px">Name the murder weapon. Name it early and the reward is bigger. Guess wrong and you take 2 bad karma, and the case goes cold until next week.</p>
     <div class="weps" id="caseweps"></div>
   </div>
+  <div class="row"><button class="btn green" type="button" id="k3btn" hidden>Ask the detective for Key 3</button></div>
   <div class="demo">A new case washes up every Friday. Each visitor gets their own version, so don't trust anyone else's answer.</div>
 </div>
 
@@ -628,6 +667,10 @@ button{font:inherit;color:inherit}
   <p>Take it to the dock behind the cabin. The padlock has been waiting.</p>
   <div class="row"><button class="btn green" type="button" id="toDock">Go to the dock &rarr;</button></div>
 </div>
+
+<div class="overlay" id="death" hidden role="dialog" aria-labelledby="deathh"><img src="img/krampus.png?v=1" alt="Krampus, a gaunt clay goat-demon with curled horns"><h2 id="deathh">Krampus found you.</h2><p id="deathp">Thirteen bad karma. The bells got louder, the breathing got closer, and then the lights went out. Your run is over.</p><button class="btn red" type="button" id="restart">Start a new run</button></div>
+<div class="overlay gold" id="milestone" hidden role="dialog" aria-labelledby="mileh"><img id="mileimg" src="img/key.png?v=1" alt=""><h2 id="mileh"></h2><p id="milep"></p><button class="btn green" type="button" id="mileok">Keep going</button></div>
+<div class="vign" id="vign"></div>
 
 <!-- Karma -->
 <div class="card off" id="c-karma" role="dialog" aria-labelledby="kh" style="--glow:#e9c46a">
@@ -757,7 +800,7 @@ button{font:inherit;color:inherit}
   var K=(function(){
     var st={good:0,bad:0,done:{},dock:{},tapes:[],owned:0,rolls:{d:'',n:0}};
     try{ var j=JSON.parse(localStorage.getItem('cabin:karma')); if(j) for(var k in j) st[k]=j[k] }catch(e){}
-    function save(){ try{ localStorage.setItem('cabin:karma',JSON.stringify(st)) }catch(e){} }
+    function save(){ try{ localStorage.setItem('cabin:karma',JSON.stringify(st)) }catch(e){} if(window.__G) __G.sync() }
     var tt;
     function toast(msg,bad){ var t=$('toast'); t.innerHTML=msg; t.classList.toggle('bad',!!bad); t.classList.add('on'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('on')},4200) }
     function count(){ return OBJ.filter(function(o){return st.done[o[0]]}).length }
@@ -769,18 +812,18 @@ button{font:inherit;color:inherit}
         return '<li class="'+(d?'done':'')+(o[3]<0?' badk':'')+'"><span class="ck">'+(d?'&#10003;':'')+'</span><span><b>'+o[1]+'</b><br>'+o[2]+'</span><span class="pts'+(o[3]<0?' neg':'')+'">'+(o[3]>0?'+':'\u2212')+Math.abs(o[3])+'</span></li>' }).join('');
     }
     function bump(){ var p=$('kpill'); p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump') }
-    function add(g,b){ st.good+=g; st.bad+=b; save(); render(); bump() }
+    function add(g,b){ st.good+=g; st.bad+=b; if(st.bad<0) st.bad=0; save(); render(); bump(); if(window.__G) __G.changed() }
     function done(id){
       if(st.done[id]) return false;
       var o=OBJ.filter(function(x){return x[0]===id})[0]; if(!o) return false;
-      st.done[id]=Date.now(); if(o[3]>0) st.good+=o[3]; else st.bad+=-o[3]; save(); render(); bump();
+      st.done[id]=Date.now(); if(o[3]>0) st.good+=o[3]; else st.bad+=-o[3]; save(); render(); bump(); if(window.__G) setTimeout(__G.changed,0);
       toast('Objective '+count()+'/13: <b>'+o[1]+'</b><br>'+(o[3]>0?'+'+o[3]+' good karma':'+'+(-o[3])+' bad karma')+(count()===13?'<br>All 13 done. The cabin knows your name.':''),o[3]<0);
       return true;
     }
     render();
     return {
       done:done, add:add, toast:toast, st:st, save:save,
-      visit:function(n){ if(n==='inside') done('enter'); if(n==='dock') this.dock(DOCK_PH) },
+      visit:function(n){ if(window.__G) __G.visit(n); if(n==='inside') done('enter'); if(n==='dock') this.dock(DOCK_PH) },
       dock:function(ph){ if(!st.dock[ph]){ st.dock[ph]=1; save() } if(st.dock.dawn&&st.dock.day&&st.dock.dusk&&st.dock.night) done('lake') },
       tape:function(id){ done('tape'); if(st.tapes.indexOf(id)<0){ st.tapes.push(id); save() } if(st.tapes.length>=Math.min(13,st.owned||13)) done('archive') },
       owned:function(n){ st.owned=n; save(); if(n && st.tapes.length>=Math.min(13,n)) done('archive') }
@@ -791,7 +834,8 @@ button{font:inherit;color:inherit}
   $('trailL').addEventListener('click',function(){ show('shed','9% 72%') });
   $('trailR').addEventListener('click',function(){ show('woods','91% 72%') });
   $('padlock').addEventListener('click',function(e){ e.stopPropagation();
-    if(K.st.key && !K.st.dockOpen && window.__unlockDock){ __unlockDock(); return }
+    if(!K.st.dockOpen && window.__G){ if(__G.tryDock()) return }
+    if(K.st.dockOpen && window.__G){ __G.fight(); return }
     if(DOCK_PH==='night' && !LAKE_OPEN_EARLY()){ if(!K.done('rattle')) K.toast('The chain clanks. Something below the water clanks back.',true) }
     else K.toast('The padlock is cold. Come back at night.') });
   // ---- Late Night Horror Quiz: 13 s per question, level up every 3 right, 13 in a row wins ----
@@ -1416,7 +1460,7 @@ button{font:inherit;color:inherit}
     var gi=gift.querySelector('img'); gi.src=special?'img/box-special.png':'img/box-still.png?v=2';
     gift.classList.remove('open'); gift.classList.add('shake');
     var has=special?K.st.spKey:K.st.boxKey;
-    if(!has){ $('tsay').innerHTML=special?'The lavender padlock won’t budge. You need <b>the Special Box key</b>. The detective keeps it for whoever solves the murder in the woodshed.':'The padlock won’t budge. You need <b>the Nightmare Box key</b>. It’s hidden somewhere in the cabin.'; setTimeout(function(){ gift.classList.remove('shake') },1000); return }
+    if(!has){ $('tsay').innerHTML=special?'The lavender padlock won’t budge. You need <b>the Special Box key</b>. The detective keeps it for whoever solves the murder in the woodshed.':'The padlock won’t budge. You need <b>the Nightmare Box key</b>. Key 1 is buried out front. Try <b>under the porch steps</b>.'; setTimeout(function(){ gift.classList.remove('shake') },1000); return }
     K.done('openbox'); $('tsay').textContent='The key turns. The chains rattle…';
     setTimeout(function(){ gift.classList.remove('shake'); gift.classList.add('open'); $('tsay').textContent=special?'The lavender lid lifts. Something hums inside, low and sweet. Then it slams shut. (What’s inside is revealed at the drop.)':'The lid lifts an inch. Two yellow eyes. Then it slams shut again. (What comes out is revealed at the drop.)'; },1000);
   }
@@ -1447,8 +1491,7 @@ button{font:inherit;color:inherit}
   // After the holidays (George): the sign comes down and the Clayson sinks back to the bottom until Fri Aug 13, 2027.
   var LAKE_OPEN=new Date()>=new Date(2027,0,2)||!!K.st.dockOpen;
   window.__unlockDock=function(){
-    K.st.dockOpen=1; K.save(); K.add(5,0); LAKE_OPEN=true; openLake(); dockPhase();
-    K.toast('The skull key turns. <b>The padlock drops into the lake.</b> The chain slides off the dock after it.<br><small>+5 good karma &middot; the dock is open</small>');
+    K.st.dockOpen=1; K.save(); LAKE_OPEN=true; openLake(); dockPhase();
   };
   if(LAKE_OPEN) openLake();
   function openLake(){
@@ -1495,8 +1538,8 @@ button{font:inherit;color:inherit}
     function say(scene,html,ms){ var el=$('bub-'+scene); if(!el) return; if(vp.scrollWidth>vp.clientWidth+4){ K.toast('<b>The hermit:</b> '+html); return } el.innerHTML=html; el.classList.add('on'); clearTimeout(bubT[scene]); bubT[scene]=setTimeout(function(){ el.classList.remove('on') },ms||9000) }
     var NARR={
       woods:['Heh! Another one on the right-hand trail. Looking for the <b>key to the dock</b>, are we?','I saw who hid it. I see everything. Ask the one who <b>never blinks</b>.','The trees don’t talk. The scarecrow does. Heh heh heh.','Mind the trap, friend. It bites.'],
-      shed:['Welcome, welcome! Last night somebody did in <b>Dewey the camp cook</b>. Right here. With his apron still on.','The detective can’t find the <b>weapon</b>. Search the woodshed, then follow the prints <b>around the lake</b>.','Around this lake, <b>everything</b> is a weapon. Hee hee!','Talk to the detective when you think you know. Not before. She bites harder than the trap.'],
-      camp:['Dewey cooked here every night. Hot dogs. Always hot dogs.','Something ran through this camp in a hurry. Look at the mess!','I sleep in that tent sometimes. Don’t tell anyone.'],
+      shed:['Welcome, welcome! Last night somebody did in <b>the artist</b>. The one who made every Clayson. Right here, paint roller still in his hand.','The detective can’t find the <b>weapon</b>. Search the woodshed, then follow the prints <b>around the lake</b>.','Around this lake, <b>everything</b> is a weapon. Hee hee!','Talk to the detective when you think you know. Not before. She bites harder than the trap.'],
+      camp:['The artist camped here every night. Sketching by the fire. Always sketching.','Something ran through this camp in a hurry. Look at the mess!','I sleep in that tent sometimes. Don’t tell anyone.'],
       boathouse:['The boathouse! Nobody’s rowed a boat here since ’83.','Paddles, hooks, nets, rope. A murderer’s gift shop. Heh!','Mud out back. Mud remembers <b>how heavy</b> you were.'],
       reeds:['The far shore. The frogs saw it all. The frogs never talk.','Things that sink come back up here. Eventually.','Back to the woodshed when you’re ready. The detective is waiting.']
     }, nIdx={};
@@ -1507,14 +1550,14 @@ button{font:inherit;color:inherit}
     var WOODS=[
       ['scarecrow',55,40,'The scarecrow',function(){ if(W.step===0){ W.step=1; return 'The scarecrow’s stitched head creaks round to look at you. A voice like dry straw: <b>“I watched him lower it into the dark, where the water used to be.”</b>' } return 'The scarecrow stares. It has said all it is going to say.' }],
       ['well',42,62,'The old well',function(){ if(W.step===1){ W.step=2; return 'You crank the bucket up. No key, just a wet scrap of paper: <b>“Too obvious. It sleeps where the axe can’t reach, inside the tree that already fell.”</b>' } if(W.step>1) return 'The bucket swings, empty.'; return 'You drop a pebble down the well. It takes far too long to land.' }],
-      ['log',72,65,'The hollow log',function(){ if(W.step===2){ W.step=3; K.st.key=1; K.save(); K.add(3,0); setTimeout(function(){ closeCard(); openCard=$('c-key'); openCard.classList.remove('off') },300); return 'You reach deep inside the hollow log. Slime, beetles... and something cold and heavy. <b>The key to the lake!</b><br><small>+3 good karma</small>' } if(W.step>2) return 'Just beetles now.'; return 'You peer into the hollow log. Too dark. Something in there clicks at you.' }],
+      ['log',72,65,'The hollow log',function(){ if(W.step===2){ W.step=3; K.st.key=1; K.save(); K.add(3,0); setTimeout(function(){ __G.gotKey('lake') },300); return 'You reach deep inside the hollow log. Slime, beetles... and something cold and heavy. <b>Key 2!</b><br><small>+3 good karma</small>' } if(W.step>2) return 'Just beetles now.'; return 'You peer into the hollow log. Too dark. Something in there clicks at you.' }],
       ['stump',61,57,'The stump and the axe',function(){ return 'The axe is stuck fast in the stump. Whatever it is guarding, the axe can reach it.' }],
       ['trap',54,68,'The bear trap',function(first){ if(first){ K.add(0,1); return '<b>SNAP!</b> The trap bites your sleeve. You get away, but the woods heard that.<br><small>+1 bad karma</small>' } return 'You give the trap a wide berth this time.' }],
       ['lanternL',34,45,'The left lantern',function(){ return 'The lantern swings with no wind. Someone wants this clearing lit.' }],
       ['lanternR',70.5,49,'The right lantern',function(){ return 'Moths bump the glass. One of them has a face.' }],
       ['mush',32,70,'The mushrooms',function(){ return 'You crouch by the mushrooms. They lean away from you.' }]
     ];
-    WOODS.forEach(function(w){ spot('woods',w[1],w[2],w[3],function(b){ var first=!W.seen[w[0]]; W.seen[w[0]]=1; b.classList.add('done'); var msg=w[4](first); K.save(); K.toast('<b>'+w[3]+'.</b> '+msg) },W.seen[w[0]]) });
+    WOODS.forEach(function(w){ spot('woods',w[1],w[2],w[3],function(b){ var first=!W.seen[w[0]]; W.seen[w[0]]=1; b.classList.add('done'); var msg=w[4](first); if(first&&__G.mode!=='rough') K.add(1,0); K.save(); K.toast('<b>'+w[3]+'.</b> '+msg+(first?'<br><small>'+(__G.mode==='rough'?'Rough search':'+1 good karma, careful search')+'</small>':'')) },W.seen[w[0]]) });
     $('toDock').addEventListener('click',function(){ closeCard(); show('dock') });
 
     // ===== Left trail: the murder mystery. 4 versions, a new case every Friday. =====
@@ -1522,10 +1565,10 @@ button{font:inherit;color:inherit}
     // each version: [weapon, wound, residue, weight]
     var VER=[['anchor','blunt','wet','heavy'],['gaff','hole','wet','light'],['poker','hole','soot','light'],['paddle','blunt','wet','light']];
     var CL={
-      blunt:'<b>The wound.</b> A big round dent on the back of Dewey’s head. No cut at all. Something <b>blunt</b> did this.',
+      blunt:'<b>The wound.</b> A big round dent on the back of the artist’s head. No cut at all. Something <b>blunt</b> did this.',
       hole:'<b>The wound.</b> One small, deep hole under his ear, like something <b>pointed</b> went in and came back out.',
-      wet:'<b>The torn sleeve.</b> A scrap of Dewey’s shirt on the branch, soaked in <b>lake water</b> and green slime. The weapon came out of the lake.',
-      soot:'<b>The torn sleeve.</b> A scrap of Dewey’s shirt on the branch, smeared with <b>black soot</b>. The weapon was in a fire.',
+      wet:'<b>The torn sleeve.</b> A scrap of the artist’s black hoodie on the branch, soaked in <b>lake water</b> and green slime. The weapon came out of the lake.',
+      soot:'<b>The torn sleeve.</b> A scrap of the artist’s black hoodie on the branch, smeared with <b>black soot</b>. The weapon was in a fire.',
       heavy:'<b>The boot prints.</b> They sink deep into the mud out back. Whoever walked here was carrying something <b>very heavy</b>.',
       light:'<b>The boot prints.</b> Quick, shallow prints in the mud out back. Whoever walked here was carrying something <b>light</b>.'
     };
@@ -1537,12 +1580,12 @@ button{font:inherit;color:inherit}
       ['shed','body',51,60,'The body',function(){ return clue(V[1]) }],
       ['shed','axe',33,77,'The splitting axe',function(){ return 'The splitting axe. A sharp clean blade with cobwebs on the handle. Nobody has swung this in weeks.' }],
       ['shed','block',39,63,'The chopping block',function(){ return 'Chopping block. Old cuts, old stains, nothing fresh.' }],
-      ['shed','window',63,31,'The cracked window',function(){ return 'Cracked from the outside. Someone was watching Dewey cook.' }],
+      ['shed','window',63,31,'The cracked window',function(){ return 'Cracked from the outside. Someone was watching the artist paint.' }],
       ['shed','prints',74,86,'The boot prints',function(){ return 'Muddy prints head out the door and along the shore, toward the campsite.' }],
       ['camp','poker',47,74,'The fire poker',function(){ return 'An iron fire poker with a sharp pointed tip, black with soot. Light enough to swing with one hand. Wiped clean.' }],
       ['camp','flannel',87,43,'The torn scrap',function(){ return clue(V[2]) }],
-      ['camp','tent',30,60,'The tent',function(){ return 'Inside the tent: a sleeping bag, a jar of pickled eggs, and a drawing of Dewey with the eyes scratched out.' }],
-      ['camp','cooler',86,77,'The cooler',function(){ return 'Kicked over in a hurry. Hot dogs everywhere. Dewey would never.' }],
+      ['camp','tent',30,60,'The tent',function(){ return 'Inside the tent: a sleeping bag, a jar of pickled eggs, and a sketch of the artist with the eyes scratched out.' }],
+      ['camp','cooler',86,77,'The cooler',function(){ return 'Kicked over in a hurry. Hot dogs everywhere. The artist would never.' }],
       ['boathouse','paddles',21,46,'The paddle rack',function(){ return 'A canoe paddle: flat, wooden, blunt at the end, still dripping lake water. Light as anything. Hung back in the wrong slot.' }],
       ['boathouse','gaff',50,40,'The fishing gaff',function(){ return 'A long pole with a pointed iron hook, wet and smelling of the lake. Light enough to swing. Hung back up a little crooked.' }],
       ['boathouse','mud',34,88,'The mud out back',function(){ return clue(V[3]) }],
@@ -1555,7 +1598,7 @@ button{font:inherit;color:inherit}
     MYS.forEach(function(m){ spot(m[0],m[2],m[3],m[4],function(b){
       var first=!C.seen[m[1]];
       if(first && C.res==null && C.used>=MAXS){ K.toast('You’re out of searches. Time to name the weapon. Talk to the detective.'); return }
-      if(first){ C.seen[m[1]]=1; C.used++; b.classList.add('done') }
+      if(first){ C.seen[m[1]]=1; C.used++; b.classList.add('done'); if(__G.mode!=='rough') K.add(1,0) }
       var msg=m[5](); K.save(); refresh();
       K.toast('<b>'+m[4]+'.</b> '+msg+(first&&C.res==null?'<br><small>'+(MAXS-C.used)+' of '+MAXS+' searches left</small>':''));
     },C.seen[m[1]]) });
@@ -1563,18 +1606,19 @@ button{font:inherit;color:inherit}
     function refresh(){
       $('caseleft').textContent=C.res==null?(MAXS-C.used)+' of '+MAXS+' searches left · name it now for +'+reward()+' good karma':'';
       $('caseclues').innerHTML=C.clues.length?C.clues.map(function(k){ return '<li>'+CL[k]+'</li>' }).join(''):'<li>No clues yet. Search the woodshed, then follow the prints around the lake.</li>';
-      $('caseacc').hidden=C.res!=null;
+      $('caseacc').hidden=C.res!=null; var k3=$('k3btn'); if(k3) k3.hidden=!(C.res==='win'&&!K.st.spKey);
       var s=$('casesay');
-      if(C.res==='win') s.textContent='“The '+WEP[V[0]].toLowerCase()+'. Of course it was. Good work. Keep that lavender key, it opens the Special Boxes. Case closed, until the next body washes up on Friday.”';
+      if(C.res==='win') s.innerHTML='“The '+WEP[V[0]].toLowerCase()+'. Of course it was. But who swung it? Those prints out back aren’t boots. They’re <b>hooves</b>. Case stays open, until the next body washes up on Friday.”';
       else if(C.res==='lose') s.textContent='“Wrong. The trail’s gone cold. Come back Friday, there’s always another one.”';
-      else s.textContent=C.clues.length?'“Keep going. Find the wound, find where the weapon has been, find how heavy it was. Then tell me.”':'“Dewey the camp cook. Dead in his own woodshed. I need the murder weapon. Search everything, and follow the prints around the lake.”';
+      else s.textContent=C.clues.length?'“Keep going. Find the wound, find where the weapon has been, find how heavy it was. Then tell me.”':'“The artist. Dead in his own woodshed. I need the murder weapon. Search everything, and follow the prints around the lake.”';
     }
     var wb=$('caseweps'); Object.keys(WEP).forEach(function(k){ var b=document.createElement('button'); b.type='button'; b.textContent=WEP[k]; wb.appendChild(b);
       b.addEventListener('click',function(){ if(C.res!=null) return;
         if(C.clues.length<1){ $('casesay').textContent='“On what evidence? Go find me at least one clue first.”'; return }
-        if(k===V[0]){ var r=reward(); C.res='win'; K.add(r,0); var nk=!K.st.spKey; K.st.spKey=1; K.toast('<b>Case closed.</b> It was the '+WEP[k].toLowerCase()+'.'+(nk?' The detective tosses you a lavender key: <b>the Special Box key.</b>':'')+'<br><small>+'+r+' good karma</small>') }
+        if(k===V[0]){ var r=reward(); C.res='win'; K.add(r,0); K.toast('<b>Weapon found.</b> It was the '+WEP[k].toLowerCase()+'.<br><small>+'+r+' good karma</small>'); setTimeout(function(){ __G.tryKey3() },900) }
         else { C.res='lose'; K.add(0,2); K.toast('<b>Wrong weapon.</b> The trail goes cold.<br><small>+2 bad karma &middot; a new case on Friday</small>',true) }
         K.save(); refresh() }) });
+    $('k3btn').addEventListener('click',function(){ __G.tryKey3(); refresh() });
     function openCase(){ closeCard(); refresh(); openCard=$('c-case'); openCard.classList.remove('off') }
     document.querySelector('.npc.det').addEventListener('click',function(e){ e.stopPropagation(); openCase() });
     $('casepill').addEventListener('click',function(e){ e.stopPropagation(); if(openCard===$('c-case')){ closeCard(); return } openCase() });
@@ -1608,7 +1652,7 @@ button{font:inherit;color:inherit}
   // ---- Hiding places (George 2026-11-28): the key to the lake is hidden somewhere in the cabin. 13 spots to search. ----
   (function(){
     // Set KEY_SPOT to a spot id below once the key exists; until then every spot is empty.
-    var KEY_SPOT='mask'; // George 2026-11-29: the Nightmare Box key hangs behind the hockey mask
+    var KEY_SPOT='porch'; // George 2026-12-01: Key 1 (the Nightmare Box key) is findable early, under the porch steps
     var SPOTS=[
       ['porch','exterior',44.5,75.5,'Under the porch steps','You reach under the porch steps. Something wet brushes your fingers. Nothing you want to keep.'],
       ['frame','inside',26.9,40,'Behind the picture frame','A note about the artist, a dried-out moth, and a lot of dust.'],
@@ -1635,11 +1679,11 @@ button{font:inherit;color:inherit}
         var r=b.getBoundingClientRect(), R=sc.getBoundingClientRect();
         for(var k=0;k<9;k++){ (function(){ var d=document.createElement('i'); d.className='dust'; d.style.left=((r.left+r.width/2-R.left)/R.width*100)+'%'; d.style.top=((r.top+r.height/2-R.top)/R.height*100)+'%'; sc.appendChild(d);
           var a=Math.random()*6.28, v=20+Math.random()*40; d.animate([{transform:'translate(-50%,-50%)',opacity:.9},{transform:'translate('+(Math.cos(a)*v)+'px,'+(Math.sin(a)*v-20)+'px) scale(.4)',opacity:0}],{duration:700+Math.random()*400,easing:'ease-out',fill:'forwards'}).onfinish=function(){ d.remove() } })() }
-        var first=!S[s[0]]; S[s[0]]=1; b.classList.add('done'); K.save(); if(first) K.add(1,0);
+        var first=!S[s[0]]; S[s[0]]=1; b.classList.add('done'); K.save(); var rough=window.__G&&__G.mode==='rough'; if(first&&!rough) K.add(1,0);
         var n=SPOTS.filter(function(q){ return S[q[0]] }).length;
         setTimeout(function(){
-          if(KEY_SPOT===s[0]){ if(!K.st.boxKey){ K.st.boxKey=1; K.save(); K.add(2,0); K.toast('<b>'+s[4]+'.</b> A little iron key hangs on the nail, tied with a striped ribbon. <b>The Nightmare Box key.</b><br><small>+2 good karma &middot; it opens the striped boxes under the tree</small>') } else K.toast('<b>'+s[4]+'.</b> Just the nail where the Nightmare Box key hung, and thirteen tally marks.'); return }
-          K.toast('<b>'+s[4]+'.</b> '+s[5]+'<br><small>'+(first?'+1 good karma &middot; searched '+n+' of 13 hiding places':'Already searched')+'</small>');
+          if(KEY_SPOT===s[0]){ if(!K.st.boxKey){ K.st.boxKey=1; K.save(); K.add(2,0); __G.gotKey('nightmare') } else K.toast('<b>'+s[4]+'.</b> Just the wet dirt where Key 1 was buried.'); return }
+          K.toast('<b>'+s[4]+'.</b> '+s[5]+'<br><small>'+(first?(rough?'Rough search, no karma for it':'+1 good karma')+' &middot; searched '+n+' of 13 hiding places':'Already searched')+'</small>');
           if(first&&n===13) setTimeout(function(){ K.toast('Every hiding place searched. <b>The key to the lake isn’t in the cabin.</b> Try the woods, down the right-hand trail.') },3800);
         },450);
       });
@@ -1739,6 +1783,214 @@ button{font:inherit;color:inherit}
       pick.forEach(function(f,i){ later(f,1200+i*2500) }) }
     window.LAKELIFE={start:start,stop:clear,play:function(n){ ({deer:deer,ducks:ducks,bats:bats,birdPerch:birdPerch,fishJump:fishJump,birdsFly:birdsFly,shooting:shooting})[n]() }};
   })();
+
+  // ---- GAME (George 2026-12-01): one persistent gameState, 3 keys, Krampus closing in, the harpoon fight on the dock ----
+  (function(){
+    var st=K.st, OUT=['exterior','woods','shed','camp','boathouse','reeds'], KEYN={nightmare:'The Nightmare Box key',lake:'The Lake key',special:'The Special Box key'};
+    var KW=420/942, G={mode:'careful',skip:false};
+    window.__G=G;
+    // migrate the old key flags into one keys list; first run under the new rules forgives old bad karma
+    st.keys=st.keys||[]; st.visited=st.visited||[]; st.pumpkins=st.pumpkins||[];
+    [['boxKey','nightmare'],['key','lake'],['spKey','special']].forEach(function(p){ if(st[p[0]]&&st.keys.indexOf(p[1])<0) st.keys.push(p[1]) });
+    if(!st.gv){ st.gv=1; if(st.bad>9) st.bad=9 }
+    function prox(){ return Math.max(0,Math.min(13,st.bad)) }
+    function sync(){
+      var gs={goodKarma:st.good,badKarma:-st.bad,keysFound:st.keys.slice(0,3),locationsVisited:st.visited.slice(),currentScene:cur,dockUnlocked:!!st.dockOpen,harpoonHits:st.harpoonHits||0,krampusProximity:prox(),krampusDefeated:!!st.krampusDefeated,pumpkins:st.pumpkins.length,lastAction:st.lastAction||null};
+      window.gameState=gs; try{ localStorage.setItem('claysons:gameState',JSON.stringify(gs)) }catch(e){}
+      return gs }
+    G.sync=sync;
+    // every interaction updates gameState
+    document.addEventListener('click',function(e){ var t=e.target.closest&&e.target.closest('button,a,[data-go],.hot'); if(!t) return;
+      st.lastAction={what:(t.getAttribute('aria-label')||t.textContent||t.id||'').trim().slice(0,60),scene:cur,at:Date.now()}; K.save() },true);
+
+    // ---------- sound: wet clay, cracking, low breathing (respects the music switch) ----------
+    var AC=null, br=null;
+    function soundOn(){ var p=null; try{ p=localStorage.getItem('cabin:music') }catch(e){} return p!=='off' }
+    function ac(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)() }catch(e){ return null } } if(AC.state==='suspended') AC.resume(); return AC }
+    document.addEventListener('pointerdown',function(){ ac(); breath() },{capture:true,once:false});
+    function noise(sec){ var a=ac(), n=a.createBuffer(1,Math.max(1,a.sampleRate*sec|0),a.sampleRate), d=n.getChannelData(0); for(var i=0;i<d.length;i++) d[i]=Math.random()*2-1; var s=a.createBufferSource(); s.buffer=n; return s }
+    function squish(vol){ if(!soundOn()||!ac()) return; var a=AC, s=noise(.35), f=a.createBiquadFilter(), g=a.createGain(), t=a.currentTime;
+      f.type='lowpass'; f.frequency.setValueAtTime(900,t); f.frequency.exponentialRampToValueAtTime(140,t+.3); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.5*(vol||1),t+.03); g.gain.exponentialRampToValueAtTime(.001,t+.33);
+      s.connect(f); f.connect(g); g.connect(a.destination); s.start(t); s.stop(t+.36) }
+    function crack(vol){ if(!soundOn()||!ac()) return; var a=AC, t=a.currentTime;
+      for(var k=0;k<4;k++){ var s=noise(.05), f=a.createBiquadFilter(), g=a.createGain(), t0=t+k*.035+Math.random()*.02; f.type='highpass'; f.frequency.value=1800+Math.random()*1500;
+        g.gain.setValueAtTime(.6*(vol||1),t0); g.gain.exponentialRampToValueAtTime(.001,t0+.05); s.connect(f); f.connect(g); g.connect(a.destination); s.start(t0); s.stop(t0+.06) }
+      var o=a.createOscillator(), og=a.createGain(); o.type='triangle'; o.frequency.setValueAtTime(140,t); o.frequency.exponentialRampToValueAtTime(50,t+.18); og.gain.setValueAtTime(.35*(vol||1),t); og.gain.exponentialRampToValueAtTime(.001,t+.2); o.connect(og); og.connect(a.destination); o.start(t); o.stop(t+.22) }
+    function thud(){ if(!soundOn()||!ac()) return; var a=AC, t=a.currentTime, o=a.createOscillator(), g=a.createGain(); o.frequency.setValueAtTime(90,t); o.frequency.exponentialRampToValueAtTime(35,t+.4); g.gain.setValueAtTime(.6,t); g.gain.exponentialRampToValueAtTime(.001,t+.45); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+.5) }
+    // the breathing loop: two slow breaths through a narrow band, louder as Krampus gets closer
+    function breath(){ if(!AC) return; var p=prox(), want=soundOn()&&p>=5&&!st.krampusDefeated?.04+(p-5)/8*.22:0;
+      if(!br){ if(!want) return; var s=noise(2), f=AC.createBiquadFilter(), lfo=AC.createOscillator(), lg=AC.createGain(), g=AC.createGain(), m=AC.createGain();
+        s.loop=true; f.type='bandpass'; f.frequency.value=520; f.Q.value=1.4; lfo.frequency.value=.23; lg.gain.value=.5; m.gain.value=.5; lfo.connect(lg); lg.connect(m.gain); g.gain.value=0;
+        s.connect(f); f.connect(m); m.connect(g); g.connect(AC.destination); s.start(); lfo.start(); br=g }
+      br.gain.setTargetAtTime(want,AC.currentTime,.8) }
+
+    // ---------- stop-motion feedback ----------
+    function stutter(el){ el=el||$('s-'+cur); if(!el) return; el.classList.remove('stut'); void el.offsetWidth; el.classList.add('stut') }
+    function dent(sc,x,y){ var d=document.createElement('i'); d.className='dent'; d.style.left=x+'px'; d.style.top=y+'px'; sc.appendChild(d); setTimeout(function(){ d.remove() },600) }
+    function dentAt(el){ var sc=el.closest('.scene'); if(!sc) return; var r=el.getBoundingClientRect(), R=sc.getBoundingClientRect(); dent(sc,r.left+r.width/2-R.left,r.top+r.height/2-R.top) }
+
+    // ---------- careful or rough: every search asks how ----------
+    var ch=null;
+    function closeChooser(){ if(ch){ ch.remove(); ch=null } }
+    document.addEventListener('click',function(e){ var h=e.target.closest&&e.target.closest('.hide');
+      if(!h||h.__go||G.skip||h.classList.contains('done')) return;
+      e.preventDefault(); e.stopPropagation(); closeChooser();
+      var sc=h.closest('.scene'); ch=document.createElement('div'); ch.className='schooser'; ch.style.left=h.style.left; ch.style.top=h.style.top;
+      ch.innerHTML='<button type="button" class="c">Search carefully</button><button type="button" class="r">Tear it apart</button>'; sc.appendChild(ch);
+      var y=parseFloat(h.style.top); if(y<18) ch.style.translate='-50% 40%';
+      var x=parseFloat(h.style.left); if(x<14) ch.style.translate=(y<18?'-10% 40%':'-10% -130%'); if(x>86) ch.style.translate=(y<18?'-90% 40%':'-90% -130%');
+      function go(mode){ closeChooser(); G.mode=mode; h.__go=true; h.click(); h.__go=false; setTimeout(function(){ G.mode='careful' },1400) }
+      ch.querySelector('.c').addEventListener('click',function(ev){ ev.stopPropagation(); closeChooser(); squish(.7); h.classList.add('search'); setTimeout(function(){ go('careful') },900) });
+      ch.querySelector('.r').addEventListener('click',function(ev){ ev.stopPropagation(); go('rough'); crack(.8); stutter(sc); dentAt(h); K.add(0,1); st.rough=(st.rough||0)+1; K.save() });
+    },true);
+    document.addEventListener('click',function(e){ if(ch&&!ch.contains(e.target)) closeChooser() });
+    var sf=window.searchFrame; if(sf) window.searchFrame=function(){ G.skip=true; try{ sf() }finally{ G.skip=false } };
+
+    // ---------- milestones ----------
+    var mq=[];
+    function milestone(img,h,p,btn,fn){ mq.push([img,h,p,btn,fn]); if(mq.length===1) showM() }
+    function showM(){ var m=mq[0]; if(!m) return; $('mileimg').src=m[0]; $('mileh').innerHTML=m[1]; $('milep').innerHTML=m[2]; $('mileok').textContent=m[3]||'Keep going'; $('milestone').hidden=false; setTimeout(function(){ $('mileok').focus() },60) }
+    $('mileok').addEventListener('click',function(e){ e.stopPropagation(); $('milestone').hidden=true; var m=mq.shift(); if(m&&m[4]) m[4](); setTimeout(showM,250) });
+
+    G.gotKey=function(id){
+      if(st.keys.indexOf(id)<0) st.keys.push(id); K.save(); squish(1); stutter();
+      var n=st.keys.length;
+      if(n<3) milestone('img/key.png?v=1','Key '+n+' of 3',KEYN[id]+'.<br>'+(n===1?'Two more are out there. One is deeper in the woods, and the detective keeps the last one.':'One left. The detective keeps it for whoever solves the murder with <b>10 good karma</b> or more.'));
+      else milestone('img/key.png?v=1','All 3 keys','The Nightmare key, the Lake key and the Special key.<br><b>The dock is waiting.</b> '+(st.good>=13?'Go to the back door and try the padlock.':'Come back with <b>13 good karma</b> (you have '+st.good+') and try the padlock.'),'To the dock');
+      changed() };
+    G.tryKey3=function(){
+      if(st.spKey||st.keys.indexOf('special')>=0){ K.toast('You already have Key 3.'); return }
+      if(!st.case||st.case.res!=='win'){ K.toast('Solve the murder first. The detective only trusts whoever finds the weapon.'); return }
+      if(st.good<10){ K.toast('“Not yet. I don’t hand keys to just anyone.” You need <b>10 good karma</b> for Key 3. You have '+st.good+'.',true); return }
+      st.spKey=1; K.save(); G.gotKey('special') };
+    G.tryDock=function(){
+      var miss=[]; if(st.keys.length<3) miss.push((3-st.keys.length)+' more key'+(st.keys.length===2?'':'s')); if(st.good<13) miss.push((13-st.good)+' more good karma');
+      if(miss.length){ thud(); stutter(); if(DOCK_PH==='night'&&!st.done.rattle){ K.done('rattle'); return true }
+        K.toast('The padlock won’t give. You need '+miss.join(' and ')+'.<br><small>Keys '+st.keys.length+'/3 &middot; good karma '+st.good+'/13</small>',true); return true }
+      crack(1); stutter(); window.__unlockDock(); K.add(5,0);
+      milestone('img/harpoon-gun.png?v=1','The Golden Harpoon Gun','The third key turns and the chain drops into the lake. Hanging inside the boathouse door all along: a <b>golden harpoon gun</b>.<br><small>+5 good karma</small>','Take it',function(){
+        milestone('img/krampus.png?v=1','It was Krampus','Not a camp cook. Not the hermit. The hoof prints, the lake water, the bells at night. <b>Krampus killed the artist.</b> He is coming across the water now. Land <b>13 harpoon hits</b> before he reaches the dock.','Fight',function(){ G.fight() }) });
+      return true };
+
+    // ---------- first visits ----------
+    var NAMES={exterior:'The lake',inside:'The cabin',peddler:'The Peddler',tv:'The TV',tree:'The tree',dock:'The dock',woods:'The woods',shed:'The woodshed',camp:'The campsite',boathouse:'The boathouse',reeds:'The reeds'};
+    G.visit=function(n){
+      if(n!=='dock'&&fighting) endFight();
+      if(st.visited.indexOf(n)<0){ st.visited.push(n); st.good+=1; K.save(); K.add(0,0);
+        if(OUT.indexOf(n)>0&&!$('toast').classList.contains('on')) K.toast('First time at <b>'+NAMES[n].toLowerCase()+'</b>.<br><small>+1 good karma</small>') }
+      setTimeout(function(){ changed(); if(n==='dock'&&st.dockOpen&&!st.krampusDefeated&&!fighting&&$('milestone').hidden) setTimeout(function(){ if(cur==='dock') G.fight() },900) },0);
+      sync() };
+
+    // ---------- escalation: prints, glimpses, vignette, the shape across the lake ----------
+    var printsBuilt={};
+    function prints(){ var p=prox(); OUT.forEach(function(n){ var sc=$('s-'+n); if(!sc) return; var box=sc.querySelector('.kprints');
+      var want=st.krampusDefeated?0:Math.max(0,Math.min(9,p-3));
+      if(printsBuilt[n]===want) return; printsBuilt[n]=want; if(box) box.remove(); if(!want) return;
+      box=document.createElement('div'); box.className='kprints'; box.setAttribute('aria-hidden','true'); sc.insertBefore(box,sc.querySelector('.fog')||sc.children[1]);
+      var seed=n.length*13, x0=n==='exterior'?62:18+(seed%30), y0=93;
+      for(var i=0;i<want;i++){ var f=document.createElement('i'), side=i%2?1:-1; f.style.left=(x0+i*4.2+side*.8)+'%'; f.style.top=(y0-i*2.4+side*.6)+'%'; f.style.rotate=(-25+side*8)+'deg'; f.style.opacity=(.5+i/want*.5).toFixed(2); box.appendChild(f) } }) }
+    var lastGl=0;
+    function glimpse(){ var p=prox(); if(st.krampusDefeated||p<5||OUT.indexOf(cur)<0||document.hidden) return;
+      var sc=$('s-'+cur); if(!sc||sc.querySelector('.kglimpse')) return;
+      var lv=p>=10?3:p>=8?2:1, g=document.createElement('img'); g.className='kglimpse'; g.src='img/krampus.png?v=1'; g.alt=''; g.setAttribute('aria-hidden','true');
+      var L=Math.random()<.5;
+      if(lv===1){ g.style.height='46%'; g.style.top='6%'; g.style[L?'left':'right']='-5%'; g.style.clipPath='inset(0 0 66% 0)'; g.style.transform=L?'rotate(14deg)':'rotate(-14deg) scaleX(-1)' }
+      else if(lv===2){ g.style.height='62%'; g.style.top='16%'; g.style[L?'left':'right']='-7%'; g.style.clipPath=L?'inset(0 0 0 45%)':'inset(0 45% 0 0)'; if(!L) g.style.transform='scaleX(-1)' }
+      else { g.style.height='34%'; g.style.top='30%'; g.style.left=(22+Math.random()*50)+'%'; g.style.filter='brightness(.35) saturate(.4) blur(.4px)' }
+      g.style.opacity=0; sc.appendChild(g); squish(.25);
+      var on=lv===3?[0,1,0,1,1,0]:[0,1,1,1,1,1,1,0]; on.forEach(function(v,i){ setTimeout(function(){ g.style.opacity=v },i*(lv===3?140:260)) });
+      setTimeout(function(){ g.remove() },on.length*(lv===3?140:260)+300) }
+    setInterval(function(){ var p=prox(), gap=p>=10?7000:p>=8?11000:16000; if(Date.now()-lastGl>gap&&Math.random()<.55){ lastGl=Date.now(); glimpse() } },2500);
+
+    // the shape across the lake: far shore first, then wading closer as karma sours or the case nears its end
+    var pk=$('peekbg'), kst=document.createElement('div'); kst.className='kst'; kst.style.cssText='position:absolute;pointer-events:none;z-index:2'; pk.insertBefore(kst,$('lakeLife'));
+    var kd=document.createElement('img'); kd.className='kdock'; kd.src='img/krampus.png?v=1'; kd.alt=''; kd.setAttribute('aria-hidden','true'); kst.appendChild(kd);
+    function fitK(){ var sc=$('s-dock'), r=sc.getBoundingClientRect(); if(!r.width) return; var k=Math.max(r.width/1344,r.height/768), w=1344*k, h=768*k;
+      kst.style.width=w+'px'; kst.style.height=h+'px'; kst.style.left=(r.width-w)/2+'px'; kst.style.top=(r.height-h)/2+'px' }
+    window.addEventListener('resize',fitK);
+    var FAR={night:[64.6,58.2],dawn:[58,57.6],day:[74.4,57.8],dusk:[38.7,58.1]};
+    function lakePh(){ return (/[?&]lake=(dawn|day|dusk|night)/.exec(location.search)||[])[1]||DOCK_PH }
+    function dockK(){ var sc=$('s-dock'), ph=lakePh(); sc.classList.remove('ph-night','ph-dawn','ph-day','ph-dusk'); sc.classList.add('ph-'+ph);
+      if(st.dockOpen||st.krampusDefeated){ kd.style.display='none'; return }
+      var c=st.case||{}, stage=Math.max(prox()>=8?2:prox()>=5?1:0, c.res==='win'?2:(c.clues||[]).length>=2?1:0);
+      var P=stage===0?[FAR[ph]||FAR.night,8]:stage===1?[[44.6,72.9],15]:[[52,78.5],27];
+      kd.style.display=''; kd.style.left=P[0][0]+'%'; kd.style.top=P[0][1]+'%'; kd.style.height=P[1]+'%'; kd.classList.toggle('wade',stage>0); kd.dataset.stage=stage }
+    // he sways a frame at a time, like he's being nudged between shots
+    setInterval(function(){ if(cur!=='dock'||kd.style.display==='none') return; kd.style.rotate=(Math.random()*2-1).toFixed(1)+'deg'; kd.style.translate='calc(-50% + '+(Math.random()*2-1).toFixed(1)+'px) -100%' },1000/6);
+
+    var dead=false;
+    function changed(){ var p=prox(); prints(); dockK(); fitK(); breath();
+      $('vign').style.opacity=st.krampusDefeated?0:p>=6?Math.min(1,(p-5)/8).toFixed(2):0;
+      if(st.bad>=13&&!dead){ dead=true; endFight(); setTimeout(die,fighting?600:300) }
+      sync() }
+    G.changed=changed;
+    function die(){ crack(1); thud(); $('deathp').innerHTML='Thirteen bad karma. The bells got louder, the breathing got closer, and then the lights went out.<br><b>Your run is over.</b> Start again, and be careful this time.'; $('death').hidden=false; setTimeout(function(){ $('restart').focus() },60) }
+    $('restart').addEventListener('click',function(){ var keep={cseed:st.cseed,rolls:st.rolls,owned:st.owned,gv:1,runs:(st.runs||0)+1};
+      try{ localStorage.setItem('cabin:karma',JSON.stringify(keep)); localStorage.removeItem('claysons:gameState') }catch(e){} location.hash=''; location.reload() });
+
+    // ---------- pumpkins: 7 across the camp sites, each one takes back bad karma ----------
+    var PUMP=[['p1','woods',23,71],['p2','woods',86,76],['p3','shed',22,50],['p4','camp',18,44],['p5','camp',64,88],['p6','boathouse',62,82],['p7','reeds',38,72]];
+    PUMP.forEach(function(q){ if(st.pumpkins.indexOf(q[0])>=0) return; var sc=$('s-'+q[1]); if(!sc) return;
+      var b=document.createElement('button'); b.type='button'; b.className='pumpkin'; b.style.left=q[2]+'%'; b.style.top=q[3]+'%'; b.setAttribute('aria-label','Pick up the grinning pumpkin');
+      b.innerHTML='<img src="img/pumpkin.png?v=1" alt="" width="220" height="213">'; sc.appendChild(b);
+      b.addEventListener('click',function(e){ e.stopPropagation(); if(st.pumpkins.indexOf(q[0])>=0) return; st.pumpkins.push(q[0]); squish(1); dentAt(b);
+        b.animate([{transform:'none',opacity:1},{transform:'translateY(-30%) scale(1.25)',opacity:1,offset:.4},{transform:'translateY(-60%) scale(.2)',opacity:0}],{duration:600,easing:'steps(5)',fill:'forwards'}).onfinish=function(){ b.remove() };
+        var n=st.pumpkins.length;
+        if(n===7){ var was=st.bad; st.bad=0; K.save(); K.add(0,0); milestone('img/pumpkin.png?v=1','All 7 pumpkins','The grins all turn toward the lake at once. Your bad karma is wiped clean'+(was?' (−'+was+')':'')+'.<br><small>Krampus loses your scent. For now.</small>') }
+        else { var took=st.bad>0; K.add(0,-1); K.toast('<b>Pumpkin '+n+' of 7.</b> '+(took?'It grins and eats a little of your bad karma.<br><small>−1 bad karma</small>':'It grins at you. Nothing bad to eat yet.')+'<br><small>Find all 7 to wipe your bad karma clean.</small>') } }) });
+
+    // ---------- the fight: Golden Harpoon Gun vs Krampus, 13 hits ----------
+    var fighting=false, kr=null, d=0, lastHit=0, adv=null, jit=null, busy=false, HITS=13;
+    function krPos(){ var ph=lakePh(), f=FAR[ph]||FAR.night, e=d*d*.6+d*.4, x=f[0]+(50-f[0])*e, y=f[1]+(99-f[1])*e, h=9+(74-9)*e; return [x,y,h] }
+    function place(){ if(!kr) return; var p=krPos(); kr.style.left=p[0]+'%'; kr.style.top=p[1]+'%'; kr.style.height=p[2]+'%'; kr.style.width=(kst.clientHeight*p[2]/100*KW)+'px'; frameView() }
+    // phones: the cabin pans sideways, so keep Krampus, the counter and the gun inside the visible slice
+    function frameView(){ var sc=$('s-dock'), S=sc.getBoundingClientRect(), V=vp.getBoundingClientRect(), hd=$('hud'), gn=$('gun');
+      if(vp.scrollWidth>vp.clientWidth+4&&kr){ var K2=kr.getBoundingClientRect(), want=vp.scrollLeft+(K2.left+K2.width/2)-(V.left+V.width/2); vp.scrollTo({left:Math.max(0,want),behavior:'instant'}); S=sc.getBoundingClientRect() }
+      var l=V.left-S.left; hd.style.left=(l+V.width/2)+'px'; gn.style.right=Math.max(8,S.right-V.right+8)+'px' }
+    function hud(){ $('hud').innerHTML='Harpoon hits '+(st.harpoonHits||0)+'/'+HITS+'<small style="display:block;font-size:.62em;opacity:.8;text-align:center">'+(fighting?'Tap Krampus to fire':'')+'</small>' }
+    function build(){ kr=document.createElement('div'); kr.className='kr'; kr.setAttribute('aria-hidden','true');
+      for(var r=0;r<3;r++) for(var c=0;c<2;c++){ var i=document.createElement('i'); i.style.left=c*50+'%'; i.style.top=r*33.333+'%'; i.style.width='50.5%'; i.style.height='33.8%'; i.style.backgroundPosition=(c*100)+'% '+(r*50)+'%'; kr.appendChild(i) }
+      kst.appendChild(kr) }
+    G.fight=function(){
+      if(st.krampusDefeated){ K.toast('Chunks of grey clay bob against the dock posts. The lake is quiet. The case is closed.'); return }
+      if(fighting) return; if(cur!=='dock') show('dock');
+      fighting=true; busy=false; $("s-dock").scrollTop=0; document.body.classList.add('infight'); d=Math.min(.5,(st.harpoonHits||0)/26); $('s-dock').classList.add('fight'); kd.style.display='none'; fitK();
+      if(!kr) build(); place(); hud(); lastHit=Date.now(); sync();
+      jit=setInterval(function(){ if(!kr) return; [].forEach.call(kr.children,function(i){ i.style.transform='translate('+(Math.random()*2-1).toFixed(1)+'px,'+(Math.random()*2-1).toFixed(1)+'px) rotate('+(Math.random()*2-1).toFixed(1)+'deg)' }) },1000/12);
+      adv=setInterval(function(){ if(busy||!$('milestone').hidden||!$('death').hidden||cur!=='dock') return;
+        if(Date.now()-lastHit<2000) return; d=Math.min(1,d+.11); place(); squish(.4); stutter(kr);
+        if(d>=1){ busy=true; thud(); crack(.6); stutter($('s-dock')); K.add(0,2); K.toast('<b>Krampus lunges onto the dock.</b> Too slow.<br><small>+2 bad karma</small>',true);
+          setTimeout(function(){ d=.45; place(); busy=false; lastHit=Date.now() },700) } },2200);
+    };
+    function endFight(){ document.body.classList.remove('infight'); fighting=false; clearInterval(adv); clearInterval(jit); $('s-dock').classList.remove('fight'); if(kr&&!st.krampusDefeated){ kr.remove(); kr=null } }
+    $('arena').addEventListener('click',function(e){ e.stopPropagation(); if(!fighting||busy||!kr) return;
+      var A=$('arena').getBoundingClientRect(), gun=$('gun'), G2=gun.getBoundingClientRect(), x=e.clientX, y=e.clientY;
+      var gx=G2.left+G2.width*.1-A.left, gy=G2.top+G2.height*.12-A.top, tx=x-A.left, ty=y-A.top, len=Math.hypot(tx-gx,ty-gy), ang=Math.atan2(ty-gy,tx-gx);
+      var h=document.createElement('i'); h.className='harp'; h.style.left=gx+'px'; h.style.top=gy+'px'; h.style.width='0px'; h.style.rotate=ang+'rad'; $('arena').appendChild(h);
+      h.animate([{width:'0px'},{width:len+'px'}],{duration:160,easing:'steps(3)',fill:'forwards'}); setTimeout(function(){ h.remove() },420);
+      gun.classList.remove('kick'); void gun.offsetWidth; gun.classList.add('kick');
+      var R=kr.getBoundingClientRect(), pad=Math.max(6,R.width*.08), hit=x>R.left-pad&&x<R.right+pad&&y>R.top-pad&&y<R.bottom;
+      setTimeout(function(){
+        if(hit){ st.harpoonHits=(st.harpoonHits||0)+1; lastHit=Date.now(); crack(1); stutter(kr); dent($('s-dock'),tx,ty);
+          kr.classList.add('hit'); setTimeout(function(){ kr&&kr.classList.remove('hit') },180);
+          var pc=kr.children[(Math.random()*6)|0]; pc.style.filter='brightness(.8)';
+          d=Math.max(0,d-.09); place(); K.save(); hud();
+          if(st.harpoonHits>=HITS) win() }
+        else { squish(.5); K.add(0,1); K.toast('Miss. The harpoon slaps the water.<br><small>+1 bad karma</small>',true) }
+        sync() },160) });
+    function win(){ busy=true; clearInterval(adv); clearInterval(jit); var R=kr.getBoundingClientRect(), A=$('s-dock').getBoundingClientRect();
+      crack(1.2); setTimeout(function(){ crack(1) },160); thud(); stutter($('s-dock'));
+      [].forEach.call(kr.children,function(i,k){ var a=(k/6)*6.28+Math.random(), v=120+Math.random()*160; i.animate([{transform:'none',opacity:1},{transform:'translate('+(Math.cos(a)*v)+'px,'+(Math.sin(a)*v+160)+'px) rotate('+((Math.random()*2-1)*200)+'deg)',opacity:0}],{duration:1100,easing:'steps(9)',fill:'forwards'}) });
+      for(var k=0;k<22;k++){ (function(){ var c=document.createElement('i'), s=6+Math.random()*16; c.className='chunk'; c.style.width=s+'px'; c.style.height=s*.8+'px';
+        var cx=R.left+R.width/2-A.left, cy=R.top+R.height*.45-A.top; c.style.left=cx+'px'; c.style.top=cy+'px'; $('s-dock').appendChild(c);
+        var a=Math.random()*6.28, v=60+Math.random()*220; c.animate([{transform:'none'},{transform:'translate('+(Math.cos(a)*v)+'px,'+(Math.sin(a)*v*.6+220)+'px) rotate('+(Math.random()*500)+'deg)'}],{duration:1300,easing:'steps(10)',fill:'forwards'}).onfinish=function(){ c.remove() } })() }
+      setTimeout(function(){ if(kr){ kr.remove(); kr=null } st.krampusDefeated=Date.now(); st.solved=1; fighting=false; document.body.classList.remove('infight'); $('s-dock').classList.remove('fight'); K.save(); K.add(13,0); changed();
+        milestone('img/krampus.png?v=1','Krampus shattered','Thirteen golden harpoons. He came apart the way he was put together: stolen pieces of clay, a horn here, a hoof there.<br><b>The murder of the artist is solved.</b><br><small>+13 good karma</small>','Back to the cabin',function(){ show('inside') }) },1300) }
+
+    // the Nightmare Box hint now points at the porch
+    sync(); setTimeout(changed,50);
+  })();
+
 
   show(location.hash.slice(1)||'exterior');
 })();
