@@ -1999,12 +1999,12 @@ button{font:inherit;color:inherit}
     window.addEventListener('resize',fitK);
     var FAR={night:[64.6,58.2],dawn:[58,57.6],day:[74.4,57.8],dusk:[38.7,58.1]};
     // George 2026-12-01: the first sighting is tiny, up by the furthest trees on the far hills
-    var TREES={night:[55.8,40.6],dawn:[40.9,43],day:[38.4,44.3],dusk:[51.3,41.1]};
+    var TREES={night:[41.8,50.5],dawn:[48.7,45.8],day:[55.2,52.6],dusk:[42.6,44.9]}; // between the cluster of 3 trees (George 2026-12-01)
     function lakePh(){ return (/[?&]lake=(dawn|day|dusk|night)/.exec(location.search)||[])[1]||DOCK_PH }
     function dockK(){ var sc=$('s-dock'), ph=lakePh(); sc.classList.remove('ph-night','ph-dawn','ph-day','ph-dusk'); sc.classList.add('ph-'+ph);
       if(st.dockOpen||st.krampusDefeated){ kd.style.display='none'; return }
-      var c=st.case||{}, stage=Math.max(prox()>=8?2:prox()>=5?1:0, c.res==='win'?2:(c.clues||[]).length>=2?1:0);
-      var P=stage===0?[TREES[ph]||TREES.night,4.5]:stage===1?[FAR[ph]||FAR.night,8]:[[44.6,72.9],15];
+      var c=st.case||{}, stage=Math.max(prox()>=10?2:prox()>=8?1:0, c.res==='win'?1:0);
+      var P=stage===0?[TREES[ph]||TREES.night,5]:stage===1?[FAR[ph]||FAR.night,8]:[[44.6,72.9],15];
       kd.style.display=''; kd.style.left=P[0][0]+'%'; kd.style.top=P[0][1]+'%'; kd.style.height=P[1]+'%'; kd.classList.toggle('wade',stage>1); kd.dataset.stage=stage }
     // he sways a frame at a time, like he's being nudged between shots
     setInterval(function(){ if(cur!=='dock'||kd.style.display==='none') return; kd.style.rotate=(Math.random()*2-1).toFixed(1)+'deg'; kd.style.translate='calc(-50% + '+(Math.random()*2-1).toFixed(1)+'px) -100%' },1000/6);
