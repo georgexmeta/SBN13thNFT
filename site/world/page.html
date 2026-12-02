@@ -500,6 +500,7 @@ button{font:inherit;color:inherit}
 .pumpkin{position:absolute;z-index:6;width:5.7%;translate:-50% -87%;transform-origin:50% 87%;border:0;padding:0;background:none;cursor:pointer;animation:pumpk 2.4s steps(4) infinite alternate}
 .pumpkin:hover{filter:brightness(1.12)}
 .pumpkin img{display:block;width:100%;height:auto}
+.hot.fork.walked{opacity:.45}
 /* roulette wheel: clay bowl, 37 pockets, a white clay ball pinned at the top */
 .rwrap{position:relative;width:min(230px,52vw);aspect-ratio:1;margin:6px auto 12px}
 .rwheel{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 10px #5a3a22,inset 0 0 0 13px #2a190f,0 8px 0 #1a0f09,0 14px 24px rgba(0,0,0,.6);transition:transform 4.6s cubic-bezier(.12,.6,.12,1)}
@@ -698,7 +699,7 @@ button{font:inherit;color:inherit}
     </section>
 
     <section class="scene" id="s-reeds" data-crumb="The reeds" data-back="boathouse">
-      <img class="bg" src="img/reeds.jpg?v=1" alt="The far shore of the clay lake at night: tall reeds and cattails, a rusty boat anchor half buried in the mud, a half-sunk rowboat, lily pads with a fat frog, the chained dock and the lit cabin across the misty water" width="1344" height="768">
+      <img class="bg" src="img/reeds.jpg?v=2" alt="The far shore of the clay lake at night: tall reeds and cattails, a rusty boat anchor half buried in the mud, a half-sunk rowboat, lily pads with a fat frog, the chained dock and the back of the cabin across the misty water, its front facing away toward the woods" width="1344" height="768">
       <button class="hot" style="left:50%;top:86%" data-go="shed" aria-label="Go back to the woodshed"><span class="ring"></span><span class="tag">Back to the woodshed</span></button>
       <button class="npc narr" type="button" data-npc="reeds" aria-label="Talk to the old hermit"><img src="img/narrator.png?v=1" alt="" width="390" height="520"></button>
       <div class="bubble" id="bub-reeds" aria-live="polite"></div>
@@ -740,7 +741,7 @@ button{font:inherit;color:inherit}
 <div class="card off" id="c-karma" role="dialog" aria-labelledby="kh" style="--glow:#e9c46a">
   <div class="eyebrow">13 haunted objectives</div>
   <h2 id="kh">Your karma</h2>
-  <div class="kbar"><span style="color:#9be06f">Good karma<b id="kgood">0</b></span><span style="color:#ff6b5e">Bad karma<b id="kbad">0</b></span><span style="color:var(--gold)">Objectives<b id="kdone">0/13</b></span></div>
+  <div class="kbar"><span style="color:#9be06f">Good karma<b id="kgood">0</b></span><span style="color:#ff6b5e">Bad karma<b id="kbad">0</b></span><span style="color:var(--gold)">Objectives<b id="kdone">0/13</b></span><span style="color:#8fd3ff">Story<b id="kstory">0%</b></span></div>
   <div class="badge13" id="badge13">All 13 done. The cabin knows your name.</div>
   <ul class="objs" id="objs"></ul>
   <div class="demo">Exploring may count toward future surprises from the artist. Karma is saved in this browser for now.</div>
@@ -765,6 +766,15 @@ button{font:inherit;color:inherit}
   <div class="rwrap" aria-hidden="true"><div class="rptr"></div><div class="rwheel" id="rwheel"><div class="rhub"></div></div></div>
   <div class="row"><button class="btn red" type="button" id="spin">Spin the wheel</button></div>
   <div class="result" id="spinres" aria-live="polite"></div>
+</div>
+
+<!-- Forks in the path (George 2026-12-02): 8 on each trail, one right way, one wrong way -->
+<div class="card off" id="c-fork" role="dialog" aria-labelledby="fkh" style="--glow:#8fd3ff">
+  <div class="eyebrow" id="fke">Fork in the path</div>
+  <h2 id="fkh">Which way?</h2>
+  <p class="say" id="fks"></p>
+  <div class="row" id="fkb"></div>
+  <p style="font-size:13px;margin:10px 0 0;opacity:.75" id="fkn"></p>
 </div>
 
 <!-- Peddler -->
@@ -1659,7 +1669,7 @@ button{font:inherit;color:inherit}
   }
   // George 2026-12-01: snowy haunted Christmas for December (to Jan 6); ?snow=0|1 forces it
   var SNOW=(function(){ var q=/[?&]snow=(0|1)/.exec(location.search); if(q) return q[1]==='1'; var d=new Date(), m=d.getMonth(); return m===11||(m===0&&d.getDate()<=6) })();
-  function SN(u){ if(!SNOW) return u; var m=/^img\/((?:exterior|inside|dock|woods|shed|camp|boathouse|reeds)[a-z0-9-]*)\.jpg/.exec(u); return m&&!/-open$/.test(m[1])?'img/snow/'+m[1]+'.jpg?v='+(/^shed/.test(m[1])?3:1):u }
+  function SN(u){ if(!SNOW) return u; var m=/^img\/((?:exterior|inside|dock|woods|shed|camp|boathouse|reeds)[a-z0-9-]*)\.jpg/.exec(u); return m&&!/-open$/.test(m[1])?'img/snow/'+m[1]+'.jpg?v='+(/^shed/.test(m[1])?3:/^reeds/.test(m[1])?2:1):u }
   window.SNOW=SNOW;
   if(SNOW){ document.body.classList.add('snow'); var ii=document.querySelector('#s-inside img.bg'); if(ii) ii.setAttribute('src',SN(ii.getAttribute('src')));
     ['exterior','dock','woods','shed','camp','boathouse','reeds'].forEach(function(n){ var sc=document.getElementById('s-'+n); if(sc){ var f=document.createElement('div'); f.className='snowfall'; f.setAttribute('aria-hidden','true'); sc.appendChild(f) } }) }
@@ -1678,7 +1688,7 @@ button{font:inherit;color:inherit}
     esrc=SN(esrc); if(ex.getAttribute('src')!==esrc) ex.setAttribute('src',esrc);
     // George 2026-12-01: every location around the lake follows the visitor's time of day too
     ['woods','shed','camp','boathouse','reeds'].forEach(function(n){ var im=document.querySelector('#s-'+n+' img.bg'); if(!im) return; if(!im.dataset.night) im.dataset.night=im.getAttribute('src');
-      var want=eph==='night'?im.dataset.night:'img/'+n+'-'+eph+'.jpg?v='+(n==='shed'?4:1); want=SN(want); if(im.getAttribute('src')!==want) im.setAttribute('src',want) });
+      var want=eph==='night'?im.dataset.night:'img/'+n+'-'+eph+'.jpg?v='+(n==='shed'?4:n==='reeds'?2:1); want=SN(want); if(im.getAttribute('src')!==want) im.setAttribute('src',want) });
     window.__eph=eph; document.querySelectorAll('.pumpkin img').forEach(function(i){ var w='img/pumpkin-'+eph+'.png?v=1'; if(i.getAttribute('src')!==w) i.setAttribute('src',w) });
     var after=now>=t.set, before=now<t.rise;
     $('dockClock').innerHTML=fmt(now)+'<small>'+(before?'Sunrise at '+fmt(t.rise):after?'Sun set at '+fmt(t.set):'Sunset at '+fmt(t.set))+'</small>';
@@ -2127,7 +2137,7 @@ button{font:inherit;color:inherit}
       if(st.bad>=13&&!dead){ dead=true; endFight(); setTimeout(die,fighting?600:300) }
       sync() }
     G.changed=changed;
-    function die(){ crack(1); thud(); $('deathp').innerHTML='Thirteen bad karma. The bells got louder, the breathing got closer, and then the lights went out.<br><b>Your run is over.</b> Start again, and be careful this time.'; $('death').hidden=false; setTimeout(function(){ $('restart').focus() },60) }
+    function die(){ crack(1); thud(); $('deathp').innerHTML=(st.wrongTurns?'You went down the wrong path '+st.wrongTurns+' time'+(st.wrongTurns>1?'s':'')+'. ':'')+'Thirteen bad karma. The bells got louder, the breathing got closer, and Krampus found you first. It was quick.<br><b>Your run is over.</b> Start again, and choose your paths more carefully.'; $('death').hidden=false; setTimeout(function(){ $('restart').focus() },60) }
     $('restart').addEventListener('click',function(){ var keep={cseed:st.cseed,rolls:st.rolls,owned:st.owned,gv:1,runs:(st.runs||0)+1};
       try{ localStorage.setItem('cabin:karma',JSON.stringify(keep)); localStorage.removeItem('claysons:gameState') }catch(e){} location.hash=''; location.reload() });
 
@@ -2194,6 +2204,80 @@ button{font:inherit;color:inherit}
         var a=Math.random()*6.28, v=60+Math.random()*220; c.animate([{transform:'none'},{transform:'translate('+(Math.cos(a)*v)+'px,'+(Math.sin(a)*v*.6+220)+'px) rotate('+(Math.random()*500)+'deg)'}],{duration:1300,easing:'steps(10)',fill:'forwards'}).onfinish=function(){ c.remove() } })() }
       setTimeout(function(){ if(kr){ kr.remove(); kr=null } st.krampusDefeated=Date.now(); st.solved=1; fighting=false; document.body.classList.remove('infight'); $('s-dock').classList.remove('fight'); K.save(); K.add(13,0); changed();
         milestone('img/krampus.png?v=1','Krampus shattered','Thirteen blue-flame slashes. He came apart the way he was put together: stolen pieces of clay, a horn here, a hoof there.<br><b>The murder of the artist is solved.</b><br><small>+13 good karma</small>','Back to the cabin',function(){ show('inside') }) },1300) }
+
+    // ---------- story %, the forks in the path and the three endings (George 2026-12-02) ----------
+    var FORKS={
+      woods:[
+        ['r1','The path splits in the snow. To the left, small bootprints. To the right, <b>cloven hoofprints</b> pressed deep, as if something heavy walked here.',['Follow the hoofprints',1],['Follow the bootprints',0],'Hoofprints. The detective said the killer walked on something that was not a boot.'],
+        ['r2','Two lanterns hang where the trail forks. One burns <b>warm orange</b>. One burns <b>cold blue</b>, the colour of the flame in the old stories.',['Take the blue lantern path',1],['Take the orange lantern path',0],'Cold blue light. Somewhere ahead, a blade burns the same colour.'],
+        ['r3','A sound from both ways. A tinkling <b>music box</b> to the left. Heavy <b>iron bells</b> to the right, swinging slowly.',['Follow the bells',1],['Follow the music box',0],'The bells stop the moment you reach them. Something was wearing them.'],
+        ['r4','A <b>broken birch switch</b> lies on one path. A <b>candy cane</b> is stuck in the snow on the other.',['Follow the birch switch',1],['Follow the candy cane',0],'More birch twigs, snapped off as something big pushed through.'],
+        ['r5','The tracks split at a frozen pond. One set walks <b>around</b> it. The other walks <b>straight across the ice</b>.',['Cross the ice',1],['Go around the pond',0],'The ice groans but holds. He comes and goes by water. Remember that.'],
+        ['r6','Two trees are carved. One with a <b>smiling face</b>. One with <b>thirteen tally marks</b>.',['Go by the tally marks',1],['Go by the smiling face',0],'Thirteen marks. Thirteen keys, karma, slashes. This place counts in thirteens.'],
+        ['r7','From the left, the smell of <b>gingerbread</b>. From the right, <b>wet goat and woodsmoke</b>.',['Follow the goat smell',1],['Follow the gingerbread',0],'Wet goat. You are close to him now. Closer than anyone has been.'],
+        ['r8','The last fork. One path climbs to a <b>warm, lit window</b>. The other drops toward the lake, where <b>chains clink under the ice</b>.',['Down to the lake',1],['Up to the warm window',0],'The chains lead to the dock. Whatever he is, it ends there.']
+      ],
+      shed:[
+        ['l1','Out the woodshed door: <b>red drips</b> lead left into the trees, <b>muddy boot prints</b> lead right along the shore.',['Follow the boot prints',1],['Follow the red drips',0],'The prints go toward the campsite. The drips were paint.'],
+        ['l2','The detective holds up two things. “The artist’s <b>sketchbook</b>, or that <b>rustling in the bushes</b>?”',['Read the sketchbook',1],['Chase the rustling',0],'Last page: a horned shape on the ice, drawn again and again. He knew who was coming.']
+      ],
+      camp:[
+        ['l3','Behind the tent, two trails: <b>hot-dog wrappers</b> toward the road, or <b>scorched pine needles</b> toward the water.',['Follow the scorched needles',1],['Follow the wrappers',0],'Scorch marks, as if something burning walked to the lake to cool off.'],
+        ['l4','A torn map in the fire pit. One half shows <b>the boathouse</b>. The other half shows <b>the road out of town</b>.',['Head for the boathouse',1],['Head for the road',0],'Nobody here ran away. They went to the water.']
+      ],
+      boathouse:[
+        ['l5','A <b>trapdoor</b> in the floor, or a <b>ladder to the loft</b>. The detective sniffs. “Lake water’s coming up through these boards.”',['Open the trapdoor',1],['Climb to the loft',0],'Under the trapdoor, black water and a strand of coarse goat hair caught on a nail.'],
+        ['l6','Two oars hang crossed on the wall. One is <b>dry and dusty</b>. One is <b>still dripping</b>.',['Follow the dripping oar',1],['Follow the dusty oar',0],'Someone rowed last night. The drips lead out toward the reeds.']
+      ],
+      reeds:[
+        ['l7','The reeds part two ways: a loud <b>frog chorus</b> to the left, <b>dead silence</b> to the right.',['Go where it’s silent',1],['Go toward the frogs',0],'The frogs went quiet where he passed. They still won’t sing.'],
+        ['l8','Last fork before the water: a rowboat <b>tied up neatly</b>, or one left <b>half sunk and untied</b>.',['Check the half-sunk boat',1],['Check the tidy boat',0],'Hoof scrapes on the gunwale. He came across the lake, and he will come back the same way.']
+      ]
+    };
+    var FPOS={woods:[86,58],shed:[88,62],camp:[12,46],boathouse:[88,30],reeds:[58,40]};
+    st.forks=st.forks||{}; st.wrongTurns=st.wrongTurns||0;
+    var ALL=[]; for(var fsc in FORKS) FORKS[fsc].forEach(function(f){ ALL.push(f[0]) });
+    var SCN=['exterior','inside','peddler','tv','tree','parlour','dock','woods','shed','camp','boathouse','reeds'];
+    function storyPct(){ var P=st.parlour||{seen:{}}, done=0, tot=0;
+      SCN.forEach(function(n){ tot++; if(st.visited.indexOf(n)>=0) done++ });
+      tot+=3; done+=Math.min(3,st.keys.length);
+      ALL.forEach(function(id){ tot++; if(st.forks[id]) done++ });
+      tot++; if((st.case&&st.case.res==='win')||st.spKey) done++;
+      tot+=7; done+=Math.min(7,st.pumpkins.length);
+      ['nut','portrait','window','gifts','chair','train'].forEach(function(k){ tot++; if(P.seen&&P.seen[k]) done++ });
+      return Math.floor(done/tot*100) }
+    G.storyPct=storyPct;
+    var ks=$('kstory'); var oldSync=sync; sync=function(){ var g=oldSync(); g.storyPercent=storyPct(); g.forksFound=ALL.filter(function(id){ return st.forks[id] }).length; g.wrongTurns=st.wrongTurns||0; if(ks) ks.textContent=g.storyPercent+'%'; return g }; G.sync=sync;
+    var fbtn={};
+    function nextFork(sc){ var L=FORKS[sc]; for(var i=0;i<L.length;i++) if(!st.forks[L[i][0]]) return [L[i],i]; return null }
+    function forkTag(sc){ var b=fbtn[sc]; if(!b) return; var nf=nextFork(sc), L=FORKS[sc]; b.querySelector('.tag').textContent=nf?'Fork in the path '+(nf[1]+1)+'/'+L.length:'Path walked'; b.classList.toggle('walked',!nf) }
+    Object.keys(FORKS).forEach(function(sc){ var S=$('s-'+sc); if(!S) return; var b=document.createElement('button'); b.type='button'; b.className='hot fork'; b.style.left=FPOS[sc][0]+'%'; b.style.top=FPOS[sc][1]+'%'; b.style.setProperty('--glow','#8fd3ff');
+      b.setAttribute('aria-label','A fork in the path'); b.innerHTML='<span class="ring"></span><span class="tag"></span>'; S.appendChild(b); fbtn[sc]=b; forkTag(sc);
+      b.addEventListener('click',function(e){ e.stopPropagation(); openFork(sc) }) });
+    function openFork(sc){ var nf=nextFork(sc); if(!nf){ K.toast('You have walked every fork on this path. <small>Story '+storyPct()+'%</small>'); return }
+      var f=nf[0], L=FORKS[sc], right=sc==='woods'; closeCard();
+      $('fke').textContent=(right?'Right trail · deeper woods':'Left trail · '+NAMES[sc])+' · fork '+(nf[1]+1)+' of '+L.length;
+      $('fkh').textContent='Which way?'; $('fks').innerHTML=f[1]; $('fkn').innerHTML='The right way: +1 good karma and more of the story. The wrong way: +2 bad karma, and Krampus gets closer. &middot; Story '+storyPct()+'%';
+      var opts=[f[2],f[3]]; if(Math.random()<.5) opts.reverse(); var row=$('fkb'); row.innerHTML='';
+      opts.forEach(function(o){ var bt=document.createElement('button'); bt.type='button'; bt.className='btn'; bt.textContent=o[0]; row.appendChild(bt);
+        bt.addEventListener('click',function(ev){ ev.stopPropagation(); closeCard();
+          if(o[1]){ st.forks[f[0]]=1; K.save(); K.add(1,0); squish(.8); forkTag(sc);
+            K.toast('<b>The right way.</b> '+f[4]+'<br><small>+1 good karma &middot; Story '+storyPct()+'%</small>');
+            if(!nextFork(sc)) setTimeout(function(){ K.toast(right?'<b>The deeper woods are walked.</b> Every fork led to the lake.':'<b>'+NAMES[sc]+': every fork walked.</b>') },3600) }
+          else { st.wrongTurns=(st.wrongTurns||0)+1; K.save(); crack(.9); thud(); stutter(); K.add(0,2);
+            K.toast('<b>Wrong way.</b> A dead end, and somewhere behind you the bells start up. You double back.<br><small>+2 bad karma &middot; wrong turns: '+st.wrongTurns+'</small>',true) } }) });
+      openCard=$('c-fork'); openCard.classList.remove('off'); setTimeout(function(){ var b=row.querySelector('button'); b&&b.focus() },60) }
+    // Ending 1 needs 99%+ of the story. Below that, Krampus won't stand and fight: Ending 2, a box of chance gifts that scales with how you did.
+    var GIFTS=[['A lump of coal',0],['A cracked candy cane',1],['A skull bauble',2],['A silver sleigh bell',3],['A golden sleigh bell',4],['A broken Krampus horn',5]];
+    function rollGifts(pct){ var n=1+Math.min(3,Math.floor(pct/25)), out=[]; for(var i=0;i<n;i++){ var r=Math.random()*60+pct*.35+Math.min(13,st.good)*1.2-Math.min(13,st.bad)*1.5, t=r<25?0:r<45?1:r<62?2:r<78?3:r<92?4:5; out.push(GIFTS[t][0]) } return out }
+    var realFight=G.fight;
+    G.fight=function(){ if(st.krampusDefeated||fighting) return realFight(); var pct=storyPct();
+      if(pct>=99) return realFight();
+      if(!st.ending2){ var g=rollGifts(pct); st.ending2={at:Date.now(),pct:pct,gifts:g}; K.save(); crack(.8); stutter();
+        milestone('img/box-still.png?v=2','He won’t face you. Yet.','You only know <b>'+pct+'%</b> of the story. Krampus watches you from the ice, then sinks into the black water. Where he stood, he left something behind: a box.<br><b>Inside:</b> '+g.join(', ')+'.<br><small>In-game gifts for this run. Find the whole story (99% or more) and come back to the dock to face him with the machete.</small>','Keep exploring');
+        return }
+      K.toast('Krampus won’t come out of the water. You know <b>'+pct+'%</b> of the story. Come back at 99% or more.<br><small>Your box: '+st.ending2.gifts.join(', ')+'</small>') };
+    sync();
 
     // the Nightmare Box hint now points at the porch
     sync(); setTimeout(changed,50);
