@@ -186,6 +186,7 @@ button{font:inherit;color:inherit}
 .hot .tag{font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;
   background:rgba(5,4,10,.82);border:1px solid var(--glow,var(--candle));color:var(--bone);padding:6px 10px;border-radius:3px}
 .hot:hover .ring,.hot:focus-visible .ring{animation-duration:.8s}
+.hot[hidden]{display:none}
 .hot.left .tag::before{content:"\2190  "}.hot.right .tag::after{content:"  \2192"}.hot.ahead .tag::before{content:"\2191  "}
 
 /* ---------- intro title ---------- */
@@ -500,7 +501,6 @@ button{font:inherit;color:inherit}
 .pumpkin{position:absolute;z-index:6;width:5.7%;translate:-50% -87%;transform-origin:50% 87%;border:0;padding:0;background:none;cursor:pointer;animation:pumpk 2.4s steps(4) infinite alternate}
 .pumpkin:hover{filter:brightness(1.12)}
 .pumpkin img{display:block;width:100%;height:auto}
-.hot.fork.walked{opacity:.45}
 /* roulette wheel: clay bowl, 37 pockets, a white clay ball pinned at the top */
 .rwrap{position:relative;width:min(230px,52vw);aspect-ratio:1;margin:6px auto 12px}
 .rwheel{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 10px #5a3a22,inset 0 0 0 13px #2a190f,0 8px 0 #1a0f09,0 14px 24px rgba(0,0,0,.6);transition:transform 4.6s cubic-bezier(.12,.6,.12,1)}
@@ -674,6 +674,17 @@ button{font:inherit;color:inherit}
       <div class="fog"></div>
       <button class="npc narr" type="button" data-npc="woods" aria-label="Talk to the old hermit"><img src="img/narrator.png?v=1" alt="" width="390" height="520"></button>
       <div class="bubble" id="bub-woods" aria-live="polite"></div>
+      <button class="hot left" type="button" id="cobL" style="left:31%;top:80%" aria-label="Take the left cobblestone path"><span class="ring"></span><span class="tag">Left path</span></button>
+      <button class="hot right" type="button" id="cobR" style="left:86%;top:74%" aria-label="Take the right cobblestone path"><span class="ring"></span><span class="tag">Right path</span></button>
+    </section>
+
+    <!-- The path tree (George 2026-12-02): left or right cobblestones, 2 then 4 then 8 ways, closing into 3 endings -->
+    <section class="scene" id="s-path" data-crumb="The deeper woods" data-back="woods">
+      <img class="bg" id="pathImg" src="img/path/n-R.jpg?v=1" alt="" width="1344" height="768">
+      <div class="fog"></div>
+      <button class="hot left" type="button" id="pathL" style="left:26%;top:64%"><span class="ring"></span><span class="tag">Left path</span></button>
+      <button class="hot right" type="button" id="pathR" style="left:74%;top:64%"><span class="ring"></span><span class="tag">Right path</span></button>
+      <button class="hot ahead" type="button" id="pathE" style="left:50%;top:62%"><span class="ring"></span><span class="tag">Go on</span></button>
     </section>
 
     <section class="scene" id="s-shed" data-crumb="The woodshed" data-back="exterior">
@@ -1342,7 +1353,7 @@ button{font:inherit;color:inherit}
   });
   // keep the dice on the felt until the next throw; clear when leaving the room
   var vp=$('vp'), cur=null, openCard=null;
-  var SCENES=['exterior','inside','peddler','tree','parlour','dock','tv','woods','shed','camp','boathouse','reeds'];
+  var SCENES=['exterior','inside','peddler','tree','parlour','dock','tv','woods','path','shed','camp','boathouse','reeds'];
 
   function closeCard(){ if(openCard){openCard.classList.add('off');openCard=null} }
   function center(){ vp.scrollLeft=(vp.scrollWidth-vp.clientWidth)/2; $('hint').hidden=vp.scrollWidth<=vp.clientWidth+4; if(window.__edges) setTimeout(__edges,50) }
@@ -1672,7 +1683,7 @@ button{font:inherit;color:inherit}
   function SN(u){ if(!SNOW) return u; var m=/^img\/((?:exterior|inside|dock|woods|shed|camp|boathouse|reeds)[a-z0-9-]*)\.jpg/.exec(u); return m&&!/-open$/.test(m[1])?'img/snow/'+m[1]+'.jpg?v='+(/^shed/.test(m[1])?3:/^reeds/.test(m[1])?2:1):u }
   window.SNOW=SNOW;
   if(SNOW){ document.body.classList.add('snow'); var ii=document.querySelector('#s-inside img.bg'); if(ii) ii.setAttribute('src',SN(ii.getAttribute('src')));
-    ['exterior','dock','woods','shed','camp','boathouse','reeds'].forEach(function(n){ var sc=document.getElementById('s-'+n); if(sc){ var f=document.createElement('div'); f.className='snowfall'; f.setAttribute('aria-hidden','true'); sc.appendChild(f) } }) }
+    ['exterior','dock','woods','path','shed','camp','boathouse','reeds'].forEach(function(n){ var sc=document.getElementById('s-'+n); if(sc){ var f=document.createElement('div'); f.className='snowfall'; f.setAttribute('aria-hidden','true'); sc.appendChild(f) } }) }
   function dockPhase(){
     var d=new Date(), now=d.getHours()*60+d.getMinutes(), t=sunTimes(d), ph;
     if(now>=t.rise-40 && now<t.rise+60) ph='dawn';
@@ -1711,7 +1722,7 @@ button{font:inherit;color:inherit}
     var bubT={};
     function say(scene,html,ms){ var el=$('bub-'+scene); if(!el) return; if(vp.scrollWidth>vp.clientWidth+4){ K.toast('<b>The hermit:</b> '+html); return } el.innerHTML=html; el.classList.add('on'); clearTimeout(bubT[scene]); bubT[scene]=setTimeout(function(){ el.classList.remove('on') },ms||9000) }
     var NARR={
-      woods:['Heh! Another one on the right-hand trail. Looking for the <b>key to the dock</b>, are we?','I saw who hid it. I see everything. Ask the one who <b>never blinks</b>.','The trees don’t talk. The scarecrow does. Heh heh heh.','Mind the trap, friend. It bites.'],
+      woods:['Heh! Another one in my woods. Two cobblestone paths, <b>left and right</b>. Only one way leads to him. Looking for the <b>key to the dock</b>, are we?','I saw who hid it. I see everything. Ask the one who <b>never blinks</b>.','The trees don’t talk. The scarecrow does. Heh heh heh.','Mind the trap, friend. It bites.'],
       shed:['Welcome, welcome! Last night somebody did in <b>the artist</b>. The one who made every Clayson. Right here in his own studio, paint roller still dripping beside him.','The detective can’t find the <b>weapon</b>. Search the woodshed, then follow the prints <b>around the lake</b>.','Around this lake, <b>everything</b> is a weapon. Hee hee!','Talk to the detective when you think you know. Not before. She bites harder than the trap.'],
       camp:['The artist camped here every night. Sketching by the fire. Always sketching.','Something ran through this camp in a hurry. Look at the mess!','I sleep in that tent sometimes. Don’t tell anyone.'],
       boathouse:['The boathouse! Nobody’s rowed a boat here since ’83.','Paddles, hooks, nets, rope. A murderer’s gift shop. Heh!','Mud out back. Mud remembers <b>how heavy</b> you were.'],
@@ -2084,7 +2095,7 @@ button{font:inherit;color:inherit}
       return true };
 
     // ---------- first visits ----------
-    var NAMES={exterior:'The lake',inside:'The cabin',peddler:'The Peddler',tv:'The TV',tree:'The tree',parlour:'The parlour',dock:'The dock',woods:'The woods',shed:'The woodshed',camp:'The campsite',boathouse:'The boathouse',reeds:'The reeds'};
+    var NAMES={exterior:'The lake',inside:'The cabin',peddler:'The Peddler',tv:'The TV',tree:'The tree',parlour:'The parlour',dock:'The dock',woods:'The woods',path:'The deeper woods',shed:'The woodshed',camp:'The campsite',boathouse:'The boathouse',reeds:'The reeds'};
     G.visit=function(n){
       if(n!=='dock'&&fighting) endFight();
       if(st.visited.indexOf(n)<0){ st.visited.push(n); st.good+=1; K.save(); K.add(0,0);
@@ -2137,12 +2148,12 @@ button{font:inherit;color:inherit}
       if(st.bad>=13&&!dead){ dead=true; endFight(); setTimeout(die,fighting?600:300) }
       sync() }
     G.changed=changed;
-    function die(){ crack(1); thud(); $('deathp').innerHTML=(st.wrongTurns?'You went down the wrong path '+st.wrongTurns+' time'+(st.wrongTurns>1?'s':'')+'. ':'')+'Thirteen bad karma. The bells got louder, the breathing got closer, and Krampus found you first. It was quick.<br><b>Your run is over.</b> Start again, and choose your paths more carefully.'; $('death').hidden=false; setTimeout(function(){ $('restart').focus() },60) }
+    function die(){ crack(1); thud(); if(st.route&&st.route.end==='dark'){ $('deathp').innerHTML='You took the dark path through the woods, '+(3-rightTurns(st.route.p))+' wrong turns out of 3. Krampus was waiting at the end of it. It was quick.<br><b>You lost. Your run is over.</b> Start again, and choose your paths more carefully.'; $('death').hidden=false; setTimeout(function(){ $('restart').focus() },60); return } $('deathp').innerHTML=(st.wrongTurns?'You went down the wrong path '+st.wrongTurns+' time'+(st.wrongTurns>1?'s':'')+'. ':'')+'Thirteen bad karma. The bells got louder, the breathing got closer, and Krampus found you first. It was quick.<br><b>Your run is over.</b> Start again, and choose your paths more carefully.'; $('death').hidden=false; setTimeout(function(){ $('restart').focus() },60) }
     $('restart').addEventListener('click',function(){ var keep={cseed:st.cseed,rolls:st.rolls,owned:st.owned,gv:1,runs:(st.runs||0)+1};
       try{ localStorage.setItem('cabin:karma',JSON.stringify(keep)); localStorage.removeItem('claysons:gameState') }catch(e){} location.hash=''; location.reload() });
 
     // ---------- pumpkins: 7 across the camp sites, each one takes back bad karma ----------
-    var PUMP=[['p1','woods',23,71],['p2','woods',86,76],['p3','shed',22,50],['p4','camp',31,66],['p5','camp',64,88],['p6','boathouse',62,82],['p7','reeds',38,72]];
+    var PUMP=[['p1','woods',23,71],['p2','woods',68,90],['p3','shed',22,50],['p4','camp',31,66],['p5','camp',64,88],['p6','boathouse',62,82],['p7','reeds',38,72]];
     PUMP.forEach(function(q){ if(st.pumpkins.indexOf(q[0])>=0) return; var sc=$('s-'+q[1]); if(!sc) return;
       var b=document.createElement('button'); b.type='button'; b.className='pumpkin'; b.style.left=q[2]+'%'; b.style.top=q[3]+'%'; b.setAttribute('aria-label','Pick up the grinning pumpkin');
       b.innerHTML='<img src="img/pumpkin-'+(window.__eph||'night')+'.png?v=1" alt="" width="240" height="228">'; sc.appendChild(b);
@@ -2206,67 +2217,72 @@ button{font:inherit;color:inherit}
         milestone('img/krampus.png?v=1','Krampus shattered','Thirteen blue-flame slashes. He came apart the way he was put together: stolen pieces of clay, a horn here, a hoof there.<br><b>The murder of the artist is solved.</b><br><small>+13 good karma</small>','Back to the cabin',function(){ show('inside') }) },1300) }
 
     // ---------- story %, the forks in the path and the three endings (George 2026-12-02) ----------
-    var FORKS={
-      woods:[
-        ['r1','The path splits in the snow. To the left, small bootprints. To the right, <b>cloven hoofprints</b> pressed deep, as if something heavy walked here.',['Follow the hoofprints',1],['Follow the bootprints',0],'Hoofprints. The detective said the killer walked on something that was not a boot.'],
-        ['r2','Two lanterns hang where the trail forks. One burns <b>warm orange</b>. One burns <b>cold blue</b>, the colour of the flame in the old stories.',['Take the blue lantern path',1],['Take the orange lantern path',0],'Cold blue light. Somewhere ahead, a blade burns the same colour.'],
-        ['r3','A sound from both ways. A tinkling <b>music box</b> to the left. Heavy <b>iron bells</b> to the right, swinging slowly.',['Follow the bells',1],['Follow the music box',0],'The bells stop the moment you reach them. Something was wearing them.'],
-        ['r4','A <b>broken birch switch</b> lies on one path. A <b>candy cane</b> is stuck in the snow on the other.',['Follow the birch switch',1],['Follow the candy cane',0],'More birch twigs, snapped off as something big pushed through.'],
-        ['r5','The tracks split at a frozen pond. One set walks <b>around</b> it. The other walks <b>straight across the ice</b>.',['Cross the ice',1],['Go around the pond',0],'The ice groans but holds. He comes and goes by water. Remember that.'],
-        ['r6','Two trees are carved. One with a <b>smiling face</b>. One with <b>thirteen tally marks</b>.',['Go by the tally marks',1],['Go by the smiling face',0],'Thirteen marks. Thirteen keys, karma, slashes. This place counts in thirteens.'],
-        ['r7','From the left, the smell of <b>gingerbread</b>. From the right, <b>wet goat and woodsmoke</b>.',['Follow the goat smell',1],['Follow the gingerbread',0],'Wet goat. You are close to him now. Closer than anyone has been.'],
-        ['r8','The last fork. One path climbs to a <b>warm, lit window</b>. The other drops toward the lake, where <b>chains clink under the ice</b>.',['Down to the lake',1],['Up to the warm window',0],'The chains lead to the dock. Whatever he is, it ends there.']
-      ],
-      shed:[
-        ['l1','Out the woodshed door: <b>red drips</b> lead left into the trees, <b>muddy boot prints</b> lead right along the shore.',['Follow the boot prints',1],['Follow the red drips',0],'The prints go toward the campsite. The drips were paint.'],
-        ['l2','The detective holds up two things. “The artist’s <b>sketchbook</b>, or that <b>rustling in the bushes</b>?”',['Read the sketchbook',1],['Chase the rustling',0],'Last page: a horned shape on the ice, drawn again and again. He knew who was coming.']
-      ],
-      camp:[
-        ['l3','Behind the tent, two trails: <b>hot-dog wrappers</b> toward the road, or <b>scorched pine needles</b> toward the water.',['Follow the scorched needles',1],['Follow the wrappers',0],'Scorch marks, as if something burning walked to the lake to cool off.'],
-        ['l4','A torn map in the fire pit. One half shows <b>the boathouse</b>. The other half shows <b>the road out of town</b>.',['Head for the boathouse',1],['Head for the road',0],'Nobody here ran away. They went to the water.']
-      ],
-      boathouse:[
-        ['l5','A <b>trapdoor</b> in the floor, or a <b>ladder to the loft</b>. The detective sniffs. “Lake water’s coming up through these boards.”',['Open the trapdoor',1],['Climb to the loft',0],'Under the trapdoor, black water and a strand of coarse goat hair caught on a nail.'],
-        ['l6','Two oars hang crossed on the wall. One is <b>dry and dusty</b>. One is <b>still dripping</b>.',['Follow the dripping oar',1],['Follow the dusty oar',0],'Someone rowed last night. The drips lead out toward the reeds.']
-      ],
-      reeds:[
-        ['l7','The reeds part two ways: a loud <b>frog chorus</b> to the left, <b>dead silence</b> to the right.',['Go where it’s silent',1],['Go toward the frogs',0],'The frogs went quiet where he passed. They still won’t sing.'],
-        ['l8','Last fork before the water: a rowboat <b>tied up neatly</b>, or one left <b>half sunk and untied</b>.',['Check the half-sunk boat',1],['Check the tidy boat',0],'Hoof scrapes on the gunwale. He came across the lake, and he will come back the same way.']
-      ]
+    // George 2026-12-02: two cobblestone paths leave the woods. Each splits in 2, then 2 again (8 routes), and they close into 3 ending paths.
+    // CORRECT[route so far] = the right turn. 3 right turns: the lake path (ending 1). 2: the lost path (ending 2, gifts by chance). 0-1: Krampus (ending 3).
+    var PN={
+      '':['The clearing splits into two cobblestone paths. Small <b>bootprints</b> go left. Deep <b>cloven hoofprints</b> go right, as if something heavy walked here.','the bootprints','the hoofprints'],
+      R:['Two lanterns hang where the path splits. On the left one burns <b>cold blue</b>, the colour of the flame in the old stories. On the right one burns <b>warm orange</b>.','the blue lantern','the orange lantern'],
+      L:['A sound from both ways. A tinkling <b>music box</b> sits open on a stump to the left. Heavy <b>iron bells</b> hang from a branch to the right, still swinging.','the music box','the iron bells'],
+      RL:['The tracks split at a frozen pond. The left path walks <b>around</b> it. The right path goes <b>straight across the ice</b>.','around the pond','across the ice'],
+      RR:['Two trees are carved. The left one with <b>thirteen tally marks</b>. The right one with a <b>smiling face</b>.','the tally marks','the smiling face'],
+      LL:['From the left, the smell of <b>gingerbread</b> and a sweet little house. From the right, <b>wet goat and woodsmoke</b>, and a black hut with a skull over the door.','the gingerbread house','the goat-skull hut'],
+      LR:['A <b>bundle of birch switches</b> lies on the left path. A <b>candy cane</b> is stuck in the snow on the right.','the birch switches','the candy cane']
     };
-    var FPOS={woods:[86,58],shed:[88,62],camp:[12,46],boathouse:[88,30],reeds:[58,40]};
-    st.forks=st.forks||{}; st.wrongTurns=st.wrongTurns||0;
-    var ALL=[]; for(var fsc in FORKS) FORKS[fsc].forEach(function(f){ ALL.push(f[0]) });
+    var CORRECT={'':'R',R:'L',L:'R',RL:'R',RR:'L',LL:'R',LR:'L'};
+    var LORE={'':'Hoofprints. The detective said the killer walked on something that was not a boot.',R:'Cold blue light. Somewhere ahead, a blade burns the same colour.',L:'The bells stop the moment you reach them. Something was wearing them.',RL:'The ice groans but holds. He comes and goes by water. Remember that.',RR:'Thirteen marks. Thirteen keys, karma, slashes. This place counts in thirteens.',LL:'Wet goat. You are close to him now. Closer than anyone has been.',LR:'Fresh birch, snapped off as something big pushed through.'};
+    var WRONG={'':'The bootprints just go in circles. Somewhere behind you the bells start up.',R:'The orange lantern swings on its own as you pass.',L:'The music box winds down. Something laughs in the trees.',RL:'The long way round. You hear hooves on the ice beside you, keeping pace.',RR:'The smiling face is still smiling when you look back. Wider.',LL:'The gingerbread is stale and grey. Someone has been eating it.',LR:'The candy cane is sticky with something that isn’t sugar.'};
+    var ENDS={
+      'true':['e-true','The lake path','Every turn was the right one. The trees open onto the lake and the old chains under the ice lead straight to the dock. <b>This is where he will face you.</b>'],
+      lost:['e-lost','The lost path','You took a wrong turn somewhere. The path gives up in a snowy clearing, and someone has left a <b>box</b> in the middle of it, tied with a red bow.'],
+      dark:['e-dark','The dark path','Too many wrong turns. The path ends at a wall of black thorns, and something with <b>curled horns</b> is already waiting.']
+    };
+    st.route=st.route||{p:'',end:null};
+    function rightTurns(p){ var c=0; for(var i=0;i<p.length;i++) if(p[i]===CORRECT[p.slice(0,i)]) c++; return c }
+    function endOf(p){ var c=rightTurns(p); return c===3?'true':c===2?'lost':'dark' }
+    var pimg=$('pathImg'), pL=$('pathL'), pR=$('pathR'), pE=$('pathE');
+    function pathCard(eye,head,say,opts,note){ closeCard(); $('fke').textContent=eye; $('fkh').textContent=head; $('fks').innerHTML=say; $('fkn').innerHTML=note||'';
+      var row=$('fkb'); row.innerHTML=''; opts.forEach(function(o){ var bt=document.createElement('button'); bt.type='button'; bt.className='btn'+(o[2]?' '+o[2]:''); bt.textContent=o[0]; row.appendChild(bt); bt.addEventListener('click',function(ev){ ev.stopPropagation(); closeCard(); o[1]() }) });
+      openCard=$('c-fork'); openCard.classList.remove('off'); setTimeout(function(){ var b=row.querySelector('button'); b&&b.focus() },60) }
+    function drawPath(){ var R=st.route, p=R.p;
+      if(R.end){ var E=ENDS[R.end]; pimg.src='img/path/'+E[0]+'.jpg?v=1'; pimg.alt=E[1]; pL.hidden=pR.hidden=true; pE.hidden=R.end==='dark';
+        pE.querySelector('.tag').textContent=R.end==='true'?'To the dock':'Open the box'; $('crumb').textContent=E[1]; return }
+      var N=PN[p]; pimg.src='img/path/n-'+p+'.jpg?v=1'; pimg.alt='The cobblestone path splits two ways in the snowy clay woods'; pE.hidden=true; pL.hidden=pR.hidden=false;
+      pL.querySelector('.tag').textContent='Left: '+N[1]; pR.querySelector('.tag').textContent='Right: '+N[2]; $('crumb').textContent='Turn '+(p.length+1)+' of 3' }
+    function nodeCard(){ var p=st.route.p, N=PN[p];
+      pathCard('Turn '+(p.length+1)+' of 3'+(p?'':' · the cobblestones'),'Which way?',N[0],[['Left: '+N[1],function(){ turn('L') }],['Right: '+N[2],function(){ turn('R') }]],'The right way: +1 good karma. The wrong way: +2 bad karma, and Krampus gets closer. There is no going back once you choose. &middot; Story '+storyPct()+'%') }
+    function turn(d){ var R=st.route; if(R.end) return; var at=R.p, ok=d===CORRECT[at]; R.p=at+d;
+      if(ok){ K.add(1,0); squish(.8); K.toast('<b>'+(d==='L'?'Left':'Right')+'.</b> '+LORE[at]+'<br><small>+1 good karma &middot; Story '+storyPct()+'%</small>') }
+      else { st.wrongTurns=(st.wrongTurns||0)+1; crack(.9); thud(); stutter(); K.add(0,2); K.toast('<b>'+(d==='L'?'Left':'Right')+'.</b> '+WRONG[at]+'<br><small>+2 bad karma &middot; Krampus is closer</small>',true) }
+      if(R.p.length===3) R.end=endOf(R.p); K.save(); if(cur!=='path') show('path'); else drawPath();
+      if(st.bad>=13) return;
+      setTimeout(function(){ if(cur!=='path') return; if(st.route.end) arrive(); else nodeCard() },R.end?900:1600) }
+    function arrive(){ var R=st.route, E=ENDS[R.end];
+      if(R.end==='dark'){ crack(1.1); thud(); stutter(); setTimeout(function(){ if(!$('death').hidden) return; st.bad=Math.max(st.bad,13); K.save(); K.add(0,0); changed() },1800);
+        pathCard('Ending 3 · '+E[1],'He found you first',E[2],[],'Right turns: '+rightTurns(R.p)+' of 3.'); return }
+      if(R.end==='true'){ var pct=storyPct();
+        pathCard('Ending 1 · '+E[1],'The way to the dock',E[2],[['To the dock',function(){ show('dock') },'red']],pct>=99?'You know '+pct+'% of the story. Open the dock and take up the Blue Flame Machete.':'You know <b>'+pct+'%</b> of the story. He only stands and fights once you know 99% or more, so find the rest, then meet him on the dock.'); return }
+      pathCard('Ending 2 · '+E[1],'A box in the snow',E[2],[['Open the box',openGift,'red'],['Walk the woods again (+3 bad karma)',walkAgain]],'Right turns: '+rightTurns(R.p)+' of 3. The more of the story you know, the better the box.') }
+    function openGift(){ if(!st.ending2){ var pct=storyPct(), g=rollGifts(pct); st.ending2={at:Date.now(),pct:pct,gifts:g,path:1}; K.save(); crack(.6) }
+      milestone('img/box-still.png?v=2','The lost path','You knew <b>'+st.ending2.pct+'%</b> of the story when you opened it.<br><b>Inside:</b> '+st.ending2.gifts.join(', ')+'.<br><small>In-game gifts for this run. Walk the woods again to find the lake path and face him.</small>','Keep exploring') }
+    function walkAgain(){ st.route={p:'',end:null}; K.save(); K.add(0,3); if(st.bad>=13) return; show('woods'); setTimeout(function(){ K.toast('Back at the clearing. Two cobblestone paths, left and right. Choose more carefully.') },400) }
+    function enterPath(d){ var R=st.route; if(R.end||R.p){ show('path'); setTimeout(function(){ R.end?arrive():nodeCard() },500); return } turn(d) }
+    $('cobL').addEventListener('click',function(e){ e.stopPropagation(); enterPath('L') });
+    $('cobR').addEventListener('click',function(e){ e.stopPropagation(); enterPath('R') });
+    pL.addEventListener('click',function(e){ e.stopPropagation(); turn('L') });
+    pR.addEventListener('click',function(e){ e.stopPropagation(); turn('R') });
+    pE.addEventListener('click',function(e){ e.stopPropagation(); var R=st.route; if(R.end==='true') show('dock'); else if(R.end==='lost') arrive() });
+    var oldScene=window.__scene; window.__scene=function(n){ if(oldScene) oldScene(n); if(n==='path'){ drawPath(); if(!st.route.p&&!st.route.end) setTimeout(function(){ show('woods') },0) } };
     var SCN=['exterior','inside','peddler','tv','tree','parlour','dock','woods','shed','camp','boathouse','reeds'];
     function storyPct(){ var P=st.parlour||{seen:{}}, done=0, tot=0;
       SCN.forEach(function(n){ tot++; if(st.visited.indexOf(n)>=0) done++ });
       tot+=3; done+=Math.min(3,st.keys.length);
-      ALL.forEach(function(id){ tot++; if(st.forks[id]) done++ });
+      tot+=3; done+=rightTurns(st.route.p);
       tot++; if((st.case&&st.case.res==='win')||st.spKey) done++;
       tot+=7; done+=Math.min(7,st.pumpkins.length);
       ['nut','portrait','window','gifts','chair','train'].forEach(function(k){ tot++; if(P.seen&&P.seen[k]) done++ });
       return Math.floor(done/tot*100) }
     G.storyPct=storyPct;
-    var ks=$('kstory'); var oldSync=sync; sync=function(){ var g=oldSync(); g.storyPercent=storyPct(); g.forksFound=ALL.filter(function(id){ return st.forks[id] }).length; g.wrongTurns=st.wrongTurns||0; if(ks) ks.textContent=g.storyPercent+'%'; return g }; G.sync=sync;
-    var fbtn={};
-    function nextFork(sc){ var L=FORKS[sc]; for(var i=0;i<L.length;i++) if(!st.forks[L[i][0]]) return [L[i],i]; return null }
-    function forkTag(sc){ var b=fbtn[sc]; if(!b) return; var nf=nextFork(sc), L=FORKS[sc]; b.querySelector('.tag').textContent=nf?'Fork in the path '+(nf[1]+1)+'/'+L.length:'Path walked'; b.classList.toggle('walked',!nf) }
-    Object.keys(FORKS).forEach(function(sc){ var S=$('s-'+sc); if(!S) return; var b=document.createElement('button'); b.type='button'; b.className='hot fork'; b.style.left=FPOS[sc][0]+'%'; b.style.top=FPOS[sc][1]+'%'; b.style.setProperty('--glow','#8fd3ff');
-      b.setAttribute('aria-label','A fork in the path'); b.innerHTML='<span class="ring"></span><span class="tag"></span>'; S.appendChild(b); fbtn[sc]=b; forkTag(sc);
-      b.addEventListener('click',function(e){ e.stopPropagation(); openFork(sc) }) });
-    function openFork(sc){ var nf=nextFork(sc); if(!nf){ K.toast('You have walked every fork on this path. <small>Story '+storyPct()+'%</small>'); return }
-      var f=nf[0], L=FORKS[sc], right=sc==='woods'; closeCard();
-      $('fke').textContent=(right?'Right trail · deeper woods':'Left trail · '+NAMES[sc])+' · fork '+(nf[1]+1)+' of '+L.length;
-      $('fkh').textContent='Which way?'; $('fks').innerHTML=f[1]; $('fkn').innerHTML='The right way: +1 good karma and more of the story. The wrong way: +2 bad karma, and Krampus gets closer. &middot; Story '+storyPct()+'%';
-      var opts=[f[2],f[3]]; if(Math.random()<.5) opts.reverse(); var row=$('fkb'); row.innerHTML='';
-      opts.forEach(function(o){ var bt=document.createElement('button'); bt.type='button'; bt.className='btn'; bt.textContent=o[0]; row.appendChild(bt);
-        bt.addEventListener('click',function(ev){ ev.stopPropagation(); closeCard();
-          if(o[1]){ st.forks[f[0]]=1; K.save(); K.add(1,0); squish(.8); forkTag(sc);
-            K.toast('<b>The right way.</b> '+f[4]+'<br><small>+1 good karma &middot; Story '+storyPct()+'%</small>');
-            if(!nextFork(sc)) setTimeout(function(){ K.toast(right?'<b>The deeper woods are walked.</b> Every fork led to the lake.':'<b>'+NAMES[sc]+': every fork walked.</b>') },3600) }
-          else { st.wrongTurns=(st.wrongTurns||0)+1; K.save(); crack(.9); thud(); stutter(); K.add(0,2);
-            K.toast('<b>Wrong way.</b> A dead end, and somewhere behind you the bells start up. You double back.<br><small>+2 bad karma &middot; wrong turns: '+st.wrongTurns+'</small>',true) } }) });
-      openCard=$('c-fork'); openCard.classList.remove('off'); setTimeout(function(){ var b=row.querySelector('button'); b&&b.focus() },60) }
+    var ks=$('kstory'); var oldSync=sync; sync=function(){ var g=oldSync(); g.storyPercent=storyPct(); g.pathTaken=st.route.p; g.pathEnding=st.route.end; g.rightTurns=rightTurns(st.route.p); g.wrongTurns=st.wrongTurns||0; if(ks) ks.textContent=g.storyPercent+'%'; return g }; G.sync=sync;
     // Ending 1 needs 99%+ of the story. Below that, Krampus won't stand and fight: Ending 2, a box of chance gifts that scales with how you did.
     var GIFTS=[['A lump of coal',0],['A cracked candy cane',1],['A skull bauble',2],['A silver sleigh bell',3],['A golden sleigh bell',4],['A broken Krampus horn',5]];
     function rollGifts(pct){ var n=1+Math.min(3,Math.floor(pct/25)), out=[]; for(var i=0;i<n;i++){ var r=Math.random()*60+pct*.35+Math.min(13,st.good)*1.2-Math.min(13,st.bad)*1.5, t=r<25?0:r<45?1:r<62?2:r<78?3:r<92?4:5; out.push(GIFTS[t][0]) } return out }
