@@ -670,7 +670,7 @@ button{font:inherit;color:inherit}
     </section>
 
     <section class="scene" id="s-woods" data-crumb="The woods" data-back="exterior">
-      <img class="bg" src="img/woods.jpg?v=2" alt="A clay clearing in the pine woods at night beside the lake, which stretches away on the left: an old stone well, a stitched burlap scarecrow, a stump with an axe stuck in it, a rusty bear trap, a hollow fallen log and two dead trees hung with lanterns" width="1344" height="768">
+      <img class="bg" src="img/woods.jpg?v=3" alt="A clay clearing in the pine woods at night beside the lake, with a wide green grassy shore of reeds and cattails stretching away on the left: an old stone well, a stitched burlap scarecrow, a stump with an axe stuck in it, a rusty bear trap, a hollow fallen log and two dead trees hung with lanterns" width="1344" height="768">
       <div class="fog"></div>
       <button class="npc narr" type="button" data-npc="woods" aria-label="Talk to the old hermit"><img src="img/narrator.png?v=1" alt="" width="390" height="520"></button>
       <div class="bubble" id="bub-woods" aria-live="polite"></div>
@@ -1680,7 +1680,7 @@ button{font:inherit;color:inherit}
   }
   // George 2026-12-01: snowy haunted Christmas for December (to Jan 6); ?snow=0|1 forces it
   var SNOW=(function(){ var q=/[?&]snow=(0|1)/.exec(location.search); if(q) return q[1]==='1'; var d=new Date(), m=d.getMonth(); return m===11||(m===0&&d.getDate()<=6) })();
-  function SN(u){ if(!SNOW) return u; var m=/^img\/((?:exterior|inside|dock|woods|shed|camp|boathouse|reeds)[a-z0-9-]*)\.jpg/.exec(u); return m&&!/-open$/.test(m[1])?'img/snow/'+m[1]+'.jpg?v='+(/^shed/.test(m[1])?3:/^(reeds|woods)/.test(m[1])?2:1):u }
+  function SN(u){ if(!SNOW) return u; var m=/^img\/((?:exterior|inside|dock|woods|shed|camp|boathouse|reeds)[a-z0-9-]*)\.jpg/.exec(u); return m&&!/-open$/.test(m[1])?'img/snow/'+m[1]+'.jpg?v='+(/^shed/.test(m[1])?3:/^woods/.test(m[1])?3:/^reeds/.test(m[1])?2:1):u }
   window.SNOW=SNOW;
   if(SNOW){ document.body.classList.add('snow'); var ii=document.querySelector('#s-inside img.bg'); if(ii) ii.setAttribute('src',SN(ii.getAttribute('src')));
     ['exterior','dock','woods','path','shed','camp','boathouse','reeds'].forEach(function(n){ var sc=document.getElementById('s-'+n); if(sc){ var f=document.createElement('div'); f.className='snowfall'; f.setAttribute('aria-hidden','true'); sc.appendChild(f) } }) }
@@ -1699,7 +1699,7 @@ button{font:inherit;color:inherit}
     esrc=SN(esrc); if(ex.getAttribute('src')!==esrc) ex.setAttribute('src',esrc);
     // George 2026-12-01: every location around the lake follows the visitor's time of day too
     ['woods','shed','camp','boathouse','reeds'].forEach(function(n){ var im=document.querySelector('#s-'+n+' img.bg'); if(!im) return; if(!im.dataset.night) im.dataset.night=im.getAttribute('src');
-      var want=eph==='night'?im.dataset.night:'img/'+n+'-'+eph+'.jpg?v='+(n==='shed'?4:n==='reeds'||n==='woods'?2:1); want=SN(want); if(im.getAttribute('src')!==want) im.setAttribute('src',want) });
+      var want=eph==='night'?im.dataset.night:'img/'+n+'-'+eph+'.jpg?v='+(n==='shed'?4:n==='woods'?3:n==='reeds'?2:1); want=SN(want); if(im.getAttribute('src')!==want) im.setAttribute('src',want) });
     window.__eph=eph; document.querySelectorAll('.pumpkin img').forEach(function(i){ var w='img/pumpkin-'+eph+'.png?v=1'; if(i.getAttribute('src')!==w) i.setAttribute('src',w) });
     var after=now>=t.set, before=now<t.rise;
     $('dockClock').innerHTML=fmt(now)+'<small>'+(before?'Sunrise at '+fmt(t.rise):after?'Sun set at '+fmt(t.set):'Sunset at '+fmt(t.set))+'</small>';
