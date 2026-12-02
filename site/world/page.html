@@ -670,7 +670,7 @@ button{font:inherit;color:inherit}
     </section>
 
     <section class="scene" id="s-woods" data-crumb="The woods" data-back="exterior">
-      <img class="bg" src="img/woods.jpg?v=1" alt="A clay clearing in the pine woods at night: an old stone well, a stitched burlap scarecrow, a stump with an axe stuck in it, a rusty bear trap, a hollow fallen log and two dead trees hung with lanterns" width="1344" height="768">
+      <img class="bg" src="img/woods.jpg?v=2" alt="A clay clearing in the pine woods at night beside the lake, which stretches away on the left: an old stone well, a stitched burlap scarecrow, a stump with an axe stuck in it, a rusty bear trap, a hollow fallen log and two dead trees hung with lanterns" width="1344" height="768">
       <div class="fog"></div>
       <button class="npc narr" type="button" data-npc="woods" aria-label="Talk to the old hermit"><img src="img/narrator.png?v=1" alt="" width="390" height="520"></button>
       <div class="bubble" id="bub-woods" aria-live="polite"></div>
@@ -680,7 +680,7 @@ button{font:inherit;color:inherit}
 
     <!-- The path tree (George 2026-12-02): left or right cobblestones, 2 then 4 then 8 ways, closing into 3 endings -->
     <section class="scene" id="s-path" data-crumb="The deeper woods" data-back="woods">
-      <img class="bg" id="pathImg" src="img/path/n-R.jpg?v=1" alt="" width="1344" height="768">
+      <img class="bg" id="pathImg" src="img/path/n-R.jpg?v=2" alt="" width="1344" height="768">
       <div class="fog"></div>
       <button class="hot left" type="button" id="pathL" style="left:26%;top:64%"><span class="ring"></span><span class="tag">Left path</span></button>
       <button class="hot right" type="button" id="pathR" style="left:74%;top:64%"><span class="ring"></span><span class="tag">Right path</span></button>
@@ -1680,7 +1680,7 @@ button{font:inherit;color:inherit}
   }
   // George 2026-12-01: snowy haunted Christmas for December (to Jan 6); ?snow=0|1 forces it
   var SNOW=(function(){ var q=/[?&]snow=(0|1)/.exec(location.search); if(q) return q[1]==='1'; var d=new Date(), m=d.getMonth(); return m===11||(m===0&&d.getDate()<=6) })();
-  function SN(u){ if(!SNOW) return u; var m=/^img\/((?:exterior|inside|dock|woods|shed|camp|boathouse|reeds)[a-z0-9-]*)\.jpg/.exec(u); return m&&!/-open$/.test(m[1])?'img/snow/'+m[1]+'.jpg?v='+(/^shed/.test(m[1])?3:/^reeds/.test(m[1])?2:1):u }
+  function SN(u){ if(!SNOW) return u; var m=/^img\/((?:exterior|inside|dock|woods|shed|camp|boathouse|reeds)[a-z0-9-]*)\.jpg/.exec(u); return m&&!/-open$/.test(m[1])?'img/snow/'+m[1]+'.jpg?v='+(/^shed/.test(m[1])?3:/^(reeds|woods)/.test(m[1])?2:1):u }
   window.SNOW=SNOW;
   if(SNOW){ document.body.classList.add('snow'); var ii=document.querySelector('#s-inside img.bg'); if(ii) ii.setAttribute('src',SN(ii.getAttribute('src')));
     ['exterior','dock','woods','path','shed','camp','boathouse','reeds'].forEach(function(n){ var sc=document.getElementById('s-'+n); if(sc){ var f=document.createElement('div'); f.className='snowfall'; f.setAttribute('aria-hidden','true'); sc.appendChild(f) } }) }
@@ -1699,7 +1699,7 @@ button{font:inherit;color:inherit}
     esrc=SN(esrc); if(ex.getAttribute('src')!==esrc) ex.setAttribute('src',esrc);
     // George 2026-12-01: every location around the lake follows the visitor's time of day too
     ['woods','shed','camp','boathouse','reeds'].forEach(function(n){ var im=document.querySelector('#s-'+n+' img.bg'); if(!im) return; if(!im.dataset.night) im.dataset.night=im.getAttribute('src');
-      var want=eph==='night'?im.dataset.night:'img/'+n+'-'+eph+'.jpg?v='+(n==='shed'?4:n==='reeds'?2:1); want=SN(want); if(im.getAttribute('src')!==want) im.setAttribute('src',want) });
+      var want=eph==='night'?im.dataset.night:'img/'+n+'-'+eph+'.jpg?v='+(n==='shed'?4:n==='reeds'||n==='woods'?2:1); want=SN(want); if(im.getAttribute('src')!==want) im.setAttribute('src',want) });
     window.__eph=eph; document.querySelectorAll('.pumpkin img').forEach(function(i){ var w='img/pumpkin-'+eph+'.png?v=1'; if(i.getAttribute('src')!==w) i.setAttribute('src',w) });
     var after=now>=t.set, before=now<t.rise;
     $('dockClock').innerHTML=fmt(now)+'<small>'+(before?'Sunrise at '+fmt(t.rise):after?'Sun set at '+fmt(t.set):'Sunset at '+fmt(t.set))+'</small>';
@@ -2244,9 +2244,9 @@ button{font:inherit;color:inherit}
       var row=$('fkb'); row.innerHTML=''; opts.forEach(function(o){ var bt=document.createElement('button'); bt.type='button'; bt.className='btn'+(o[2]?' '+o[2]:''); bt.textContent=o[0]; row.appendChild(bt); bt.addEventListener('click',function(ev){ ev.stopPropagation(); closeCard(); o[1]() }) });
       openCard=$('c-fork'); openCard.classList.remove('off'); setTimeout(function(){ var b=row.querySelector('button'); b&&b.focus() },60) }
     function drawPath(){ var R=st.route, p=R.p;
-      if(R.end){ var E=ENDS[R.end]; pimg.src='img/path/'+E[0]+'.jpg?v=1'; pimg.alt=E[1]; pL.hidden=pR.hidden=true; pE.hidden=R.end==='dark';
+      if(R.end){ var E=ENDS[R.end]; pimg.src='img/path/'+E[0]+'.jpg?v=2'; pimg.alt=E[1]; pL.hidden=pR.hidden=true; pE.hidden=R.end==='dark';
         pE.querySelector('.tag').textContent=R.end==='true'?'To the dock':'Open the box'; $('crumb').textContent=E[1]; return }
-      var N=PN[p]; pimg.src='img/path/n-'+p+'.jpg?v=1'; pimg.alt='The cobblestone path splits two ways in the snowy clay woods'; pE.hidden=true; pL.hidden=pR.hidden=false;
+      var N=PN[p]; pimg.src='img/path/n-'+p+'.jpg?v=2'; pimg.alt='The cobblestone path splits two ways in the snowy clay woods'; pE.hidden=true; pL.hidden=pR.hidden=false;
       pL.querySelector('.tag').textContent='Left: '+N[1]; pR.querySelector('.tag').textContent='Right: '+N[2]; $('crumb').textContent='Turn '+(p.length+1)+' of 3' }
     function nodeCard(){ var p=st.route.p, N=PN[p];
       pathCard('Turn '+(p.length+1)+' of 3'+(p?'':' · the cobblestones'),'Which way?',N[0],[['Left: '+N[1],function(){ turn('L') }],['Right: '+N[2],function(){ turn('R') }]],'The right way: +1 good karma. The wrong way: +2 bad karma, and Krampus gets closer. There is no going back once you choose. &middot; Story '+storyPct()+'%') }
