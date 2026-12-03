@@ -1809,7 +1809,10 @@ button{font:inherit;color:inherit}
     };
     var day=Math.floor(Date.now()/864e5), wk=Math.floor((day-1)/7); // weeks roll over on Fridays
     if(K.st.cseed==null){ K.st.cseed=Math.floor(Math.random()*4); K.save() }
-    var C=K.st.case; if(!C||C.wk!==wk){ C={wk:wk,v:(wk+K.st.cseed)%4,used:0,seen:{},clues:[],res:null}; K.st.case=C; K.save() }
+    var C=K.st.case; if(C&&C.res==='win') K.st.caseWon=1;
+    if(!C||(C.wk!==wk&&C.res!=='win')){ C={wk:wk,v:(wk+K.st.cseed)%4,used:0,seen:{},clues:[],res:null,wrong:[]}; K.st.case=C; K.save() }
+    // bug fix 2026-12-03 (player report): a wrong guess used to lock the case, and Key 3, until Friday. Now it only costs karma and crosses that weapon off.
+    C.wrong=C.wrong||[]; if(C.res==='lose'){ C.res=null; K.save() }
     var V=VER[C.v], MAXS=13;
     var MYS=[
       ['shed','body',51,60,'The body',function(){ return clue(V[1]) }],
@@ -1842,20 +1845,21 @@ button{font:inherit;color:inherit}
     function refresh(){
       $('caseleft').textContent=C.res==null?(MAXS-C.used)+' of '+MAXS+' searches left · name it now for +'+reward()+' good karma':'';
       $('caseclues').innerHTML=C.clues.length?C.clues.map(function(k){ return '<li>'+CL[k]+'</li>' }).join(''):'<li>No clues yet. Search the woodshed, follow the prints around the lake, and check his Christmas parlour back in the cabin.</li>';
-      $('caseacc').hidden=C.res!=null; var k3=$('k3btn'); if(k3) k3.hidden=!(C.res==='win'&&!K.st.spKey);
+      $('caseacc').hidden=C.res!=null; var k3=$('k3btn'); if(k3){ k3.hidden=!(C.res==='win'&&!K.st.spKey); k3.textContent=K.st.good>=10?'Ask the detective for Key 3':'Key 3 needs 10 good karma (you have '+K.st.good+')' }
+      [].forEach.call($('caseweps').children,function(b){ var x=C.wrong.indexOf(b.dataset.k)>=0; b.disabled=x; b.style.opacity=x?.35:''; b.style.textDecoration=x?'line-through':'' });
       var s=$('casesay');
       if(C.res==='win') s.innerHTML='“The '+WEP[V[0]].toLowerCase()+'. Of course it was. But who swung it? Those prints out back aren’t boots. They’re <b>hooves</b>. Case stays open, until the next body washes up on Friday.”';
       else if(C.res==='lose') s.textContent='“Wrong. The trail’s gone cold. Come back Friday, there’s always another one.”';
       else s.textContent=C.clues.length?'“Keep going. Find the wound, find where the weapon has been, find how heavy it was. Then tell me.”':'“The artist. Dead in his own studio. I need the murder weapon. Search everything, and follow the prints around the lake.”';
     }
-    var wb=$('caseweps'); Object.keys(WEP).forEach(function(k){ var b=document.createElement('button'); b.type='button'; b.textContent=WEP[k]; wb.appendChild(b);
-      b.addEventListener('click',function(){ if(C.res!=null) return;
+    var wb=$('caseweps'); Object.keys(WEP).forEach(function(k){ var b=document.createElement('button'); b.type='button'; b.textContent=WEP[k]; b.dataset.k=k; wb.appendChild(b);
+      b.addEventListener('click',function(){ if(C.res!=null||C.wrong.indexOf(k)>=0) return;
         if(C.clues.length<1){ $('casesay').textContent='“On what evidence? Go find me at least one clue first.”'; return }
-        if(k===V[0]){ var r=reward(); C.res='win'; K.add(r,0); K.toast('<b>Weapon found.</b> It was the '+WEP[k].toLowerCase()+'.<br><small>+'+r+' good karma</small>'); setTimeout(function(){ __G.tryKey3() },900) }
-        else { C.res='lose'; K.add(0,2); K.toast('<b>Wrong weapon.</b> The trail goes cold.<br><small>+2 bad karma &middot; a new case on Friday</small>',true) }
+        if(k===V[0]){ var r=reward(); C.res='win'; K.st.caseWon=1; K.add(r,0); K.toast('<b>Weapon found.</b> It was the '+WEP[k].toLowerCase()+'.<br><small>+'+r+' good karma</small>'); setTimeout(function(){ __G.tryKey3() },900) }
+        else { C.wrong.push(k); K.add(0,2); $('casesay').innerHTML='“The '+WEP[k].toLowerCase()+'? No. Look again.” She crosses it off.'; K.toast('<b>Wrong weapon.</b> The detective crosses it off. Find more clues and try again.<br><small>+2 bad karma</small>',true) }
         K.save(); refresh() }) });
     $('k3btn').addEventListener('click',function(){ __G.tryKey3(); refresh() });
-    function openCase(){ closeCard(); refresh(); openCard=$('c-case'); openCard.classList.remove('off') }
+    function openCase(){ closeCard(); refresh(); openCard=$('c-case'); openCard.classList.remove('off'); if(C.res==='win'&&!K.st.spKey&&K.st.good>=10) setTimeout(function(){ __G.tryKey3(); refresh() },500) }
     document.querySelector('.npc.det').addEventListener('click',function(e){ e.stopPropagation(); openCase() });
     $('casepill').addEventListener('click',function(e){ e.stopPropagation(); if(openCard===$('c-case')){ closeCard(); return } openCase() });
     var MYSTERY=['shed','camp','boathouse','reeds'], greeted={};
@@ -2096,7 +2100,7 @@ button{font:inherit;color:inherit}
       changed() };
     G.tryKey3=function(){
       if(st.spKey||st.keys.indexOf('special')>=0){ K.toast('You already have Key 3.'); return }
-      if(!st.case||st.case.res!=='win'){ K.toast('Solve the murder first. The detective only trusts whoever finds the weapon.'); return }
+      if(!st.caseWon&&(!st.case||st.case.res!=='win')){ K.toast('Solve the murder first. The detective only trusts whoever finds the weapon.'); return }
       if(st.good<10){ K.toast('“Not yet. I don’t hand keys to just anyone.” You need <b>10 good karma</b> for Key 3. You have '+st.good+'.',true); return }
       st.spKey=1; K.save(); G.gotKey('special') };
     G.tryDock=function(){
@@ -2292,7 +2296,7 @@ button{font:inherit;color:inherit}
       tot+=3; done+=Math.min(3,st.keys.length);
       tot+=3; done+=rightTurns(st.route.p);
       tot+=2; if(st.axe) done++; if(st.studioOpen) done++;
-      tot++; if((st.case&&st.case.res==='win')||st.spKey) done++;
+      tot++; if((st.case&&st.case.res==='win')||st.caseWon||st.spKey) done++;
       tot+=7; done+=Math.min(7,st.pumpkins.length);
       ['nut','portrait','window','gifts','chair','train'].forEach(function(k){ tot++; if(P.seen&&P.seen[k]) done++ });
       return Math.floor(done/tot*100) }
@@ -2333,6 +2337,12 @@ button{font:inherit;color:inherit}
 
 
   show(location.hash.slice(1)||'exterior');
+  // 2026-12-03: players with an old tab open kept playing an old build (the harpoon ending). Check for a newer build and offer a reload.
+  (function(){ var BUILD='2026-12-03a'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
+    function check(){ if(told) return; fetch(location.pathname+'?build='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():'' }).then(function(t){ var m=/var BUILD='([^']+)'/.exec(t||''); if(m&&m[1]!==BUILD){ told=true;
+      var d=document.createElement('div'); d.setAttribute('role','status'); d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#2a1a12;color:#f4e6c8;border-radius:18px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;font-size:14px;max-width:calc(100vw - 32px)';
+      d.innerHTML='<span><b>The cabin has been updated.</b> Your karma and keys are kept.</span>'; var b=document.createElement('button'); b.type='button'; b.className='btn green'; b.textContent='Reload'; b.onclick=function(){ location.reload() }; d.appendChild(b); document.body.appendChild(d) } }).catch(function(){}) }
+    setTimeout(check,20000); setInterval(check,5*60000); document.addEventListener('visibilitychange',function(){ if(!document.hidden) check() }) })();
 })();
 </script>
 <script type="module">import * as D from "./media/dice3d.js?v=4"; window.DICE3D=D; if(location.hash==="#peddler") D.load(document.getElementById("dz")).catch(function(){});</script>
