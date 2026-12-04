@@ -1456,7 +1456,7 @@ button{font:inherit;color:inherit}
   fetch('holders.json').then(function(r){return r.json()}).then(function(j){holders=j; var m=0; for(var k in j){ var b=j[k]>=MIN_HELD?Math.floor(j[k]/PER_BOX)+Math.floor(j[k]/PER_SPECIAL):0; if(b>m) m=b } if(m) MAX_BOXES=m; }).catch(function(){});
   var Q=["Careful. It's still warm.","That one screamed when I found it. Good sign.","Everything has a price. Yours is… interesting.","Mind the drip. It's not water.","I trade in what the fog leaves behind."];
   // George 2026-12-02: log every wallet that checks in (peddler or VCR) to George's own Google Sheet. Paste the Apps Script /exec URL here.
-  var CHECKIN_URL='';
+  var CHECKIN_URL='https://script.google.com/macros/s/AKfycbx9Tn-6udnp-ybuGbvTOpWwYudCW28UpQEsBg6iWu8gIoz1UzcJDSzoNTQASpByWZzG/exec';
   window.CHECKIN=function(wallet,where,held){ if(wallet&&K.st.wallet!==wallet){ K.st.wallet=wallet; K.save() } if(!CHECKIN_URL||!wallet) return; try{ var st=K.st, b=new URLSearchParams({wallet:wallet,where:where,held:String(held||0),good:String(st.good||0),bad:String(st.bad||0),keys:String((st.keys||[]).length),won:st.krampusDefeated?'1':'0'});
     fetch(CHECKIN_URL,{method:'POST',mode:'no-cors',body:b}).catch(function(){}) }catch(e){} };
   $('pform').addEventListener('submit',function(e){
@@ -2343,7 +2343,7 @@ button{font:inherit;color:inherit}
 
   show(location.hash.slice(1)||'exterior');
   // 2026-12-03: players with an old tab open kept playing an old build (the harpoon ending). Check for a newer build and offer a reload.
-  (function(){ var BUILD='2026-12-03a'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
+  (function(){ var BUILD='2026-12-04a'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
     function check(){ if(told) return; fetch(location.pathname+'?build='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():'' }).then(function(t){ var m=/var BUILD='([^']+)'/.exec(t||''); if(m&&m[1]!==BUILD){ told=true;
       var d=document.createElement('div'); d.setAttribute('role','status'); d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#2a1a12;color:#f4e6c8;border-radius:18px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;font-size:14px;max-width:calc(100vw - 32px)';
       d.innerHTML='<span><b>The cabin has been updated.</b> Your karma and keys are kept.</span>'; var b=document.createElement('button'); b.type='button'; b.className='btn green'; b.textContent='Reload'; b.onclick=function(){ location.reload() }; d.appendChild(b); document.body.appendChild(d) } }).catch(function(){}) }
