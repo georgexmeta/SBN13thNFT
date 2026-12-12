@@ -1,0 +1,316 @@
+# Claysons rarity
+
+1,300 PFPs. Every PFP is unique.
+
+## Tier
+
+| Value | Count | Share |
+|---|---|---|
+| Standard | 771 | 59.3% |
+| Uncommon | 386 | 29.7% |
+| Rare | 130 | 10.0% |
+| Legendary 1/1 | 13 | 1.0% |
+
+## Head
+
+| Value | Count | Share |
+|---|---|---|
+| Female | 416 | 32.0% |
+| Type 1 - Lumpy Dome | 335 | 25.8% |
+| Type 2 - Melted Lopsided | 228 | 17.5% |
+| Type 4 - Split Cranium | 178 | 13.7% |
+| Type 3 - Cone Skull | 142 | 10.9% |
+| Doll | 1 | 0.1% |
+
+## Mask
+
+| Value | Count | Share |
+|---|---|---|
+| Bare Face | 208 | 16.0% |
+| Hockey Half-Mask | 161 | 12.4% |
+| Burlap Pig Mask | 122 | 9.4% |
+| Patchwork Goggle Mask | 117 | 9.0% |
+| Burlap Sack Hood | 116 | 8.9% |
+| Gas Mask | 93 | 7.2% |
+| Paisley Bandana | 71 | 5.5% |
+| Iron Muzzle | 41 | 3.2% |
+| Bloody Bandage Wrap | 25 | 1.9% |
+| Cracked Doll Mask | 25 | 1.9% |
+| Honeycomb Half-Mask | 25 | 1.9% |
+| Needle-Tooth Snarl | 25 | 1.9% |
+| Rubber Seam Face | 20 | 1.5% |
+| Buckled Harness Hood | 20 | 1.5% |
+| Smeared Greasepaint | 18 | 1.4% |
+| Flayed Muscle Face | 16 | 1.2% |
+| Melted Wax Face | 15 | 1.2% |
+| Stitched Toy Face | 14 | 1.1% |
+| Moaning Paper Mask | 13 | 1.0% |
+| Zipper Mouth Leather (Rare+) | 12 | 0.9% |
+| Blank Bone Mask | 12 | 0.9% |
+| Nail-Studded Leather Mask (Rare+) | 11 | 0.8% |
+| Bone Skull Mask (Rare+) | 8 | 0.6% |
+| Stitched Skin Mask (Rare+) | 8 | 0.6% |
+| Hollow Grey Face | 8 | 0.6% |
+| Manic Grin | 8 | 0.6% |
+| Split Faceplate | 8 | 0.6% |
+| Cracked Porcelain Face | 8 | 0.6% |
+| Cracked Clown Paint | 8 | 0.6% |
+| Stitched Bride Face | 8 | 0.6% |
+| Waterlogged Face | 8 | 0.6% |
+| Zipper Long Nose (Rare+) | 6 | 0.5% |
+| Sewn-On Pig Face (Rare+) | 6 | 0.5% |
+| Porcelain Doll Face (Rare+) | 6 | 0.5% |
+| Oni Demon Mask (Rare+) | 6 | 0.5% |
+| Fanged Killer Clown (Rare+) | 5 | 0.4% |
+| Long Nose Latex (Rare+) | 3 | 0.2% |
+| Crown of Nails (Rare+) | 3 | 0.2% |
+| Hockey Half-Mask (solid polished gold) | 1 | 0.1% |
+| Bearded Bulging Stare | 1 | 0.1% |
+| Melted Doll Face | 1 | 0.1% |
+| Psychic Glare | 1 | 0.1% |
+| Hockey Half-Mask (dripping glowing toxic-green slime) | 1 | 0.1% |
+| Mad Mother's Face | 1 | 0.1% |
+| Retro Blue Half-Mask | 1 | 0.1% |
+| Blood-Red Smile | 1 | 0.1% |
+| Hockey Half-Mask (rust-stained) | 1 | 0.1% |
+| Hockey Half-Mask (yellowed and smeared) | 1 | 0.1% |
+| Diamond Wraith Mask | 1 | 0.1% |
+| Frontman Mask | 1 | 0.1% |
+| Hockey Half-Mask (stitched together) | 1 | 0.1% |
+
+## Held Weapon
+
+| Value | Count | Share |
+|---|---|---|
+| Rusted Machete | 139 | 10.7% |
+| Meat Hook | 104 | 8.0% |
+| Bloody Hunting Knife | 90 | 6.9% |
+| Nail Bat | 83 | 6.4% |
+| Chainsaw | 82 | 6.3% |
+| Spear | 79 | 6.1% |
+| Rusted Butcher Cleaver | 78 | 6.0% |
+| Rusted Hatchet | 74 | 5.7% |
+| Rusted Sickle | 71 | 5.5% |
+| Fish Hook | 65 | 5.0% |
+| Ice Pick | 39 | 3.0% |
+| Bare Fist | 31 | 2.4% |
+| Bloody Machete | 27 | 2.1% |
+| Rusty Shears | 25 | 1.9% |
+| Poison Syringe | 25 | 1.9% |
+| Blade Nails | 25 | 1.9% |
+| Switchblade | 25 | 1.9% |
+| Bloody Butcher Cleaver | 21 | 1.6% |
+| Rusted Hunting Knife | 20 | 1.5% |
+| Hook Hand (Rare+) | 15 | 1.2% |
+| Bloody Brick | 15 | 1.2% |
+| Bloody Sickle | 14 | 1.1% |
+| Golden Machete (Rare+) | 12 | 0.9% |
+| Rusty Pickaxe | 12 | 0.9% |
+| Bloody Hatchet | 12 | 0.9% |
+| Clean Butcher Cleaver | 11 | 0.8% |
+| Clean Machete | 11 | 0.8% |
+| Exercise Band | 10 | 0.8% |
+| Nail-Knife Glove (Rare+) | 9 | 0.7% |
+| Clean Hatchet | 9 | 0.7% |
+| Clean Sickle | 9 | 0.7% |
+| Flamethrower (Rare+) | 8 | 0.6% |
+| Psychic Force | 8 | 0.6% |
+| Bone Saw (Rare+) | 7 | 0.5% |
+| Clean Hunting Knife | 7 | 0.5% |
+| Double Molotov Cocktails | 6 | 0.5% |
+| Toy Pop Gun | 5 | 0.4% |
+| Chrome Machete | 3 | 0.2% |
+| Blue-Flame Flamethrower | 3 | 0.2% |
+| Gold Hatchet | 2 | 0.2% |
+| Mask Orb and Hatchet | 1 | 0.1% |
+| Bloody Kitchen Knife | 1 | 0.1% |
+| Chrome Hunting Knife | 1 | 0.1% |
+| Telekinesis | 1 | 0.1% |
+| Death Nails | 1 | 0.1% |
+| Chrome Butcher Cleaver | 1 | 0.1% |
+| Chrome Hatchet | 1 | 0.1% |
+| Gold Sickle | 1 | 0.1% |
+| Gold Butcher Cleaver | 1 | 0.1% |
+
+## Back Weapon
+
+| Value | Count | Share |
+|---|---|---|
+| Weed Whacker | 281 | 21.6% |
+| Pitchfork | 200 | 15.4% |
+| Sledgehammer | 163 | 12.5% |
+| Chainsaw | 154 | 11.8% |
+| Woodcutter Axe | 152 | 11.7% |
+| None | 143 | 11.0% |
+| Rusty Shovel | 106 | 8.2% |
+| Circus Mallet (Rare+) | 26 | 2.0% |
+| Leathery Bat Wings | 25 | 1.9% |
+| Scythe (Rare+) | 15 | 1.2% |
+| Harpoon Gun (Rare+) | 13 | 1.0% |
+| Fuel Tanks (Rare+) | 11 | 0.8% |
+| Double-Barrel Shotgun | 7 | 0.5% |
+| Sniper Rifle | 3 | 0.2% |
+| Golden Retro Axe | 1 | 0.1% |
+
+## Clothing
+
+| Value | Count | Share |
+|---|---|---|
+| Patched Work Jacket | 178 | 13.7% |
+| Plaid Flannel | 131 | 10.1% |
+| Mechanic Coveralls | 96 | 7.4% |
+| Orange Prison Jumpsuit | 96 | 7.4% |
+| Grimy Hoodie | 93 | 7.2% |
+| Bloody Surgeon Scrubs | 88 | 6.8% |
+| Butcher Apron | 74 | 5.7% |
+| Tattered Shirt | 74 | 5.7% |
+| Denim Jacket | 66 | 5.1% |
+| Torn Undershirt | 60 | 4.6% |
+| Trench Coat | 38 | 2.9% |
+| Black Jumpsuit | 38 | 2.9% |
+| Tan Blood-Splatter Jumpsuit | 34 | 2.6% |
+| Grey Jumpsuit | 33 | 2.5% |
+| Navy Jumpsuit | 30 | 2.3% |
+| Rust-Red Boiler Suit | 25 | 1.9% |
+| Ragged Plum Greatcoat | 25 | 1.9% |
+| Carnival Barker Vest | 18 | 1.4% |
+| Bloody Chef Smock | 17 | 1.3% |
+| Tattered Undertaker Suit (Rare+) | 12 | 0.9% |
+| Tattered Nun Habit | 8 | 0.6% |
+| Gingham Farm Dress | 8 | 0.6% |
+| Pastel Tracksuit | 8 | 0.6% |
+| Faded Lace Gown | 8 | 0.6% |
+| Rotten Ruffle Pierrot Dress | 8 | 0.6% |
+| Rotting Wedding Gown | 8 | 0.6% |
+| Dripping Nightgown | 8 | 0.6% |
+| Bloody Clown Suit (Rare+) | 6 | 0.5% |
+| Fur-Trimmed Cape (Rare+) | 6 | 0.5% |
+| Worn Leather Jacket | 1 | 0.1% |
+| Scorched Corduroy Dungarees | 1 | 0.1% |
+| Blood-Drenched Prom Gown | 1 | 0.1% |
+| Mustard Cardigan | 1 | 0.1% |
+| Tattered Bone Jumpsuit | 1 | 0.1% |
+| White Lace Gown | 1 | 0.1% |
+
+## Belt
+
+| Value | Count | Share |
+|---|---|---|
+| None | 886 | 68.2% |
+| Tool Belt | 399 | 30.7% |
+| Shrunken Head Bandolier | 13 | 1.0% |
+| Golden Neck Chains | 1 | 0.1% |
+| Garnet Choker | 1 | 0.1% |
+
+## Backdrop
+
+| Value | Count | Share |
+|---|---|---|
+| Sage Clay | 195 | 15.0% |
+| Swamp Clay | 182 | 14.0% |
+| Slate Clay | 160 | 12.3% |
+| Teal Clay | 134 | 10.3% |
+| Rust Clay | 110 | 8.5% |
+| Bruise Clay | 102 | 7.8% |
+| Blood Splatter | 91 | 7.0% |
+| Bone Clay | 81 | 6.2% |
+| Lakeside Cabin | 28 | 2.2% |
+| Haunted Mansion | 26 | 2.0% |
+| Radioactive Wasteland | 24 | 1.8% |
+| Graveyard | 22 | 1.7% |
+| Abandoned Laboratory | 21 | 1.6% |
+| Insane Asylum | 21 | 1.6% |
+| Killer Circus | 20 | 1.5% |
+| Nightmare Sequence | 19 | 1.5% |
+| Doctor's Hospital Room | 19 | 1.5% |
+| Cornfield (Rare+) | 14 | 1.1% |
+| Blood Moon (Rare+) | 13 | 1.0% |
+| Jail Cell | 13 | 1.0% |
+| Terracotta Clay | 1 | 0.1% |
+| Burnt Dollhouse | 1 | 0.1% |
+| Burning Gym | 1 | 0.1% |
+| Pixel Cabin | 1 | 0.1% |
+| Candlelit Castle Hall | 1 | 0.1% |
+
+## Skin
+
+| Value | Count | Share |
+|---|---|---|
+| Flesh Pink | 365 | 28.1% |
+| Corpse Grey | 239 | 18.4% |
+| Sallow | 178 | 13.7% |
+| Pale Wax | 146 | 11.2% |
+| Ruddy | 136 | 10.5% |
+| Deep Brown | 125 | 9.6% |
+| Bloodless Blue | 69 | 5.3% |
+| Toxic Green | 39 | 3.0% |
+| Charred Plastic | 1 | 0.1% |
+| Icy Retro Blue | 1 | 0.1% |
+| Ashen Grey | 1 | 0.1% |
+
+## Hair
+
+| Value | Count | Share |
+|---|---|---|
+| Grey Side Tufts | 338 | 26.0% |
+| Bald | 195 | 15.0% |
+| Greasy Comb-over | 135 | 10.4% |
+| Wild Grey Tufts | 122 | 9.4% |
+| Greasy Bob | 94 | 7.2% |
+| Messy Grey Bun | 89 | 6.8% |
+| Backwards Cap | 84 | 6.5% |
+| Matted Pixie Cut | 66 | 5.1% |
+| Thinning Pin Curls | 55 | 4.2% |
+| Buzzed Scalp | 28 | 2.2% |
+| Battered Top Hat | 20 | 1.5% |
+| Hood Up | 13 | 1.0% |
+| Black Veil | 8 | 0.6% |
+| Straw Sun Bonnet | 8 | 0.6% |
+| Choppy Teal Wig | 8 | 0.6% |
+| Lace Bonnet | 8 | 0.6% |
+| Frizzed Auburn Bunches | 8 | 0.6% |
+| Wilted Flower Crown | 8 | 0.6% |
+| Soaked Black Veil Hair | 8 | 0.6% |
+| Worn Trucker Cap | 1 | 0.1% |
+| Singed Yarn Tufts | 1 | 0.1% |
+| Blood-Matted Curls | 1 | 0.1% |
+| Grey Curled Perm | 1 | 0.1% |
+| Veiled Mourning Hat | 1 | 0.1% |
+
+## Head Mark
+
+| Value | Count | Share |
+|---|---|---|
+| Blue Veins | 507 | 39.0% |
+| Grey Wrinkles | 282 | 21.7% |
+| Stitched Scar | 191 | 14.7% |
+| Clean | 184 | 14.2% |
+| Boils | 123 | 9.5% |
+| Half-Burnt Face | 13 | 1.0% |
+
+## Ears
+
+| Value | Count | Share |
+|---|---|---|
+| Natural | 880 | 67.7% |
+| Mostly Torn Ear | 145 | 11.2% |
+| Slightly Ripped Ear | 145 | 11.2% |
+| Gauged | 130 | 10.0% |
+
+## Character
+
+| Value | Count | Share |
+|---|---|---|
+| Classic | 883 | 67.9% |
+| Woman | 357 | 27.5% |
+| Hollow Sister | 8 | 0.6% |
+| Farmhouse Smile | 8 | 0.6% |
+| Glitch Android | 8 | 0.6% |
+| Cursed Porcelain Doll | 8 | 0.6% |
+| The Ringmistress | 8 | 0.6% |
+| Rotten Bride | 8 | 0.6% |
+| Drowned Well Girl | 8 | 0.6% |
+| Cinder Doll | 1 | 0.1% |
+| The Prom Queen | 1 | 0.1% |
+| The Grieving Mother | 1 | 0.1% |
+| Madame Mortis | 1 | 0.1% |
