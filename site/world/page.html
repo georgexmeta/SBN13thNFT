@@ -259,18 +259,18 @@ button{font:inherit;color:inherit}
 @keyframes eyes{0%,100%{opacity:0}20%,70%{opacity:1}}
 /* ---------- clay gifts (George 2026-12-13) ---------- */
 .reveal{margin:0 auto 12px;max-width:300px;text-align:center;animation:pop .5s cubic-bezier(.3,1.6,.5,1) backwards}
-.reveal .gimg{width:150px;height:150px;margin:0 auto 8px}
+.reveal .gimg{width:200px;height:200px;margin:0 auto 8px;border-radius:14px}
 .reveal .rar{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
 .reveal b{display:block;font-size:19px;margin:2px 0 4px}
 .reveal p{margin:0;font-size:14px;color:var(--ash)}
 .gimg{position:relative;border-radius:50%;display:grid;place-items:center;--rc:#a3968e;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--rc) 55%,#fff),var(--rc) 55%,color-mix(in srgb,var(--rc) 45%,#000));box-shadow:inset -6px -8px 14px rgba(0,0,0,.35),0 0 18px color-mix(in srgb,var(--rc) 60%,transparent)}
-.gimg img{width:100%;height:100%;object-fit:contain;border-radius:inherit}
+.gimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .gimg span{font-family:var(--mono);font-weight:700;color:rgba(0,0,0,.55);font-size:clamp(14px,35%,48px)}
 .r-common{--rc:#a3968e}.r-uncommon{--rc:#9be06f}.r-rare{--rc:#6fa8ff}.r-epic{--rc:#b48cff}.r-legendary{--rc:#e9c46a}
 .shelf{margin-top:14px;border-top:1px solid var(--rule);padding-top:10px}
 .shelf .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-top:8px}
 .shelf .it{text-align:center;font-size:11px;line-height:1.2;color:var(--ash)}
-.shelf .it .gimg{width:52px;height:52px;margin:0 auto 4px}
+.shelf .it .gimg{width:56px;height:56px;margin:0 auto 4px;border-radius:10px}
 .shelf .it.miss .gimg{filter:grayscale(1) brightness(.35)}
 .shelf .it em{font-style:normal;color:var(--bone)}
 
@@ -1663,25 +1663,17 @@ button{font:inherit;color:inherit}
   // George 2026-11-29: each box type needs its own key. Nightmare Box key: behind the hockey mask. Special Box key: solve the woodshed murder.
   // George 2026-12-13: every box holds one clay gift. Nightmare Boxes roll mostly common, Special Boxes roll rarer. Art goes in img/gifts/<id>.webp once rendered.
   var RAR=['common','uncommon','rare','epic','legendary'];
+  // Only gifts with finished art go in the boxes. Add one line per approved render: [id, name, tier 0-4, line]. Art: img/gifts/<id>.webp
   var GIFTS13=[
-    ['coal','A lump of clay coal',0,'Still warm. Someone was very bad this year.'],
-    ['cane','A cracked candy cane',0,'Red and white, and a little bit red.'],
-    ['jingle','A rusty jingle bell',0,'It rings when nobody touches it.'],
-    ['ginger','A bitten gingerbread man',0,'The bite marks are much too big.'],
-    ['mitten','A bloody mitten',1,'Only the left one. Nobody asks about the right.'],
-    ['bauble','A skull bauble',1,'Hang it on the tree. It watches the presents.'],
-    ['birch','Krampus’s birch switch',1,'Tied with a red ribbon. Still twitching.'],
-    ['globe','A snow globe of the cabin',2,'Shake it. A light turns on in the window.'],
-    ['eyeball','An eyeball ornament',2,'It follows you around the room.'],
-    ['die','The Peddler’s loaded die',2,'Always lands on 13. He wants it back.'],
-    ['horn','A broken Krampus horn',3,'Snapped off at the root. He will come looking.'],
-    ['flame','A blue flame machete ornament',3,'A tiny clay blade, burning cold.'],
-    ['heart','The beating clay heart',4,'Wrapped in tinsel. Still beating. Still yours.']
+    ['cathead','A severed clay cat head',3,'Nine lives. This was the last one.']
   ];
+  // Ideas not drawn yet: lump of clay coal, cracked candy cane, rusty jingle bell, bitten gingerbread man, bloody mitten, skull bauble,
+  // Krampus's birch switch, snow globe of the cabin, eyeball ornament, the Peddler's loaded die, broken Krampus horn, blue flame machete ornament, beating clay heart.
   var ODDS={n:[56,28,12,3.6,.4], s:[0,22,42,29,7]};
-  function rollGift(kind){ var w=ODDS[kind], t=0, r=Math.random()*w.reduce(function(a,b){return a+b},0), tier=0;
-    for(var i=0;i<w.length;i++){ t+=w[i]; if(r<t){ tier=i; break } }
-    var pool=GIFTS13.filter(function(g){return g[2]===tier}); return pool[Math.floor(Math.random()*pool.length)] }
+  // Pick a gift weighted by its tier's odds for this box type (falls back to even odds if a box type has no weight for any finished gift).
+  function rollGift(kind){ var w=ODDS[kind], ws=GIFTS13.map(function(g){return w[g[2]]}), t=ws.reduce(function(a,b){return a+b},0);
+    if(!t){ ws=ws.map(function(){return 1}); t=ws.length }
+    var r=Math.random()*t; for(var i=0;i<ws.length;i++){ r-=ws[i]; if(r<0) return GIFTS13[i] } return GIFTS13[GIFTS13.length-1] }
   function gimg(g,big){ return '<div class="gimg r-'+RAR[g[2]]+'"><img src="img/gifts/'+g[0]+'.webp" alt="" onerror="this.remove()"><span>'+(big?'?':'')+'</span></div>' }
   function opened(){ var o=K.st.opened||{n:0,s:0}; K.st.opened=o; return o }
   function boxBtns(){ var o=opened(), n=K.st.boxN||0, sp=K.st.boxS||0, ln=Math.max(0,n-o.n), ls=Math.max(0,sp-o.s);
@@ -1692,7 +1684,7 @@ button{font:inherit;color:inherit}
     shelf() }
   function shelf(){ var got=K.st.gifts||[]; $('shelf').hidden=!got.length; if(!got.length) return;
     var c={}; got.forEach(function(x){ c[x.id]=(c[x.id]||0)+1 });
-    $('shelfN').textContent=Object.keys(c).length+' of 13 found';
+    $('shelfN').textContent=Object.keys(c).length+' of '+GIFTS13.length+' found';
     $('shelfG').innerHTML=GIFTS13.map(function(g){ var k=c[g[0]];
       return '<div class="it'+(k?'':' miss')+'" title="'+(k?g[1]:'Not found yet')+'">'+gimg(g)+(k?'<em>'+g[1]+'</em>'+(k>1?' &times;'+k:''):'???')+'</div>' }).join('') }
   function tryOpen(special){
