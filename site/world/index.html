@@ -312,6 +312,8 @@ button{font:inherit;color:inherit}
 .screen .chan .ch13 strong{font-family:var(--display);font-weight:400;font-size:clamp(18px,3.4vw,44px);line-height:.95;text-transform:uppercase;color:#ff3b30;text-shadow:0 0 12px #ff000088;animation:flick 3s infinite}
 .screen .chan .ch13 button{appearance:none;cursor:pointer;border:1px solid #e9c46a;background:#120304;color:#e9c46a;font-family:var(--mono);font-weight:800;font-size:clamp(10px,1.2vw,14px);letter-spacing:.16em;padding:.5em 1.2em;border-radius:2px;text-transform:uppercase;position:relative;z-index:3}
 .screen .chan .ch13 button:hover{background:#e9c46a;color:#120304}
+.screen .chan .ch00 button{appearance:none;cursor:pointer;border:1px solid #3cff5a;background:#03140a;color:#3cff5a;font-family:var(--mono);font-weight:800;font-size:clamp(8px,1vw,12px);letter-spacing:.16em;padding:.4em 1em;border-radius:2px;text-transform:uppercase;position:relative;z-index:6;margin:4px 0}
+.screen .chan .ch00 button:hover{background:#3cff5a;color:#03140a}
 .screen .chan .ch00{background:radial-gradient(ellipse at 50% 30%,#0f2a14,#030a05 80%);color:#c9f7c4;font-family:var(--mono);flex-direction:column;align-items:center;padding:6% 7% 0;box-sizing:border-box;gap:2%;text-shadow:0 0 6px rgba(60,255,90,.35)}
 .screen .chan .ch00 em{font-style:normal;font-size:clamp(6px,.85vw,11px);letter-spacing:.2em;text-transform:uppercase;color:#e9c46a}
 .screen .chan .ch00 strong{font-family:var(--display);font-weight:400;font-size:clamp(14px,2.6vw,34px);line-height:1;text-transform:uppercase;color:#3cff5a}
@@ -652,7 +654,7 @@ button{font:inherit;color:inherit}
     <section class="scene tvoff" id="s-tv" data-crumb="The TV" data-back="inside" style="--glow:#bcd3ff">
       <img class="bg" src="img/tv.jpg?v=9" alt="A big clunky 1990s TV sculpted in clay with rabbit-ear antennas, on a clay stand with a VCR and a stack of VHS tapes, against rolled clay logs" width="1344" height="768">
       <div class="tents" id="tents" aria-hidden="true"></div>
-      <div class="screen idle off" id="screen"><video id="tvVid" playsinline preload="auto" loop muted src="media/vhs-intro.mp4?v=3"></video><img class="art" id="tvArt" alt=""><div class="thumb art" id="tvThumb"></div><div class="red"></div><div class="chan" id="chan"><canvas id="noise" width="160" height="120"></canvas><img id="chImg" alt=""><div class="bars" id="bars"></div><div class="blue" id="blue">VIDEO 1<small>Insert a tape</small></div><div class="ch00" id="ch00"><em>Channel 00 &middot; live from the lake</em><strong>Clay Market</strong><ol id="mkt"></ol><small id="mktft">Tuning in to the chain&hellip;</small></div><div class="ch13" id="ch13"><em>Channel 13 presents</em><strong>Late Night<br>Horror Quiz</strong><button type="button" id="qPlay">&#9654; Play</button></div><div class="lower" id="chLower"></div><div class="osd" id="osd">CH 03</div></div><div class="crt" id="crt"></div></div>
+      <div class="screen idle off" id="screen"><video id="tvVid" playsinline preload="auto" loop muted src="media/vhs-intro.mp4?v=3"></video><img class="art" id="tvArt" alt=""><div class="thumb art" id="tvThumb"></div><div class="red"></div><div class="chan" id="chan"><canvas id="noise" width="160" height="120"></canvas><img id="chImg" alt=""><div class="bars" id="bars"></div><div class="blue" id="blue">VIDEO 1<small>Insert a tape</small></div><div class="ch00" id="ch00"><em>Channel 00 &middot; live from the lake</em><strong>Clay Market</strong><button type="button" id="ch00w" hidden>Connect wallet</button><ol id="mkt"></ol><small id="mktft">Tuning in to the chain&hellip;</small></div><div class="ch13" id="ch13"><em>Channel 13 presents</em><strong>Late Night<br>Horror Quiz</strong><button type="button" id="qPlay">&#9654; Play</button></div><div class="lower" id="chLower"></div><div class="osd" id="osd">CH 03</div></div><div class="crt" id="crt"></div></div>
       <div class="tape" id="tape"><span class="lbl"><i class="art" id="tapeArt"></i><b id="tapeLbl">#1</b></span></div>
       <div class="tvctl" id="tvctl" hidden><button class="btn" type="button" id="rewind">Rewind</button><button class="btn red" type="button" id="eject">Eject</button></div>
       <div class="tvbtn" id="tvbtns">
@@ -1480,8 +1482,31 @@ button{font:inherit;color:inherit}
   var Q=["Careful. It's still warm.","That one screamed when I found it. Good sign.","Everything has a price. Yours is… interesting.","Mind the drip. It's not water.","I trade in what the fog leaves behind."];
   // George 2026-12-02: log every wallet that checks in (peddler or VCR) to George's own Google Sheet. Paste the Apps Script /exec URL here.
   var CHECKIN_URL='https://script.google.com/macros/s/AKfycbx9Tn-6udnp-ybuGbvTOpWwYudCW28UpQEsBg6iWu8gIoz1UzcJDSzoNTQASpByWZzG/exec';
-  window.CHECKIN=function(wallet,where,held){ if(wallet&&K.st.wallet!==wallet){ K.st.wallet=wallet; K.save() } if(!CHECKIN_URL||!wallet) return; try{ var st=K.st, b=new URLSearchParams({wallet:wallet,where:where,held:String(held||0),good:String(st.good||0),bad:String(st.bad||0),keys:String((st.keys||[]).length),won:st.krampusDefeated?'1':'0'}); if(arguments[3]) b.set('gift',arguments[3]);
+  window.CHECKIN=function(wallet,where,held){ if(wallet&&K.st.wallet!==wallet){ K.st.wallet=wallet; K.save() } if(!CHECKIN_URL||!wallet) return; try{ var st=K.st, b=new URLSearchParams({wallet:wallet,where:where,held:String(held||0),good:String(st.good||0),bad:String(st.bad||0),keys:String((st.keys||[]).length),won:st.krampusDefeated?'1':'0'}); var X=arguments[4]; if(X&&X.sig){ b.set('msg',X.msg); b.set('sig',X.sig) } if(arguments[3]) b.set('gift',arguments[3]);
     fetch(CHECKIN_URL,{method:'POST',mode:'no-cors',body:b}).catch(function(){}) }catch(e){} };
+  // ---- Wallet connection (George 2026-12-13) ----
+  // Once a player finishes the game, a "Connect wallet" button appears on TV channel 00. Boxes under the tree only open for a connected wallet,
+  // and trades, lake stakes and claims are signed (free, no gas). The signature goes to the check-in sheet (msg + sig) so George can verify claims.
+  // WALLET_ON=false keeps it all switched off: players type their wallet and nothing asks to connect. George: "Don't allow connection just yet."
+  var WALLET_ON=false;
+  var WALLET=window.WALLET=(function(){
+    function eth(){ return window.ethereum||null }
+    function done(){ return !!(K.st.krampusDefeated||K.st.ending2) }
+    function ok(){ return !WALLET_ON||(K.st.verified&&K.st.verified===K.st.wallet) }
+    function label(){ var b=$('ch00w'); if(!b) return; b.hidden=!(WALLET_ON&&done()); if(K.st.verified) b.textContent='✓ '+K.st.verified.slice(0,6)+'…'+K.st.verified.slice(-4) }
+    function connect(){ var E=eth(); if(!E){ K.toast('No wallet in this browser. Open claysons.xyz inside your wallet app (MetaMask, Brave, Coinbase Wallet, Rainbow) and tune to channel 00 again.',true); return Promise.reject('nowallet') }
+      return E.request({method:'eth_requestAccounts'}).then(function(a){ var w=(a&&a[0]||'').toLowerCase(); if(!w) throw 'noaccount';
+        var fresh=K.st.verified!==w; K.st.wallet=w; K.st.verified=w; K.save(); if($('wallet')) $('wallet').value=w; label();
+        if(fresh){ if(window.CHECKIN) CHECKIN(w,'wallet connect'); K.toast('<b>Wallet connected.</b> The chains under the tree will answer to you now.') }
+        if(typeof stakeUI==='function') stakeUI(); return w }) }
+    function hex(str){ var u=unescape(encodeURIComponent(str)), h='0x'; for(var i=0;i<u.length;i++) h+=('0'+u.charCodeAt(i).toString(16)).slice(-2); return h }
+    // sign(action, detail): resolves {w,msg,sig}. With the switch off it resolves at once with no signature.
+    function sign(action,detail){ if(!WALLET_ON) return Promise.resolve({w:K.st.wallet,msg:'',sig:''});
+      return connect().then(function(w){ var msg='Claysons cabin\nAction: '+action+'\nWallet: '+w+(detail?'\nDetail: '+detail:'')+'\nTime: '+new Date().toISOString();
+        return eth().request({method:'personal_sign',params:[hex(msg),w]}).then(function(sig){ return {w:w,msg:msg,sig:sig} }) }) }
+    return {connect:connect,sign:sign,ok:ok,label:label,on:function(){ return WALLET_ON }} })();
+  $('ch00w').addEventListener('click',function(e){ e.stopPropagation(); WALLET.connect().catch(function(){}) });
+  WALLET.label(); setInterval(WALLET.label,3000);
   $('pform').addEventListener('submit',function(e){
     e.preventDefault();
     var a=$('wallet').value.trim().toLowerCase(), out=$('presult');
@@ -1736,13 +1761,15 @@ button{font:inherit;color:inherit}
       if(xmasState()!=='open'){ $('psay').innerHTML='Not today. I only trade on the nights the boxes open. '+xmasMsg(); return }
       if(!w){ $('psay').textContent='Whose is this? Show me your wallet first.'; $('wallet').focus(); return }
       var it=(K.st.gifts||[]).filter(function(x){return x.id===T[0]&&!x.traded})[0]; if(!it) return;
-      it.traded=Date.now(); K.save(); if(window.CHECKIN) CHECKIN(w,T[3],0,T[1]);
-      $('psay').textContent=T[4]; goldOffer() }) }) }
+      WALLET.sign(T[3],T[1]).then(function(S){ if(S.w!==w){ $('psay').textContent='That is not the wallet you showed me.'; return }
+        it.traded=Date.now(); K.save(); if(window.CHECKIN) CHECKIN(w,T[3],0,T[1],S);
+        $('psay').textContent=T[4]; goldOffer() }).catch(function(){ $('psay').textContent='No signature, no trade. Sign with your wallet so I know it’s really you.' }) }) }) }
   function tryOpen(special){
     var gi=gift.querySelector('img'); gi.src=special?'img/box-special.png':'img/box-still.png?v=2'; $('reveal').hidden=true; gift.hidden=false;
     gift.classList.remove('open'); gift.classList.add('shake');
     var has=special?K.st.spKey:K.st.boxKey;
     if(xmasState()!=='open'){ $('tsay').innerHTML=xmasMsg(); setTimeout(function(){ gift.classList.remove('shake') },1000); return }
+    if(!WALLET.ok()){ $('tsay').innerHTML='The chains won’t answer to a typed address. Finish the cabin, then tune the haunted TV to <b>channel 00</b> and connect your wallet.'; setTimeout(function(){ gift.classList.remove('shake') },1000); return }
     if(!has){ $('tsay').innerHTML=special?'The lavender padlock won’t budge. You need <b>the Special Box key</b>. The detective keeps it for whoever solves the murder in the art studio.':'The padlock won’t budge. You need <b>the Nightmare Box key</b>. Key 1 is buried out front. Try <b>under the porch steps</b>.'; setTimeout(function(){ gift.classList.remove('shake') },1000); return }
     var o=opened(), kind=special?'s':'n'; if(o[kind]>=(special?K.st.boxS:K.st.boxN)){ gift.classList.remove('shake'); boxBtns(); return }
     var g=rollGift(kind); o[kind]++; (K.st.gifts=K.st.gifts||[]).push({id:g[0],box:kind,at:Date.now()}); K.save();
@@ -1785,7 +1812,9 @@ button{font:inherit;color:inherit}
         else if(full) html+='<br><b>'+(big?'100% complete.':'Complete.')+'</b><div class="row" style="margin-top:10px"><button class="btn green" type="button" id="stakeClaim">Claim your '+(big?'custom Legendary':'Epic Clayson')+'</button></div>';
         else html+='<br><small>To claim: keep a box chained through Christmas, then open it here on Friday the 13th.'+(Date.now()<WINDOWS[1][2]?'':' The window has closed.')+'</small>' }
       el.innerHTML=html;
-      var cb=$('stakeClaim'); if(cb) cb.addEventListener('click',function(){ if(xmasState()!=='open') return; S.claimed=Date.now(); K.save(); if(window.CHECKIN) CHECKIN(S.w,big?'custom legendary claim':'epic gift claim',S.held,'#'+S.ids.join(' #')); stakeUI() });
+      var cb=$('stakeClaim'); if(cb) cb.addEventListener('click',function(){ if(xmasState()!=='open') return; var act=big?'custom legendary claim':'epic gift claim';
+        WALLET.sign(act,'#'+S.ids.join(' #')).then(function(R){ if(R.w!==S.w){ K.toast('Connect the wallet that sank these Claysons.',true); return }
+          S.claimed=Date.now(); K.save(); if(window.CHECKIN) CHECKIN(S.w,act,S.held,'#'+S.ids.join(' #'),R); stakeUI() }).catch(function(){ K.toast('Sign with your wallet to claim.',true) }) });
       return }
     if(!stakeOpen()){ el.innerHTML='<b>The lake has frozen over.</b>It’s too late to sink a Clayson this year.'; return }
     if(!w){ el.innerHTML='<b>Sink your Claysons</b>The lake will hold them until Friday the 13th. Show the Peddler your wallet first.'; return }
@@ -1798,8 +1827,9 @@ button{font:inherit;color:inherit}
     Array.prototype.forEach.call(el.querySelectorAll('[data-id]'),function(b){ b.addEventListener('click',function(){ var id=+b.getAttribute('data-id'); stakePick[id]=!stakePick[id]; stakeUI() }) });
     $('stakeAll').addEventListener('click',function(){ var all=n!==ids.length; stakePick={}; if(all) ids.forEach(function(id){stakePick[id]=1}); stakeUI() });
     $('stakeGo').addEventListener('click',function(){ var pick=ids.filter(function(id){return stakePick[id]}); if(!pick.length) return;
-      K.st.stake={w:w,ids:pick,held:ids.length,at:Date.now()}; K.save(); if(window.CHECKIN) CHECKIN(w,'lake stake',ids.length,'#'+pick.join(' #'));
-      K.toast('<b>'+pick.length+' Clayson'+(pick.length===1?'':'s')+' sunk.</b><br>See you on Friday the 13th.'); stakeUI() }) }
+      WALLET.sign('lake stake','#'+pick.join(' #')).then(function(R){ if(R.w!==w){ K.toast('Connect the wallet that holds these Claysons.',true); return }
+        K.st.stake={w:w,ids:pick,held:ids.length,at:Date.now()}; K.save(); if(window.CHECKIN) CHECKIN(w,'lake stake',ids.length,'#'+pick.join(' #'),R);
+        K.toast('<b>'+pick.length+' Clayson'+(pick.length===1?'':'s')+' sunk.</b><br>See you on Friday the 13th.'); stakeUI() }).catch(function(){ K.toast('Sign with your wallet to sink them.',true) }) }) }
   CHAIN.on(function(){ stakeUI() });
   document.addEventListener('click',function(e){ var h=e.target.closest&&e.target.closest('[data-card="dock"]'); if(h) setTimeout(stakeUI,0) });
   setTimeout(stakeUI,0);
