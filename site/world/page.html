@@ -890,7 +890,7 @@ button{font:inherit;color:inherit}
   </div>
   </div>
   <div class="shelf" id="shelf" hidden><div class="crumb">Your gift shelf &middot; <span id="shelfN"></span></div><div class="grid" id="shelfG"></div></div>
-  <div class="demo">Each box holds one clay gift. Special Boxes hold rarer ones. Your shelf is kept in this browser.</div>
+  <div class="demo" id="xmasDemo">Each box holds one clay gift. Special Boxes hold rarer ones. Boxes open on Christmas Day only, 12:01 am Dec 25 to midnight Dec 26 (Pacific time). Your shelf is kept in this browser.</div>
 </div>
 
 <!-- Dock -->
@@ -1697,6 +1697,12 @@ button{font:inherit;color:inherit}
     $('shelfN').textContent=Object.keys(c).length+' of '+GIFTS13.length+' found';
     $('shelfG').innerHTML=GIFTS13.map(function(g){ var k=c[g[0]];
       return '<div class="it'+(k?'':' miss')+'" title="'+(k?g[1]:'Not found yet')+'">'+gimg(g)+(k?'<em>'+g[1]+'</em>'+(k>1?' &times;'+k:''):'???')+'</div>' }).join('') }
+  // George 2026-12-13: boxes open and gifts are traded only on Christmas Day, 12:01 am Dec 25 to 12:00 am Dec 26, Pacific time (George's zone).
+  var XMAS_OPEN=Date.parse('2026-12-25T00:01:00-08:00'), XMAS_CLOSE=Date.parse('2026-12-26T00:00:00-08:00');
+  function xmasWhen(t){ try{ return new Date(t).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}) }catch(e){ return new Date(t).toString() } }
+  function xmasState(){ var n=Date.now(); return n<XMAS_OPEN?'before':n>=XMAS_CLOSE?'after':'open' }
+  function xmasMsg(){ return xmasState()==='before'?'Not yet. The chains loosen on Christmas Day: <b>'+xmasWhen(XMAS_OPEN)+'</b> to <b>'+xmasWhen(XMAS_CLOSE)+'</b> (your time). Finish the cabin before then.'
+    :'Too late. The boxes could only be opened on Christmas Day, until <b>'+xmasWhen(XMAS_CLOSE)+'</b>. The chains have rusted shut.' }
   // George 2026-12-13: upgrade gifts are traded to the Peddler. Golden Clay: a Common becomes a Legendary. Silver Clay: a custom silver mask.
   // George talks to the owner about the new art himself; the trade is logged to the check-in sheet.
   var TRADES=[
@@ -1711,6 +1717,7 @@ button{font:inherit;color:inherit}
     el.hidden=!html; el.innerHTML=html;
     Array.prototype.forEach.call(el.querySelectorAll('[data-trade]'),function(btn){ btn.addEventListener('click',function(){
       var T=TRADES.filter(function(t){return t[0]===btn.getAttribute('data-trade')})[0], w=K.st.wallet;
+      if(xmasState()==='after'){ $('psay').innerHTML='Christmas is over. The clay has gone cold. '+xmasMsg(); return }
       if(!w){ $('psay').textContent='Whose is this? Show me your wallet first.'; $('wallet').focus(); return }
       var it=(K.st.gifts||[]).filter(function(x){return x.id===T[0]&&!x.traded})[0]; if(!it) return;
       it.traded=Date.now(); K.save(); if(window.CHECKIN) CHECKIN(w,T[3],0,T[1]);
@@ -1719,6 +1726,7 @@ button{font:inherit;color:inherit}
     var gi=gift.querySelector('img'); gi.src=special?'img/box-special.png':'img/box-still.png?v=2'; $('reveal').hidden=true; gift.hidden=false;
     gift.classList.remove('open'); gift.classList.add('shake');
     var has=special?K.st.spKey:K.st.boxKey;
+    if(xmasState()!=='open'){ $('tsay').innerHTML=xmasMsg(); setTimeout(function(){ gift.classList.remove('shake') },1000); return }
     if(!has){ $('tsay').innerHTML=special?'The lavender padlock won’t budge. You need <b>the Special Box key</b>. The detective keeps it for whoever solves the murder in the art studio.':'The padlock won’t budge. You need <b>the Nightmare Box key</b>. Key 1 is buried out front. Try <b>under the porch steps</b>.'; setTimeout(function(){ gift.classList.remove('shake') },1000); return }
     var o=opened(), kind=special?'s':'n'; if(o[kind]>=(special?K.st.boxS:K.st.boxN)){ gift.classList.remove('shake'); boxBtns(); return }
     var g=rollGift(kind); o[kind]++; (K.st.gifts=K.st.gifts||[]).push({id:g[0],box:kind,at:Date.now()}); K.save();
