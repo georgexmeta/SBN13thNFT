@@ -278,6 +278,9 @@ button{font:inherit;color:inherit}
 .shelf .it .gimg{width:56px;height:56px;margin:0 auto 4px;border-radius:10px}
 .shelf .it.miss .gimg{filter:grayscale(1) brightness(.35)}
 .shelf .it em{font-style:normal;color:var(--bone)}
+.stakeIds{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.stakeIds button{font:700 12px var(--mono);padding:5px 8px;border-radius:6px;border:1px solid var(--rule);background:#0e0a0a;color:var(--ash);cursor:pointer}
+.stakeIds button[aria-pressed=true]{background:#1d3550;border-color:#9fc6ff;color:#dff0ff}
 
 /* ---------- haunted TV ---------- */
 .tents{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
@@ -905,6 +908,7 @@ button{font:inherit;color:inherit}
   <p id="dockP"></p>
   <p id="dockLore" style="margin-top:.6em">The lake is closed. The Clayson is out for the holidays, and the chain keeps him from slipping back to his rest. After the holidays he sinks to the bottom, and he won&rsquo;t surface again until Friday, August 13, 2027.</p>
   <p id="dockCount" class="eyebrow" style="margin-top:.6em"></p>
+  <div class="result" id="stakeBox" hidden></div>
   <div class="row">
     <a class="btn red" href="https://opensea.io/collection/claysons" target="_blank" rel="noopener" style="text-decoration:none">See the Claysons</a>
     <a class="btn" href="https://www.instagram.com/georgexmeta/" target="_blank" rel="noopener" style="text-decoration:none">@georgexmeta</a>
@@ -1755,6 +1759,50 @@ button{font:inherit;color:inherit}
   shelf(); goldOffer();
   $('keep').addEventListener('click',function(){ gift.classList.remove('open','shake'); $('reveal').hidden=true; gift.hidden=false; $('tsay').textContent='Wise. It stays chained under the tree. For now.'; K.done('patience') });
 
+  // ---- Lake stake (George 2026-12-13): a soft stake, nothing leaves the wallet ----
+  // After beating Krampus, a player "sinks" chosen Claysons in the lake (logged to George's sheet). On Friday the 13th, Aug 2027, the site checks
+  // on-chain that every sunk Clayson is still in that wallet. 100%: sank at least STAKE_MIN_PCT of their holdings, kept it intact, left a box
+  // chained through Christmas and opened it in August. Then they can claim a custom Legendary from George.
+  // George 2026-12-13: the same, but with under STAKE_MIN_PCT sunk, earns a smaller reward: an Epic Clayson gifted from George's wallet.
+  var STAKE_MIN_PCT=50, STAKE_CLOSE=null; // STAKE_CLOSE: last moment to sink Claysons (ms), null = until the August window opens
+  function stakeOpen(){ var n=Date.now(); return n<WINDOWS[1][1]&&(!STAKE_CLOSE||n<STAKE_CLOSE) }
+  function keptThroughXmas(){ var tot=(K.st.boxN||0)+(K.st.boxS||0), before=(K.st.gifts||[]).filter(function(g){return g.at<WINDOWS[0][2]}).length; return tot>before }
+  function openedInAug(){ return (K.st.gifts||[]).some(function(g){return g.at>=WINDOWS[1][1]&&g.at<WINDOWS[1][2]}) }
+  var stakePick={};
+  function stakeUI(){ var el=$('stakeBox'); if(!el) return; var st=K.st, w=st.wallet;
+    if(!st.krampusDefeated){ el.hidden=true; return } el.hidden=false;
+    if(st.stake){ var S=st.stake, mine=owners&&owners[S.w]||null, pct=Math.round(S.ids.length/Math.max(1,S.held)*100),
+        lost=mine?S.ids.filter(function(id){return mine.indexOf(id)<0}):[], aug=Date.now()>=WINDOWS[1][1];
+      var html='<b>'+S.ids.length+' Clayson'+(S.ids.length===1?'':'s')+' sunk in the lake</b>#'+S.ids.join(', #')+'<br>'+pct+'% of the '+S.held+' you held on '+new Date(S.at).toLocaleDateString()+'.';
+      var big=pct>=STAKE_MIN_PCT, prize=big?'custom Legendary':'Epic Clayson, gifted from George’s wallet';
+      if(!big) html+='<br><small>Under '+STAKE_MIN_PCT+'%: the lake’s reward is an Epic Clayson from George’s wallet. Sink '+STAKE_MIN_PCT+'% or more for a custom Legendary.</small>';
+      if(lost.length) html+='<br><b style="color:var(--blood)">The stake is broken.</b> #'+lost.join(', #')+' left the wallet. The lake gave them up.';
+      else if(!aug) html+='<br>They rest at the bottom until <b>'+xmasWhen(WINDOWS[1][1])+'</b>. Keep them in your wallet. Sell or move one and the stake breaks.';
+      else if(!mine) html+='<br>The lake is checking your wallet…';
+      else { var full=keptThroughXmas()&&openedInAug();
+        html+='<br><b style="color:#9fc6ff">Every one surfaced. The stake held.</b>';
+        if(S.claimed) html+='<br><b>'+(big?'100% complete.':'Complete.')+'</b> Your claim is in. George will reach out about your '+prize+'.';
+        else if(full) html+='<br><b>'+(big?'100% complete.':'Complete.')+'</b><div class="row" style="margin-top:10px"><button class="btn green" type="button" id="stakeClaim">Claim your '+(big?'custom Legendary':'Epic Clayson')+'</button></div>';
+        else html+='<br><small>To claim: keep a box chained through Christmas, then open it here on Friday the 13th.'+(Date.now()<WINDOWS[1][2]?'':' The window has closed.')+'</small>' }
+      el.innerHTML=html;
+      var cb=$('stakeClaim'); if(cb) cb.addEventListener('click',function(){ if(xmasState()!=='open') return; S.claimed=Date.now(); K.save(); if(window.CHECKIN) CHECKIN(S.w,big?'custom legendary claim':'epic gift claim',S.held,'#'+S.ids.join(' #')); stakeUI() });
+      return }
+    if(!stakeOpen()){ el.innerHTML='<b>The lake has frozen over.</b>It’s too late to sink a Clayson this year.'; return }
+    if(!w){ el.innerHTML='<b>Sink your Claysons</b>The lake will hold them until Friday the 13th. Show the Peddler your wallet first.'; return }
+    var ids=owners&&owners[w]; if(!ids){ el.innerHTML='<b>Sink your Claysons</b>The lake is reading your wallet…'; return }
+    if(!ids.length){ el.innerHTML='<b>Sink your Claysons</b>No Claysons in that wallet. Nothing to sink.'; return }
+    var n=ids.filter(function(id){return stakePick[id]}).length, pct=Math.round(n/ids.length*100);
+    el.innerHTML='<b>Sink your Claysons</b>Krampus is gone and the ice is thin. Pick the Claysons to sink. They never leave your wallet, but they must still be there on <b>'+xmasWhen(WINDOWS[1][1])+'</b>. Sink '+STAKE_MIN_PCT+'% or more for a custom Legendary, or fewer for an Epic Clayson from George’s wallet.'
+      +'<div class="stakeIds">'+ids.map(function(id){return '<button type="button" data-id="'+id+'" aria-pressed="'+(!!stakePick[id])+'">#'+id+'</button>'}).join('')+'</div>'
+      +'<div class="row"><button class="btn" type="button" id="stakeAll">'+(n===ids.length?'Clear':'Pick all '+ids.length)+'</button><button class="btn green" type="button" id="stakeGo"'+(n?'':' disabled')+'>Sink '+n+' ('+pct+'%)</button></div>';
+    Array.prototype.forEach.call(el.querySelectorAll('[data-id]'),function(b){ b.addEventListener('click',function(){ var id=+b.getAttribute('data-id'); stakePick[id]=!stakePick[id]; stakeUI() }) });
+    $('stakeAll').addEventListener('click',function(){ var all=n!==ids.length; stakePick={}; if(all) ids.forEach(function(id){stakePick[id]=1}); stakeUI() });
+    $('stakeGo').addEventListener('click',function(){ var pick=ids.filter(function(id){return stakePick[id]}); if(!pick.length) return;
+      K.st.stake={w:w,ids:pick,held:ids.length,at:Date.now()}; K.save(); if(window.CHECKIN) CHECKIN(w,'lake stake',ids.length,'#'+pick.join(' #'));
+      K.toast('<b>'+pick.length+' Clayson'+(pick.length===1?'':'s')+' sunk.</b><br>See you on Friday the 13th.'); stakeUI() }) }
+  CHAIN.on(function(){ stakeUI() });
+  document.addEventListener('click',function(e){ var h=e.target.closest&&e.target.closest('[data-card="dock"]'); if(h) setTimeout(stakeUI,0) });
+  setTimeout(stakeUI,0);
   // ---- Dock: the lake matches the visitor's own time of day ----
   // Sunrise/sunset from the NOAA approximation. Longitude is guessed from the visitor's time zone, latitude defaults to 37.8N.
   function sunTimes(d){
