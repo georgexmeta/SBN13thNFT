@@ -262,6 +262,22 @@ button{font:inherit;color:inherit}
 .eyes i{width:14px;height:9px;border-radius:50%;background:#ffe14d;box-shadow:0 0 12px #ffe14d}
 .giftwrap.open .eyes{animation:eyes 2.6s .9s ease-in-out forwards}
 @keyframes eyes{0%,100%{opacity:0}20%,70%{opacity:1}}
+/* ---------- clay gifts (George 2026-12-13) ---------- */
+.reveal{margin:0 auto 12px;max-width:300px;text-align:center;animation:pop .5s cubic-bezier(.3,1.6,.5,1) backwards}
+.reveal .gimg{width:150px;height:150px;margin:0 auto 8px}
+.reveal .rar{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
+.reveal b{display:block;font-size:19px;margin:2px 0 4px}
+.reveal p{margin:0;font-size:14px;color:var(--ash)}
+.gimg{position:relative;border-radius:50%;display:grid;place-items:center;--rc:#a3968e;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--rc) 55%,#fff),var(--rc) 55%,color-mix(in srgb,var(--rc) 45%,#000));box-shadow:inset -6px -8px 14px rgba(0,0,0,.35),0 0 18px color-mix(in srgb,var(--rc) 60%,transparent)}
+.gimg img{width:100%;height:100%;object-fit:contain;border-radius:inherit}
+.gimg span{font-family:var(--mono);font-weight:700;color:rgba(0,0,0,.55);font-size:clamp(14px,35%,48px)}
+.r-common{--rc:#a3968e}.r-uncommon{--rc:#9be06f}.r-rare{--rc:#6fa8ff}.r-epic{--rc:#b48cff}.r-legendary{--rc:#e9c46a}
+.shelf{margin-top:14px;border-top:1px solid var(--rule);padding-top:10px}
+.shelf .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-top:8px}
+.shelf .it{text-align:center;font-size:11px;line-height:1.2;color:var(--ash)}
+.shelf .it .gimg{width:52px;height:52px;margin:0 auto 4px}
+.shelf .it.miss .gimg{filter:grayscale(1) brightness(.35)}
+.shelf .it em{font-style:normal;color:var(--bone)}
 
 /* ---------- haunted TV ---------- */
 .tents{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
@@ -869,6 +885,7 @@ button{font:inherit;color:inherit}
   <div id="topen" hidden>
   <h2 id="th">Open it, or leave it chained?</h2>
   <div class="giftwrap" id="gift"><img src="img/box-still.png?v=2" alt="Your Nightmare Box: black-and-white striped, wrapped in rusty chains and a padlock, yellow eyes peeking out under the lid" style="animation:jiggle 3.2s ease-in-out infinite"><div class="burst"></div><div class="eyes"><i></i><i></i></div></div>
+  <div class="reveal" id="reveal" hidden aria-live="polite"></div>
   <p id="tsay">Something under the lid is breathing. The padlock is already loose.</p>
   <div class="row" id="trow">
     <button class="btn green" type="button" id="open">Open a Nightmare Box</button>
@@ -876,7 +893,8 @@ button{font:inherit;color:inherit}
     <button class="btn" type="button" id="keep">Leave it chained</button>
   </div>
   </div>
-  <div class="demo">First look: nothing is opened or burned. What's inside is still George's secret.</div>
+  <div class="shelf" id="shelf" hidden><div class="crumb">Your gift shelf &middot; <span id="shelfN"></span></div><div class="grid" id="shelfG"></div></div>
+  <div class="demo">Each box holds one clay gift. Special Boxes hold rarer ones. Your shelf is kept in this browser.</div>
 </div>
 
 <!-- Dock -->
@@ -1424,7 +1442,7 @@ button{font:inherit;color:inherit}
   function gate(){ var g=K.st.good, ok=g>=KARMA_NEED, el=$('kgate'); if(!el) return; el.className='kgate'+(ok?' ok':'');
     el.innerHTML=ok?'&#9650; '+g+' good karma. The Peddler will see you now.':'&#9650; '+g+' of '+KARMA_NEED+' good karma. Play the games and search the cabin to earn the rest.' }
   function setBoxes(n,sp){
-    sp=sp||0; verified=n; var tot=n+sp; $('openSp').hidden=!sp; $('open').hidden=!n; var L=$('under'); L.innerHTML='';
+    sp=sp||0; verified=n; K.st.boxN=n; K.st.boxS=sp; K.save(); var tot=n+sp; setTimeout(boxBtns,0); $('openSp').hidden=!sp; $('open').hidden=!n; var L=$('under'); L.innerHTML='';
     $('tlocked').hidden=tot>0; $('topen').hidden=!(tot>0);
     if(n===0) $('tlockedP').textContent='Still bare. The Peddler checked: you need '+MIN_HELD+' Claysons for your first box, one for every '+PER_BOX+', and a special one for every '+PER_SPECIAL+'.';
     $('treeTag').textContent=tot>0?(tot+' box'+(tot===1?'':'es')+' for you'):'Under the tree';
@@ -1457,7 +1475,7 @@ button{font:inherit;color:inherit}
   var Q=["Careful. It's still warm.","That one screamed when I found it. Good sign.","Everything has a price. Yours is… interesting.","Mind the drip. It's not water.","I trade in what the fog leaves behind."];
   // George 2026-12-02: log every wallet that checks in (peddler or VCR) to George's own Google Sheet. Paste the Apps Script /exec URL here.
   var CHECKIN_URL='https://script.google.com/macros/s/AKfycbx9Tn-6udnp-ybuGbvTOpWwYudCW28UpQEsBg6iWu8gIoz1UzcJDSzoNTQASpByWZzG/exec';
-  window.CHECKIN=function(wallet,where,held){ if(wallet&&K.st.wallet!==wallet){ K.st.wallet=wallet; K.save() } if(!CHECKIN_URL||!wallet) return; try{ var st=K.st, b=new URLSearchParams({wallet:wallet,where:where,held:String(held||0),good:String(st.good||0),bad:String(st.bad||0),keys:String((st.keys||[]).length),won:st.krampusDefeated?'1':'0'});
+  window.CHECKIN=function(wallet,where,held){ if(wallet&&K.st.wallet!==wallet){ K.st.wallet=wallet; K.save() } if(!CHECKIN_URL||!wallet) return; try{ var st=K.st, b=new URLSearchParams({wallet:wallet,where:where,held:String(held||0),good:String(st.good||0),bad:String(st.bad||0),keys:String((st.keys||[]).length),won:st.krampusDefeated?'1':'0'}); if(arguments[3]) b.set('gift',arguments[3]);
     fetch(CHECKIN_URL,{method:'POST',mode:'no-cors',body:b}).catch(function(){}) }catch(e){} };
   $('pform').addEventListener('submit',function(e){
     e.preventDefault();
@@ -1648,17 +1666,59 @@ button{font:inherit;color:inherit}
   // ---- Tree ----
   var gift=$('gift');
   // George 2026-11-29: each box type needs its own key. Nightmare Box key: behind the hockey mask. Special Box key: solve the woodshed murder.
+  // George 2026-12-13: every box holds one clay gift. Nightmare Boxes roll mostly common, Special Boxes roll rarer. Art goes in img/gifts/<id>.webp once rendered.
+  var RAR=['common','uncommon','rare','epic','legendary'];
+  var GIFTS13=[
+    ['coal','A lump of clay coal',0,'Still warm. Someone was very bad this year.'],
+    ['cane','A cracked candy cane',0,'Red and white, and a little bit red.'],
+    ['jingle','A rusty jingle bell',0,'It rings when nobody touches it.'],
+    ['ginger','A bitten gingerbread man',0,'The bite marks are much too big.'],
+    ['mitten','A bloody mitten',1,'Only the left one. Nobody asks about the right.'],
+    ['bauble','A skull bauble',1,'Hang it on the tree. It watches the presents.'],
+    ['birch','Krampus’s birch switch',1,'Tied with a red ribbon. Still twitching.'],
+    ['globe','A snow globe of the cabin',2,'Shake it. A light turns on in the window.'],
+    ['eyeball','An eyeball ornament',2,'It follows you around the room.'],
+    ['die','The Peddler’s loaded die',2,'Always lands on 13. He wants it back.'],
+    ['horn','A broken Krampus horn',3,'Snapped off at the root. He will come looking.'],
+    ['flame','A blue flame machete ornament',3,'A tiny clay blade, burning cold.'],
+    ['heart','The beating clay heart',4,'Wrapped in tinsel. Still beating. Still yours.']
+  ];
+  var ODDS={n:[56,28,12,3.6,.4], s:[0,22,42,29,7]};
+  function rollGift(kind){ var w=ODDS[kind], t=0, r=Math.random()*w.reduce(function(a,b){return a+b},0), tier=0;
+    for(var i=0;i<w.length;i++){ t+=w[i]; if(r<t){ tier=i; break } }
+    var pool=GIFTS13.filter(function(g){return g[2]===tier}); return pool[Math.floor(Math.random()*pool.length)] }
+  function gimg(g,big){ return '<div class="gimg r-'+RAR[g[2]]+'"><img src="img/gifts/'+g[0]+'.webp" alt="" onerror="this.remove()"><span>'+(big?'?':'')+'</span></div>' }
+  function opened(){ var o=K.st.opened||{n:0,s:0}; K.st.opened=o; return o }
+  function boxBtns(){ var o=opened(), n=K.st.boxN||0, sp=K.st.boxS||0, ln=Math.max(0,n-o.n), ls=Math.max(0,sp-o.s);
+    $('open').hidden=!ln; $('openSp').hidden=!ls;
+    $('open').textContent='Open a Nightmare Box'+(n>1?' ('+ln+' left)':'');
+    $('openSp').textContent='Open a Special Box'+(sp>1?' ('+ls+' left)':'');
+    if(n+sp>0&&!ln&&!ls){ $('keep').hidden=true; $('th').textContent='Every box is open. The tree is quiet now.' }
+    shelf() }
+  function shelf(){ var got=K.st.gifts||[]; $('shelf').hidden=!got.length; if(!got.length) return;
+    var c={}; got.forEach(function(x){ c[x.id]=(c[x.id]||0)+1 });
+    $('shelfN').textContent=Object.keys(c).length+' of 13 found';
+    $('shelfG').innerHTML=GIFTS13.map(function(g){ var k=c[g[0]];
+      return '<div class="it'+(k?'':' miss')+'" title="'+(k?g[1]:'Not found yet')+'">'+gimg(g)+(k?'<em>'+g[1]+'</em>'+(k>1?' &times;'+k:''):'???')+'</div>' }).join('') }
   function tryOpen(special){
-    var gi=gift.querySelector('img'); gi.src=special?'img/box-special.png':'img/box-still.png?v=2';
+    var gi=gift.querySelector('img'); gi.src=special?'img/box-special.png':'img/box-still.png?v=2'; $('reveal').hidden=true; gift.hidden=false;
     gift.classList.remove('open'); gift.classList.add('shake');
     var has=special?K.st.spKey:K.st.boxKey;
     if(!has){ $('tsay').innerHTML=special?'The lavender padlock won’t budge. You need <b>the Special Box key</b>. The detective keeps it for whoever solves the murder in the art studio.':'The padlock won’t budge. You need <b>the Nightmare Box key</b>. Key 1 is buried out front. Try <b>under the porch steps</b>.'; setTimeout(function(){ gift.classList.remove('shake') },1000); return }
-    K.done('openbox'); if(window.CHECKIN&&K.st.wallet) CHECKIN(K.st.wallet,special?'open special box':'open box'); $('tsay').textContent='The key turns. The chains rattle…';
-    setTimeout(function(){ gift.classList.remove('shake'); gift.classList.add('open'); $('tsay').textContent=special?'The lavender lid lifts. Something hums inside, low and sweet. Then it slams shut. (What’s inside is revealed at the drop.)':'The lid lifts an inch. Two yellow eyes. Then it slams shut again. (What comes out is revealed at the drop.)'; },1000);
+    var o=opened(), kind=special?'s':'n'; if(o[kind]>=(special?K.st.boxS:K.st.boxN)){ gift.classList.remove('shake'); boxBtns(); return }
+    var g=rollGift(kind); o[kind]++; (K.st.gifts=K.st.gifts||[]).push({id:g[0],box:kind,at:Date.now()}); K.save();
+    $('open').disabled=$('openSp').disabled=true;
+    K.done('openbox'); if(window.CHECKIN&&K.st.wallet) CHECKIN(K.st.wallet,special?'open special box':'open box',0,g[1]); $('tsay').textContent='The key turns. The chains rattle…';
+    setTimeout(function(){ gift.classList.remove('shake'); gift.classList.add('open'); $('tsay').textContent=special?'The lavender lid lifts. Something hums inside, low and sweet…':'The lid lifts an inch. Two yellow eyes. Then a clay hand pushes something out…' },1000);
+    setTimeout(function(){ gift.hidden=true; gift.classList.remove('open');
+      var R=$('reveal'); R.innerHTML=gimg(g,1)+'<div class="rar" style="color:var(--rc)" >'+RAR[g[2]]+'</div><b>'+g[1]+'</b><p>'+g[3]+'</p>'; R.firstChild.nextSibling.className='rar r-'+RAR[g[2]]; R.hidden=false;
+      $('tsay').textContent=special?'From a Special Box. It’s on your shelf now.':'It’s on your shelf now.';
+      $('open').disabled=$('openSp').disabled=false; boxBtns() },3000);
   }
   $('open').addEventListener('click',function(){ tryOpen(false) });
   $('openSp').addEventListener('click',function(){ tryOpen(true) });
-  $('keep').addEventListener('click',function(){ gift.classList.remove('open','shake'); $('tsay').textContent='Wise. It stays chained under the tree. For now.'; K.done('patience') });
+  shelf();
+  $('keep').addEventListener('click',function(){ gift.classList.remove('open','shake'); $('reveal').hidden=true; gift.hidden=false; $('tsay').textContent='Wise. It stays chained under the tree. For now.'; K.done('patience') });
 
   // ---- Dock: the lake matches the visitor's own time of day ----
   // Sunrise/sunset from the NOAA approximation. Longitude is guessed from the visitor's time zone, latitude defaults to 37.8N.
