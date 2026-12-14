@@ -405,7 +405,7 @@ button{font:inherit;color:inherit}
 .die3 .rest{position:absolute;left:-10%;bottom:-9%;width:120%;height:auto;opacity:0;filter:brightness(.78) sepia(.18) drop-shadow(0 3px 3px rgba(0,0,0,.6))}
 .die3 .sh{position:absolute;left:-18%;right:-18%;bottom:-30%;height:46%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.85),rgba(0,0,0,.45) 55%,transparent);filter:blur(1.5px)}
 #s-peddler.rolling .hot{opacity:0;pointer-events:none;transition:opacity .3s}
-.hand img{display:block;width:100%;height:auto}.hand.boil img{filter:url(#boil)}#handOpen{position:absolute;left:0;top:0;opacity:0}
+.hand img{display:block;width:100%;height:auto}.hand.boil img{filter:url(#boil)}#handOpen,.hand .hpose{position:absolute;left:0;top:0;opacity:0}
 .dz .dice3d{position:absolute;inset:0;width:100%;height:100%}
 .hand{position:absolute;z-index:5;width:52%;height:auto;left:80%;top:110%;pointer-events:none;will-change:transform,left,top;filter:drop-shadow(-10px 22px 22px rgba(0,0,0,.7)) brightness(.7) sepia(.2);transform-origin:96% 86%}
 .hide{position:absolute;z-index:5;width:5.2%;aspect-ratio:1;translate:-50% -50%;border:0;padding:0;background:none;border-radius:50%;cursor:zoom-in;-webkit-tap-highlight-color:transparent}
@@ -645,7 +645,7 @@ button{font:inherit;color:inherit}
       <img class="bg" src="img/craps.jpg?v=16" alt="A dark private craps room sculpted in clay: the grinning three-eyed Peddler leans on a green felt craps table under a single hanging lamp, a little red and black roulette wheel at the end of the felt, two piles of chained boxes stacked behind him, striped Nightmare Boxes mixed with lavender Special Boxes, eyes peeking from under the lids" width="1344" height="768">
       <div class="fx" id="fx-peddler" aria-hidden="true"></div>
       <div class="dz" id="dz" aria-hidden="true"></div>
-      <div class="hand" id="hand"><img id="handFist" src="img/arm-fist.png?v=5" alt="" width="640" height="677"><img id="handOpen" src="img/arm-open.png?v=5" alt="" width="640" height="677"></div>
+      <div class="hand" id="hand"><img id="handFist" src="img/arm-fist.png?v=5" alt="" width="640" height="677"><img id="handOpen" src="img/arm-open.png?v=5" alt="" width="640" height="677"><img id="handShake" class="hpose" src="img/arm-shake.png?v=1" alt="" width="640" height="677"><img id="handRel" class="hpose" src="img/arm-release.png?v=1" alt="" width="640" height="677"></div>
       <button class="hot" style="left:50%;top:62%" data-card="peddler" aria-label="Talk to the Peddler"><span class="ring"></span><span class="tag">Talk to him</span></button>
       <button class="hot" style="left:27%;top:84%;--glow:#9be06f" data-card="dice" aria-label="Roll the bones"><span class="ring"></span><span class="tag">Roll the bones</span></button>
       <button class="hot" style="left:74.5%;top:76%;--glow:#ff5a4f" data-card="roulette" aria-label="Spin the roulette wheel"><span class="ring"></span><span class="tag">Spin the wheel</span></button>
@@ -1315,7 +1315,7 @@ button{font:inherit;color:inherit}
   function throwDiceCSS(a,b,done){
     dz.querySelectorAll('.die3').forEach(function(e){ e.remove() }); if(window.DICE3D) DICE3D.clear(); var D=[makeDie(),makeDie()], fx=62, fy=48;
     D.forEach(function(d){ d.style.left=fx+'%'; d.style.top=fy+'%'; d.style.opacity='0'; dz.appendChild(d); sizeDie(d) });
-    $('handFist').style.opacity=1; $('handOpen').style.opacity=0;
+    $('handFist').style.opacity=1; $('handOpen').style.opacity=0; $('handShake').style.opacity=0; $('handRel').style.opacity=0;
     var T=RM?0.2:1, live=true;
     (function loop(){ D.forEach(function(d){ shade(d.querySelector('.cube')) }); if(live) requestAnimationFrame(loop) })();
     var IN={left:'51.6%',top:'33.6%'};
@@ -1370,14 +1370,16 @@ button{font:inherit;color:inherit}
   setInterval(function(){ if(document.hidden) return; var a=$('boilT'), b=$('boil2T'); if(a&&hand.classList.contains('boil')) a.setAttribute('seed',1+Math.floor(Math.random()*90)); if(b) b.setAttribute('seed',1+Math.floor(Math.random()*90)) },SM*2);
   function toss3d(D3,a,b,done){
     dz.querySelectorAll('.die3').forEach(function(e){ e.remove() }); D3.clear();
-    var fist=$('handFist'), open=$('handOpen');
-    fist.getAnimations().concat(open.getAnimations(),hand.getAnimations()).forEach(function(x){ x.cancel() }); fist.style.opacity=1; open.style.opacity=0;
+    var fist=$('handFist'), open=$('handOpen'), shk=$('handShake'), rel=$('handRel');
+    function only(el){ [fist,open,shk,rel].forEach(function(x){ x.style.opacity=x===el?1:0 }) }
+    fist.getAnimations().concat(open.getAnimations(),hand.getAnimations()).forEach(function(x){ x.cancel() }); only(fist);
     boil(true);
     var P=function(l,t,tf){ return {left:l+'%',top:t+'%',transform:tf} };
     sm(hand,[P(80,110,'rotate(14deg)'),P(52.6,34.6,'rotate(-7deg) scale(1.02,.98)'),P(51.6,33.6,'rotate(-3deg)')],1000,'cubic-bezier(.2,.9,.3,1)')
     .then(function(){ return hold(3) })
     // the rattle: four hard shakes, each pose held two frames
-    .then(function(){ return sm(hand,[
+    .then(function(){ var k=0, iv=setInterval(function(){ k++; only(k%2?shk:fist); if(k>=6){ clearInterval(iv); only(shk) } },SM*2); // knuckles close and open on the dice, a pose every two frames
+      return sm(hand,[
         {transform:'rotate(-3deg)'},{transform:'translate(.8%,-2.6%) rotate(4deg) scale(.98,1.03)'},{transform:'translate(-.4%,1.6%) rotate(-6deg) scale(1.03,.97)'},
         {transform:'translate(.9%,-2.8%) rotate(5deg) scale(.98,1.03)'},{transform:'translate(-.3%,1.4%) rotate(-5deg) scale(1.03,.97)'},{transform:'rotate(-3deg)'}],830) })
     // anticipation: big wind-up, stretched, held
@@ -1385,7 +1387,8 @@ button{font:inherit;color:inherit}
     .then(function(){ return hold(4) })
     // the flick: three frames, a smear on the middle one, fingers open as the dice leave
     .then(function(){
-      setTimeout(function(){ fist.style.opacity=0; open.style.opacity=1; D3.toss(a,b,function(){ setTimeout(done,250) }) },SM*1.5);
+      setTimeout(function(){ only(rel) },SM*.5); // the release: fingers uncurling, a sculpted in-between
+      setTimeout(function(){ only(open); D3.toss(a,b,function(){ setTimeout(done,250) }) },SM*1.5);
       return sm(hand,[{left:'51.6%',top:'33.6%',transform:'translate(3%,-4.5%) rotate(13deg) scale(.96,1.06)'},
         {left:'49%',top:'35.6%',transform:'translate(1%,-1%) rotate(-4deg) scale(1.12,.9) skewX(-8deg)',offset:.5},
         {left:'47%',top:'37.5%',transform:'rotate(-16deg) scale(1.02,.98)'}],250) })
@@ -2395,14 +2398,15 @@ button{font:inherit;color:inherit}
     function setPx(v){ px=Math.max(16,Math.min(84,v)); $('gun').style.left=px+'%' }
     // George 2026-12-14: he walks in, stop-motion style. 12 poses a second: each stride lifts and drops him, he rocks hoof to hoof,
     // and when walk frames exist (KWALK) the tiles swap to the next sculpted pose instead of one stiff figure sliding forward
-    var KWALK=[], wk=null, wkPose=0;
+    var KWALK=['img/krampus.png?v=1','img/krampus-walk-2.png?v=1','img/krampus-walk-1.png?v=1','img/krampus-walk-0.png?v=1','img/krampus.png?v=1','img/krampus-walk-3.png?v=1'], wk=null, wkPose=0; // a lurching gait: long stride on one leg, short hitch on the other
+    KWALK.forEach(function(u){ (new Image()).src=u });
     function kFrame(n){ if(!kr) return; var src=KWALK.length?KWALK[n%KWALK.length]:'img/krampus.png?v=1'; [].forEach.call(kr.children,function(i){ i.style.backgroundImage='url('+src+')' }) }
     function halt(){ clearInterval(wk); wk=null; if(kr){ kr.style.transform=''; kFrame(0) } }
     function walkTo(nd,nk){ if(!kr) return; clearInterval(wk); var d0=d, k0=koff, n=Math.round(10+(nd-d0)*40), j=0;
       wk=setInterval(function(){ if(!kr){ clearInterval(wk); return } j++; var u=j/n, e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2; d=d0+(nd-d0)*e; koff=k0+(nk-k0)*e; place();
-        wkPose++; var ph=wkPose%4, lift=[0,-1.6,-.4,-1.6][ph], rock=[0,2.4,0,-2.4][ph]; // stride: down on the plant, up mid-step
-        kr.style.transform='translateY('+lift+'%) rotate('+rock+'deg) scale('+(ph%2?.98:1.02)+','+(ph%2?1.02:.98)+')'; kFrame(wkPose);
-        if(ph===0) squish(.18);
+        wkPose++; var ph=wkPose%6, lift=[0,-.8,-1.6,-.8,0,-1.1][ph], rock=[0,1.4,2.4,1.4,0,-2.2][ph], up=lift<0; // stride: down on the plant, up mid-step
+        kr.style.transform='translateY('+lift+'%) rotate('+rock+'deg) scale('+(up?.985:1.02)+','+(up?1.015:.98)+')'; kFrame(wkPose);
+        if(ph===0||ph===4) squish(.18);
         if(j>=n){ clearInterval(wk); wk=null; kr.style.transform=''; kFrame(0) } },1000/12) }
     G.fight=function(){
       if(st.krampusDefeated){ K.toast('Chunks of grey clay bob against the dock posts. The lake is quiet. The case is closed.'); return }
