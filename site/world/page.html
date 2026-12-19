@@ -596,6 +596,8 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 .chunk{position:absolute;z-index:9;border-radius:40% 55% 45% 50%;background:#2a1d16;pointer-events:none;box-shadow:inset 0 2px 2px rgba(255,255,255,.12)}
 .overlay{position:fixed;inset:0;z-index:60;overflow-y:auto;display:grid;place-items:center;align-content:center;gap:14px;padding:24px 16px;text-align:center;background:radial-gradient(ellipse at 50% 45%,rgba(70,6,6,.92),rgba(5,0,0,.97));color:var(--bone)}
 .overlay[hidden]{display:none}
+#death .tryagain{font-size:20px;padding:16px 44px;opacity:0;transform:scale(.9);transition:opacity .5s,transform .5s}#death .tryagain.in{opacity:1;transform:none}
+#death .deathtip{font-size:14px;color:#e9c46a;max-width:440px}#death .deathrun{position:absolute;top:16px;right:16px;font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:.1em;color:#ffb3aa;border:1px solid rgba(255,107,94,.5);border-radius:999px;padding:5px 12px}
 .overlay img{width:auto;max-width:min(260px,52vw);max-height:min(40vh,360px);object-fit:contain;filter:drop-shadow(0 10px 20px #000);animation:pumpk 1.4s steps(3) infinite alternate}
 .overlay h2{font-family:var(--clay);font-size:clamp(26px,5vw,44px);margin:0;color:#ff6b5e}
 .overlay p{max-width:520px;margin:0;font-size:15px;line-height:1.5}
@@ -821,7 +823,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
   <div class="row"><button class="btn green" type="button" id="toDock">Go to the dock &rarr;</button></div>
 </div>
 
-<div class="overlay" id="death" hidden role="dialog" aria-labelledby="deathh"><img src="img/krampus.png?v=1" alt="Krampus, a gaunt clay goat-demon with curled horns"><h2 id="deathh">Krampus found you.</h2><p id="deathp">Thirteen bad karma. The bells got louder, the breathing got closer, and then the lights went out. Your run is over.</p><button class="btn red" type="button" id="restart">Start over</button><p id="restartIn" style="font-size:13px;opacity:.75"></p></div>
+<div class="overlay" id="death" hidden role="dialog" aria-labelledby="deathh"><span class="deathrun" id="deathrun"></span><img src="img/krampus.png?v=1" alt="Krampus, a gaunt clay goat-demon with curled horns"><h2 id="deathh">Krampus found you.</h2><p id="deathp"></p><button class="btn red tryagain" type="button" id="restart">Try again</button><p class="deathtip" id="deathtip"></p><p id="restartIn" style="font-size:12px;opacity:.6"></p></div>
 <div class="overlay gold" id="milestone" hidden role="dialog" aria-labelledby="mileh"><img id="mileimg" src="img/key.png?v=1" alt=""><h2 id="mileh"></h2><p id="milep"></p><button class="btn green" type="button" id="mileok">Keep going</button></div>
 <div class="vign" id="vign"></div>
 
@@ -2504,12 +2506,24 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
       if(st.bad>=13&&!dead&&!st.krampusDefeated){ dead=true; endFight(); setTimeout(die,fighting?600:300) }
       sync() }
     G.changed=changed;
-    function die(){ crack(1); thud(); if(st.route&&st.route.end==='dark'){ $('deathp').innerHTML='You took the dark path through the woods, '+(3-rightTurns(st.route.p))+' wrong turns out of 3. Krampus was waiting at the end of it. It was quick.<br><b>You lost. Your run is over.</b> Start again, and choose your paths more carefully.'; $('death').hidden=false; setTimeout(function(){ $('restart').focus() },60); return } $('deathp').innerHTML=(st.wrongTurns?'You went down the wrong path '+st.wrongTurns+' time'+(st.wrongTurns>1?'s':'')+'. ':'')+'Thirteen bad karma. The bells got louder, the breathing got closer, and Krampus found you first. It was quick.<br><b>Your run is over.</b> Your karma, keys and everything you found are gone. Start again from the cabin’s front path, and watch your bad karma.'; $('death').hidden=false; setTimeout(function(){ $('restart').focus() },60) }
-    // George 2026-12-19: the death screen sends you back to the front path by itself after 10 seconds, everything reset
-    var autoT=null; new MutationObserver(function(){ if($('death').hidden||autoT) return; var n=10; $('restartIn').textContent='Starting over in '+n+'…';
-      autoT=setInterval(function(){ n--; if(n<=0){ clearInterval(autoT); $('restart').click(); return } $('restartIn').textContent='Starting over in '+n+'…' },1000) }).observe($('death'),{attributes:true,attributeFilter:['hidden']});
-    $('restart').addEventListener('click',function(){ var keep={cseed:st.cseed,rolls:st.rolls,owned:st.owned,gv:1,runs:(st.runs||0)+1};
-      try{ localStorage.setItem('cabin:karma',JSON.stringify(keep)); localStorage.removeItem('claysons:gameState') }catch(e){} location.hash=''; location.reload() });
+    // George 2026-12-19: the try-again screen. A short Krampus moment (laugh and bells), then one big Try again button,
+    // a one-line recap of the run, a rotating tip and the run number. Click, tap, Enter or Space starts over on the front path, everything reset.
+    var TIPS=['Every rough search adds bad karma. Search carefully when you can.','The 7 grinning pumpkins round the lake each eat a little bad karma. Find all 7 and it’s wiped clean.','Following Krampus through the woods costs bad karma. Watch the bells.','A wrong weapon in the case file costs 2 bad karma. Find more clues before you name it.','Krampus lunging onto the dock costs 2 bad karma. Let him come close, then strike.','The roulette wheel’s black pockets add bad karma. Spin it only when you can afford to lose.','The karma pill at the top right shows your bad karma. At 13, he finds you.'];
+    function bells(){ if(!soundOn()||!ac()) return; var a=AC, t=a.currentTime; [0,.28,.5,.9,1.15].forEach(function(dt,k){ [1,2.76,5.4].forEach(function(m,j){ var o=a.createOscillator(), g=a.createGain(); o.type='sine'; o.frequency.value=(k%2?740:620)*m; g.gain.setValueAtTime((.18/(j+1)),t+dt); g.gain.exponentialRampToValueAtTime(.0008,t+dt+1.1); o.connect(g); g.connect(a.destination); o.start(t+dt); o.stop(t+dt+1.2) }) }) }
+    function laugh(){ if(!soundOn()||!ac()) return; var a=AC, t=a.currentTime; for(var k=0;k<5;k++){ var o=a.createOscillator(), g=a.createGain(), t0=t+k*.19; o.type='sawtooth'; o.frequency.setValueAtTime(150-k*9,t0); o.frequency.exponentialRampToValueAtTime(85-k*6,t0+.15); g.gain.setValueAtTime(.0001,t0); g.gain.exponentialRampToValueAtTime(.16,t0+.03); g.gain.exponentialRampToValueAtTime(.0005,t0+.17); o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0+.18) } }
+    var autoT=null, readyAt=0;
+    function die(){ crack(1); thud(); laugh(); setTimeout(bells,700);
+      var pct=storyPct(), keys=1*!!st.axe+st.keys.length, run=(st.runs||0)+1;
+      $('deathp').innerHTML='You reached <b>'+pct+'%</b> of the story with <b>'+keys+' key'+(keys===1?'':'s')+'</b>.';
+      $('deathtip').textContent='Tip: '+TIPS[(run-1)%TIPS.length]; $('deathrun').textContent='Run #'+run;
+      var bt=$('restart'); bt.classList.remove('in'); bt.disabled=true; $('death').hidden=false; readyAt=Date.now()+2500;
+      setTimeout(function(){ bt.disabled=false; bt.classList.add('in'); bt.focus();
+        var n=15; clearInterval(autoT); $('restartIn').textContent='Starting over by itself in '+n+'…';
+        autoT=setInterval(function(){ n--; if(n<=0){ clearInterval(autoT); startOver(); return } $('restartIn').textContent='Starting over by itself in '+n+'…' },1000) },2500) }
+    function startOver(){ var keep={cseed:st.cseed,rolls:st.rolls,owned:st.owned,gv:1,runs:(st.runs||0)+1};
+      try{ localStorage.setItem('cabin:karma',JSON.stringify(keep)); localStorage.removeItem('claysons:gameState') }catch(e){} location.replace(location.pathname+location.search+'#exterior'); location.reload() }
+    $('restart').addEventListener('click',function(e){ e.stopPropagation(); if(Date.now()<readyAt) return; startOver() });
+    document.addEventListener('keydown',function(e){ if($('death').hidden||Date.now()<readyAt) return; if(e.key==='Enter'||e.key===' '){ e.preventDefault(); startOver() } },true);
 
     // ---------- pumpkins: 7 across the camp sites, each one takes back bad karma ----------
     var PUMP=[['p1','woods',23,71],['p2','woods',68,90],['p3','shed',22,50],['p4','camp',31,66],['p5','camp',64,88],['p6','boathouse',62,82],['p7','reeds',38,72]];
