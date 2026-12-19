@@ -744,8 +744,8 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
     </section>
 
     <section class="scene" id="s-woodshed" data-crumb="The woodshed" data-back="woods">
-      <img class="bg" src="img/woodshed.jpg?v=1" alt="Inside an old clay woodshed in the snowy woods: stacked firewood, hanging tools and rope, a lantern, and a big splitting axe buried in a chopping block with a copper key on twine looped over its handle, the door open to the snow" width="1344" height="768">
-      <button class="hot" type="button" id="takeAxe" style="left:46%;top:54%" aria-label="Take the copper key off the axe handle"><span class="ring"></span><span class="tag">The copper key</span></button>
+      <img class="bg" src="img/woodshed.jpg?v=2" alt="Inside an old clay woodshed in the snowy woods: stacked firewood, a saw, hanging tools and rope, a lantern, and a rough little workbench with one drawer and a scatter of wood shavings, the door open to the snow" width="1344" height="768">
+      <button class="hot" type="button" id="takeAxe" style="left:50.5%;top:73%" aria-label="Search the workbench drawer"><span class="ring"></span><span class="tag">The drawer</span></button>
     </section>
 
     <section class="scene" id="s-shed" data-crumb="The art studio" data-back="exterior">
@@ -2556,11 +2556,11 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
     if(!st.studioOpen&&st.visited.indexOf('shed')>=0) st.studioOpen=1; // testers who already saw the studio keep it open
     if(st.studioOpen) st.axe=1;
     // George 2026-12-19: the axe is now Key 1, the Studio key (st.axe still marks that you have it)
-    function axeTag(){ $('takeAxe').querySelector('.tag').textContent=st.axe?'The empty block':'The copper key'; $('toTrail').hidden=!st.studioOpen } axeTag();
+    function axeTag(){ $('takeAxe').querySelector('.tag').textContent=st.axe?'The empty drawer':'The drawer'; $('toTrail').hidden=!st.studioOpen } axeTag();
     $('toWoodshed').addEventListener('click',function(e){ e.stopPropagation(); show('woodshed','64% 33%') });
-    $('takeAxe').addEventListener('click',function(e){ e.stopPropagation(); if(st.axe){ K.toast('Just the axe in the chopping block now. The copper key is with you.'); return }
+    $('takeAxe').addEventListener('click',function(e){ e.stopPropagation(); if(st.axe){ K.toast('Just wood shavings and an old pencil stub in the drawer now. The copper key is with you.'); return }
       st.axe=1; K.save(); K.add(1,0); squish(1); thud(); axeTag();
-      milestone('img/key-copper.png?v=1','Key 1 of 4','The Studio key. A green-flecked copper key on a loop of twine, hung over the handle of the old axe in the chopping block. The tag reads <b>STUDIO</b>.<br><b>His studio is locked up tight.</b> Go back past the cabin and take the left trail through the dead trees.<br><small>+1 good karma</small>','Keep going') });
+      milestone('img/key-copper.png?v=1','Key 1 of 4','The Studio key. You tug the stiff drawer open. Under the wood shavings, at the very back: a green-flecked copper key on a loop of twine. The tag reads <b>STUDIO</b>.<br><b>His studio is locked up tight.</b> Go back past the cabin and take the left trail through the dead trees.<br><small>+1 good karma</small>','Keep going') });
     $('chop').addEventListener('click',function(e){ e.stopPropagation(); if(st.studioOpen){ show('shed'); return }
       if(!st.axe){ crack(.4); K.toast('<b>Boarded shut.</b> Planks nailed across the door, a chain and a padlock. You’ll need <b>Key 1, the Studio key</b>. There’s an old woodshed in the middle of the woods, down the right trail.'); return }
       var n=0; (function hit(){ n++; if(n===1){ squish(.8); crack(.5) } else { crack(.6+n*.1); thud() } stutter($('s-door')); if(n<3){ setTimeout(hit,550); return }
@@ -2657,7 +2657,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 
   show(location.hash.slice(1)||'exterior');
   // 2026-12-03: players with an old tab open kept playing an old build (the harpoon ending). Check for a newer build and offer a reload.
-  (function(){ var BUILD='2026-12-19b'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
+  (function(){ var BUILD='2026-12-19c'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
     function check(){ if(told) return; fetch(location.pathname+'?build='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():'' }).then(function(t){ var m=/var BUILD='([^']+)'/.exec(t||''); if(m&&m[1]!==BUILD){ told=true;
       var d=document.createElement('div'); d.setAttribute('role','status'); d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#2a1a12;color:#f4e6c8;border-radius:18px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;font-size:14px;max-width:calc(100vw - 32px)';
       d.innerHTML='<span><b>The cabin has been updated.</b> Your karma and keys are kept.</span>'; var b=document.createElement('button'); b.type='button'; b.className='btn green'; b.textContent='Reload'; b.onclick=function(){ location.reload() }; d.appendChild(b); document.body.appendChild(d) } }).catch(function(){}) }
