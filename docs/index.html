@@ -11,12 +11,12 @@
 <meta name="theme-color" content="#000000">
 <meta property="og:type" content="website">
 <meta property="og:title" content="The Claysons Cabin">
-<meta property="og:description" content="Walk into the Claysons cabin by the lake. Search the woods, solve the murder, and watch out for Krampus.">
+<meta property="og:description" content="Walk into the Claysons cabin on Camp Diamond-Hand Lake. Search the woods, solve the murder, and watch out for Krampus.">
 <meta property="og:url" content="https://claysons.xyz/">
 <meta property="og:image" content="https://claysons.xyz/img/og.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://claysons.xyz/img/og.jpg?v=2">
-<meta name="description" content="Walk into the Claysons cabin by the lake: the Melding Peddler, the Nightmare Xmas tree and the dock.">
+<meta name="description" content="Walk into the Claysons cabin on Camp Diamond-Hand Lake: the Melding Peddler, the Nightmare Xmas tree and the dock.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Fredoka:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;700;800&family=Permanent+Marker&display=swap">
@@ -515,14 +515,14 @@ button{font:inherit;color:inherit}
 /* ---------- Lake map (George 2026-12-19): top-down view of the lake, bottom-left ---------- */
 .mmap{position:fixed;z-index:15;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));width:clamp(150px,15vw,210px);background:rgba(18,11,8,.94);border:1px solid rgba(233,196,106,.35);border-radius:14px;box-shadow:0 8px 22px rgba(0,0,0,.55);padding:6px 6px 4px;font-family:var(--mono);color:var(--bone);transition:opacity .3s}
 .mmap{touch-action:none;user-select:none;-webkit-user-select:none}.mmap.drag{cursor:grabbing;opacity:.9;transition:none}.mmap button.mt{cursor:grab}
-.mmap button.mt{appearance:none;display:flex;width:100%;justify-content:space-between;align-items:center;gap:6px;border:0;background:none;color:var(--gold);font:inherit;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;cursor:grab;padding:0 2px 4px}
+.mmap button.mt{appearance:none;display:flex;width:100%;justify-content:space-between;align-items:center;gap:6px;border:0;background:none;color:var(--gold);font:inherit;font-size:9px;font-weight:800;letter-spacing:.04em;line-height:1.15;text-align:left;text-transform:uppercase;cursor:grab;padding:0 2px 4px}
 .mmap svg{display:block;width:100%;height:auto}
 .mmap .here{font-size:10px;letter-spacing:.06em;color:var(--bone);opacity:.85;text-align:center;padding-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mmap.min{width:auto}.mmap.min svg,.mmap.min .here{display:none}.mmap.min button.mt{padding:2px 6px}
 .mmap .nd{transition:fill .3s}.mmap .pulse{animation:mpulse 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes mpulse{0%,100%{opacity:.9;transform:scale(1)}50%{opacity:.25;transform:scale(1.9)}}
 body.infight .mmap{opacity:0;pointer-events:none}
-@media (max-width:700px),(max-height:500px){.mmap{width:120px;padding:4px 4px 2px}.mmap .here{font-size:8px}}
+@media (max-width:700px),(max-height:500px){.mmap{width:120px;padding:4px 4px 2px}.mmap .here{font-size:8px}.mmap button.mt{font-size:8px;letter-spacing:0}}
 /* keep the hermit and his speech bubble clear of the open map */
 @media (min-width:701px) and (min-height:501px) and (min-aspect-ratio:4/5){body.mapon .intro{left:calc(clamp(150px,15vw,210px) + 28px + min(18%,240px))}}
 body.mapon .npc.narr{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150px,15vw,210px) + 6.5%)}
@@ -609,11 +609,11 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 
 <div class="bar">
   <img src="img/title.webp?v=3" alt="Claysons" width="800" height="127">
-  <span class="crumb" id="crumb">The lake</span>
+  <span class="crumb" id="crumb">Camp Diamond-Hand Lake</span>
   <button class="back" id="back" type="button" hidden>Back</button>
 </div>
 <div class="hint" id="hint">Swipe to look around</div>
-<div class="mmap" id="mmap" aria-label="Map of the lake"><button type="button" class="mt" id="mmapT" aria-expanded="true" title="Drag to move. Tap to fold. Double-tap to send it back to the corner."><span>&#9673; The lake</span><span id="mmapI">&#8211;</span></button><svg id="mmapS" viewBox="0 0 200 150" role="img" aria-label="Top-down map of the lake and the places around it"></svg><div class="here" id="mmapH"></div></div>
+<div class="mmap" id="mmap" aria-label="Map of Camp Diamond-Hand Lake"><button type="button" class="mt" id="mmapT" aria-expanded="true" title="Drag to move. Tap to fold. Double-tap to send it back to the corner."><span>&#9673; Camp Diamond&#8209;Hand Lake</span><span id="mmapI">&#8211;</span></button><svg id="mmapS" viewBox="0 0 200 150" role="img" aria-label="Top-down map of Camp Diamond-Hand Lake and the places around it"></svg><div class="here" id="mmapH"></div></div>
 <button class="edge l" id="edgeL" type="button" aria-label="Look left">&#8249;</button><button class="edge r" id="edgeR" type="button" aria-label="Look right">&#8250;</button>
 <button class="musicbtn" id="musicbtn" type="button" aria-pressed="false" aria-label="Music">&#9835; Music off</button>
 <button class="casepill" id="casepill" type="button" hidden aria-label="Open the case file">&#128269; Case file</button>
@@ -640,7 +640,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
   <div class="stage" id="stage">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="boil" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence id="boilT" type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="boil2" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence id="boil2T" type="fractalNoise" baseFrequency="0.05" numOctaves="1" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="heat" x="-10%" y="-20%" width="120%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.03 0.09" numOctaves="2" seed="3" result="n"><animate attributeName="baseFrequency" dur="2.6s" values="0.03 0.09;0.035 0.13;0.028 0.1;0.03 0.09" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G"><animate attributeName="scale" dur="1.3s" values="7;12;8;11;7" repeatCount="indefinite"/></feDisplacementMap></filter></svg>
-    <section class="scene" id="s-exterior" data-crumb="The lake">
+    <section class="scene" id="s-exterior" data-crumb="Camp Diamond-Hand Lake">
       <img class="bg" id="extImg" src="img/exterior.jpg?v=9" alt="A pressed-clay relief of a log cabin on a little island, a cobblestone path up to the porch splitting into a left trail through dead twisted trees and a right trail into the pines, lit windows and an open front door, pine trees, a red clay moon on a lavender sky" width="1344" height="768">
       <div class="fx" id="fx-exterior" aria-hidden="true"></div>
       <div class="fog"></div>
@@ -676,7 +676,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
     <section class="scene tvoff" id="s-tv" data-crumb="The TV" data-back="inside" style="--glow:#bcd3ff">
       <img class="bg" src="img/tv.jpg?v=9" alt="A big clunky 1990s TV sculpted in clay with rabbit-ear antennas, on a clay stand with a VCR and a stack of VHS tapes, against rolled clay logs" width="1344" height="768">
       <div class="tents" id="tents" aria-hidden="true"></div>
-      <div class="screen idle off" id="screen"><video id="tvVid" playsinline preload="auto" loop muted src="media/vhs-intro.mp4?v=3"></video><img class="art" id="tvArt" alt=""><div class="thumb art" id="tvThumb"></div><div class="red"></div><div class="chan" id="chan"><canvas id="noise" width="160" height="120"></canvas><img id="chImg" alt=""><div class="bars" id="bars"></div><div class="blue" id="blue">VIDEO 1<small>Insert a tape</small></div><div class="ch00" id="ch00"><em>Channel 00 &middot; live from the lake</em><strong>Clay Market</strong><button type="button" id="ch00w" hidden>Connect wallet</button><ol id="mkt"></ol><small id="mktft">Tuning in to the chain&hellip;</small></div><div class="ch13" id="ch13"><em>Channel 13 presents</em><strong>Late Night<br>Horror Quiz</strong><button type="button" id="qPlay">&#9654; Play</button></div><div class="lower" id="chLower"></div><div class="osd" id="osd">CH 03</div></div><div class="crt" id="crt"></div></div>
+      <div class="screen idle off" id="screen"><video id="tvVid" playsinline preload="auto" loop muted src="media/vhs-intro.mp4?v=3"></video><img class="art" id="tvArt" alt=""><div class="thumb art" id="tvThumb"></div><div class="red"></div><div class="chan" id="chan"><canvas id="noise" width="160" height="120"></canvas><img id="chImg" alt=""><div class="bars" id="bars"></div><div class="blue" id="blue">VIDEO 1<small>Insert a tape</small></div><div class="ch00" id="ch00"><em>Channel 00 &middot; live from Camp Diamond-Hand Lake</em><strong>Clay Market</strong><button type="button" id="ch00w" hidden>Connect wallet</button><ol id="mkt"></ol><small id="mktft">Tuning in to the chain&hellip;</small></div><div class="ch13" id="ch13"><em>Channel 13 presents</em><strong>Late Night<br>Horror Quiz</strong><button type="button" id="qPlay">&#9654; Play</button></div><div class="lower" id="chLower"></div><div class="osd" id="osd">CH 03</div></div><div class="crt" id="crt"></div></div>
       <div class="tape" id="tape"><span class="lbl"><i class="art" id="tapeArt"></i><b id="tapeLbl">#1</b></span></div>
       <div class="tvctl" id="tvctl" hidden><button class="btn" type="button" id="rewind">Rewind</button><button class="btn red" type="button" id="eject">Eject</button></div>
       <div class="tvbtn" id="tvbtns">
@@ -832,7 +832,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
   <div class="eyebrow">13 haunted objectives</div>
   <h2 id="kh">Your karma</h2>
   <div class="kbar"><span style="color:#9be06f">Good karma<b id="kgood">0</b></span><span style="color:#ff6b5e">Bad karma<b id="kbad">0</b></span><span style="color:var(--gold)">Objectives<b id="kdone">0/13</b></span><span style="color:#8fd3ff">Story<b id="kstory">0%</b></span></div>
-  <div style="font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:#9fc6ff;margin-top:10px">THE LAKE WALK</div><div class="shorewalk" id="kshore" aria-label="How much of the walk round the lake is open"></div>
+  <div style="font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:#9fc6ff;margin-top:10px">THE WALK ROUND CAMP DIAMOND-HAND LAKE</div><div class="shorewalk" id="kshore" aria-label="How much of the walk round the lake is open"></div>
   <div class="badge13" id="badge13">All 13 done. The cabin knows your name.</div>
   <ul class="objs" id="objs"></ul>
   <div class="demo">Exploring may count toward future surprises from the artist. Karma is saved in this browser for now.</div>
@@ -1867,7 +1867,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
           S.claimed=Date.now(); K.save(); if(window.CHECKIN) CHECKIN(S.w,act,S.held,'#'+S.ids.join(' #'),R); stakeUI() }).catch(function(){ K.toast('Sign with your wallet to claim.',true) }) });
       return }
     if(!stakeOpen()){ el.innerHTML='<b>The lake has frozen over.</b>It’s too late to sink a Clayson this year.'; return }
-    if(!w){ el.innerHTML='<b>Sink your Claysons</b>The lake will hold them until Friday the 13th. Show the Peddler your wallet first.'; return }
+    if(!w){ el.innerHTML='<b>Sink your Claysons</b>Camp Diamond-Hand Lake will hold them until Friday the 13th. Show the Peddler your wallet first.'; return }
     var ids=owners&&owners[w]; if(!ids){ el.innerHTML='<b>Sink your Claysons</b>The lake is reading your wallet…'; return }
     if(!ids.length){ el.innerHTML='<b>Sink your Claysons</b>No Claysons in that wallet. Nothing to sink.'; return }
     var n=ids.filter(function(id){return stakePick[id]}).length, pct=Math.round(n/ids.length*100);
@@ -1965,7 +1965,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     function say(scene,html,ms){ var el=$('bub-'+scene); if(!el) return; if(vp.scrollWidth>vp.clientWidth+4){ K.toast('<b>The hermit:</b> '+html); return } el.innerHTML=html; el.classList.add('on'); clearTimeout(bubT[scene]); bubT[scene]=setTimeout(function(){ el.classList.remove('on') },ms||9000) }
     var NARR={
       woods:['Heh! Another one in my woods. Looking for the artist? A month gone now. My old <b>woodshed</b> is straight ahead, and there’s a key in it. Once you’ve found him, the <b>cobblestone paths</b> will open.','I saw who hid it. I see everything. Ask the one who <b>never blinks</b>.','The trees don’t talk. The scarecrow does. Heh heh heh.','Mind the trap, friend. It bites.'],
-      shed:['So you broke in. There he is: <b>the artist</b>, the one who made every Clayson. A month missing, and here he was all along, in his own studio, paint roller beside him.','The detective can’t find the <b>weapon</b>. Search the studio, then follow the prints <b>around the lake</b>.','Around this lake, <b>everything</b> is a weapon. Hee hee!','Talk to the detective when you think you know. Not before. She bites harder than the trap.'],
+      shed:['So you broke in. There he is: <b>the artist</b>, the one who made every Clayson. A month missing, and here he was all along, in his own studio, paint roller beside him.','The detective can’t find the <b>weapon</b>. Search the studio, then follow the prints <b>around the lake</b>.','Around Camp Diamond-Hand Lake, <b>everything</b> is a weapon. Hee hee!','Talk to the detective when you think you know. Not before. She bites harder than the trap.'],
       camp:['The artist camped here every night. Sketching by the fire. Always sketching.','Something ran through this camp in a hurry. Look at the mess!','I sleep in that tent sometimes. Don’t tell anyone.'],
       boathouse:['The boathouse! Nobody’s rowed a boat here since ’83.','Paddles, hooks, nets, rope. A murderer’s gift shop. Heh!','Mud out back. Mud remembers <b>how heavy</b> you were.'],
       reeds:['The far shore. The frogs saw it all. The frogs never talk.','Things that sink come back up here. Eventually.','Back to the studio when you’re ready. The detective is waiting.']
@@ -2348,7 +2348,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
       return true };
 
     // ---------- first visits ----------
-    var NAMES={exterior:'The lake',inside:'The cabin',peddler:'The Peddler',tv:'The TV',tree:'The tree',parlour:'The parlour',dock:'The dock',woods:'The woods',path:'The deeper woods',woodshed:'The woodshed',door:'The studio door',shed:'The art studio',camp:'The campsite',boathouse:'The boathouse',reeds:'The reeds',shack:'The ice shack',cove:'The north cove'};
+    var NAMES={exterior:'Camp Diamond-Hand Lake',inside:'The cabin',peddler:'The Peddler',tv:'The TV',tree:'The tree',parlour:'The parlour',dock:'The dock',woods:'The woods',path:'The deeper woods',woodshed:'The woodshed',door:'The studio door',shed:'The art studio',camp:'The campsite',boathouse:'The boathouse',reeds:'The reeds',shack:'The ice shack',cove:'The north cove'};
     G.visit=function(n){
       if(n!=='dock'&&fighting) endFight();
       if(st.visited.indexOf(n)<0){ st.visited.push(n); st.good+=1; K.save(); K.add(0,0);
@@ -2577,7 +2577,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
           setTimeout(function(){ milestone('img/artist.webp?v=2','You found him','The copper key turns, the chain drops, and the rotten planks pull away. Inside, in his own studio, is <b>the artist</b>, the one who made every Clayson. A month of searching, and here he was all along.<br>Now the real work starts: find the other <b>3 keys</b> (one is buried out front by the porch), help the detective with the weapon, and follow the <b>hoofprint trail</b> out the back to the woods paths.','Look around') },700) },200) }) });
     $('toTrail').addEventListener('click',function(e){ e.stopPropagation(); show('woods','30% 88%'); setTimeout(function(){ K.toast('The hoofprints lead back into the woods, right up to the <b>two cobblestone paths</b>. The snow has cleared off them. Left or right?') },500) });
     var sceneHook=window.__scene; window.__scene=function(n){ if(sceneHook) sceneHook(n);
-      if(n==='inside'&&!st.lore){ st.lore=1; K.save(); setTimeout(function(){ milestone('img/artist.webp?v=2','The missing artist','This is his cabin. The artist who made every Clayson, pinching and pushing his clays into 1,300 grotesque little faces. Nobody has seen him in a month, and you’ve been searching ever since.<br><b>Look around the cabin</b> to learn about him and his clays, then go and find him.<br><small>They say he left his studio key in the old woodshed out in the woods.</small>','Look around') },600) } };
+      if(n==='inside'&&!st.lore){ st.lore=1; K.save(); setTimeout(function(){ milestone('img/artist.webp?v=2','The missing artist','This is his cabin on Camp Diamond-Hand Lake. The artist who made every Clayson, pinching and pushing his clays into 1,300 grotesque little faces. Nobody has seen him in a month, and you’ve been searching ever since.<br><b>Look around the cabin</b> to learn about him and his clays, then go and find him.<br><small>They say he left his studio key in the old woodshed out in the woods.</small>','Look around') },600) } };
 
     // the Nightmare Box hint now points at the porch
     sync(); setTimeout(changed,50);
@@ -2610,10 +2610,10 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     function check(){ var was=st.shoreOpen||0, now=opened(); paint(); if(now<=was){ if(now<was){ st.shoreOpen=now; K.save() } return }
       st.shoreOpen=now; K.save(); if(!was) return; // first run: just remember where they are
       var r=RING.filter(function(x){ return ok(x[0]) })[now-1];
-      K.toast(now===RING.length?'<b>The whole lake is open.</b> Walk all the way round, from the cabin to the north cove and back through the woods.':'<b>More of the lake opens up:</b> '+LABEL[r[0]].toLowerCase()+'.<br><small>Lake walked: '+now+' of '+RING.length+' stretches open</small>') }
+      K.toast(now===RING.length?'<b>All of Camp Diamond-Hand Lake is open.</b> Walk all the way round, from the cabin to the north cove and back through the woods.':'<b>More of the lake opens up:</b> '+LABEL[r[0]].toLowerCase()+'.<br><small>Lake walked: '+now+' of '+RING.length+' stretches open</small>') }
     if(window.__G){ var ch=__G.changed; __G.changed=function(){ ch.apply(this,arguments); check() } }
     var sh=window.__scene; window.__scene=function(n){ if(sh) sh(n); check();
-      if(n==='woods'&&st.visited.indexOf('cove')>=0&&!st.circled){ st.circled=Date.now(); K.save(); K.add(3,0); setTimeout(function(){ __G.milestone('img/key.png?v=1','Full circle','You walked the whole way round the lake: the dead trees, the campsite, the boathouse, the reeds, the ice shack, the north cove and back through the woods.<br><small>+3 good karma</small>','Keep exploring') },700) } };
+      if(n==='woods'&&st.visited.indexOf('cove')>=0&&!st.circled){ st.circled=Date.now(); K.save(); K.add(3,0); setTimeout(function(){ __G.milestone('img/key.png?v=1','Full circle','You walked the whole way round Camp Diamond-Hand Lake: the dead trees, the campsite, the boathouse, the reeds, the ice shack, the north cove and back through the woods.<br><small>+3 good karma</small>','Keep exploring') },700) } };
     check();
     // George 2026-12-19: the first walk into a stretch a key opened plays the padlock film with that key (keys in the order they were found)
     var GATE={boathouse:[0,'The boathouse is open.'],reeds:[1,'The water drops. The reeds are open.'],shack:[2,'The rusted gate swings open. The ice shack is yours.']},
@@ -2690,7 +2690,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
 
   show(location.hash.slice(1)||'exterior');
   // 2026-12-03: players with an old tab open kept playing an old build (the harpoon ending). Check for a newer build and offer a reload.
-  (function(){ var BUILD='2026-12-19d'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
+  (function(){ var BUILD='2026-12-19e'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
     function check(){ if(told) return; fetch(location.pathname+'?build='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():'' }).then(function(t){ var m=/var BUILD='([^']+)'/.exec(t||''); if(m&&m[1]!==BUILD){ told=true;
       var d=document.createElement('div'); d.setAttribute('role','status'); d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#2a1a12;color:#f4e6c8;border-radius:18px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;font-size:14px;max-width:calc(100vw - 32px)';
       d.innerHTML='<span><b>The cabin has been updated.</b> Your karma and keys are kept.</span>'; var b=document.createElement('button'); b.type='button'; b.className='btn green'; b.textContent='Reload'; b.onclick=function(){ location.reload() }; d.appendChild(b); document.body.appendChild(d) } }).catch(function(){}) }
