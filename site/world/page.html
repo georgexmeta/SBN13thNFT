@@ -870,6 +870,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
   <div class="eyebrow">The Melding Peddler</div>
   <h2 id="ph">How many boxes are yours?</h2>
   <p class="say" id="psay">&hellip;come closer. Earn me thirteen good karma first. Then show me your wallet. Every three Claysons gets you a Nightmare Box, and every seven gets you something special.</p>
+  <p class="say" id="pstory" style="color:#e9c46a;font-size:14px;margin-top:-4px"></p>
   <p class="kgate" id="kgate"></p>
   <form class="row" id="pform">
     <label for="wallet" class="crumb" style="flex-basis:100%">Wallet address</label>
@@ -1475,7 +1476,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
   document.querySelectorAll('.hot').forEach(function(h){
     h.addEventListener('click',function(){
       if(h.dataset.go) show(h.dataset.go, h.style.left+' '+h.style.top);
-      else if(h.dataset.card){ if(h.dataset.card==='dock') K.done('sign'); closeCard(); openCard=$('c-'+h.dataset.card); openCard.classList.remove('off'); if(h.dataset.card==='peddler'&&window.__gate) __gate(); var f=openCard.querySelector('input,button'); if(f&&matchMedia('(pointer:fine)').matches) f.focus(); }
+      else if(h.dataset.card){ if(h.dataset.card==='dock') K.done('sign'); closeCard(); openCard=$('c-'+h.dataset.card); openCard.classList.remove('off'); if(h.dataset.card==='peddler'&&window.__gate) __gate(); if(h.dataset.card==='peddler'&&window.__pstory) __pstory(); var f=openCard.querySelector('input,button'); if(f&&matchMedia('(pointer:fine)').matches) f.focus(); }
     });
   });
   $('back').addEventListener('click',function(){ show(this.dataset.go) });
@@ -2005,10 +2006,10 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     var PAR=[
       ['nut',8,44,'The nutcracker',function(first){ return first?'The detective taps its painted chest. “Jaw hinge freshly oiled. Somebody wanted this thing to talk.” <b>Clack. Clack.</b> It is counting you both.':'The nutcracker’s jaw hangs open. “Already counted,” the detective mutters.' }],
       ['portrait',57,30,'The family portrait',function(){ window.__evid&&__evid('k_portrait'); return 'The detective squints. “Every face scratched out but the dog’s. Done with a <b>fingernail</b>, not a knife. Long nails. Hooked.”' }],
-      ['window',74,36,'The frosted window',function(first){ return first?'A pale face in the frost mouths something, then it’s gone. The detective goes very still. “The handprints are on the <b>inside</b> of the glass. Whoever it was, they were in here with him.”':'Just frost now. The detective has stopped looking at this window.' }],
-      ['gifts',65,60,'The pile of gifts',function(first){ window.__evid&&__evid('k_tag'); if(first&&__G.mode==='rough') return 'You rip open the bulging box. <b>Something inside rips back.</b> The detective slams the lid. “Evidence. Leave it.”'; return 'The bulging box thumps once. The tag reads <b>“DO NOT OPEN UNTIL HE COMES.”</b> The detective bags the tag. “He. Not she. Not they. He.”' }],
-      ['chair',88,62,'The rocking chair',function(){ return 'Still rocking, though nobody touched it. The teddy’s button eyes are missing. The detective finds them in <b>your</b> coat pocket and gives you a long look.' }],
-      ['train',22,86,'The toy train',function(){ return 'The detective crouches by the track. “Last carriage. A tiny clay hand, and a smear of <b>lake mud</b> on the wheels. Something walked in here wet.”' }]
+      ['window',74,36,'The frosted window',function(first){ window.__evid&&__evid('k_window'); return first?'A pale face in the frost mouths something, then it’s gone. The detective goes very still. “The handprints are on the <b>inside</b> of the glass. Whoever it was, they were in here with him.”':'Just frost now. The detective has stopped looking at this window.' }],
+      ['gifts',65,60,'The pile of gifts',function(first){ window.__evid&&__evid(['k_tag','d_paper']); if(first&&__G.mode==='rough') return 'You rip open the bulging box. <b>Something inside rips back.</b> The detective slams the lid. “Evidence. Leave it.”'; return 'The bulging box thumps once. The tag reads <b>“DO NOT OPEN UNTIL HE COMES.”</b> It’s wrapped in black and white stripes, the Peddler’s paper. The detective bags the tag. “He. Not she. Not they. He.”' }],
+      ['chair',88,62,'The rocking chair',function(){ window.__evid&&__evid('y_eyes'); return 'Still rocking, though nobody touched it. The teddy’s button eyes are new, sewn on crooked with fishing line. The detective finds the <b>old</b> ones in <b>your</b> coat pocket and gives you a long look.' }],
+      ['train',22,86,'The toy train',function(){ window.__evid&&__evid('k_mud'); return 'The detective crouches by the track. “Last carriage. A tiny clay hand, and a smear of <b>lake mud</b> on the wheels. Something walked in here wet.”' }]
     ];
     PAR.forEach(function(w){ spot('parlour',w[1],w[2],w[3],function(b){ var first=!P.seen[w[0]]; P.seen[w[0]]=1; b.classList.add('done'); var msg=w[4](first); if(first&&__G.mode!=='rough') K.add(1,0); K.save(); K.toast('<b>'+w[3]+'.</b> '+msg+(first?'<br><small>'+(__G.mode==='rough'?'Rough search':'+1 good karma, careful search')+'</small>':'')) },P.seen[w[0]]) });
     var ADV=['A tiny clay mouse, frozen mid-scream.','A tooth. A child’s tooth. Fresh.','A bell from Krampus’s chain. It rings by itself.','A birch twig, tied with red string.','A note: “He is closer than yesterday.”','A sugar mouse with real whiskers.','A lump of coal, still warm.','A miniature padlock with no keyhole.','A pine needle and a drop of red wax.','A key-shaped cookie. It is not a key.','A Christmas card signed by thirteen names, all crossed out.','A wet footprint, inside the door.','Nothing. The door was already open. Something took today’s gift first.'];
@@ -2061,18 +2062,18 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
       ['shed','body',51,60,'The body',function(){ return clue(V[1]) }],
       ['shed','axe',33,77,'The splitting axe',function(){ return 'The splitting axe. A sharp clean blade with cobwebs on the handle. Nobody has swung this in weeks.' }],
       ['shed','block',39,63,'The chopping block',function(){ return 'Chopping block. Old cuts, old stains, nothing fresh.' }],
-      ['shed','window',63,31,'The cracked window',function(){ return 'Cracked from the outside, with a smear of red paint on the sill. Someone stood here watching the artist paint. The detective: “Mabel Thorne used to do that. Copy his work, then sell it first.”' }],
+      ['shed','window',63,31,'The cracked window',function(){ return 'Cracked from the outside. Someone stood here watching the artist paint, long enough to fog the glass. Below the sill, the snow is pressed flat in two deep points.' }],
       ['shed','prints',74,86,'The boot prints',function(){ return 'Muddy prints head out the door and along the shore, toward the campsite.' }],
       ['camp','poker',47,74,'The fire poker',function(){ return 'An iron fire poker with a sharp pointed tip, black with soot. Light enough to swing with one hand. Wiped clean.' }],
       ['camp','flannel',87,43,'The torn scrap',function(){ return clue(V[2]) }],
-      ['camp','tent',30,60,'The tent',function(){ return 'Inside the tent: a sleeping bag that smells of the hermit, a patched green sweater sleeve, a jar of pickled eggs, and a sketch of the artist with the eyes scratched out. Initials in the corner: <b>M.T.</b>' }],
+      ['camp','tent',30,60,'The tent',function(){ return 'Inside the tent: a sleeping bag that smells of the hermit, a patched green sweater sleeve, a jar of pickled eggs, and a sketch of the artist with the eyes scratched out, drawn on the back of one of the <b>Peddler’s price lists</b>.' }],
       ['camp','cooler',86,77,'The cooler',function(){ return 'Kicked over in a hurry. Hot dogs everywhere. The artist would never.' }],
       ['boathouse','paddles',21,46,'The paddle rack',function(){ return 'A canoe paddle: flat, wooden, blunt at the end, still dripping lake water. Light as anything. Hung back in the wrong slot.' }],
       ['boathouse','gaff',50,40,'The fishing gaff',function(){ return 'A long pole with a pointed iron hook, wet and smelling of the lake. Light enough to swing. Hung back up a little crooked.' }],
       ['boathouse','mud',34,88,'The mud out back',function(){ return clue(V[3]) }],
       ['boathouse','tackle',77,61,'The tackle box',function(){ return 'Lures, line and one very old fingernail, long, black and <b>hooked</b>. Not a person’s. Not a weapon. Probably.' }],
       ['reeds','anchor',24,52,'The boat anchor',function(){ return 'A rusty iron anchor, blunt and very heavy, dripping with lake mud. You can barely lift one end.' }],
-      ['reeds','rowboat',75,63,'The rowboat',function(){ return 'Half sunk. Someone rowed it across the lake last night and didn’t bother to tie it up. Deep, split prints in the mud beside it, like a goat’s, only far too big.' }],
+      ['reeds','rowboat',75,63,'The rowboat',function(){ return 'Half sunk. Someone rowed it across the lake last night and didn’t bother to tie it up. Deep, split prints in the mud beside it, like a goat’s, only far too big. <b>The hermit swore nobody’s rowed here since ’83.</b> Either he’s wrong, or he’s lying.' }],
       ['parlour','dinner',35,50,'The Christmas dinner',function(){ return clue(V[4]) }],
       ['reeds','frog',85,56,'The frog',function(){ return 'The frog looks at you. You look at the frog. The frog knows.' }]
     ];
@@ -2081,28 +2082,39 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     // and once the weapon is named you accuse one of them. One accusation a run, and you live with it.
     var SUS={
       hermit:['The hermit','The old man who lives in these woods. He knew the artist better than anyone, and he sees everything.'],
-      painter:['Mabel Thorne','The painter from across the lake. She swore she would see the artist ruined.'],
-      krampus:['Krampus','A story the locals tell at Christmas. Hooves, bells, a birch switch. Nobody believes in him.']};
+      peddler:['The Peddler','The Melding Peddler, who runs the dice table in the cabin. Bloody hands, a hook on his back, and he trades in clay.'],
+      krampus:['Krampus','A story the locals tell at Christmas. Hooves, bells, a birch switch. Nobody believes in him.'],
+      you:['Yourself','You were first through the studio door, and you’ve been in every room since.']};
     var EVT={
-      h_tent:['hermit','He sleeps in the artist’s camp tent. His sweater sleeve was in there with the scratched-out sketch.'],
+      h_tent:['hermit','He sleeps in the artist’s camp tent. His sweater sleeve was in there.'],
       h_trap:['hermit','His bear trap, set right across the path to the woodshed.'],
+      h_lie:['hermit','He swore nobody’s rowed a boat here since ’83. Someone rowed one across the lake last night.'],
       h_mad:['hermit','He turned on you in his own woods.'],
-      p_scrap:['painter','Red plaid flannel at the camp. Mabel Thorne always wears red plaid.'],
-      p_window:['painter','Red paint on the window sill. Someone watched him paint, the way Mabel used to.'],
-      p_sketch:['painter','The sketch with the eyes scratched out is signed M.T.'],
+      d_meld:['peddler','He calls himself the Melding Peddler. He presses broken clay together until it forgets it was ever apart.'],
+      d_hook:['peddler','The hooks on his back are crusted with the same grey clay as the hooked nail in the boathouse.'],
+      d_sketch:['peddler','The scratched-out sketch of the artist was drawn on the back of his price list.'],
+      d_paper:['peddler','The gift tag DO NOT OPEN UNTIL HE COMES was wrapped in his striped paper.'],
+      d_voice:['peddler','His voice, from inside the ice shack, miles from his dice table.'],
+      d_bench:['peddler','His ice-shack workbench: clay horns and hooves, and a pot of melding clay on the stove.'],
+      d_ledger:['peddler','His ledger: “One goat-man, pieced together from the lake. Delivered to the artist at Christmas. Paid in full.”'],
       k_hooves:['krampus','The boot prints sink deepest in two points at the toe. Whatever wore those boots had hooves inside them.'],
+      k_watch:['krampus','The snow under the studio window is pressed flat in two deep points. Something on hooves stood and watched him paint.'],
       k_nail:['krampus','A long, black, hooked fingernail in the boathouse. Not a person’s.'],
       k_boat:['krampus','Giant split hoofprints by the rowboat. He comes and goes by water.'],
       k_portrait:['krampus','Every face in his portrait scratched out with a hooked nail.'],
       k_tag:['krampus','A gift tag in his parlour: DO NOT OPEN UNTIL HE COMES.'],
+      k_window:['krampus','Handprints on the inside of the parlour window. Something was in there with him.'],
+      k_mud:['krampus','Lake mud on the toy train’s wheels. Something walked into the parlour wet.'],
       k_bells:['krampus','Iron bells in the woods, still swinging, and nobody there.'],
       k_ice:['krampus','Hoofprints straight across the frozen pond. He walks on water once it’s ice.'],
-      k_hut:['krampus','A goat-skull hut deep in the woods that smells of wet goat and woodsmoke.'],
-      k_birch:['krampus','A bundle of fresh birch switches. The old stories say he carries one.']};
-    var EV={tent:['h_tent','p_sketch'],flannel:['p_scrap'],window:['p_window'],tackle:['k_nail'],rowboat:['k_boat']};
+      k_hut:['krampus','A goat-skull hut deep in the woods full of stolen clothes: big boots and a red plaid coat with a torn hem.'],
+      k_birch:['krampus','A bundle of fresh birch switches. The old stories say he carries one.'],
+      y_eyes:['you','The teddy’s old button eyes turned up in your coat pocket.'],
+      y_rough:['you','You’ve torn half the lake apart looking for clues.']};
+    var EV={tent:['h_tent','d_sketch'],window:['k_watch'],tackle:['k_nail'],rowboat:['k_boat','h_lie']};
     function evid(ids){ var E=K.st.ev||(K.st.ev={}); (Array.isArray(ids)?ids:[ids]).forEach(function(i){ E[i]=1 }); K.save() }
     window.__evid=evid; if(K.st.caseWon||(C&&C.res==='win')) evid('k_hooves');
-    function evFor(who){ var E=K.st.ev||{}; return Object.keys(EVT).filter(function(i){ return E[i]&&EVT[i][0]===who }) }
+    function evFor(who){ var E=K.st.ev||{}; if((K.st.rough||0)>=3) E.y_rough=1; return Object.keys(EVT).filter(function(i){ return E[i]&&EVT[i][0]===who }) }
     function whoHtml(){
       var a=K.st.accused;
       var h='<p class="eyebrow" style="margin-top:12px">Suspects</p>'+Object.keys(SUS).map(function(k){ var ev=evFor(k);
@@ -2114,14 +2126,16 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
       if(!evFor(k).length){ $('casesay').textContent='“'+SUS[k][0]+'? On what evidence? Find me something first.”'; return }
       K.st.accused=k; K.save();
       if(k==='krampus'){ K.add(5,0); K.st.accSay='She closes the file very slowly. “Krampus. Hooves in his boots, bells in the woods, the lake at his back. I don’t believe in him either. <b>So we’ll need more than handcuffs.</b>”'; K.toast('<b>You accused Krampus.</b> The detective believes you.<br><small>+5 good karma</small>') }
+      else if(k==='peddler'){ K.add(3,0); K.st.accSay='She looks at the evidence for a long time. “The Peddler didn’t swing it. Those were hooves. But somebody <b>sold</b> the killer to this lake, and his paper is all over it.” She doesn’t make an arrest. <b>She starts a second file.</b>'; K.toast('<b>You accused the Peddler.</b> Not the one who swung it, but the detective is listening.<br><small>+3 good karma</small>') }
       else if(k==='hermit'){ K.add(0,3); hermitShow(); K.st.accSay='She cuffs the hermit by the woodshed. He doesn’t fight. He just keeps saying, “Ask the scarecrow. Ask the one who never blinks.” <b>The woods are very quiet without him.</b>'; K.toast('<b>You accused the hermit.</b> He’s taken away.<br><small>+3 bad karma</small>',true) }
-      else { K.add(0,3); K.st.accSay='They bring Mabel Thorne over from across the lake, red paint still on her hands. “I hated him,” she says. “I didn’t <b>kill</b> him.” <b>The detective takes her anyway.</b>'; K.toast('<b>You accused Mabel Thorne.</b> She’s taken in.<br><small>+3 bad karma</small>',true) }
+      else { K.add(0,2); K.st.accSay='She laughs, then stops laughing. “The teddy’s eyes in your pocket. Your hands on everything.” She lets you go, but she writes your name in her notebook and underlines it twice. <b>“Don’t leave the lake.”</b>'; K.toast('<b>You accused yourself.</b> The detective lets you go. For now.<br><small>+2 bad karma</small>',true) }
       K.save(); refresh() }
     window.__accusedLine=function(){ var a=K.st.accused;
-      if(a==='krampus') return 'You named him and the detective believed you. Not a rival painter. Not the hermit.';
+      if(a==='krampus') return 'You named him and the detective believed you. Not the hermit. Not the Peddler, not with his own hands.';
       if(a==='hermit') return 'Not the hermit. You had him locked up for nothing, and he is still in a cell, asking for his woods.';
-      if(a==='painter') return 'Not Mabel Thorne. She is sitting in a cell for something she didn’t do, and the red plaid was hers only because he stole it off her washing line.';
-      return 'Not Mabel Thorne, whose red plaid he stole off a washing line. Not the hermit, whose woods he walked through every night.' };
+      if(a==='peddler') return 'You named the Peddler, and you were half right: he didn’t swing it.';
+      if(a==='you') return 'Not you, whatever the detective wrote in her notebook.';
+      return 'Not the hermit, whose woods he walked through every night. Not the Peddler, though his paper was on the gift.' };
     MYS.forEach(function(m){ spot(m[0],m[2],m[3],m[4],function(b){
       var first=!C.seen[m[1]];
       if(first && C.res==null && C.used>=MAXS){ K.toast('You’re out of searches. Time to name the weapon. Talk to the detective.'); return }
@@ -2142,7 +2156,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
       if(C.res==='win'&&K.st.accused) s.innerHTML=K.st.accSay||('“The '+WEP[V[0]].toLowerCase()+'. And you named '+SUS[K.st.accused][0]+'. We’ll see if you were right.”');
       else if(C.res==='win') s.innerHTML='“The '+WEP[V[0]].toLowerCase()+'. Of course it was. But who swung it? Look at those boot prints out back. They sink deepest in two points at the toe, and nowhere at the heel. Whatever wore those boots had <b>hooves</b> inside them. Now tell me who.”';
       else if(C.res==='lose') s.textContent='“Wrong. The trail’s gone cold. Come back Friday, there’s always another one.”';
-      else s.textContent=C.clues.length?'“Keep going. Find the wound, find where the weapon has been, find how heavy it was. Then tell me.”':'“The artist. Dead in his own studio. I’ve two names already: the old hermit who lives in these woods, and Mabel Thorne, the painter across the lake who swore she’d see him ruined. But first I need the murder weapon. Search everything, and follow the prints around the lake.”';
+      else s.textContent=C.clues.length?'“Keep going. Find the wound, find where the weapon has been, find how heavy it was. Then tell me.”':'“The artist. Dead in his own studio. Everyone at this lake is a suspect: the old hermit in the woods, that Peddler at his dice table, even you. But first I need the murder weapon. Search everything, and follow the prints around the lake.”';
       var w=$('casewho'); if(w){ w.innerHTML=whoHtml(); var ab=$('accbtns'); if(ab) [].forEach.call(ab.children,function(b){ b.addEventListener('click',function(){ accuse(b.dataset.k) }) }) }
     }
     var wb=$('caseweps'); Object.keys(WEP).forEach(function(k){ var b=document.createElement('button'); b.type='button'; b.textContent=WEP[k]; b.dataset.k=k; wb.appendChild(b);
@@ -2399,7 +2413,8 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
       // George 2026-12-19 (player notes): keys come in any order, so the text names the keys still missing and where each one is
       var WHERE={nightmare:'the Nightmare Box key is buried under the porch steps out front',lake:'the gold Lake key is somewhere in the woods (the scarecrow knows)',special:'the detective keeps the Special Box key for whoever solves the murder with <b>10 good karma</b>'};
       var left=['nightmare','lake','special'].filter(function(k){ return st.keys.indexOf(k)<0 }).map(function(k){ return WHERE[k] });
-      if(n<3) milestone('img/key-'+KEYIMG[id]+'.png?v=1','Key '+(n+1)+' of 4',KEYN[id]+'.<br>'+(left.length===1?'One left: ':'Still out there: ')+left.join('; and ')+'.');
+      var USE={nightmare:'It opens the Nightmare Boxes under the tree when they open on Christmas Day, and like every key it fits the gates round the lake.',lake:'It fits the gates round the lake, and with the others, the padlock on the dock.',special:'It opens the Special Boxes under the tree when they open on Christmas Day, and like every key it fits the gates round the lake.'};
+      if(n<3) milestone('img/key-'+KEYIMG[id]+'.png?v=1','Key '+(n+1)+' of 4',KEYN[id]+'. <small>'+USE[id]+'</small><br>'+(left.length===1?'One left: ':'Still out there: ')+left.join('; and ')+'.');
       else milestone('img/key-'+KEYIMG[id]+'.png?v=1','All 4 keys','The copper Studio key, the black and white Nightmare key, the gold Lake key and the lavender Special key.<br><b>The dock is waiting.</b> '+(st.good>=13?'Go to the back door and try the padlock.':'Come back with <b>13 good karma</b> (you have '+st.good+') and try the padlock.')+'<br><small>Krampus only stands and fights someone who knows <b>99%</b> of the story. You know '+storyPct()+'%.</small>','To the dock',function(){ show('dock') });
       changed() };
     G.tryKey3=function(){
@@ -2414,7 +2429,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
       UNLOCKFX({keys:['copper','blackwhite','gold','lavender'],lock:'iron',title:'All 4 keys',done:'The chain slides into Camp Diamond-Hand Lake.'},function(){
       crack(1); stutter(); window.__unlockDock(); K.add(5,0);
       milestone('img/machete.png?v=1','The Legendary Blue Flame Machete','The last key turns and the chain drops into the lake. Driven into the last dock post all along, burning cold and blue: <b>the Legendary Blue Flame Machete</b>.<br><small>+5 good karma</small>','Take it',function(){
-        var pct=storyPct(), who=window.__accusedLine?__accusedLine():'Not a rival painter. Not the hermit.';
+        var pct=storyPct(), who=window.__accusedLine?__accusedLine():'Not the hermit.';
         if(pct>=99) milestone('img/krampus.png?v=1','It was Krampus',who+' The hoof prints, the lake water, the bells at night. <b>Krampus killed the artist.</b> He is coming across the water now. Step along the dock and land <b>13 blue-flame slashes</b> before he climbs onto it.','Fight',function(){ G.fight() });
         else milestone('img/krampus.png?v=1','It was Krampus',who+' The hoof prints, the lake water, the bells at night. <b>Krampus killed the artist.</b><br>He watches you from the ice, but he only stands and fights someone who knows the whole story: <b>99% or more</b>. You know <b>'+pct+'%</b>.<br><small>Still to find: '+storyMissing().slice(0,4).join('; ')+'. Your story % and the full list are on the karma card.</small>','Keep exploring') }) });
       return true };
@@ -2565,7 +2580,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
         var cx=R.left+R.width/2-A.left, cy=R.top+R.height*.45-A.top; c.style.left=cx+'px'; c.style.top=cy+'px'; $('s-dock').appendChild(c);
         var a=Math.random()*6.28, v=60+Math.random()*220; c.animate([{transform:'none'},{transform:'translate('+(Math.cos(a)*v)+'px,'+(Math.sin(a)*v*.6+220)+'px) rotate('+(Math.random()*500)+'deg)'}],{duration:1300,easing:'steps(10)',fill:'forwards'}).onfinish=function(){ c.remove() } })() }
       setTimeout(function(){ if(kr){ kr.remove(); kr=null } st.krampusDefeated=Date.now(); st.solved=1; fighting=false; document.body.classList.remove('infight'); $('s-dock').classList.remove('fight'); K.save(); K.add(13,0); changed();
-        milestone('img/krampus.png?v=1','Krampus shattered','Thirteen blue-flame slashes. He came apart the way he was put together: stolen pieces of clay, a horn here, a hoof there.<br><b>The murder of the artist is solved.</b><br><small>+13 good karma</small>','Back to the cabin',function(){ show('inside') }) },1300) }
+        milestone('img/krampus.png?v=1','Krampus shattered','Thirteen blue-flame slashes. He came apart the way he was put together: stolen pieces of clay, a horn here, a hoof there, pressed together by someone who knew what they were doing.<br><b>The murder of the artist is solved. Who made him isn’t.</b> The north cove is open. Somebody is waiting on the footbridge.<br><small>+13 good karma</small>','Back to the cabin',function(){ show('inside') }) },1300) }
 
     // ---------- story %, the forks in the path and the three endings (George 2026-12-02) ----------
     // George 2026-12-02: two cobblestone paths leave the woods. Each splits in 2, then 2 again (8 routes).
@@ -2638,7 +2653,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
       pathCard('Ending · '+E[1],'A box in the snow',E[2],[['Open the box',openGift,'red']].concat(again),'The more of the story you know, the better the box.'+(again.length&&R.end==='past'?' Walk the woods again to follow Krampus to the lake instead.':'')) }
     function openGift(){ if(!st.ending2){ var pct=storyPct(), g=rollGifts(pct); st.ending2={at:Date.now(),pct:pct,gifts:g,path:1}; K.save(); crack(.6) }
       var past=st.route.end==='past'; if(past) st.sketchbook=1; K.save();
-      milestone('img/box-still.png?v=2',past?'The artist’s past':'The lost path',(past?'Under the bow, his first sketchbook. Page after page of the same horned, goat-legged figure, drawn by a boy, then a teenager, then a man. On the last page: <b>“He is putting himself back together. A horn here, a hoof there. He’ll come for me at Christmas.”</b><br>':'')+'You knew <b>'+st.ending2.pct+'%</b> of the story when you opened it.<br><b>Inside:</b> '+st.ending2.gifts.join(', ')+'.<br><small>In-game gifts for this run. The lake path is the other way through the woods, and the dock is open to you either way once you have the keys.</small>','Keep exploring') }
+      milestone('img/box-still.png?v=2',past?'The artist’s past':'The lost path',(past?'Under the bow, his first sketchbook. Page after page of the same horned, goat-legged figure, drawn by a boy, then a teenager, then a man. On the last page: <b>“I broke him and threw him in the lake. Someone has fished him out and is putting him back together. A horn here, a hoof there. He’ll come for me at Christmas.”</b><br>':'')+'You knew <b>'+st.ending2.pct+'%</b> of the story when you opened it.<br><b>Inside:</b> '+st.ending2.gifts.join(', ')+'.<br><small>In-game gifts for this run. The lake path is the other way through the woods, and the dock is open to you either way once you have the keys.</small>','Keep exploring') }
     function walkAgain(){ st.route={p:'',end:null}; K.save(); K.add(0,3); if(st.bad>=13) return; show('woods'); setTimeout(function(){ K.toast('Back at the clearing. Two cobblestone paths, left and right. This time, try the other way.') },400) }
     function enterPath(d){ var R=st.route; if(!st.studioOpen){ K.toast('Snow has drifted over both cobblestone paths. You can’t tell where they go yet. <b>Find the artist first.</b> Start at the woodshed, straight ahead.'); return } if(R.end||R.p){ show('path'); setTimeout(function(){ R.end?arrive():nodeCard() },500); return } turn(d) }
     $('cobL').addEventListener('click',function(e){ e.stopPropagation(); enterPath('L') });
@@ -2658,6 +2673,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
       parts.push([!!st.axe,'Find the Studio key in the woodshed drawer']); parts.push([!!st.studioOpen,'Open the art studio']);
       parts.push([!!((st.case&&st.case.res==='win')||st.caseWon||st.spKey),'Name the murder weapon in the case file']);
       parts.push([!!st.accused,'Accuse a suspect in the case file']);
+      parts.push([!!st.shack,'Knock, spy or break in at the ice shack (it opens with all 4 keys)']);
       var pu=Math.min(7,st.pumpkins.length); for(var j=0;j<7;j++) parts.push([pu>j,'Pick up the grinning pumpkins round the lake ('+pu+' of 7)']);
       Object.keys(PAR_N).forEach(function(k){ parts.push([!!(P.seen&&P.seen[k]),'Search '+PAR_N[k]+' in the parlour']) });
       return parts }
@@ -2706,6 +2722,51 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
   })();
 
 
+  // ---- George 2026-12-19 (playtest notes): who made Krampus? The Melding Peddler pieced him back together from the lake.
+  // He drops hints at his table, the ice shack is his workshop (knock, spy or break in: one choice a run), and after Krampus you face him in the north cove.
+  (function(){
+    var st=K.st, M=function(){ return window.__G&&__G.milestone };
+    function ev(ids){ if(window.__evid) __evid(ids) }
+    function layOut(){ var E=st.ev||{}, N={d_meld:'the melding',d_hook:'the grey clay on his hooks',d_sketch:'the sketch on his price list',d_paper:'his striped paper on the gift tag',d_voice:'his voice in the ice shack',d_bench:'the horns and hooves on his workbench',d_ledger:'the ledger'}, a=Object.keys(N).filter(function(k){ return E[k] }).map(function(k){ return N[k] }); return a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a.join('') }
+    function pev(){ var E=st.ev||{}; return ['d_meld','d_hook','d_sketch','d_paper','d_voice','d_bench','d_ledger'].filter(function(k){ return E[k] }).length }
+    var PL=['Melding, friend. I take broken things and press them together until they forget they were ever apart. Clay never really dies, you know.',
+      'The hooks? For hanging stock. Mind your fingers, they’re still a bit grey from the last job.',
+      'The artist? Good clay. Bad customer. He broke something once and threw it away. I hate waste.',
+      'I keep a little place out on the ice. Quiet. Good for work that needs to set.'];
+    window.__pstory=function(){ var el=$('pstory'); if(!el) return; st.pTalk=(st.pTalk||0)+1; K.save();
+      if(st.peddlerEnd==='caught'){ el.textContent='The stool behind the felt is empty. Somebody has left his hook on it.'; return }
+      if(st.krampusDefeated&&!st.peddlerEnd){ el.innerHTML='He doesn’t look up. “You broke my best work.” His third eye opens. <b>“Come and say that to me on the footbridge in the north cove.”</b>'; return }
+      if(st.shack==='break'){ el.innerHTML='“You’ve been in my workshop.” He smiles with all his teeth. “Then you know what I sell.”'; return }
+      var i=(st.pTalk-1)%PL.length; el.textContent=PL[i]; if(i===0) ev('d_meld'); if(i===1) ev('d_hook') };
+    // the ice shack
+    function card(eye,head,say,opts,note){ closeCard(); $('fke').textContent=eye; $('fkh').textContent=head; $('fks').innerHTML=say; $('fkn').innerHTML=note||'';
+      var row=$('fkb'); row.innerHTML=''; opts.forEach(function(o){ var bt=document.createElement('button'); bt.type='button'; bt.className='btn'+(o[2]?' '+o[2]:''); bt.textContent=o[0]; row.appendChild(bt); bt.addEventListener('click',function(e){ e.stopPropagation(); closeCard(); o[1]() }) });
+      openCard=$('c-fork'); openCard.classList.remove('off'); setTimeout(function(){ var b=row.querySelector('button'); b&&b.focus() },60) }
+    var SH={knock:'You knock. The light inside goes out. A voice through the boards, oily and familiar: <b>“Shop’s in the cabin, friend. Come and roll the bones.”</b> It’s the Peddler, miles from his dice table.',
+      spy:'You creep round to the frosted window. Inside, by a red stove: a workbench covered in clay <b>horns</b> and <b>hooves</b>, a stack of grey clay chunks dredged from the lake, and a pot of something bubbling. Then a third eye opens on the other side of the glass. He saw you.',
+      brk:'You put your shoulder to the door. Nobody’s inside, but the stove is warm. On the workbench, a ledger in a neat hand: <b>“One goat-man, pieced together from the lake. Delivered to the artist at Christmas. Paid in full.”</b> You take a photo and get out fast.'};
+    function shack(){ if(st.shack){ var w=st.shack==='break'?'brk':st.shack; card('The ice shack','You’ve been here',SH[w],[['Back',function(){}]],'One visit a run. What you found is in your case file.'); return }
+      card('The ice shack','Somebody’s home','Smoke from the stovepipe. A light in the window. Fresh prints in the snow going in, none coming out. Whoever lives out here on the ice doesn’t want visitors.',[
+        ['Knock',function(){ st.shack='knock'; K.save(); ev('d_voice'); K.add(1,0); K.toast('<b>You knocked.</b> '+SH.knock+'<br><small>+1 good karma, polite &middot; added to your case file</small>') }],
+        ['Spy through the window',function(){ st.shack='spy'; K.save(); ev('d_bench'); K.add(0,1); K.toast('<b>You spied.</b> '+SH.spy+'<br><small>+1 bad karma, he saw you &middot; added to your case file</small>',true) },'red'],
+        ['Break in',function(){ st.shack='break'; K.save(); ev(['d_ledger','d_bench']); K.add(0,3); K.toast('<b>You broke in.</b> '+SH.brk+'<br><small>+3 bad karma, and he’ll know &middot; two clues added to your case file</small>',true) },'red']],
+        'Choose one. Knocking is polite and tells you who lives here. Spying shows you what he makes, but he sees you. Breaking in finds the proof, and costs you.') }
+    // the north cove: the Peddler on the footbridge, after Krampus
+    function cove(){
+      if(!st.krampusDefeated){ K.toast('Something huge is breathing under the footbridge. You back away.'); return }
+      if(st.peddlerEnd){ var T={caught:'The footbridge is empty. His hook is still hanging on the rail, and the creek runs clear.',deal:'He’s gone. On the rail, scratched into the wood: <b>See you next Christmas.</b>',walk:'Lantern light flickers on the far end of the footbridge. He’s still waiting.'};
+        if(st.peddlerEnd!=='walk'){ K.toast(T[st.peddlerEnd]); return } }
+      var n=pev(), need=3, accuse=n>=need?['Accuse him',function(){ st.peddlerEnd='caught'; K.save(); K.add(13,0); var m=M(); m&&m('img/krampus.png?v=1','The Melding Peddler','You lay it out: '+layOut()+'. The artist made a monster as a boy, broke it and threw it in the lake. <b>The Peddler fished it out, melded it back together with stolen clay, and sold it its revenge.</b><br>He laughs until the footbridge creaks, then steps backwards off it. He melts into the creek like wet clay. All that floats back up is his hook.<br><b>The whole story is solved.</b><br><small>+13 good karma</small>','The end',function(){ show('exterior') }) },'red']:['Accuse him ('+n+' of '+need+' pieces of evidence)',function(){ K.toast('“On what evidence?” he grins. You need '+need+' pieces of evidence against him. You have '+n+'. Talk to him at his table, look at his paper in the parlour and the tent, and visit the ice shack.',true) }];
+      card('The north cove','Someone on the footbridge','The Peddler leans on the footbridge rail, a lantern in one hand, grey clay drying on his hooks. “You broke my best work,” he says. “Do you know how long it took to fish all those pieces out of the lake? The artist threw him away like a <b>sketch</b>.”',[
+        accuse,
+        ['Make a deal',function(){ st.peddlerEnd='deal'; K.save(); K.add(0,5); var m=M(); m&&m('img/box-still.png?v=2','A deal on the footbridge','You shake his hand. It’s cold and a little soft. “Smart,” he says, and presses a striped box into your arms. “Don’t open it until <b>he</b> comes back.”<br>When you look up he’s gone, and somewhere under the ice, something starts putting itself back together.<br><small>+5 bad karma</small>','Keep exploring') }],
+        ['Walk away',function(){ st.peddlerEnd='walk'; K.save(); K.toast('You turn your back on him. He doesn’t follow. <b>He’ll still be here</b> when you have more on him.') }]],
+        'Accusing him ends the story for good. A deal keeps him in business.') }
+    function hot(scene,id,x,y,label,aria,fn){ var sc=$('s-'+scene); if(!sc) return; var b=document.createElement('button'); b.type='button'; b.className='hot'; b.id=id; b.style.left=x+'%'; b.style.top=y+'%'; b.setAttribute('aria-label',aria); b.innerHTML='<span class="ring"></span><span class="tag">'+label+'</span>'; sc.appendChild(b); b.addEventListener('click',function(e){ e.stopPropagation(); fn() }) }
+    hot('shack','shackDoor',58,52,'The shack door','Go up to the ice shack door',shack);
+    hot('cove','coveBridge',50,55,'The footbridge','Walk onto the footbridge',cove);
+  })();
+
   // ---- George 2026-12-13: the walk round the lake opens up as you progress, until you can circle the whole lake ----
   // Clockwise from the front door: the dead trees and studio, then the campsite, boathouse, reeds, ice shack and north cove, and back into the woods.
   window.SHORE=(function(){
@@ -2713,7 +2774,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     function keys(){ return (st.keys||[]).length }
     var RING=[ // [scene, opens when, what blocks it, how to open it]
       ['camp',function(){ return !!st.studioOpen },'Fallen dead trees block the shore past the studio.','Open the <b>art studio</b> with Key 1 first.'],
-      ['boathouse',function(){ return keys()>=1 },'The shore path to the boathouse is iced over and slick as glass.','Find <b>another key</b> and the snow will start to melt.'],
+      ['boathouse',function(){ return keys()>=1 },'The shore path to the boathouse is iced over and slick as glass.','Find <b>another key</b>, any of them, and the snow will start to melt.'],
       ['reeds',function(){ return keys()>=2 },'The water is too high to wade out to the reeds.','Find <b>one more key</b> and the lake will drop.'],
       ['shack',function(){ return keys()>=3 },'A rusted gate and a sign: <b>KEEP OFF THE ICE</b>.','Bring all <b>4 keys</b>.'],
       ['cove',function(){ return !!st.krampusDefeated },'Something huge is breathing in the dark of the north cove. You back away.','Beat <b>Krampus</b> on the dock and the far shore is yours.']];
