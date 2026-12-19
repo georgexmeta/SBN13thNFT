@@ -958,6 +958,8 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 </div>
 
 <script>
+// George 2026-12-19: every key unlock plays a clay padlock film (media/unlock3d.js). then() always runs, even if 3D can't load.
+window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ then(); return } UNLOCKFX.on=1; var f=function(){ UNLOCKFX.on=0; then() }; UNLOCK3D.play(o).then(f,f) };
 (function(){
   if(location.protocol==='http:' && /claysons\.xyz$/.test(location.hostname)) location.replace('https://'+location.host+location.pathname+location.search+location.hash);
   var $=function(id){return document.getElementById(id)};
@@ -1452,6 +1454,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
     if(name==='altar') name='tv';
     if(SCENES.indexOf(name)<0) name='exterior';
     if(window.SHORE && !SHORE.ok(name)){ if(cur){ SHORE.deny(name); return } name='exterior' }
+    if(window.SHORE && cur && SHORE.gate(name,function(){ show(name,from) })) return;
     closeCard();
     var next=$('s-'+name), prev=cur&&$('s-'+cur);
     if(prev&&prev!==next){
@@ -1816,6 +1819,9 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
     if(!WALLET.ok()){ $('tsay').innerHTML='The chains won’t answer to a typed address. Finish the cabin, then tune the haunted TV to <b>channel 00</b> and connect your wallet.'; setTimeout(function(){ gift.classList.remove('shake') },1000); return }
     if(!has){ $('tsay').innerHTML=special?'The lavender padlock won’t budge. You need <b>the Special Box key</b>. The detective keeps it for whoever solves the murder in the art studio.':'The padlock won’t budge. You need <b>the Nightmare Box key</b>. Key 2 is buried out front. Try <b>under the porch steps</b>.'; setTimeout(function(){ gift.classList.remove('shake') },1000); return }
     var o=opened(), kind=special?'s':'n'; if(o[kind]>=(special?K.st.boxS:K.st.boxN)){ gift.classList.remove('shake'); boxBtns(); return }
+    $('open').disabled=$('openSp').disabled=true;
+    UNLOCKFX(special?{keys:['lavender'],lock:'special',title:'The Special Box key',done:'The lavender padlock springs open.'}:{keys:['blackwhite'],lock:'nightmare',title:'The Nightmare Box key',done:'The chains fall away.'},function(){ openGift(special,o,kind) }) }
+  function openGift(special,o,kind){
     var g=rollGift(kind); o[kind]++; (K.st.gifts=K.st.gifts||[]).push({id:g[0],box:kind,at:Date.now()}); K.save();
     $('open').disabled=$('openSp').disabled=true;
     K.done('openbox'); if(window.CHECKIN&&K.st.wallet) CHECKIN(K.st.wallet,special?'open special box':'open box',0,g[1]); $('tsay').textContent='The key turns. The chains rattle…';
@@ -2280,6 +2286,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
       for(var k=0;k<4;k++){ var s=noise(.05), f=a.createBiquadFilter(), g=a.createGain(), t0=t+k*.035+Math.random()*.02; f.type='highpass'; f.frequency.value=1800+Math.random()*1500;
         g.gain.setValueAtTime(.6*(vol||1),t0); g.gain.exponentialRampToValueAtTime(.001,t0+.05); s.connect(f); f.connect(g); g.connect(a.destination); s.start(t0); s.stop(t0+.06) }
       var o=a.createOscillator(), og=a.createGain(); o.type='triangle'; o.frequency.setValueAtTime(140,t); o.frequency.exponentialRampToValueAtTime(50,t+.18); og.gain.setValueAtTime(.35*(vol||1),t); og.gain.exponentialRampToValueAtTime(.001,t+.2); o.connect(og); og.connect(a.destination); o.start(t); o.stop(t+.22) }
+    G.sfx={squish:function(v){ squish(v) },crack:function(v){ crack(v) },thud:function(){ thud() }};
     function thud(){ if(!soundOn()||!ac()) return; var a=AC, t=a.currentTime, o=a.createOscillator(), g=a.createGain(); o.frequency.setValueAtTime(90,t); o.frequency.exponentialRampToValueAtTime(35,t+.4); g.gain.setValueAtTime(.6,t); g.gain.exponentialRampToValueAtTime(.001,t+.45); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+.5) }
     // the breathing loop: two slow breaths through a narrow band, louder as Krampus gets closer
     function breath(){ if(!AC) return; var p=prox(), want=soundOn()&&p>=5&&!st.krampusDefeated?.04+(p-5)/8*.22:0;
@@ -2334,9 +2341,10 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
       var miss=[]; if(st.keys.length<3) miss.push((3-st.keys.length)+' more key'+(st.keys.length===2?'':'s')); if(st.good<13) miss.push((13-st.good)+' more good karma');
       if(miss.length){ thud(); stutter(); if(DOCK_PH==='night'&&!st.done.rattle){ K.done('rattle'); return true }
         K.toast('The padlock won’t give. You need '+miss.join(' and ')+'.<br><small>Keys '+(st.keys.length+1)+'/4 &middot; good karma '+st.good+'/13</small>',true); return true }
+      UNLOCKFX({keys:['copper','blackwhite','gold','lavender'],lock:'iron',title:'All 4 keys',done:'The chain slides into Camp Diamond-Hand Lake.'},function(){
       crack(1); stutter(); window.__unlockDock(); K.add(5,0);
-      milestone('img/machete.png?v=1','The Legendary Blue Flame Machete','The third key turns and the chain drops into the lake. Driven into the last dock post all along, burning cold and blue: <b>the Legendary Blue Flame Machete</b>.<br><small>+5 good karma</small>','Take it',function(){
-        milestone('img/krampus.png?v=1','It was Krampus','Not a rival painter. Not the hermit. The hoof prints, the lake water, the bells at night. <b>Krampus killed the artist.</b> He is coming across the water now. Step along the dock and land <b>13 blue-flame slashes</b> before he climbs onto it.','Fight',function(){ G.fight() }) });
+      milestone('img/machete.png?v=1','The Legendary Blue Flame Machete','The last key turns and the chain drops into the lake. Driven into the last dock post all along, burning cold and blue: <b>the Legendary Blue Flame Machete</b>.<br><small>+5 good karma</small>','Take it',function(){
+        milestone('img/krampus.png?v=1','It was Krampus','Not a rival painter. Not the hermit. The hoof prints, the lake water, the bells at night. <b>Krampus killed the artist.</b> He is coming across the water now. Step along the dock and land <b>13 blue-flame slashes</b> before he climbs onto it.','Fight',function(){ G.fight() }) }) });
       return true };
 
     // ---------- first visits ----------
@@ -2564,9 +2572,9 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
       milestone('img/key-copper.png?v=1','Key 1 of 4','The Studio key. You tug the stiff drawer open. Under the wood shavings, at the very back: a green-flecked copper key on a loop of twine. The tag reads <b>STUDIO</b>.<br><b>His studio is locked up tight.</b> Go back past the cabin and take the left trail through the dead trees.<br><small>+1 good karma</small>','Keep going') });
     $('chop').addEventListener('click',function(e){ e.stopPropagation(); if(st.studioOpen){ show('shed'); return }
       if(!st.axe){ crack(.4); K.toast('<b>Boarded shut.</b> Planks nailed across the door, a chain and a padlock. You’ll need <b>Key 1, the Studio key</b>. There’s an old woodshed in the middle of the woods, down the right trail.'); return }
-      var n=0; (function hit(){ n++; if(n===1){ squish(.8); crack(.5) } else { crack(.6+n*.1); thud() } stutter($('s-door')); if(n<3){ setTimeout(hit,550); return }
+      UNLOCKFX({keys:['copper'],lock:'iron',title:'Key 1, the Studio key',done:'The chain drops and the rotten planks pull away.'},function(){
         setTimeout(function(){ st.studioOpen=1; K.save(); axeTag(); show('shed');
-          setTimeout(function(){ milestone('img/artist.webp?v=2','You found him','The copper key turns, the chain drops, and the rotten planks pull away. Inside, in his own studio, is <b>the artist</b>, the one who made every Clayson. A month of searching, and here he was all along.<br>Now the real work starts: find the other <b>3 keys</b> (one is buried out front by the porch), help the detective with the weapon, and follow the <b>hoofprint trail</b> out the back to the woods paths.','Look around') },700) },500) })() });
+          setTimeout(function(){ milestone('img/artist.webp?v=2','You found him','The copper key turns, the chain drops, and the rotten planks pull away. Inside, in his own studio, is <b>the artist</b>, the one who made every Clayson. A month of searching, and here he was all along.<br>Now the real work starts: find the other <b>3 keys</b> (one is buried out front by the porch), help the detective with the weapon, and follow the <b>hoofprint trail</b> out the back to the woods paths.','Look around') },700) },200) }) });
     $('toTrail').addEventListener('click',function(e){ e.stopPropagation(); show('woods','30% 88%'); setTimeout(function(){ K.toast('The hoofprints lead back into the woods, right up to the <b>two cobblestone paths</b>. The snow has cleared off them. Left or right?') },500) });
     var sceneHook=window.__scene; window.__scene=function(n){ if(sceneHook) sceneHook(n);
       if(n==='inside'&&!st.lore){ st.lore=1; K.save(); setTimeout(function(){ milestone('img/artist.webp?v=2','The missing artist','This is his cabin. The artist who made every Clayson, pinching and pushing his clays into 1,300 grotesque little faces. Nobody has seen him in a month, and you’ve been searching ever since.<br><b>Look around the cabin</b> to learn about him and his clays, then go and find him.<br><small>They say he left his studio key in the old woodshed out in the woods.</small>','Look around') },600) } };
@@ -2607,7 +2615,13 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
     var sh=window.__scene; window.__scene=function(n){ if(sh) sh(n); check();
       if(n==='woods'&&st.visited.indexOf('cove')>=0&&!st.circled){ st.circled=Date.now(); K.save(); K.add(3,0); setTimeout(function(){ __G.milestone('img/key.png?v=1','Full circle','You walked the whole way round the lake: the dead trees, the campsite, the boathouse, the reeds, the ice shack, the north cove and back through the woods.<br><small>+3 good karma</small>','Keep exploring') },700) } };
     check();
-    return {ok:ok,deny:deny,opened:opened,total:RING.length};
+    // George 2026-12-19: the first walk into a stretch a key opened plays the padlock film with that key (keys in the order they were found)
+    var GATE={boathouse:[0,'The boathouse is open.'],reeds:[1,'The water drops. The reeds are open.'],shack:[2,'The rusted gate swings open. The ice shack is yours.']},
+      KCOL={nightmare:'blackwhite',lake:'gold',special:'lavender'}, KT={nightmare:'The Nightmare Box key',lake:'The Lake key',special:'The Special Box key'};
+    function gate(n,then){ var g=GATE[n]; if(!g||(st.gates||{})[n]||(st.visited||[]).indexOf(n)>=0) return false;
+      var id=(st.keys||[])[g[0]]; if(!KCOL[id]) return false;
+      (st.gates=st.gates||{})[n]=1; K.save(); UNLOCKFX({keys:[KCOL[id]],lock:'gate',title:KT[id],done:g[1]},then); return true }
+    return {ok:ok,deny:deny,opened:opened,total:RING.length,gate:gate};
   })();
 
   // ---- George 2026-12-19: top-down lake map in the bottom-left. Shows where you are, where you've been and which stretches of shore are still locked ----
@@ -2684,4 +2698,5 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 })();
 </script>
 <script type="module">import * as R3 from "./media/roulette3d.js?v=1"; window.ROUL3D=R3; document.addEventListener("click",function(e){ var b=e.target.closest&&e.target.closest("[data-card=roulette]"); if(b) R3.load(document.querySelector("#c-roulette .rwrap")).catch(function(){}) },true); if(location.hash==="#peddler") R3.load(document.querySelector("#c-roulette .rwrap")).catch(function(){});</script>
+<script type="module">import * as U3 from "./media/unlock3d.js?v=1"; window.UNLOCK3D=U3; try{ var s=JSON.parse(localStorage.getItem("cabin:karma")||"{}"); if(s.axe||(s.keys&&s.keys.length)) setTimeout(U3.preload,4000) }catch(e){}</script>
 <script type="module">import * as D from "./media/dice3d.js?v=5"; window.DICE3D=D; if(location.hash==="#peddler") D.load(document.getElementById("dz")).catch(function(){});</script>
