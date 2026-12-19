@@ -92,7 +92,7 @@ function buildKey(id){
 // ---------- stage ----------
 function css(){ if(document.getElementById('u3dcss')) return; const s=document.createElement('style'); s.id='u3dcss';
   s.textContent='.u3d{position:fixed;inset:0;z-index:58;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,rgba(64,34,20,.96),rgba(6,3,2,.99) 70%);opacity:0;transition:opacity .3s;cursor:pointer;touch-action:none}'
-  +'.u3d.on{opacity:1}.u3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}.u3d .cap,.u3d .skip{z-index:3}.u3d .grain{z-index:2}'
+  +'.u3d[hidden]{display:none!important}.u3d:not(.on){pointer-events:none}.u3d.on{opacity:1}.u3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}.u3d .cap,.u3d .skip{z-index:3}.u3d .grain{z-index:2}'
   +'.u3d .cap{position:absolute;left:0;right:0;bottom:calc(44px + env(safe-area-inset-bottom,0px));text-align:center;pointer-events:none;color:var(--bone,#f1e6d2);text-shadow:0 3px 10px #000}'
   +'.u3d .cap b{display:block;font-family:var(--clay,inherit);font-size:clamp(22px,4.4vw,38px);color:#ffcf7a;letter-spacing:.02em}'
   +'.u3d .cap span{display:block;margin-top:6px;font-size:15px;opacity:0;transition:opacity .4s}.u3d .cap span.on{opacity:1}'
