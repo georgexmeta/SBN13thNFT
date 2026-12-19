@@ -584,7 +584,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 .kr.hit{filter:brightness(1.8) sepia(.6) hue-rotate(-20deg)}
 .gun{position:absolute;right:2%;bottom:-2%;width:clamp(120px,22vw,300px);pointer-events:none;transform-origin:90% 90%;filter:drop-shadow(0 10px 12px rgba(0,0,0,.6))}
 /* George 2026-12-02: the Legendary Blue Flame Machete. The player steps along the dock and slashes */
-.gun.mach{right:auto;left:50%;bottom:-4%;width:clamp(110px,17vw,230px);translate:-30% 0;transform-origin:85% 95%;transition:left .32s steps(4);filter:drop-shadow(0 0 14px rgba(70,160,255,.75)) drop-shadow(0 10px 12px rgba(0,0,0,.6));animation:mflame .5s steps(2) infinite alternate}
+.gun.mach{right:auto;left:50%;bottom:-4%;width:clamp(110px,17vw,230px);translate:-30% 0;transform-origin:85% 95%;transition:left .32s steps(4),bottom .32s steps(4),scale .32s steps(4);filter:drop-shadow(0 0 14px rgba(70,160,255,.75)) drop-shadow(0 10px 12px rgba(0,0,0,.6));animation:mflame .5s steps(2) infinite alternate}
 @keyframes mflame{to{filter:drop-shadow(0 0 22px rgba(90,190,255,.95)) drop-shadow(0 10px 12px rgba(0,0,0,.6))}}
 .gun.mach.swing{animation:mswing .34s steps(4)}
 @keyframes mswing{0%{transform:rotate(0)}35%{transform:rotate(28deg) translate(4%,-2%)}70%{transform:rotate(-62deg) translate(-8%,-14%)}100%{transform:rotate(0)}}
@@ -742,6 +742,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
     <section class="scene" id="s-woodshed" data-crumb="The woodshed" data-back="woods">
       <img class="bg" src="img/woodshed.jpg?v=2" alt="Inside an old clay woodshed in the snowy woods: stacked firewood, a saw, hanging tools and rope, a lantern, and a rough little workbench with one drawer and a scatter of wood shavings, the door open to the snow" width="1344" height="768">
       <button class="hot" type="button" id="takeAxe" style="left:50.5%;top:73%" aria-label="Search the workbench drawer"><span class="ring"></span><span class="tag">The drawer</span></button>
+      <button class="hot" type="button" id="axeTrain" style="left:84%;top:58%" aria-label="Axe practice: throw the axe at the log pile"><span class="ring"></span><span class="tag">Axe practice</span></button>
     </section>
 
     <section class="scene" id="s-shed" data-crumb="The art studio" data-back="exterior">
@@ -756,6 +757,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
     <section class="scene" id="s-camp" data-crumb="The campsite" data-back="shed">
       <img class="bg" src="img/camp.jpg?v=2" alt="An abandoned clay campsite on the lake shore: a sagging tent, a fire ring with dying embers and an iron poker, an overturned cooler of hot dogs, a torn plaid scrap snagged on a branch, and across the water the back of the cabin, its boarded-up back door and the dock chained shut with a padlock" width="1344" height="768">
       <button class="hot right" style="left:93%;top:62%" data-go="boathouse" aria-label="Walk along the shore to the boathouse"><span class="ring"></span><span class="tag">The boathouse</span></button>
+      <button class="hot" type="button" id="machTrain" style="left:68%;top:70%" aria-label="Machete practice by the fire"><span class="ring"></span><span class="tag">Machete practice</span></button>
       <button class="npc narr" type="button" data-npc="camp" aria-label="Talk to the old hermit"><img src="img/narrator.png?v=1" alt="" width="390" height="520"></button>
       <div class="bubble" id="bub-camp" aria-live="polite"></div>
     </section>
@@ -2431,7 +2433,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
       crack(1); stutter(); window.__unlockDock(); K.add(5,0);
       milestone('img/machete.png?v=1','The Legendary Blue Flame Machete','The gold key turns and the chain drops into the lake. Driven into the last dock post all along, burning cold and blue: <b>the Legendary Blue Flame Machete</b>.<br><small>+5 good karma</small>','Take it',function(){
         var pct=storyPct(), who=window.__accusedLine?__accusedLine():'Not the hermit.';
-        if(pct>=99) milestone('img/krampus.png?v=1','It was Krampus',who+' The hoof prints, the lake water, the bells at night. <b>Krampus killed the artist.</b> He is coming across the water now. Step along the dock and land <b>13 blue-flame slashes</b> before he climbs onto it.','Fight',function(){ G.fight() });
+        if(pct>=99) milestone('img/krampus.png?v=1','It was Krampus',who+' The hoof prints, the lake water, the bells at night. <b>Krampus killed the artist.</b> He is coming across the water now. Move anywhere on the dock, up, down, left and right, and land <b>13 blue-flame slashes</b> before he climbs onto it.','Fight',function(){ G.fight() });
         else milestone('img/krampus.png?v=1','It was Krampus',who+' The hoof prints, the lake water, the bells at night. <b>Krampus killed the artist.</b><br>He watches you from the ice, but he only stands and fights someone who knows the whole story: <b>99% or more</b>. You know <b>'+pct+'%</b>.<br><small>Still to find: '+storyMissing().slice(0,4).join('; ')+'. Your story % and the full list are on the karma card.</small>','Keep exploring') }) });
       return true };
 
@@ -2519,17 +2521,21 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
         else { var took=st.bad>0; K.add(0,-1); K.toast('<b>Pumpkin '+n+' of 7.</b> '+(took?'It grins and eats a little of your bad karma.<br><small>−1 bad karma</small>':'It grins at you. Nothing bad to eat yet.')+'<br><small>Find all 7 to wipe your bad karma clean.</small>') } }) });
 
     // ---------- the fight (George 2026-12-02): the Legendary Blue Flame Machete vs Krampus, 13 slashes. Step along the dock, slash when he is close and in line ----------
-    var fighting=false, kr=null, d=0, lastHit=0, adv=null, jit=null, busy=false, HITS=13, koff=0, px=50, lastNag=0, REACH=.42;
+    var fighting=false, kr=null, d=0, lastHit=0, adv=null, jit=null, busy=false, HITS=13, koff=0, px=50, py=0, lastNag=0, REACH=.42;
+    // George 2026-12-19: free movement on the dock. px is left-right, py is how far up the dock you've stepped (0 = by the cabin, 1 = the end post).
+    // Stepping up reaches him sooner, but he can lunge onto the dock sooner too.
+    function reach(){ return REACH-py*.22 }
     function krPos(){ var ph=lakePh(), f=FAR[ph]||FAR.night, e=d*d*.6+d*.4, x=f[0]+(50+koff-f[0])*e, y=f[1]+(99-f[1])*e, h=9+(74-9)*e; return [x,y,h] }
     function place(){ if(!kr) return; var p=krPos(); kr.style.left=p[0]+'%'; kr.style.top=p[1]+'%'; kr.style.height=p[2]+'%'; kr.style.width=(kst.clientHeight*p[2]/100*KW)+'px'; frameView() }
     function frameView(){ var sc=$('s-dock'), S=sc.getBoundingClientRect(), V=vp.getBoundingClientRect(), hd=$('hud');
       if(vp.scrollWidth>vp.clientWidth+4&&kr){ var K2=kr.getBoundingClientRect(), want=vp.scrollLeft+(K2.left+K2.width/2)-(V.left+V.width/2); vp.scrollTo({left:Math.max(0,want),behavior:'instant'}); S=sc.getBoundingClientRect() }
       var l=V.left-S.left; hd.style.left=(l+V.width/2)+'px' }
-    function hud(){ $('hud').innerHTML='Blue flame slashes '+(st.harpoonHits||0)+'/'+HITS+'<small style="display:block;font-size:.62em;opacity:.8;text-align:center">'+(fighting?(d<REACH?'Wait for him to come close':'Tap where he is to step and slash')+' &middot; or use the arrow keys and space':'')+'</small>' }
+    function hud(){ $('hud').innerHTML='Blue flame slashes '+(st.harpoonHits||0)+'/'+HITS+'<small style="display:block;font-size:.62em;opacity:.8;text-align:center">'+(fighting?(d<reach()?'Wait for him, or step up the dock to meet him':'In reach: tap him to step and slash')+' &middot; arrow keys or WASD move you anywhere, space slashes':'')+'</small>' }
     function build(){ kr=document.createElement('div'); kr.className='kr'; kr.setAttribute('aria-hidden','true');
       for(var r=0;r<3;r++) for(var c=0;c<2;c++){ var i=document.createElement('i'); i.style.left=c*50+'%'; i.style.top=r*33.333+'%'; i.style.width='50.5%'; i.style.height='33.8%'; i.style.backgroundPosition=(c*100)+'% '+(r*50)+'%'; kr.appendChild(i) }
       kst.appendChild(kr) }
     function setPx(v){ px=Math.max(16,Math.min(84,v)); $('gun').style.left=px+'%' }
+    function setPy(v){ py=Math.max(0,Math.min(1,v)); var g=$('gun'); g.style.bottom=(-4+py*34)+'%'; g.style.scale=(1-py*.35).toFixed(3); if(fighting) hud() }
     // George 2026-12-14: he walks in, stop-motion style. 12 poses a second: each stride lifts and drops him, he rocks hoof to hoof,
     // and when walk frames exist (KWALK) the tiles swap to the next sculpted pose instead of one stiff figure sliding forward
     var KWALK=['img/krampus.png?v=1','img/krampus-walk-2.png?v=1','img/krampus-walk-1.png?v=1','img/krampus-walk-0.png?v=1','img/krampus.png?v=1','img/krampus-walk-3.png?v=1'], wk=null, wkPose=0; // a lurching gait: long stride on one leg, short hitch on the other
@@ -2545,19 +2551,19 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     G.fight=function(){
       if(st.krampusDefeated){ K.toast('Chunks of grey clay bob against the dock posts. The lake is quiet. The case is closed.'); return }
       if(fighting) return; if(cur!=='dock') show('dock');
-      fighting=true; busy=false; $("s-dock").scrollTop=0; document.body.classList.add('infight'); d=Math.min(.5,.3+(st.harpoonHits||0)/40); koff=(Math.random()*2-1)*18; setPx(50); $('s-dock').classList.add('fight'); kd.style.display='none'; fitK();
+      fighting=true; busy=false; $("s-dock").scrollTop=0; document.body.classList.add('infight'); d=Math.min(.5,.3+(st.harpoonHits||0)/40); koff=(Math.random()*2-1)*18; setPx(50); setPy(0); $('s-dock').classList.add('fight'); kd.style.display='none'; fitK();
       if(!kr) build(); place(); hud(); lastHit=Date.now(); sync();
       jit=setInterval(function(){ if(!kr) return; [].forEach.call(kr.children,function(i){ i.style.transform='translate('+(Math.random()*2-1).toFixed(1)+'px,'+(Math.random()*2-1).toFixed(1)+'px) rotate('+(Math.random()*2-1).toFixed(1)+'deg)' }) },1000/12);
       adv=setInterval(function(){ if(busy||!$('milestone').hidden||!$('death').hidden||cur!=='dock') return;
         if(Date.now()-lastHit<2000) return; var nd=Math.min(1,d+.11); walkTo(nd,Math.max(-26,Math.min(26,koff+(Math.random()*2-1)*12))); hud(); squish(.4);
-        if(nd>=1){ busy=true; thud(); crack(.6); stutter($('s-dock')); K.add(0,2); K.toast('<b>Krampus lunges onto the dock.</b> Too slow.<br><small>+2 bad karma</small>',true);
+        if(nd>=1-py*.25){ busy=true; thud(); crack(.6); stutter($('s-dock')); K.add(0,2); K.toast('<b>Krampus lunges onto the dock.</b> Too slow.<br><small>+2 bad karma</small>',true);
           setTimeout(function(){ halt(); d=.45; koff=(Math.random()*2-1)*20; place(); hud(); busy=false; lastHit=Date.now() },700) } },2200);
     };
     function endFight(){ document.body.classList.remove('infight'); fighting=false; clearInterval(adv); clearInterval(jit); clearInterval(wk); $('s-dock').classList.remove('fight'); if(kr&&!st.krampusDefeated){ kr.remove(); kr=null } }
     function slash(){ if(!fighting||busy||!kr) return; busy=true;
       var gun=$('gun'); gun.classList.remove('swing'); void gun.offsetWidth; gun.classList.add('swing');
-      var A=$('arena').getBoundingClientRect(), R=kr.getBoundingClientRect(), kxPct=(R.left+R.width/2-A.left)/A.width*100, inReach=d>=REACH, inLine=Math.abs(kxPct-px)<Math.max(7,R.width/A.width*100*.55);
-      var sl=document.createElement('i'); sl.className='slash'; var sw=Math.max(60,R.width*1.2); sl.style.width=sw+'px'; sl.style.height=sw*.6+'px'; sl.style.left=(px/100*A.width)+'px'; sl.style.top=(inReach?(R.top+R.height*.45-A.top):A.height*.72)+'px'; $('arena').appendChild(sl);
+      var A=$('arena').getBoundingClientRect(), R=kr.getBoundingClientRect(), kxPct=(R.left+R.width/2-A.left)/A.width*100, inReach=d>=reach(), inLine=Math.abs(kxPct-px)<Math.max(7,R.width/A.width*100*.55);
+      var sl=document.createElement('i'); sl.className='slash'; var sw=Math.max(60,R.width*1.2); sl.style.width=sw+'px'; sl.style.height=sw*.6+'px'; sl.style.left=(px/100*A.width)+'px'; sl.style.top=(inReach?(R.top+R.height*.45-A.top):A.height*(.72-py*.3))+'px'; $('arena').appendChild(sl);
       sl.animate([{opacity:0,transform:'rotate(-40deg) scale(.6)'},{opacity:1,transform:'rotate(0deg) scale(1)',offset:.4},{opacity:0,transform:'rotate(30deg) scale(1.1)'}],{duration:340,easing:'steps(4)',fill:'forwards'}).onfinish=function(){ sl.remove() };
       setTimeout(function(){ busy=false;
         if(!inReach){ if(Date.now()-lastNag>2500){ lastNag=Date.now(); K.toast('The flame hisses at empty air. <b>Let him come closer.</b>') } sync(); return }
@@ -2569,10 +2575,12 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
         else { squish(.5); K.add(0,1); K.toast('The blade bites the dock. <b>Step in line with him.</b><br><small>+1 bad karma</small>',true) }
         sync() },300) }
     $('arena').addEventListener('click',function(e){ e.stopPropagation(); if(!fighting||busy||!kr) return;
-      var A=$('arena').getBoundingClientRect(), tgt=(e.clientX-A.left)/A.width*100, far=Math.abs(tgt-px)>2; setPx(tgt); setTimeout(slash,far?320:0) });
+      var A=$('arena').getBoundingClientRect(), tgt=(e.clientX-A.left)/A.width*100, ty=Math.max(0,Math.min(1,(.95-(e.clientY-A.top)/A.height)/.5)), far=Math.abs(tgt-px)>2||Math.abs(ty-py)>.08; setPx(tgt); setPy(ty); setTimeout(slash,far?320:0) });
     document.addEventListener('keydown',function(e){ if(!fighting) return;
       if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'){ e.preventDefault(); setPx(px-6) }
       else if(e.key==='ArrowRight'||e.key==='d'||e.key==='D'){ e.preventDefault(); setPx(px+6) }
+      else if(e.key==='ArrowUp'||e.key==='w'||e.key==='W'){ e.preventDefault(); setPy(py+.12) }
+      else if(e.key==='ArrowDown'||e.key==='s'||e.key==='S'){ e.preventDefault(); setPy(py-.12) }
       else if(e.key===' '||e.key==='Enter'){ e.preventDefault(); slash() } });
     function win(){ busy=true; clearInterval(adv); clearInterval(jit); halt(); var R=kr.getBoundingClientRect(), A=$('s-dock').getBoundingClientRect();
       crack(1.2); setTimeout(function(){ crack(1) },160); thud(); stutter($('s-dock'));
@@ -2719,6 +2727,155 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
         else milestone('img/artist.webp?v=2','The missing artist','This is his cabin on Camp Diamond-Hand Lake. The artist who made every Clayson, pinching and pushing his clays into 1,300 grotesque little faces. Nobody has seen him in a month, and you’ve been searching ever since.<br><b>Look around the cabin</b> to learn about him and his clays, then go and find him.<br><small>They say he left his studio key in the old woodshed out in the woods.</small>','Look around') },600) } };
 
     // the Nightmare Box hint now points at the porch
+    // ---------- George 2026-12-19: blade training before Krampus. Two hatch games: the axe throw at the woodshed log pile
+    // and the machete drill at the campsite. Krampus only stands and fights once both are passed (st.trainAxe, st.trainMach). ----------
+    (function(){
+      var css=document.createElement('style');
+      css.textContent='#train{gap:10px;padding:14px 10px}#train h2{font-size:clamp(22px,4.4vw,36px)}#train p{font-size:14px}'+
+        '#trainCv{display:block;border-radius:14px;box-shadow:0 10px 30px #000,inset 0 0 0 2px #0006;touch-action:none;cursor:crosshair;background:#120b08}'+
+        '#train .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}#trainHud{font-family:var(--clay);font-weight:700;font-size:16px;color:#ffe08a;min-height:1.3em}';
+      document.head.appendChild(css);
+      var ov=document.createElement('div'); ov.className='overlay gold'; ov.id='train'; ov.hidden=true; ov.setAttribute('role','dialog'); ov.setAttribute('aria-labelledby','trainH');
+      ov.innerHTML='<h2 id="trainH"></h2><p id="trainP"></p><div id="trainHud" aria-live="polite"></div><canvas id="trainCv"></canvas><div class="row"><button class="btn green" type="button" id="trainGo">Start</button><button class="btn" type="button" id="trainX">Leave</button></div>';
+      document.body.appendChild(ov);
+      var cv=$('trainCv'), cx=cv.getContext('2d'), W=640, H=400, DPR=1, raf=0, game=null, mode='', IMG={};
+      function art(n){ var sc=$('s-'+(n==='woodshed'?'woodshed':'camp')), im=sc&&sc.querySelector('img.bg'), u=im?im.currentSrc||im.src:'img/'+n+'.jpg?v=2'; if(!IMG[n]||IMG[n].src!==u){ var i=new Image(); i.src=u; IMG[n]=i } } // the scene's own picture, with its time of day and snow
+      function size(){ var w=Math.min(innerWidth-20,860), h=Math.min(innerHeight-230,w*(innerWidth<innerHeight?1.05:.62)); if(h<220) h=220; w=Math.min(w,h/.5);
+        DPR=Math.min(2,window.devicePixelRatio||1); W=Math.round(w); H=Math.round(h); cv.style.width=W+'px'; cv.style.height=H+'px'; cv.width=W*DPR; cv.height=H*DPR; cx.setTransform(DPR,0,0,DPR,0,0) }
+      function bg(n){ var i=IMG[n]; cx.fillStyle='#120b08'; cx.fillRect(0,0,W,H); if(i&&i.complete&&i.naturalWidth){ var k=Math.max(W/i.naturalWidth,H/i.naturalHeight), w=i.naturalWidth*k, h=i.naturalHeight*k; cx.globalAlpha=.42; cx.drawImage(i,(W-w)/2,(H-h)/2,w,h); cx.globalAlpha=1 }
+        var g=cx.createRadialGradient(W/2,H/2,H*.2,W/2,H/2,H*.9); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,.7)'); cx.fillStyle=g; cx.fillRect(0,0,W,H) }
+      function txt(s,x,y,c,sz){ cx.font='700 '+(sz||22)+'px Fredoka,system-ui,sans-serif'; cx.textAlign='center'; cx.lineWidth=5; cx.strokeStyle='rgba(0,0,0,.75)'; cx.strokeText(s,x,y); cx.fillStyle=c||'#ffe08a'; cx.fillText(s,x,y) }
+      var jt=0, J=[0,0,0,0]; // stop-motion nudge, 12 a second
+      function nudge(t){ if(t-jt>83){ jt=t; for(var i=0;i<4;i++) J[i]=Math.random()*2-1 } }
+      function sfx(k){ try{ if(k==='hit'){ thud(); squish(.6) } else if(k==='big'){ crack(.8); thud() } else if(k==='miss') squish(.3); else if(k==='slash') squish(.5) }catch(e){} }
+
+      // ===== the axe throw: a log end with chalk rings. Tap once to fix your aim left-right, tap again to fix it up-down and throw. 5 throws, 13 points =====
+      var AXE={title:'Axe practice',intro:'A log end on the woodpile with chalk rings. <b>Tap once</b> to fix your aim left and right, <b>tap again</b> to fix it up and down and throw. Bullseye 5, inner ring 3, outer ring 1. Score <b>13</b> in 5 throws.',
+        start:function(){ return {ph:'x',n:0,score:0,t0:performance.now(),ax:0,ay:0,stuck:[],fly:null,pop:null,over:false} },
+        geo:function(){ var R=Math.min(W,H)*.32; return {x:W/2,y:H*.48,R:R} },
+        sp:function(g){ return 1.7+g.n*.32 },
+        tap:function(g,t){ if(g.over||g.fly) return; var G2=AXE.geo(), u=(t-g.t0)/1000*AXE.sp(g);
+          if(g.ph==='x'){ g.ax=G2.x+G2.R*1.3*Math.sin(u+J[0]*.05); g.ph='y'; g.t0=t; sfx('miss') }
+          else { var ay=G2.y+G2.R*1.3*Math.sin(u+Math.PI/2+J[1]*.05); g.ay=ay; g.fly={t:t,x:g.ax,y:ay}; g.ph='fly' } },
+        step:function(g,t){ var G2=AXE.geo(), u=(t-g.t0)/1000*AXE.sp(g);
+          if(g.fly&&t-g.fly.t>420){ var f=g.fly; g.fly=null; var r=Math.hypot(f.x-G2.x,f.y-G2.y)/G2.R, p=r<.2?5:r<.55?3:r<1?1:0;
+            g.score+=p; g.n++; if(p) g.stuck.push([f.x-G2.x,f.y-G2.y,(Math.random()*2-1)*.4]); g.pop={t:t,x:f.x,y:f.y,s:p?('+'+p+(p===5?' Bullseye!':'')):'Missed the log'};
+            sfx(p===5?'big':p?'hit':'miss'); g.ph='x'; g.t0=t+500;
+            if(g.score>=13||g.n>=5){ g.over=true; setTimeout(function(){ finish(g.score>=13) },900) } }
+          bg('woodshed'); var x=G2.x+J[2]*.6, y=G2.y+J[3]*.6, R=G2.R;
+          // the log end: bark, wood, growth rings, chalk scoring rings
+          cx.fillStyle='#3b2416'; cx.beginPath(); cx.ellipse(x,y,R*1.12,R*1.1,0,0,7); cx.fill();
+          cx.fillStyle='#c99a62'; cx.beginPath(); cx.arc(x,y,R,0,7); cx.fill();
+          cx.strokeStyle='rgba(110,70,35,.55)'; cx.lineWidth=2; for(var i=1;i<9;i++){ cx.beginPath(); cx.arc(x+i*.4,y-i*.3,R*i/9.5,0,7); cx.stroke() }
+          cx.strokeStyle='rgba(60,35,18,.6)'; cx.lineWidth=3; cx.beginPath(); cx.moveTo(x-R*.1,y-R*.05); cx.lineTo(x-R*.55,y+R*.6); cx.stroke();
+          cx.lineWidth=5; cx.strokeStyle='rgba(245,240,225,.9)'; [1,.55].forEach(function(k){ cx.beginPath(); cx.arc(x,y,R*k-3,0,7); cx.stroke() });
+          cx.fillStyle='#d4161a'; cx.beginPath(); cx.arc(x,y,R*.2,0,7); cx.fill();
+          g.stuck.forEach(function(s){ axeAt(x+s[0],y+s[1],s[2],1) });
+          if(g.fly){ var k=Math.min(1,(t-g.fly.t)/420), fx=W/2+(g.fly.x-W/2)*k, fy=H*1.1+(g.fly.y-H*1.1)*k-Math.sin(k*Math.PI)*H*.25; axeAt(fx,fy,k*Math.PI*4,.7+.3*k) }
+          if(g.ph==='x'||g.ph==='y'){ var ax=g.ph==='x'?G2.x+R*1.3*Math.sin(u):g.ax, ay=g.ph==='y'?G2.y+R*1.3*Math.sin(u+Math.PI/2):null;
+            cx.strokeStyle='rgba(255,224,138,.9)'; cx.lineWidth=3; cx.setLineDash([8,6]);
+            cx.beginPath(); cx.moveTo(ax,y-R*1.35); cx.lineTo(ax,y+R*1.35); cx.stroke();
+            if(ay!==null){ cx.beginPath(); cx.moveTo(x-R*1.35,ay); cx.lineTo(x+R*1.35,ay); cx.stroke(); cx.setLineDash([]); cx.beginPath(); cx.arc(ax,ay,10,0,7); cx.stroke() }
+            cx.setLineDash([]) }
+          if(g.pop&&t-g.pop.t<900) txt(g.pop.s,g.pop.x,g.pop.y-30-(t-g.pop.t)/30,'#fff2b8',24);
+          hud('Throw '+Math.min(5,g.n+1)+' of 5 &middot; <b>'+g.score+'</b>/13 points'+(g.ph==='x'?' &middot; tap to aim left/right':g.ph==='y'?' &middot; tap to throw':'')) } };
+      function axeAt(x,y,a,s){ cx.save(); cx.translate(x,y); cx.rotate(a-.5); cx.scale(s,s);
+        cx.fillStyle='#7a4a24'; cx.fillRect(-5,-4,10,70); cx.fillStyle='#5a3418'; cx.fillRect(-5,40,10,6);
+        cx.fillStyle='#8e959c'; cx.beginPath(); cx.moveTo(-6,-10); cx.lineTo(-30,-18); cx.quadraticCurveTo(-36,2,-30,20); cx.lineTo(-6,10); cx.closePath(); cx.fill();
+        cx.strokeStyle='#d9dee2'; cx.lineWidth=2; cx.beginPath(); cx.moveTo(-30,-18); cx.quadraticCurveTo(-36,2,-30,20); cx.stroke(); cx.restore() }
+
+      // ===== the machete drill: clay pine cones and snowballs fly up from the fire. Swipe (or tap) through them. 13 slashes before 3 strikes.
+      // Krampus's iron bells come up too: cut one and it's a strike, just like a wild swing on the dock =====
+      var MACH={title:'Machete practice',intro:'The artist’s old camp machete. Clay pine cones and snowballs fly up out of the fire: <b>swipe through them</b> or tap them. On a keyboard, move the blade up, down, left and right with the <b>arrow keys or WASD</b> and press <b>space</b>, the same moves as on the dock. Land <b>13 slashes</b>. Let 3 fall, or cut one of Krampus’s <b>iron bells</b>, and you start over.',
+        start:function(){ return {cur:[W/2,H*.45],kb:false,hits:0,strikes:0,obj:[],bits:[],next:performance.now()+500,last:performance.now(),trail:[],over:false,pop:null} },
+        spawn:function(g,t){ var bell=g.hits>2&&Math.random()<.2, x=W*(.2+Math.random()*.6), up=H*(1.55+Math.random()*.35);
+          g.obj.push({x:x,y:H+30,vx:(W/2-x)*(.4+Math.random()*.5),vy:-up,r:Math.max(18,H*.065),k:bell?'bell':Math.random()<.5?'cone':'ball',a:Math.random()*6,va:(Math.random()*2-1)*4});
+          g.next=t+Math.max(520,1150-g.hits*45)*(Math.random()*.5+.75) },
+        cut:function(g,o){ o.dead=true; for(var s=-1;s<=1;s+=2) g.bits.push({x:o.x,y:o.y,vx:o.vx+s*140,vy:o.vy*.3-120,r:o.r,k:o.k,a:o.a,va:s*6,half:s,t:performance.now()});
+          if(o.k==='bell'){ g.strikes++; sfx('big'); g.pop={t:performance.now(),x:o.x,y:o.y,s:'Not the bells!',c:'#ff8a7a'} } else { g.hits++; sfx('slash'); g.pop={t:performance.now(),x:o.x,y:o.y,s:g.hits+'/13',c:'#cfeaff'} }
+          MACH.check(g) },
+        check:function(g){ if(g.over) return; if(g.hits>=13){ g.over=true; setTimeout(function(){ finish(true) },700) } else if(g.strikes>=3){ g.over=true; setTimeout(function(){ finish(false) },700) } },
+        seg:function(g,x1,y1,x2,y2){ g.obj.forEach(function(o){ if(o.dead) return; var dx=x2-x1, dy=y2-y1, L=dx*dx+dy*dy, u=L?Math.max(0,Math.min(1,((o.x-x1)*dx+(o.y-y1)*dy)/L)):0, px=x1+u*dx, py=y1+u*dy;
+          if(Math.hypot(o.x-px,o.y-py)<o.r*1.15) MACH.cut(g,o) }) },
+        tap:function(g,t,x,y){ if(g.over) return; if(x==null){ // keyboard: slash where the blade is, like on the dock
+            var c=g.cur, any=false; g.kb=true; g.trail=[[c[0]-50,c[1]+28,t],[c[0]+50,c[1]-28,t]];
+            g.obj.forEach(function(o){ if(!o.dead&&Math.hypot(o.x-c[0],o.y-c[1])<o.r*1.9){ any=true; MACH.cut(g,o) } }); if(!any) sfx('miss'); return }
+          MACH.seg(g,x-1,y-1,x+1,y+1) },
+        step:function(g,t){ var dt=Math.min(.05,(t-g.last)/1000); g.last=t; if(!g.over&&t>g.next) MACH.spawn(g,t);
+          var mv=H*1.3*dt; if(KEYS.l) g.cur[0]-=mv; if(KEYS.r) g.cur[0]+=mv; if(KEYS.u) g.cur[1]-=mv; if(KEYS.d) g.cur[1]+=mv; if(KEYS.l||KEYS.r||KEYS.u||KEYS.d) g.kb=true;
+          g.cur[0]=Math.max(10,Math.min(W-10,g.cur[0])); g.cur[1]=Math.max(10,Math.min(H-10,g.cur[1]));
+          var grav=H*2.1; g.obj.forEach(function(o){ o.vy+=grav*dt; o.x+=o.vx*dt; o.y+=o.vy*dt; o.a+=o.va*dt;
+            if(!o.dead&&o.vy>0&&o.y>H+o.r+10){ o.dead=true; if(o.k!=='bell'&&!g.over){ g.strikes++; sfx('miss'); g.pop={t:t,x:Math.max(60,Math.min(W-60,o.x)),y:H-40,s:'Dropped one',c:'#ff8a7a'}; MACH.check(g) } } });
+          g.obj=g.obj.filter(function(o){ return !o.dead });
+          g.bits.forEach(function(b){ b.vy+=grav*dt; b.x+=b.vx*dt; b.y+=b.vy*dt; b.a+=b.va*dt }); g.bits=g.bits.filter(function(b){ return b.y<H+80 });
+          bg('camp');
+          // the fire the targets fly out of
+          var fx=W/2, fy=H-6; for(var i=0;i<5;i++){ cx.fillStyle=['#ff8a1e','#ffb347','#ff5a1e','#ffd27a','#e8401a'][i]; cx.beginPath(); cx.ellipse(fx+(i-2)*W*.014+J[i%4]*2,fy,W*.014,H*(.035+((i*7)%3)*.014)+J[(i+1)%4]*2,0,0,7); cx.fill() }
+          g.obj.forEach(function(o){ blob(o.x+J[0],o.y+J[1],o.r,o.k,o.a,0) }); g.bits.forEach(function(b){ blob(b.x,b.y,b.r,b.k,b.a,b.half) });
+          var tr=g.trail.filter(function(p){ return t-p[2]<160 }); g.trail=tr;
+          if(tr.length>1){ cx.lineCap='round'; for(var j=1;j<tr.length;j++){ var al=1-(t-tr[j][2])/160; cx.strokeStyle='rgba(220,240,255,'+(al*.9).toFixed(2)+')'; cx.lineWidth=2+al*9; cx.beginPath(); cx.moveTo(tr[j-1][0],tr[j-1][1]); cx.lineTo(tr[j][0],tr[j][1]); cx.stroke() } }
+          if(g.kb){ var c=g.cur; cx.strokeStyle='rgba(207,234,255,.95)'; cx.lineWidth=3; cx.beginPath(); cx.arc(c[0],c[1],H*.065*1.9,0,7); cx.stroke(); cx.beginPath(); cx.moveTo(c[0]-8,c[1]); cx.lineTo(c[0]+8,c[1]); cx.moveTo(c[0],c[1]-8); cx.lineTo(c[0],c[1]+8); cx.stroke() }
+          if(g.pop&&t-g.pop.t<800) txt(g.pop.s,g.pop.x,g.pop.y-20-(t-g.pop.t)/25,g.pop.c,22);
+          var s=''; for(var k=0;k<3;k++) s+=k<g.strikes?'&#10007;':'&middot;';
+          hud('<b>'+g.hits+'</b>/13 slashes &middot; strikes '+s) } };
+      function blob(x,y,r,k,a,half){ cx.save(); cx.translate(x,y); cx.rotate(a); if(half){ cx.beginPath(); cx.rect(half<0?-r*2:0,-r*2,r*2,r*4); cx.clip() }
+        if(k==='cone'){ cx.fillStyle='#6b4325'; cx.beginPath(); cx.ellipse(0,0,r*.75,r,0,0,7); cx.fill(); cx.strokeStyle='#3e2412'; cx.lineWidth=2; for(var i=-2;i<=2;i++){ cx.beginPath(); cx.moveTo(-r*.7,i*r*.35); cx.quadraticCurveTo(0,i*r*.35+r*.25,r*.7,i*r*.35); cx.stroke() } }
+        else if(k==='ball'){ cx.fillStyle='#eef3f8'; cx.beginPath(); cx.arc(0,0,r,0,7); cx.fill(); cx.fillStyle='rgba(150,175,205,.55)'; cx.beginPath(); cx.arc(r*.25,r*.25,r*.7,0,7); cx.fill(); cx.fillStyle='#fff'; cx.beginPath(); cx.arc(-r*.3,-r*.35,r*.25,0,7); cx.fill() }
+        else { cx.fillStyle='#2b2b30'; cx.beginPath(); cx.moveTo(-r*.8,r*.6); cx.quadraticCurveTo(-r*.8,-r,0,-r); cx.quadraticCurveTo(r*.8,-r,r*.8,r*.6); cx.closePath(); cx.fill(); cx.fillStyle='#e9c46a'; cx.fillRect(-r*.9,r*.5,r*1.8,r*.22); cx.beginPath(); cx.arc(0,r*.85,r*.2,0,7); cx.fill(); cx.strokeStyle='#e9c46a'; cx.lineWidth=3; cx.beginPath(); cx.arc(0,-r,r*.25,Math.PI,0); cx.stroke() }
+        cx.restore() }
+
+      function hud(s){ var h=$('trainHud'); if(h.innerHTML!==s) h.innerHTML=s }
+      function loop(t){ raf=requestAnimationFrame(loop); nudge(t); if(game) (mode==='axe'?AXE:MACH).step(game,t) }
+      function open(m){ mode=m; var D=m==='axe'?AXE:MACH, done=m==='axe'?st.trainAxe:st.trainMach;
+        $('trainH').textContent=D.title; $('trainP').innerHTML=D.intro+(done?'<br><small>You’ve already passed this one. Practise as much as you like.</small>':''); $('trainGo').textContent='Start'; $('trainGo').hidden=false;
+        art(m==='axe'?'woodshed':'camp'); ov.hidden=false; size(); game=null; hud(''); bg(m==='axe'?'woodshed':'camp'); cancelAnimationFrame(raf); setTimeout(function(){ $('trainGo').focus() },60) }
+      function begin(){ var D=mode==='axe'?AXE:MACH; game=D.start(); $('trainP').innerHTML=D.intro; $('trainGo').hidden=true; cancelAnimationFrame(raf); raf=requestAnimationFrame(loop); cv.focus&&cv.focus() }
+      function close(){ cancelAnimationFrame(raf); game=null; ov.hidden=true; KEYS={} }
+      function finish(ok){ cancelAnimationFrame(raf); var g=game; game=null; var D=mode==='axe'?AXE:MACH;
+        if(!ok){ $('trainP').innerHTML=mode==='axe'?'<b>'+g.score+' points.</b> Not enough to trust your arm against Krampus. Pull the axes out of the log and go again.':'<b>'+g.hits+' slashes</b> before you lost your rhythm. Krampus won’t wait for you to find it. Go again.'; $('trainGo').textContent='Try again'; $('trainGo').hidden=false; hud(''); return }
+        var first=mode==='axe'?!st.trainAxe:!st.trainMach;
+        if(mode==='axe') st.trainAxe=st.trainAxe||Date.now(); else st.trainMach=st.trainMach||Date.now();
+        K.save(); close(); if(first) K.add(2,0);
+        var both=st.trainAxe&&st.trainMach, nx=mode==='axe'?'Next: <b>machete practice</b> at the campsite.':'Next: <b>axe practice</b> at the woodpile in the woodshed.';
+        milestone(mode==='axe'?'img/axe.jpg?v=1':'img/machete.png?v=1',mode==='axe'?'Axe trained':'Machete trained',
+          (mode==='axe'?(g.score>=20?'The axes are stacked in the bullseye like kindling.':'The axes stick where you send them.')+' Your arm knows the weight of a blade now.':'Thirteen clean cuts. Your wrist turns without thinking, and you stopped swinging at the bells.')+
+          (first?'<br><small>+2 good karma</small>':'')+'<br>'+(both?'<b>Both blades trained.</b> Krampus will stand and fight you now, once you know the whole story and open the dock.':nx),'Keep going');
+        changed() }
+      $('trainGo').addEventListener('click',function(e){ e.stopPropagation(); begin() });
+      $('trainX').addEventListener('click',function(e){ e.stopPropagation(); close() });
+      var down=false, lp=null;
+      function pt(e){ var r=cv.getBoundingClientRect(); return [(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H] }
+      cv.addEventListener('pointerdown',function(e){ e.preventDefault(); e.stopPropagation(); if(!game){ if(!$('trainGo').hidden) begin(); return } var p=pt(e), t=performance.now();
+        if(mode==='axe') AXE.tap(game,t); else { down=true; lp=p; game.trail=[[p[0],p[1],t]]; MACH.tap(game,t,p[0],p[1]); try{ cv.setPointerCapture(e.pointerId) }catch(_){} } });
+      cv.addEventListener('pointermove',function(e){ if(!down||!game||mode!=='mach') return; var p=pt(e), t=performance.now(); game.trail.push([p[0],p[1],t]); MACH.seg(game,lp[0],lp[1],p[0],p[1]); lp=p });
+      ['pointerup','pointercancel'].forEach(function(n){ cv.addEventListener(n,function(){ down=false }) });
+      ov.addEventListener('click',function(e){ e.stopPropagation() });
+      var KEYS={}, KM={ArrowLeft:'l',a:'l',A:'l',ArrowRight:'r',d:'r',D:'r',ArrowUp:'u',w:'u',W:'u',ArrowDown:'d',s:'d',S:'d'};
+      document.addEventListener('keyup',function(e){ if(KM[e.key]) KEYS[KM[e.key]]=false });
+      document.addEventListener('keydown',function(e){ if(ov.hidden) return;
+        if(KM[e.key]&&game&&mode==='mach'){ e.preventDefault(); KEYS[KM[e.key]]=true; return }
+        if(e.key==='Escape'){ e.preventDefault(); close(); return }
+        if((e.key===' '||e.key==='Enter')&&game&&document.activeElement!==$('trainX')){ e.preventDefault(); if(mode==='axe') AXE.tap(game,performance.now()); else MACH.tap(game,performance.now()) } });
+      window.addEventListener('resize',function(){ if(!ov.hidden) size() });
+      $('axeTrain').addEventListener('click',function(e){ e.stopPropagation(); open('axe') });
+      $('machTrain').addEventListener('click',function(e){ e.stopPropagation(); open('mach') });
+      function tags(){ $('axeTrain').querySelector('.tag').textContent=st.trainAxe?'Axe practice ✓':'Axe practice'; $('machTrain').querySelector('.tag').textContent=st.trainMach?'Machete practice ✓':'Machete practice' } tags();
+      G.trainOpen=open;
+
+      // Krampus won't fight an untrained hand. This sits on top of the story check above, so below 99% that check still answers first.
+      var storyFight=G.fight;
+      G.fight=function(){ if(st.krampusDefeated||fighting||(st.trainAxe&&st.trainMach)||storyPct()<99) return storyFight();
+        var miss=[]; if(!st.trainAxe) miss.push('<b>axe practice</b> at the woodpile in the woodshed (the woods)'); if(!st.trainMach) miss.push('<b>machete practice</b> at the campsite');
+        if(!st.trainNag){ st.trainNag=1; K.save(); stutter();
+          milestone('img/krampus.png?v=1','You’ve never swung a blade','Krampus rises out of the water, looks at the way you hold the machete, and <b>laughs</b>. He sinks back under the ice. He won’t waste a fight on someone who can’t use it.<br>Train first: '+miss.join(' and ')+'.<br><small>Pass both and he’ll stand and fight you on the dock.</small>',!st.trainAxe?'To the woodshed':'To the campsite',function(){ show(!st.trainAxe?'woodshed':'camp') });
+          return }
+        K.toast('Krampus laughs at the way you hold the machete and stays under the ice.<br><small>Train first: '+miss.join(' and ')+'.</small>') };
+      // the karma card says where the training is, until Krampus is beaten
+      var km=$('kmissing'), kt=document.createElement('p'); kt.id='ktrain'; kt.style.cssText='font-size:12px;line-height:1.45;margin:6px 0 0;color:#ffe08a'; if(km) km.parentNode.insertBefore(kt,km.nextSibling);
+      function card(){ tags(); kt.innerHTML=st.krampusDefeated?'':'<b>Blade training before Krampus:</b> axe at the woodshed '+(st.trainAxe?'&#10003;':'&#10007;')+' &middot; machete at the campsite '+(st.trainMach?'&#10003;':'&#10007;') }
+      var ch2=G.changed; G.changed=function(){ ch2.apply(this,arguments); card() }; card();
+    })();
+
     sync(); setTimeout(changed,50);
   })();
 
