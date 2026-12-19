@@ -375,6 +375,15 @@ button{font:inherit;color:inherit}
 /* ---------- karma ---------- */
 .kpill{position:fixed;z-index:31;right:max(16px,env(safe-area-inset-right,0px));top:calc(56px + env(safe-area-inset-top,0px));appearance:none;cursor:pointer;
   display:flex;gap:10px;align-items:center;background:rgba(5,4,10,.8);border:1px solid var(--rule);border-radius:999px;padding:6px 12px;font-family:var(--mono);font-size:12px;font-weight:800;color:var(--bone);letter-spacing:.06em}
+.wbtn{appearance:none;cursor:pointer;margin-left:auto;background:rgba(5,4,10,.8);border:1px solid #3cff5a;color:#3cff5a;border-radius:999px;padding:6px 12px;font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:.06em;white-space:nowrap}
+.wbtn.on{border-color:var(--rule);color:var(--bone)}
+.wlist{display:grid;gap:8px;margin:10px 0}
+.wlist button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;appearance:none;cursor:pointer;background:#120c0a;border:1px solid var(--rule);border-radius:12px;padding:10px 12px;color:var(--bone);font:700 14px var(--mono)}
+.wlist button:hover{border-color:#3cff5a}.wlist button[disabled]{opacity:.45;cursor:not-allowed}
+.wlist img{width:26px;height:26px;border-radius:6px}
+.wnet{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.wnet button{appearance:none;cursor:pointer;font:700 12px var(--mono);padding:6px 10px;border-radius:999px;border:1px solid var(--rule);background:#0e0a0a;color:var(--ash)}
+.wnet button[aria-pressed=true]{border-color:#3cff5a;color:#3cff5a}
 .kpill .g{color:#9be06f}.kpill .b{color:#ff6b5e}.kpill .n{color:var(--gold)}
 .kpill.bump{animation:bump .5s}
 @keyframes bump{40%{transform:scale(1.15)}}
@@ -612,6 +621,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 <div class="bar">
   <img src="img/title.webp?v=3" alt="Claysons" width="800" height="127">
   <span class="crumb" id="crumb">Camp Diamond-Hand Lake</span>
+  <button class="wbtn" id="wbtn" type="button" hidden>Connect wallet</button>
   <button class="back" id="back" type="button" hidden>Back</button>
 </div>
 <div class="hint" id="hint">Swipe to look around</div>
@@ -833,6 +843,20 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 <div class="vign" id="vign"></div>
 
 <!-- Karma -->
+<div class="card off" id="c-wallet" role="dialog" aria-labelledby="wh" style="--glow:#3cff5a">
+  <div class="eyebrow">Your wallet</div>
+  <h2 id="wh">Connect a wallet</h2>
+  <p id="wsay">Pick your wallet. Connecting is free and never moves anything. You’ll only be asked to sign (no gas) when you open boxes, trade with the Peddler or sink Claysons.</p>
+  <div class="wlist" id="wlist"></div>
+  <div id="wconn" hidden>
+    <p style="margin:6px 0"><b id="waddr"></b><br><small id="wchain"></small></p>
+    <div class="crumb">Network</div>
+    <div class="wnet" id="wnet"></div>
+    <div class="row"><button class="btn" type="button" id="wout">Disconnect</button></div>
+  </div>
+  <div class="demo">Works with MetaMask, Coinbase Wallet, Rabby, Brave, Rainbow, Phantom and any other browser wallet, on Ethereum, Base, Arbitrum, Optimism, Polygon and Robinhood Chain (where Claysons live).</div>
+</div>
+
 <div class="card off" id="c-karma" role="dialog" aria-labelledby="kh" style="--glow:#e9c46a">
   <div class="eyebrow">13 haunted objectives</div>
   <h2 id="kh">Your karma</h2>
@@ -1544,29 +1568,79 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
   var CHECKIN_URL='https://script.google.com/macros/s/AKfycbx9Tn-6udnp-ybuGbvTOpWwYudCW28UpQEsBg6iWu8gIoz1UzcJDSzoNTQASpByWZzG/exec';
   window.CHECKIN=function(wallet,where,held){ if(wallet&&K.st.wallet!==wallet){ K.st.wallet=wallet; K.save() } if(!CHECKIN_URL||!wallet) return; try{ var st=K.st, b=new URLSearchParams({wallet:wallet,where:where,held:String(held||0),good:String(st.good||0),bad:String(st.bad||0),keys:String((st.keys||[]).length),won:st.krampusDefeated?'1':'0'}); var X=arguments[4]; if(X&&X.sig){ b.set('msg',X.msg); b.set('sig',X.sig) } if(arguments[3]) b.set('gift',arguments[3]);
     fetch(CHECKIN_URL,{method:'POST',mode:'no-cors',body:b}).catch(function(){}) }catch(e){} };
-  // ---- Wallet connection (George 2026-12-13) ----
-  // Once a player finishes the game, a "Connect wallet" button appears on TV channel 00. Boxes under the tree only open for a connected wallet,
-  // and trades, lake stakes and claims are signed (free, no gas). The signature goes to the check-in sheet (msg + sig) so George can verify claims.
-  // WALLET_ON=false keeps it all switched off: players type their wallet and nothing asks to connect. George: "Don't allow connection just yet."
-  var WALLET_ON=false;
+  // ---- Wallet connection (George 2026-12-13, home screen 2026-12-19) ----
+  // A "Connect wallet" button sits in the top bar (and on TV channel 00). It finds every browser wallet (EIP-6963), plus WalletConnect for phone
+  // wallets once WC_PROJECT_ID is set, and works on Ethereum, Base, Arbitrum, Optimism, Polygon and Robinhood Chain (adding it to the wallet if needed).
+  // Boxes under the tree only open for a connected wallet, and trades, lake stakes and claims are signed (free, no gas).
+  // The signature goes to the check-in sheet (msg + sig) so George can verify claims. WALLET_ON=false switches it all off.
+  var WALLET_ON=true;
+  var WC_PROJECT_ID=''; // George: paste the free Project ID from cloud.reown.com here to turn on WalletConnect (QR for phone wallets)
+  var CHAINS=[
+    {id:4663,name:'Robinhood Chain',rpc:'https://rpc.mainnet.chain.robinhood.com',cur:'ETH'},
+    {id:1,name:'Ethereum',rpc:'https://ethereum-rpc.publicnode.com',cur:'ETH',x:'https://etherscan.io'},
+    {id:8453,name:'Base',rpc:'https://mainnet.base.org',cur:'ETH',x:'https://basescan.org'},
+    {id:42161,name:'Arbitrum',rpc:'https://arb1.arbitrum.io/rpc',cur:'ETH',x:'https://arbiscan.io'},
+    {id:10,name:'Optimism',rpc:'https://mainnet.optimism.io',cur:'ETH',x:'https://optimistic.etherscan.io'},
+    {id:137,name:'Polygon',rpc:'https://polygon-rpc.com',cur:'POL',x:'https://polygonscan.com'}
+  ];
   var WALLET=window.WALLET=(function(){
-    function eth(){ return window.ethereum||null }
-    function done(){ return !!(K.st.krampusDefeated||K.st.ending2) }
+    var found=[], P=null, chain=null;
+    window.addEventListener('eip6963:announceProvider',function(e){ var d=e.detail; if(!d||!d.provider||!d.info) return;
+      if(!found.some(function(f){return f.info.uuid===d.info.uuid})){ found.push(d); if(openCard===$('c-wallet')) list() } });
+    try{ window.dispatchEvent(new Event('eip6963:requestProvider')) }catch(e){}
+    function short(w){ return w.slice(0,6)+'\u2026'+w.slice(-4) }
     function ok(){ return !WALLET_ON||(K.st.verified&&K.st.verified===K.st.wallet) }
-    function label(){ var b=$('ch00w'); if(!b) return; b.hidden=!(WALLET_ON&&done()); if(K.st.verified) b.textContent='✓ '+K.st.verified.slice(0,6)+'…'+K.st.verified.slice(-4) }
-    function connect(){ var E=eth(); if(!E){ K.toast('No wallet in this browser. Open claysons.xyz inside your wallet app (MetaMask, Brave, Coinbase Wallet, Rainbow) and tune to channel 00 again.',true); return Promise.reject('nowallet') }
-      return E.request({method:'eth_requestAccounts'}).then(function(a){ var w=(a&&a[0]||'').toLowerCase(); if(!w) throw 'noaccount';
-        var fresh=K.st.verified!==w; K.st.wallet=w; K.st.verified=w; K.save(); if($('wallet')) $('wallet').value=w; label();
-        if(fresh){ if(window.CHECKIN) CHECKIN(w,'wallet connect'); K.toast('<b>Wallet connected.</b> The chains under the tree will answer to you now.') }
-        if(typeof stakeUI==='function') stakeUI(); return w }) }
+    function label(){ var b=$('wbtn'), c=$('ch00w'), v=K.st.verified; if(b){ b.hidden=!WALLET_ON; b.textContent=v?'\u25CF '+short(v):'Connect wallet'; b.classList.toggle('on',!!v) }
+      if(c){ c.hidden=!WALLET_ON; c.textContent=v?'\u2713 '+short(v):'Connect wallet' } }
+    function providers(){ var out=found.map(function(f){ return {name:f.info.name,icon:f.info.icon,rdns:f.info.rdns,p:f.provider} });
+      if(!out.length&&window.ethereum) out.push({name:'Browser wallet',icon:'',rdns:'injected',p:window.ethereum}); return out }
+    function esc(t){ return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}) }
+    function list(){ var L=$('wlist'), ps=providers(), v=K.st.verified;
+      $('wconn').hidden=!v; $('wh').textContent=v?'Wallet connected':'Connect a wallet';
+      if(v){ $('waddr').textContent=short(v); chainLabel() }
+      L.innerHTML=ps.map(function(x,i){ return '<button type="button" data-w="'+i+'">'+(x.icon&&/^data:image\//.test(x.icon)?'<img src="'+esc(x.icon)+'" alt="">':'<span style="width:26px;text-align:center">\u25A3</span>')+esc(x.name)+'</button>' }).join('')
+        +'<button type="button" data-w="wc"'+(WC_PROJECT_ID?'':' disabled')+'><span style="width:26px;text-align:center">\u25A6</span>Phone wallet (WalletConnect QR)'+(WC_PROJECT_ID?'':' \u00B7 coming soon')+'</button>';
+      if(!ps.length) $('wsay').innerHTML='No browser wallet found here. On a phone, open claysons.xyz inside your wallet app\u2019s browser (MetaMask, Coinbase Wallet, Rainbow, Phantom)'+(WC_PROJECT_ID?', or use the QR option below.':'.');
+      Array.prototype.forEach.call(L.querySelectorAll('[data-w]'),function(btn){ btn.addEventListener('click',function(){ var k=btn.getAttribute('data-w');
+        (k==='wc'?wc():Promise.resolve(ps[+k])).then(function(x){ return connect(x) }).catch(function(e){ if(e&&e.code===4001) K.toast('Connection cancelled.',true) }) }) });
+      nets() }
+    function nets(){ var N=$('wnet'); if(!N) return; N.innerHTML=CHAINS.map(function(c){ return '<button type="button" data-c="'+c.id+'" aria-pressed="'+(chain===c.id)+'">'+c.name+'</button>' }).join('');
+      Array.prototype.forEach.call(N.querySelectorAll('[data-c]'),function(btn){ btn.addEventListener('click',function(){ switchTo(+btn.getAttribute('data-c')) }) }) }
+    function chainLabel(){ var c=CHAINS.filter(function(x){return x.id===chain})[0]; $('wchain').textContent=chain?('On '+(c?c.name:'chain '+chain)+(chain===4663?' \u00B7 home of the Claysons':'')):''; nets() }
+    function wc(){ return import('https://esm.sh/@walletconnect/ethereum-provider@2').then(function(m){
+      return m.EthereumProvider.init({projectId:WC_PROJECT_ID,chains:[1],optionalChains:CHAINS.map(function(c){return c.id}).filter(function(i){return i!==1}),showQrModal:true,
+        rpcMap:CHAINS.reduce(function(o,c){ o[c.id]=c.rpc; return o },{}),metadata:{name:'Claysons',description:'The Claysons cabin',url:location.origin,icons:[location.origin+'/img/icon-512.png']}})
+      .then(function(p){ return p.enable().then(function(){ return {name:'WalletConnect',rdns:'walletconnect',p:p} }) }) }) }
+    function watch(p){ if(!p||!p.on||p.__cw) return; p.__cw=1;
+      p.on('accountsChanged',function(a){ if(p!==P) return; var w=(a&&a[0]||'').toLowerCase(); if(!w){ out(); return } K.st.wallet=w; K.st.verified=w; K.save(); label(); if(openCard===$('c-wallet')) list() });
+      p.on('chainChanged',function(c){ if(p!==P) return; chain=parseInt(c,16); if(openCard===$('c-wallet')) chainLabel() }) }
+    function connect(x){ if(!x) return Promise.reject('nowallet'); P=x.p; watch(P);
+      return P.request({method:'eth_requestAccounts'}).then(function(a){ var w=(a&&a[0]||'').toLowerCase(); if(!w) throw 'noaccount';
+        var fresh=K.st.verified!==w; K.st.wallet=w; K.st.verified=w; K.st.wkind=x.rdns; K.save(); if($('wallet')) $('wallet').value=w; label();
+        if(fresh){ if(window.CHECKIN) CHECKIN(w,'wallet connect',0,x.name); K.toast('<b>Wallet connected.</b> The chains under the tree will answer to you now.') }
+        return P.request({method:'eth_chainId'}).then(function(c){ chain=parseInt(c,16) },function(){}).then(function(){ if(openCard===$('c-wallet')) list(); if(typeof stakeUI==='function') stakeUI(); return w }) }) }
+    function switchTo(id){ if(!P){ K.toast('Connect your wallet first.',true); return Promise.resolve() } var c=CHAINS.filter(function(x){return x.id===id})[0], hx='0x'+id.toString(16);
+      return P.request({method:'wallet_switchEthereumChain',params:[{chainId:hx}]}).catch(function(e){
+        if(e&&(e.code===4902||(e.data&&e.data.originalError&&e.data.originalError.code===4902)))
+          return P.request({method:'wallet_addEthereumChain',params:[{chainId:hx,chainName:c.name,rpcUrls:[c.rpc],nativeCurrency:{name:c.cur,symbol:c.cur,decimals:18},blockExplorerUrls:c.x?[c.x]:undefined}]});
+        throw e }).then(function(){ return P.request({method:'eth_chainId'}) }).then(function(r){ chain=parseInt(r,16); chainLabel() })
+        .catch(function(e){ if(!(e&&e.code===4001)) K.toast('Your wallet couldn\u2019t switch to '+c.name+'. Try switching inside the wallet.',true) }) }
+    function out(){ P=null; chain=null; delete K.st.verified; delete K.st.wkind; K.save(); label(); if(openCard===$('c-wallet')) list() }
+    // Find the wallet used last time without a popup, so signing works after a reload.
+    function resume(){ if(P||!K.st.verified) return Promise.resolve(P); var ps=providers(), x=ps.filter(function(y){return y.rdns===K.st.wkind})[0]||ps[0]; if(!x) return Promise.resolve(null);
+      return x.p.request({method:'eth_accounts'}).then(function(a){ var w=(a&&a[0]||'').toLowerCase(); if(w&&w===K.st.verified){ P=x.p; watch(P); return P.request({method:'eth_chainId'}).then(function(c){ chain=parseInt(c,16); return P },function(){ return P }) } return null },function(){ return null }) }
+    function open(){ closeCard(); openCard=$('c-wallet'); openCard.classList.remove('off'); resume().then(list) }
     function hex(str){ var u=unescape(encodeURIComponent(str)), h='0x'; for(var i=0;i<u.length;i++) h+=('0'+u.charCodeAt(i).toString(16)).slice(-2); return h }
     // sign(action, detail): resolves {w,msg,sig}. With the switch off it resolves at once with no signature.
     function sign(action,detail){ if(!WALLET_ON) return Promise.resolve({w:K.st.wallet,msg:'',sig:''});
-      return connect().then(function(w){ var msg='Claysons cabin\nAction: '+action+'\nWallet: '+w+(detail?'\nDetail: '+detail:'')+'\nTime: '+new Date().toISOString();
-        return eth().request({method:'personal_sign',params:[hex(msg),w]}).then(function(sig){ return {w:w,msg:msg,sig:sig} }) }) }
-    return {connect:connect,sign:sign,ok:ok,label:label,on:function(){ return WALLET_ON }} })();
-  $('ch00w').addEventListener('click',function(e){ e.stopPropagation(); WALLET.connect().catch(function(){}) });
-  WALLET.label(); setInterval(WALLET.label,3000);
+      return resume().then(function(p){ if(!p){ open(); throw 'connect' } var w=K.st.verified;
+        var msg='Claysons cabin\nAction: '+action+'\nWallet: '+w+(detail?'\nDetail: '+detail:'')+'\nTime: '+new Date().toISOString();
+        return p.request({method:'personal_sign',params:[hex(msg),w]}).then(function(sig){ return {w:w,msg:msg,sig:sig} }) }) }
+    return {sign:sign,ok:ok,label:label,open:open,__out:out,on:function(){ return WALLET_ON },chains:CHAINS} })();
+  $('wbtn').addEventListener('click',function(e){ e.stopPropagation(); if(openCard===$('c-wallet')){ closeCard(); return } WALLET.open() });
+  $('ch00w').addEventListener('click',function(e){ e.stopPropagation(); WALLET.open() });
+  $('wout').addEventListener('click',function(){ WALLET.__out&&WALLET.__out() });
+  WALLET.label();
   $('pform').addEventListener('submit',function(e){
     e.preventDefault();
     var a=$('wallet').value.trim().toLowerCase(), out=$('presult');
@@ -1840,7 +1914,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     gift.classList.remove('open'); gift.classList.add('shake');
     var has=special?K.st.spKey:K.st.boxKey;
     if(xmasState()!=='open'){ $('tsay').innerHTML=xmasMsg(); setTimeout(function(){ gift.classList.remove('shake') },1000); return }
-    if(!WALLET.ok()){ $('tsay').innerHTML='The chains won’t answer to a typed address. Finish the cabin, then tune the haunted TV to <b>channel 00</b> and connect your wallet.'; setTimeout(function(){ gift.classList.remove('shake') },1000); return }
+    if(!WALLET.ok()){ $('tsay').innerHTML='The chains won’t answer to a typed address. <b>Connect your wallet</b> (top of the screen) to open your boxes.'; setTimeout(function(){ gift.classList.remove('shake') },1000); return }
     if(!has){ $('tsay').innerHTML=special?'The lavender padlock won’t budge. You need <b>the Special Box key</b>. The detective keeps it for whoever solves the murder in the art studio.':'The padlock won’t budge. You need <b>the Nightmare Box key</b>. It’s buried out front. Try <b>under the porch steps</b>.'; setTimeout(function(){ gift.classList.remove('shake') },1000); return }
     var o=opened(), kind=special?'s':'n'; if(o[kind]>=(special?K.st.boxS:K.st.boxN)){ gift.classList.remove('shake'); boxBtns(); return }
     $('open').disabled=$('openSp').disabled=true;
@@ -2526,6 +2600,8 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
         var n=15; clearInterval(autoT); $('restartIn').textContent='Starting over by itself in '+n+'…';
         autoT=setInterval(function(){ n--; if(n<=0){ clearInterval(autoT); startOver(); return } $('restartIn').textContent='Starting over by itself in '+n+'…' },1000) },2500) }
     function startOver(){ var keep={cseed:st.cseed,rolls:st.rolls,owned:st.owned,gv:1,runs:(st.runs||0)+1};
+      // George 2026-12-19: a reset must not hand back opened boxes or wipe gifts, the lake stake or the connected wallet
+      ['gifts','opened','boxN','boxS','stake','wallet','verified','wkind'].forEach(function(k){ if(st[k]!=null) keep[k]=st[k] });
       try{ localStorage.setItem('cabin:karma',JSON.stringify(keep)); localStorage.removeItem('claysons:gameState') }catch(e){} location.replace(location.pathname+location.search+'#exterior'); location.reload() }
     $('restart').addEventListener('click',function(e){ e.stopPropagation(); if(Date.now()<readyAt) return; startOver() });
     document.addEventListener('keydown',function(e){ if($('death').hidden||Date.now()<readyAt) return; if(e.key==='Enter'||e.key===' '){ e.preventDefault(); startOver() } },true);
