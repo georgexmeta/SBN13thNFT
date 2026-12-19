@@ -512,6 +512,21 @@ button{font:inherit;color:inherit}
 .hot.locked .ring{filter:grayscale(1) brightness(.7);animation:none}
 .hot.locked .tag{opacity:.75}
 .shorewalk{display:flex;gap:4px;margin:8px 0 2px}.shorewalk i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.12)}.shorewalk i.on{background:#9fc6ff}
+/* ---------- Lake map (George 2026-12-19): top-down view of the lake, bottom-left ---------- */
+.mmap{position:fixed;z-index:15;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));width:clamp(150px,15vw,210px);background:rgba(18,11,8,.94);border:1px solid rgba(233,196,106,.35);border-radius:14px;box-shadow:0 8px 22px rgba(0,0,0,.55);padding:6px 6px 4px;font-family:var(--mono);color:var(--bone);transition:opacity .3s}
+.mmap button.mt{appearance:none;display:flex;width:100%;justify-content:space-between;align-items:center;gap:6px;border:0;background:none;color:var(--gold);font:inherit;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;padding:0 2px 4px}
+.mmap svg{display:block;width:100%;height:auto}
+.mmap .here{font-size:10px;letter-spacing:.06em;color:var(--bone);opacity:.85;text-align:center;padding-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mmap.min{width:auto}.mmap.min svg,.mmap.min .here{display:none}.mmap.min button.mt{padding:2px 6px}
+.mmap .nd{transition:fill .3s}.mmap .pulse{animation:mpulse 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes mpulse{0%,100%{opacity:.9;transform:scale(1)}50%{opacity:.25;transform:scale(1.9)}}
+body.infight .mmap{opacity:0;pointer-events:none}
+@media (max-width:700px),(max-height:500px){.mmap{width:120px;padding:4px 4px 2px}.mmap .here{font-size:8px}}
+/* keep the hermit and his speech bubble clear of the open map */
+@media (min-width:701px) and (min-height:501px) and (min-aspect-ratio:4/5){body.mapon .intro{left:calc(clamp(150px,15vw,210px) + 28px + min(18%,240px))}}
+body.mapon .npc.narr{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150px,15vw,210px) + 6.5%)}
+body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150px,15vw,210px) + 13.5%)}
+@media (max-width:700px),(max-height:500px){body.mapon .npc.narr{left:calc(132px + 6.5%)}body.mapon .bubble{left:calc(132px + 13.5%)}}
 /* ---------- Krampus game (George 2026-12-01) ---------- */
 .schooser{position:absolute;z-index:9;translate:-50% -130%;display:flex;gap:6px;padding:6px;border-radius:16px;background:linear-gradient(180deg,#3d2a23,#24170f);box-shadow:0 6px 16px rgba(0,0,0,.6)}
 .schooser button{appearance:none;border:0;border-radius:999px;padding:6px 11px 8px;font-family:var(--clay);font-weight:600;font-size:12px;cursor:pointer;color:var(--bone);background:#4a332a;white-space:nowrap}
@@ -597,6 +612,7 @@ button{font:inherit;color:inherit}
   <button class="back" id="back" type="button" hidden>Back</button>
 </div>
 <div class="hint" id="hint">Swipe to look around</div>
+<div class="mmap" id="mmap" aria-label="Map of the lake"><button type="button" class="mt" id="mmapT" aria-expanded="true"><span>&#9673; The lake</span><span id="mmapI">&#8211;</span></button><svg id="mmapS" viewBox="0 0 200 150" role="img" aria-label="Top-down map of the lake and the places around it"></svg><div class="here" id="mmapH"></div></div>
 <button class="edge l" id="edgeL" type="button" aria-label="Look left">&#8249;</button><button class="edge r" id="edgeR" type="button" aria-label="Look right">&#8250;</button>
 <button class="musicbtn" id="musicbtn" type="button" aria-pressed="false" aria-label="Music">&#9835; Music off</button>
 <button class="casepill" id="casepill" type="button" hidden aria-label="Open the case file">&#128269; Case file</button>
@@ -720,16 +736,16 @@ button{font:inherit;color:inherit}
       <button class="hot ahead" type="button" id="pathE" style="left:50%;top:62%"><span class="ring"></span><span class="tag">Go on</span></button>
     </section>
 
-    <!-- George 2026-12-02: the studio stays boarded until you bring the axe from the woodshed in the woods -->
+    <!-- George 2026-12-02: the studio stays shut until you bring Key 1 (George 2026-12-19: was the axe) from the woodshed in the woods -->
     <section class="scene" id="s-door" data-crumb="The art studio" data-back="exterior">
       <img class="bg" src="img/door.jpg?v=1" alt="The outside of the artist's small clay art studio among dead trees, its walls splattered with green, purple and mustard paint, the front door boarded shut with planks nailed in an X and a rusty chain and padlock" width="1344" height="768">
       <div class="fog"></div>
-      <button class="hot ahead" type="button" id="chop" style="left:52%;top:52%" aria-label="Break through the boarded door"><span class="ring"></span><span class="tag">The boarded door</span></button>
+      <button class="hot ahead" type="button" id="chop" style="left:52%;top:52%" aria-label="Unlock the boarded studio door"><span class="ring"></span><span class="tag">The locked door</span></button>
     </section>
 
     <section class="scene" id="s-woodshed" data-crumb="The woodshed" data-back="woods">
-      <img class="bg" src="img/woodshed.jpg?v=1" alt="Inside an old clay woodshed in the snowy woods: stacked firewood, hanging tools and rope, a lantern, and a big splitting axe buried in a chopping block, the door open to the snow" width="1344" height="768">
-      <button class="hot" type="button" id="takeAxe" style="left:46%;top:54%" aria-label="Take the splitting axe"><span class="ring"></span><span class="tag">The axe</span></button>
+      <img class="bg" src="img/woodshed.jpg?v=1" alt="Inside an old clay woodshed in the snowy woods: stacked firewood, hanging tools and rope, a lantern, and a big splitting axe buried in a chopping block with a copper key on twine looped over its handle, the door open to the snow" width="1344" height="768">
+      <button class="hot" type="button" id="takeAxe" style="left:46%;top:54%" aria-label="Take the copper key off the axe handle"><span class="ring"></span><span class="tag">The copper key</span></button>
     </section>
 
     <section class="scene" id="s-shed" data-crumb="The art studio" data-back="exterior">
@@ -765,14 +781,14 @@ button{font:inherit;color:inherit}
 
     <!-- George 2026-12-13: the lake opens up as you progress. Clockwise from the cabin's front: studio, campsite, boathouse, reeds, the ice shack, the north cove, then back into the woods. Full circle after Krampus. -->
     <section class="scene" id="s-shack" data-crumb="The ice shack" data-back="reeds">
-      <img class="bg" src="img/shack.jpg?v=1" alt="A frozen inlet on the far side of the clay lake at night: a lopsided ice-fishing shack on the ice with a stovepipe, a hole augered through the ice beside an overturned bucket, a sled, and the lit cabin small and far away across the lake" width="1344" height="768">
+      <img class="bg" src="img/shack.jpg?v=2" alt="A frozen inlet on the far side of the clay lake at night: a lopsided ice-fishing shack on the ice with a stovepipe, a hole augered through the ice beside an overturned bucket, a sled, and the lit cabin small and far away across the lake" width="1344" height="768">
       <div class="fog"></div>
       <button class="hot left" style="left:7%;top:72%" data-go="reeds" aria-label="Back along the shore to the reeds"><span class="ring"></span><span class="tag">The reeds</span></button>
       <button class="hot right" style="left:93%;top:66%" data-go="cove" aria-label="Keep following the shore to the north cove"><span class="ring"></span><span class="tag">The north cove</span></button>
     </section>
 
     <section class="scene" id="s-cove" data-crumb="The north cove" data-back="shack">
-      <img class="bg" src="img/cove.jpg?v=1" alt="The north cove of the clay lake at night: a rickety wooden footbridge over a frozen creek where it meets the lake, old lanterns on posts, pines closing in, and the cabin's front porch glowing across the water" width="1344" height="768">
+      <img class="bg" src="img/cove.jpg?v=2" alt="The north cove of the clay lake at night: a rickety wooden footbridge over a frozen creek where it meets the lake, iron lanterns glowing on posts, huge cloven hoofprints in the snow, pines closing in, and the cabin glowing on its island across the water" width="1344" height="768">
       <div class="fog"></div>
       <button class="hot left" style="left:7%;top:72%" data-go="shack" aria-label="Back along the shore to the ice shack"><span class="ring"></span><span class="tag">The ice shack</span></button>
       <button class="hot right" style="left:93%;top:70%" data-go="woods" aria-label="Cross the footbridge into the woods clearing"><span class="ring"></span><span class="tag">Into the woods</span></button>
@@ -792,7 +808,7 @@ button{font:inherit;color:inherit}
     <p style="font-size:14px;margin:6px 0 2px">Name the murder weapon. Name it early and the reward is bigger. Guess wrong and you take 2 bad karma, and the case goes cold until next week.</p>
     <div class="weps" id="caseweps"></div>
   </div>
-  <div class="row"><button class="btn green" type="button" id="k3btn" hidden>Ask the detective for Key 3</button></div>
+  <div class="row"><button class="btn green" type="button" id="k3btn" hidden>Ask the detective for Key 4</button></div>
   <div class="demo">A new case washes up every Friday. Each visitor gets their own version, so don't trust anyone else's answer.</div>
 </div>
 
@@ -800,7 +816,7 @@ button{font:inherit;color:inherit}
 <div class="card off" id="c-key" role="dialog" aria-labelledby="keyh" style="--glow:#9fc6ff">
   <div class="eyebrow">The woods</div>
   <h2 id="keyh">The key to the lake</h2>
-  <img class="keyimg" src="img/key.png?v=1" alt="A rusty clay skeleton key with a grinning skull for a handle" width="130" height="300">
+  <img class="keyimg" src="img/key-lavender.png?v=1" alt="A lavender clay skeleton key with a grinning skull for a handle" width="130" height="300">
   <p>Cold, heavy and wet. A grinning little skull for a handle. It smells like the bottom of the lake.</p>
   <p>Take it to the dock behind the cabin. The padlock has been waiting.</p>
   <div class="row"><button class="btn green" type="button" id="toDock">Go to the dock &rarr;</button></div>
@@ -1797,7 +1813,7 @@ button{font:inherit;color:inherit}
     var has=special?K.st.spKey:K.st.boxKey;
     if(xmasState()!=='open'){ $('tsay').innerHTML=xmasMsg(); setTimeout(function(){ gift.classList.remove('shake') },1000); return }
     if(!WALLET.ok()){ $('tsay').innerHTML='The chains won’t answer to a typed address. Finish the cabin, then tune the haunted TV to <b>channel 00</b> and connect your wallet.'; setTimeout(function(){ gift.classList.remove('shake') },1000); return }
-    if(!has){ $('tsay').innerHTML=special?'The lavender padlock won’t budge. You need <b>the Special Box key</b>. The detective keeps it for whoever solves the murder in the art studio.':'The padlock won’t budge. You need <b>the Nightmare Box key</b>. Key 1 is buried out front. Try <b>under the porch steps</b>.'; setTimeout(function(){ gift.classList.remove('shake') },1000); return }
+    if(!has){ $('tsay').innerHTML=special?'The lavender padlock won’t budge. You need <b>the Special Box key</b>. The detective keeps it for whoever solves the murder in the art studio.':'The padlock won’t budge. You need <b>the Nightmare Box key</b>. Key 2 is buried out front. Try <b>under the porch steps</b>.'; setTimeout(function(){ gift.classList.remove('shake') },1000); return }
     var o=opened(), kind=special?'s':'n'; if(o[kind]>=(special?K.st.boxS:K.st.boxN)){ gift.classList.remove('shake'); boxBtns(); return }
     var g=rollGift(kind); o[kind]++; (K.st.gifts=K.st.gifts||[]).push({id:g[0],box:kind,at:Date.now()}); K.save();
     $('open').disabled=$('openSp').disabled=true;
@@ -1941,7 +1957,7 @@ button{font:inherit;color:inherit}
     var bubT={};
     function say(scene,html,ms){ var el=$('bub-'+scene); if(!el) return; if(vp.scrollWidth>vp.clientWidth+4){ K.toast('<b>The hermit:</b> '+html); return } el.innerHTML=html; el.classList.add('on'); clearTimeout(bubT[scene]); bubT[scene]=setTimeout(function(){ el.classList.remove('on') },ms||9000) }
     var NARR={
-      woods:['Heh! Another one in my woods. Looking for the artist? A month gone now. My old <b>woodshed</b> is straight ahead, and there’s an axe in it. Once you’ve found him, the <b>cobblestone paths</b> will open.','I saw who hid it. I see everything. Ask the one who <b>never blinks</b>.','The trees don’t talk. The scarecrow does. Heh heh heh.','Mind the trap, friend. It bites.'],
+      woods:['Heh! Another one in my woods. Looking for the artist? A month gone now. My old <b>woodshed</b> is straight ahead, and there’s a key in it. Once you’ve found him, the <b>cobblestone paths</b> will open.','I saw who hid it. I see everything. Ask the one who <b>never blinks</b>.','The trees don’t talk. The scarecrow does. Heh heh heh.','Mind the trap, friend. It bites.'],
       shed:['So you broke in. There he is: <b>the artist</b>, the one who made every Clayson. A month missing, and here he was all along, in his own studio, paint roller beside him.','The detective can’t find the <b>weapon</b>. Search the studio, then follow the prints <b>around the lake</b>.','Around this lake, <b>everything</b> is a weapon. Hee hee!','Talk to the detective when you think you know. Not before. She bites harder than the trap.'],
       camp:['The artist camped here every night. Sketching by the fire. Always sketching.','Something ran through this camp in a hurry. Look at the mess!','I sleep in that tent sometimes. Don’t tell anyone.'],
       boathouse:['The boathouse! Nobody’s rowed a boat here since ’83.','Paddles, hooks, nets, rope. A murderer’s gift shop. Heh!','Mud out back. Mud remembers <b>how heavy</b> you were.'],
@@ -1954,8 +1970,8 @@ button{font:inherit;color:inherit}
     var WOODS=[
       ['scarecrow',55,40,'The scarecrow',function(){ if(W.step===0&&!K.st.studioOpen) return 'The scarecrow’s stitched head stays bowed. <b>Not yet.</b> Not until you’ve seen what happened to him.'; if(W.step===0){ W.step=1; return 'The scarecrow’s stitched head creaks round to look at you. A voice like dry straw: <b>“I watched him lower it into the dark, where the water used to be.”</b>' } return 'The scarecrow stares. It has said all it is going to say.' }],
       ['well',42,62,'The old well',function(){ if(W.step===1){ W.step=2; return 'You crank the bucket up. No key, just a wet scrap of paper: <b>“Too obvious. It sleeps where the axe can’t reach, inside the tree that already fell.”</b>' } if(W.step>1) return 'The bucket swings, empty.'; return 'You drop a pebble down the well. It takes far too long to land.' }],
-      ['log',72,65,'The hollow log',function(){ if(W.step===2){ W.step=3; K.st.key=1; K.save(); K.add(3,0); setTimeout(function(){ __G.gotKey('lake') },300); return 'You reach deep inside the hollow log. Slime, beetles... and something cold and heavy. <b>Key 2!</b><br><small>+3 good karma</small>' } if(W.step>2) return 'Just beetles now.'; return 'You peer into the hollow log. Too dark. Something in there clicks at you.' }],
-      ['stump',61,57,'The stump and the axe',function(){ return 'That old axe is rusted solid into the stump. There’s a better one in the <b>woodshed</b>, straight ahead.' }],
+      ['log',72,65,'The hollow log',function(){ if(W.step===2){ W.step=3; K.st.key=1; K.save(); K.add(3,0); setTimeout(function(){ __G.gotKey('lake') },300); return 'You reach deep inside the hollow log. Slime, beetles... and something cold and heavy. <b>Key 3!</b><br><small>+3 good karma</small>' } if(W.step>2) return 'Just beetles now.'; return 'You peer into the hollow log. Too dark. Something in there clicks at you.' }],
+      ['stump',61,57,'The stump and the axe',function(){ return 'That old axe is rusted solid into the stump. The <b>woodshed</b> straight ahead is where he kept his keys.' }],
       ['trap',54,68,'The bear trap',function(first){ if(first){ K.add(0,1); return '<b>SNAP!</b> The trap bites your sleeve. You get away, but the woods heard that.<br><small>+1 bad karma</small>' } return 'You give the trap a wide berth this time.' }],
       ['lanternL',34,45,'The left lantern',function(){ return 'The lantern swings with no wind. Someone wants this clearing lit.' }],
       ['lanternR',70.5,49,'The right lantern',function(){ return 'Moths bump the glass. One of them has a face.' }],
@@ -2052,7 +2068,7 @@ button{font:inherit;color:inherit}
     function refresh(){
       $('caseleft').textContent=C.res==null?(MAXS-C.used)+' of '+MAXS+' searches left · name it now for +'+reward()+' good karma':'';
       $('caseclues').innerHTML=C.clues.length?C.clues.map(function(k){ return '<li>'+CL[k]+'</li>' }).join(''):'<li>No clues yet. Search the woodshed, follow the prints around the lake, and check his Christmas parlour back in the cabin.</li>';
-      $('caseacc').hidden=C.res!=null; var k3=$('k3btn'); if(k3){ k3.hidden=!(C.res==='win'&&!K.st.spKey); k3.textContent=K.st.good>=10?'Ask the detective for Key 3':'Key 3 needs 10 good karma (you have '+K.st.good+')' }
+      $('caseacc').hidden=C.res!=null; var k3=$('k3btn'); if(k3){ k3.hidden=!(C.res==='win'&&!K.st.spKey); k3.textContent=K.st.good>=10?'Ask the detective for Key 4':'Key 4 needs 10 good karma (you have '+K.st.good+')' }
       [].forEach.call($('caseweps').children,function(b){ var x=C.wrong.indexOf(b.dataset.k)>=0; b.disabled=x; b.style.opacity=x?.35:''; b.style.textDecoration=x?'line-through':'' });
       var s=$('casesay');
       if(C.res==='win') s.innerHTML='“The '+WEP[V[0]].toLowerCase()+'. Of course it was. But who swung it? Those prints out back aren’t boots. They’re <b>hooves</b>. Case stays open, until the next body washes up on Friday.”';
@@ -2099,7 +2115,7 @@ button{font:inherit;color:inherit}
   // ---- Hiding places (George 2026-11-28): the key to the lake is hidden somewhere in the cabin. 13 spots to search. ----
   (function(){
     // Set KEY_SPOT to a spot id below once the key exists; until then every spot is empty.
-    var KEY_SPOT='porch'; // George 2026-12-01: Key 1 (the Nightmare Box key) is findable early, under the porch steps
+    var KEY_SPOT='porch'; // George 2026-12-01: Key 2 (the Nightmare Box key) is findable early, under the porch steps
     var SPOTS=[
       ['porch','exterior',44.5,75.5,'Under the porch steps','You reach under the porch steps. Something wet brushes your fingers. Nothing you want to keep.'],
       ['frame','inside',26.9,40,'Behind the picture frame','A note about the artist, a dried-out moth, and a lot of dust.'],
@@ -2233,7 +2249,7 @@ button{font:inherit;color:inherit}
 
   // ---- GAME (George 2026-12-01): one persistent gameState, 3 keys, Krampus closing in, the machete fight on the dock ----
   (function(){
-    var st=K.st, OUT=['exterior','woods','door','shed','camp','boathouse','reeds','shack','cove'], KEYN={nightmare:'The Nightmare Box key',lake:'The Lake key',special:'The Special Box key'};
+    var st=K.st, OUT=['exterior','woods','door','shed','camp','boathouse','reeds','shack','cove'], KEYN={nightmare:'The Nightmare Box key, black iron with a bone-white skull',lake:'The Lake key, lavender clay',special:'The Special Box key, solid gold'}, KEYIMG={nightmare:'blackwhite',lake:'lavender',special:'gold'};
     var KW=420/942, G={mode:'careful',skip:false};
     window.__G=G;
     // migrate the old key flags into one keys list; first run under the new rules forgives old bad karma
@@ -2303,18 +2319,20 @@ button{font:inherit;color:inherit}
     G.gotKey=function(id){
       if(st.keys.indexOf(id)<0) st.keys.push(id); K.save(); squish(1); stutter();
       var n=st.keys.length;
-      if(n<3) milestone('img/key.png?v=1','Key '+n+' of 3',KEYN[id]+'.<br>'+(n===1?'Two more are out there. One is deeper in the woods, and the detective keeps the last one.':'One left. The detective keeps it for whoever solves the murder with <b>10 good karma</b> or more.'));
-      else milestone('img/key.png?v=1','All 3 keys','The Nightmare key, the Lake key and the Special key.<br><b>The dock is waiting.</b> '+(st.good>=13?'Go to the back door and try the padlock.':'Come back with <b>13 good karma</b> (you have '+st.good+') and try the padlock.'),'To the dock');
+      // George 2026-12-19: the studio key from the woodshed is Key 1, so these three are Keys 2 to 4
+      // George 2026-12-19: key colours in order: copper, black/white, lavender, gold
+      if(n<3) milestone('img/key-'+KEYIMG[id]+'.png?v=1','Key '+(n+1)+' of 4',KEYN[id]+'.<br>'+(n===1?'Two more are out there. One is deeper in the woods, and the detective keeps the last one.':'One left. The detective keeps it for whoever solves the murder with <b>10 good karma</b> or more.'));
+      else milestone('img/key-'+KEYIMG[id]+'.png?v=1','All 4 keys','The copper Studio key, the black and white Nightmare key, the lavender Lake key and the gold Special key.<br><b>The dock is waiting.</b> '+(st.good>=13?'Go to the back door and try the padlock.':'Come back with <b>13 good karma</b> (you have '+st.good+') and try the padlock.'),'To the dock');
       changed() };
     G.tryKey3=function(){
-      if(st.spKey||st.keys.indexOf('special')>=0){ K.toast('You already have Key 3.'); return }
+      if(st.spKey||st.keys.indexOf('special')>=0){ K.toast('You already have Key 4.'); return }
       if(!st.caseWon&&(!st.case||st.case.res!=='win')){ K.toast('Solve the murder first. The detective only trusts whoever finds the weapon.'); return }
-      if(st.good<10){ K.toast('“Not yet. I don’t hand keys to just anyone.” You need <b>10 good karma</b> for Key 3. You have '+st.good+'.',true); return }
+      if(st.good<10){ K.toast('“Not yet. I don’t hand keys to just anyone.” You need <b>10 good karma</b> for Key 4. You have '+st.good+'.',true); return }
       st.spKey=1; K.save(); G.gotKey('special') };
     G.tryDock=function(){
       var miss=[]; if(st.keys.length<3) miss.push((3-st.keys.length)+' more key'+(st.keys.length===2?'':'s')); if(st.good<13) miss.push((13-st.good)+' more good karma');
       if(miss.length){ thud(); stutter(); if(DOCK_PH==='night'&&!st.done.rattle){ K.done('rattle'); return true }
-        K.toast('The padlock won’t give. You need '+miss.join(' and ')+'.<br><small>Keys '+st.keys.length+'/3 &middot; good karma '+st.good+'/13</small>',true); return true }
+        K.toast('The padlock won’t give. You need '+miss.join(' and ')+'.<br><small>Keys '+(st.keys.length+1)+'/4 &middot; good karma '+st.good+'/13</small>',true); return true }
       crack(1); stutter(); window.__unlockDock(); K.add(5,0);
       milestone('img/machete.png?v=1','The Legendary Blue Flame Machete','The third key turns and the chain drops into the lake. Driven into the last dock post all along, burning cold and blue: <b>the Legendary Blue Flame Machete</b>.<br><small>+5 good karma</small>','Take it',function(){
         milestone('img/krampus.png?v=1','It was Krampus','Not a rival painter. Not the hermit. The hoof prints, the lake water, the bells at night. <b>Krampus killed the artist.</b> He is coming across the water now. Step along the dock and land <b>13 blue-flame slashes</b> before he climbs onto it.','Fight',function(){ G.fight() }) });
@@ -2537,19 +2555,20 @@ button{font:inherit;color:inherit}
     // ---------- George 2026-12-02: story order. Cabin lore -> woodshed axe -> break into the studio -> the body -> keys and the woods paths ----------
     if(!st.studioOpen&&st.visited.indexOf('shed')>=0) st.studioOpen=1; // testers who already saw the studio keep it open
     if(st.studioOpen) st.axe=1;
-    function axeTag(){ $('takeAxe').querySelector('.tag').textContent=st.axe?'The empty block':'The axe'; $('toTrail').hidden=!st.studioOpen } axeTag();
+    // George 2026-12-19: the axe is now Key 1, the Studio key (st.axe still marks that you have it)
+    function axeTag(){ $('takeAxe').querySelector('.tag').textContent=st.axe?'The empty block':'The copper key'; $('toTrail').hidden=!st.studioOpen } axeTag();
     $('toWoodshed').addEventListener('click',function(e){ e.stopPropagation(); show('woodshed','64% 33%') });
-    $('takeAxe').addEventListener('click',function(e){ e.stopPropagation(); if(st.axe){ K.toast('Just the chopping block now, split and empty. The axe is with you.'); return }
+    $('takeAxe').addEventListener('click',function(e){ e.stopPropagation(); if(st.axe){ K.toast('Just the axe in the chopping block now. The copper key is with you.'); return }
       st.axe=1; K.save(); K.add(1,0); squish(1); thud(); axeTag();
-      milestone('img/axe.jpg?v=1','The splitting axe','You work the old axe loose from the chopping block. Heavy, sharp, and still smells of pine.<br><b>His studio is boarded shut.</b> Go back past the cabin and take the left trail through the dead trees.<br><small>+1 good karma</small>','Keep going') });
+      milestone('img/key-copper.png?v=1','Key 1 of 4','The Studio key. A green-flecked copper key on a loop of twine, hung over the handle of the old axe in the chopping block. The tag reads <b>STUDIO</b>.<br><b>His studio is locked up tight.</b> Go back past the cabin and take the left trail through the dead trees.<br><small>+1 good karma</small>','Keep going') });
     $('chop').addEventListener('click',function(e){ e.stopPropagation(); if(st.studioOpen){ show('shed'); return }
-      if(!st.axe){ crack(.4); K.toast('<b>Boarded shut.</b> Planks nailed across the door, a chain and a padlock. You’ll need an <b>axe</b>. There’s an old woodshed in the middle of the woods, down the right trail.'); return }
-      var n=0; (function hit(){ n++; crack(.8+n*.15); thud(); stutter($('s-door')); if(n<3){ setTimeout(hit,550); return }
+      if(!st.axe){ crack(.4); K.toast('<b>Boarded shut.</b> Planks nailed across the door, a chain and a padlock. You’ll need <b>Key 1, the Studio key</b>. There’s an old woodshed in the middle of the woods, down the right trail.'); return }
+      var n=0; (function hit(){ n++; if(n===1){ squish(.8); crack(.5) } else { crack(.6+n*.1); thud() } stutter($('s-door')); if(n<3){ setTimeout(hit,550); return }
         setTimeout(function(){ st.studioOpen=1; K.save(); axeTag(); show('shed');
-          setTimeout(function(){ milestone('img/artist.webp?v=2','You found him','Three swings and the planks give way. Inside, in his own studio, is <b>the artist</b>, the one who made every Clayson. A month of searching, and here he was all along.<br>Now the real work starts: find the <b>3 keys</b> (one is buried out front by the porch), help the detective with the weapon, and follow the <b>hoofprint trail</b> out the back to the woods paths.','Look around') },700) },500) })() });
+          setTimeout(function(){ milestone('img/artist.webp?v=2','You found him','The copper key turns, the chain drops, and the rotten planks pull away. Inside, in his own studio, is <b>the artist</b>, the one who made every Clayson. A month of searching, and here he was all along.<br>Now the real work starts: find the other <b>3 keys</b> (one is buried out front by the porch), help the detective with the weapon, and follow the <b>hoofprint trail</b> out the back to the woods paths.','Look around') },700) },500) })() });
     $('toTrail').addEventListener('click',function(e){ e.stopPropagation(); show('woods','30% 88%'); setTimeout(function(){ K.toast('The hoofprints lead back into the woods, right up to the <b>two cobblestone paths</b>. The snow has cleared off them. Left or right?') },500) });
     var sceneHook=window.__scene; window.__scene=function(n){ if(sceneHook) sceneHook(n);
-      if(n==='inside'&&!st.lore){ st.lore=1; K.save(); setTimeout(function(){ milestone('img/artist.webp?v=2','The missing artist','This is his cabin. The artist who made every Clayson, pinching and pushing his clays into 1,300 grotesque little faces. Nobody has seen him in a month, and you’ve been searching ever since.<br><b>Look around the cabin</b> to learn about him and his clays, then go and find him.<br><small>They say he kept an axe in the old woodshed out in the woods.</small>','Look around') },600) } };
+      if(n==='inside'&&!st.lore){ st.lore=1; K.save(); setTimeout(function(){ milestone('img/artist.webp?v=2','The missing artist','This is his cabin. The artist who made every Clayson, pinching and pushing his clays into 1,300 grotesque little faces. Nobody has seen him in a month, and you’ve been searching ever since.<br><b>Look around the cabin</b> to learn about him and his clays, then go and find him.<br><small>They say he left his studio key in the old woodshed out in the woods.</small>','Look around') },600) } };
 
     // the Nightmare Box hint now points at the porch
     sync(); setTimeout(changed,50);
@@ -2562,10 +2581,10 @@ button{font:inherit;color:inherit}
     var st=K.st;
     function keys(){ return (st.keys||[]).length }
     var RING=[ // [scene, opens when, what blocks it, how to open it]
-      ['camp',function(){ return !!st.studioOpen },'Fallen dead trees block the shore past the studio.','Get into the <b>art studio</b> first.'],
-      ['boathouse',function(){ return keys()>=1 },'The shore path to the boathouse is iced over and slick as glass.','Find <b>Key 1</b> and the snow will start to melt.'],
-      ['reeds',function(){ return keys()>=2 },'The water is too high to wade out to the reeds.','Find <b>Key 2</b> and the lake will drop.'],
-      ['shack',function(){ return keys()>=3 },'A rusted gate and a sign: <b>KEEP OFF THE ICE</b>.','Bring all <b>3 keys</b>.'],
+      ['camp',function(){ return !!st.studioOpen },'Fallen dead trees block the shore past the studio.','Open the <b>art studio</b> with Key 1 first.'],
+      ['boathouse',function(){ return keys()>=1 },'The shore path to the boathouse is iced over and slick as glass.','Find <b>Key 2</b> and the snow will start to melt.'],
+      ['reeds',function(){ return keys()>=2 },'The water is too high to wade out to the reeds.','Find <b>Key 3</b> and the lake will drop.'],
+      ['shack',function(){ return keys()>=3 },'A rusted gate and a sign: <b>KEEP OFF THE ICE</b>.','Bring all <b>4 keys</b>.'],
       ['cove',function(){ return !!st.krampusDefeated },'Something huge is breathing in the dark of the north cove. You back away.','Beat <b>Krampus</b> on the dock and the far shore is yours.']];
     function row(n){ for(var i=0;i<RING.length;i++) if(RING[i][0]===n) return RING[i]; return null }
     // players who already walked a stretch keep it open
@@ -2590,9 +2609,55 @@ button{font:inherit;color:inherit}
     return {ok:ok,deny:deny,opened:opened,total:RING.length};
   })();
 
+  // ---- George 2026-12-19: top-down lake map in the bottom-left. Shows where you are, where you've been and which stretches of shore are still locked ----
+  (function(){
+    var st=K.st, cx=100, cy=72, rx=82, ry=54;
+    function ring(a){ a=a*Math.PI/180; return [cx+rx*Math.cos(a), cy+ry*Math.sin(a)] }
+    // clockwise from the cabin's front: studio, campsite, boathouse, reeds, ice shack, north cove, woods
+    var A={door:140,camp:180,boathouse:225,reeds:270,shack:315,cove:360,woods:400};
+    var P={door:ring(140),camp:ring(180),boathouse:ring(225),reeds:ring(270),shack:ring(315),cove:ring(0),woods:ring(40),
+      cabin:[100,95],dock:[100,85],exterior:[100,105],woodshed:[180,134],path:[138,140]};
+    var NAME={exterior:'The front path',cabin:'The cabin',dock:'The dock',door:'The art studio',camp:'The campsite',boathouse:'The boathouse',reeds:'The reeds',shack:'The ice shack',cove:'The north cove',woods:'The woods',woodshed:'The woodshed',path:'The deeper woods'};
+    function node(sc){ return ({inside:'cabin',peddler:'cabin',tv:'cabin',tree:'cabin',parlour:'cabin',shed:'door'})[sc]||sc }
+    function seen(n){ var v=st.visited||[]; if(n==='cabin') return v.indexOf('inside')>=0; if(n==='door') return v.indexOf('door')>=0||v.indexOf('shed')>=0; return v.indexOf(n)>=0 }
+    function open(n){ if(n==='path') return !!st.studioOpen; return !window.SHORE||SHORE.ok(n) }
+    var ORDER=['door','camp','boathouse','reeds','shack','cove','woods'];
+    function arc(a,b){ var p=ring(A[a]), q=ring(A[b]); return 'M'+p[0].toFixed(1)+' '+p[1].toFixed(1)+' A'+rx+' '+ry+' 0 0 1 '+q[0].toFixed(1)+' '+q[1].toFixed(1) }
+    function draw(){ var here=node(cur||'exterior'), h=[];
+      h.push('<defs><radialGradient id="mlk" cx="50%" cy="45%"><stop offset="0" stop-color="#3d4f86"/><stop offset="1" stop-color="#1d2347"/></radialGradient></defs>');
+      h.push('<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(rx+16)+'" ry="'+(ry+14)+'" fill="#2a3a2a" opacity=".55"/>');
+      h.push('<ellipse cx="'+cx+'" cy="'+(cy+2)+'" rx="64" ry="41" fill="url(#mlk)" stroke="#e9e3f5" stroke-opacity=".35" stroke-width="1.5"/>');
+      // pines round the edge
+      [[18,20],[30,12],[170,14],[184,26],[10,60],[192,58],[12,120],[60,142],[92,146],[192,108]].forEach(function(t){ h.push('<path d="M'+t[0]+' '+(t[1]-6)+' l4 8 h-8z" fill="#3f6b45"/>') });
+      // the island and the cabin
+      h.push('<ellipse cx="100" cy="96" rx="15" ry="9" fill="#5b7a4a" stroke="#cfc6a8" stroke-opacity=".4"/>');
+      h.push('<rect x="94" y="90" width="12" height="9" rx="1.5" fill="#7a4a2c"/><path d="M92 91 L100 85 L108 91z" fill="#a8603a"/><line x1="100" y1="86" x2="100" y2="79" stroke="#a9825c" stroke-width="2.5"/>');
+      // trails off the island: left to the studio, right to the woods; deeper woods and woodshed
+      h.push('<path d="M100 105 Q70 116 '+P.door.join(' ')+'" fill="none" stroke="#cdb48a" stroke-width="2" stroke-dasharray="3 3"/>');
+      h.push('<path d="M100 105 Q130 116 '+P.woods.join(' ')+'" fill="none" stroke="#cdb48a" stroke-width="2" stroke-dasharray="3 3"/>');
+      h.push('<path d="M'+P.woods.join(' ')+' L'+P.woodshed.join(' ')+' M'+P.woods.join(' ')+' L'+P.path.join(' ')+'" fill="none" stroke="#cdb48a" stroke-width="1.5" stroke-dasharray="2 3" opacity="'+(open('path')?'.9':'.35')+'"/>');
+      // the shore walk, stretch by stretch: lit when open, faint when locked
+      for(var i=0;i<ORDER.length-1;i++){ var a=ORDER[i], b=ORDER[i+1], ok=open(a)&&open(b);
+        h.push('<path d="'+arc(a,b)+'" fill="none" stroke="'+(ok?'#9fc6ff':'#6d6478')+'" stroke-width="'+(ok?2.5:1.5)+'" stroke-dasharray="'+(ok?'0':'2 4')+'" stroke-linecap="round" opacity="'+(ok?.95:.6)+'"/>') }
+      Object.keys(P).forEach(function(n){ var p=P[n], o=open(n), s=seen(n), me=n===here, r=n==='cabin'?0:3.6;
+        if(me) h.push('<circle class="pulse" cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="#ffd23f"/>');
+        if(r) h.push('<circle class="nd" cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" fill="'+(me?'#ffd23f':s?'#f3e6d0':o?'#2a1d16':'#3a3340')+'" stroke="'+(o?'#f3e6d0':'#7d7488')+'" stroke-width="1.2"><title>'+NAME[n]+(o?'':' (locked)')+'</title></circle>');
+        if(!o) h.push('<text x="'+p[0]+'" y="'+(p[1]+2.4)+'" text-anchor="middle" font-size="5.5" fill="#cfc6d8">&#128274;</text>');
+        else if(!s&&!me&&r) h.push('<text x="'+p[0]+'" y="'+(p[1]+2.2)+'" text-anchor="middle" font-size="6" font-weight="700" fill="#f3e6d0">?</text>') });
+      $('mmapS').innerHTML=h.join('');
+      $('mmapH').textContent='You are at: '+(NAME[here]||'').replace(/^The /,'the ') }
+    var box=$('mmap'), pref=null; try{ pref=localStorage.getItem('cabin:map') }catch(e){}
+    function setMin(m){ box.classList.toggle('min',m); document.body.classList.toggle('mapon',!m); $('mmapI').innerHTML=m?'+':'&#8211;'; $('mmapT').setAttribute('aria-expanded',String(!m)); try{ localStorage.setItem('cabin:map',m?'min':'open') }catch(e){} }
+    setMin(pref?pref==='min':Math.min(innerWidth,innerHeight)<500);
+    $('mmapT').addEventListener('click',function(e){ e.stopPropagation(); setMin(!box.classList.contains('min')) });
+    var sh=window.__scene; window.__scene=function(n){ if(sh) sh(n); draw() };
+    if(window.__G){ var ch=__G.changed; __G.changed=function(){ ch.apply(this,arguments); draw() } }
+    draw();
+  })();
+
   show(location.hash.slice(1)||'exterior');
   // 2026-12-03: players with an old tab open kept playing an old build (the harpoon ending). Check for a newer build and offer a reload.
-  (function(){ var BUILD='2026-12-04a'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
+  (function(){ var BUILD='2026-12-19a'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
     function check(){ if(told) return; fetch(location.pathname+'?build='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():'' }).then(function(t){ var m=/var BUILD='([^']+)'/.exec(t||''); if(m&&m[1]!==BUILD){ told=true;
       var d=document.createElement('div'); d.setAttribute('role','status'); d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#2a1a12;color:#f4e6c8;border-radius:18px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;font-size:14px;max-width:calc(100vw - 32px)';
       d.innerHTML='<span><b>The cabin has been updated.</b> Your karma and keys are kept.</span>'; var b=document.createElement('button'); b.type='button'; b.className='btn green'; b.textContent='Reload'; b.onclick=function(){ location.reload() }; d.appendChild(b); document.body.appendChild(d) } }).catch(function(){}) }
