@@ -599,9 +599,9 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 .harp{position:absolute;height:3px;background:linear-gradient(90deg,#c9a23a,#fff3b0);transform-origin:0 50%;pointer-events:none;border-radius:2px}
 .hud{position:absolute;left:50%;top:12%;translate:-50% 0;z-index:8;font-family:var(--clay);font-weight:600;font-size:clamp(14px,1.8vw,22px);color:#ffe08a;text-shadow:0 2px 0 #000;background:rgba(20,10,8,.6);padding:6px 16px 8px;border-radius:999px;pointer-events:none}
 .chunk{position:absolute;z-index:9;border-radius:40% 55% 45% 50%;background:#2a1d16;pointer-events:none;box-shadow:inset 0 2px 2px rgba(255,255,255,.12)}
-.overlay{position:fixed;inset:0;z-index:60;display:grid;place-items:center;align-content:center;gap:14px;padding:24px 16px;text-align:center;background:radial-gradient(ellipse at 50% 45%,rgba(70,6,6,.92),rgba(5,0,0,.97));color:var(--bone)}
+.overlay{position:fixed;inset:0;z-index:60;overflow-y:auto;display:grid;place-items:center;align-content:center;gap:14px;padding:24px 16px;text-align:center;background:radial-gradient(ellipse at 50% 45%,rgba(70,6,6,.92),rgba(5,0,0,.97));color:var(--bone)}
 .overlay[hidden]{display:none}
-.overlay img{width:min(260px,52vw);height:auto;filter:drop-shadow(0 10px 20px #000);animation:pumpk 1.4s steps(3) infinite alternate}
+.overlay img{width:auto;max-width:min(260px,52vw);max-height:min(40vh,360px);object-fit:contain;filter:drop-shadow(0 10px 20px #000);animation:pumpk 1.4s steps(3) infinite alternate}
 .overlay h2{font-family:var(--clay);font-size:clamp(26px,5vw,44px);margin:0;color:#ff6b5e}
 .overlay p{max-width:520px;margin:0;font-size:15px;line-height:1.5}
 .overlay.gold{background:radial-gradient(ellipse at 50% 45%,rgba(70,50,6,.92),rgba(5,3,0,.97))}.overlay.gold h2{color:#ffe08a}
@@ -826,7 +826,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
   <div class="row"><button class="btn green" type="button" id="toDock">Go to the dock &rarr;</button></div>
 </div>
 
-<div class="overlay" id="death" hidden role="dialog" aria-labelledby="deathh"><img src="img/krampus.png?v=1" alt="Krampus, a gaunt clay goat-demon with curled horns"><h2 id="deathh">Krampus found you.</h2><p id="deathp">Thirteen bad karma. The bells got louder, the breathing got closer, and then the lights went out. Your run is over.</p><button class="btn red" type="button" id="restart">Start a new run</button></div>
+<div class="overlay" id="death" hidden role="dialog" aria-labelledby="deathh"><img src="img/krampus.png?v=1" alt="Krampus, a gaunt clay goat-demon with curled horns"><h2 id="deathh">Krampus found you.</h2><p id="deathp">Thirteen bad karma. The bells got louder, the breathing got closer, and then the lights went out. Your run is over.</p><button class="btn red" type="button" id="restart">Start over</button><p id="restartIn" style="font-size:13px;opacity:.75"></p></div>
 <div class="overlay gold" id="milestone" hidden role="dialog" aria-labelledby="mileh"><img id="mileimg" src="img/key.png?v=1" alt=""><h2 id="mileh"></h2><p id="milep"></p><button class="btn green" type="button" id="mileok">Keep going</button></div>
 <div class="vign" id="vign"></div>
 
@@ -2510,6 +2510,9 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
       sync() }
     G.changed=changed;
     function die(){ crack(1); thud(); if(st.route&&st.route.end==='dark'){ $('deathp').innerHTML='You took the dark path through the woods, '+(3-rightTurns(st.route.p))+' wrong turns out of 3. Krampus was waiting at the end of it. It was quick.<br><b>You lost. Your run is over.</b> Start again, and choose your paths more carefully.'; $('death').hidden=false; setTimeout(function(){ $('restart').focus() },60); return } $('deathp').innerHTML=(st.wrongTurns?'You went down the wrong path '+st.wrongTurns+' time'+(st.wrongTurns>1?'s':'')+'. ':'')+'Thirteen bad karma. The bells got louder, the breathing got closer, and Krampus found you first. It was quick.<br><b>Your run is over.</b> Your karma, keys and everything you found are gone. Start again from the cabin’s front path, and watch your bad karma.'; $('death').hidden=false; setTimeout(function(){ $('restart').focus() },60) }
+    // George 2026-12-19: the death screen sends you back to the front path by itself after 10 seconds, everything reset
+    var autoT=null; new MutationObserver(function(){ if($('death').hidden||autoT) return; var n=10; $('restartIn').textContent='Starting over in '+n+'…';
+      autoT=setInterval(function(){ n--; if(n<=0){ clearInterval(autoT); $('restart').click(); return } $('restartIn').textContent='Starting over in '+n+'…' },1000) }).observe($('death'),{attributes:true,attributeFilter:['hidden']});
     $('restart').addEventListener('click',function(){ var keep={cseed:st.cseed,rolls:st.rolls,owned:st.owned,gv:1,runs:(st.runs||0)+1};
       try{ localStorage.setItem('cabin:karma',JSON.stringify(keep)); localStorage.removeItem('claysons:gameState') }catch(e){} location.hash=''; location.reload() });
 
