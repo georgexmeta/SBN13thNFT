@@ -410,7 +410,7 @@ button{font:inherit;color:inherit}
 .die3 .rest{position:absolute;left:-10%;bottom:-9%;width:120%;height:auto;opacity:0;filter:brightness(.78) sepia(.18) drop-shadow(0 3px 3px rgba(0,0,0,.6))}
 .die3 .sh{position:absolute;left:-18%;right:-18%;bottom:-30%;height:46%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.85),rgba(0,0,0,.45) 55%,transparent);filter:blur(1.5px)}
 #s-peddler.rolling .hot{opacity:0;pointer-events:none;transition:opacity .3s}
-.hand img{display:block;width:100%;height:auto}.hand.boil img{filter:url(#boil)}#handOpen{position:absolute;left:0;top:0;opacity:0}
+.hand img{display:block;width:100%;height:auto}.hand.boil img{filter:url(#boil)}#handOpen,.hand .hpose{position:absolute;left:0;top:0;opacity:0}
 .dz .dice3d{position:absolute;inset:0;width:100%;height:100%}
 .hand{position:absolute;z-index:5;width:52%;height:auto;left:80%;top:110%;pointer-events:none;will-change:transform,left,top;filter:drop-shadow(-10px 22px 22px rgba(0,0,0,.7)) brightness(.7) sepia(.2);transform-origin:96% 86%}
 .hide{position:absolute;z-index:5;width:5.2%;aspect-ratio:1;translate:-50% -50%;border:0;padding:0;background:none;border-radius:50%;cursor:zoom-in;-webkit-tap-highlight-color:transparent}
@@ -508,6 +508,10 @@ button{font:inherit;color:inherit}
 .hide:hover::before,.hide:focus-visible::before{border-color:rgba(233,196,106,.4)!important;background:radial-gradient(closest-side,rgba(233,196,106,.08),transparent)!important}
 .hide.vis::before{border-color:rgba(233,196,106,.22);animation:softpulse 3.4s ease-in-out infinite}
 .hide.vis.done::before{border-color:rgba(200,200,200,.12)}
+/* ---------- The lake opens up (George 2026-12-13): locked stretches of shore ---------- */
+.hot.locked .ring{filter:grayscale(1) brightness(.7);animation:none}
+.hot.locked .tag{opacity:.75}
+.shorewalk{display:flex;gap:4px;margin:8px 0 2px}.shorewalk i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.12)}.shorewalk i.on{background:#9fc6ff}
 /* ---------- Krampus game (George 2026-12-01) ---------- */
 .schooser{position:absolute;z-index:9;translate:-50% -130%;display:flex;gap:6px;padding:6px;border-radius:16px;background:linear-gradient(180deg,#3d2a23,#24170f);box-shadow:0 6px 16px rgba(0,0,0,.6)}
 .schooser button{appearance:none;border:0;border-radius:999px;padding:6px 11px 8px;font-family:var(--clay);font-weight:600;font-size:12px;cursor:pointer;color:var(--bone);background:#4a332a;white-space:nowrap}
@@ -529,6 +533,7 @@ button{font:inherit;color:inherit}
 .pumpkin img{display:block;width:100%;height:auto}
 /* roulette wheel: clay bowl, 37 pockets, a white clay ball pinned at the top */
 .rwrap{position:relative;width:min(230px,52vw);aspect-ratio:1;margin:6px auto 12px}
+.rwrap.r3d{width:min(340px,74vw);aspect-ratio:5/4;margin:0 auto 8px}.rwrap.r3d>.rwheel,.rwrap.r3d>.rptr{display:none}.rwrap .roul3d{position:absolute;inset:0;width:100%;height:100%}
 .rwheel{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 10px #5a3a22,inset 0 0 0 13px #2a190f,0 8px 0 #1a0f09,0 14px 24px rgba(0,0,0,.6);transition:transform 4.6s cubic-bezier(.12,.6,.12,1)}
 .rwheel::after{content:"";position:absolute;inset:24%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#7a5333,#3b2414);box-shadow:inset 0 3px 3px rgba(255,220,180,.25),0 2px 6px rgba(0,0,0,.6)}
 .rhub{position:absolute;left:50%;top:50%;width:14%;height:14%;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#b88a2c 60%,#5c3f10);z-index:2;box-shadow:0 2px 4px rgba(0,0,0,.6)}
@@ -645,7 +650,7 @@ button{font:inherit;color:inherit}
       <img class="bg" src="img/craps.jpg?v=16" alt="A dark private craps room sculpted in clay: the grinning three-eyed Peddler leans on a green felt craps table under a single hanging lamp, a little red and black roulette wheel at the end of the felt, two piles of chained boxes stacked behind him, striped Nightmare Boxes mixed with lavender Special Boxes, eyes peeking from under the lids" width="1344" height="768">
       <div class="fx" id="fx-peddler" aria-hidden="true"></div>
       <div class="dz" id="dz" aria-hidden="true"></div>
-      <div class="hand" id="hand"><img id="handFist" src="img/arm-fist.png?v=5" alt="" width="640" height="677"><img id="handOpen" src="img/arm-open.png?v=5" alt="" width="640" height="677"></div>
+      <div class="hand" id="hand"><img id="handFist" src="img/arm-fist.png?v=5" alt="" width="640" height="677"><img id="handOpen" src="img/arm-open.png?v=5" alt="" width="640" height="677"><img id="handShake" class="hpose" src="img/arm-shake.png?v=1" alt="" width="640" height="677"><img id="handRel" class="hpose" src="img/arm-release.png?v=1" alt="" width="640" height="677"></div>
       <button class="hot" style="left:50%;top:62%" data-card="peddler" aria-label="Talk to the Peddler"><span class="ring"></span><span class="tag">Talk to him</span></button>
       <button class="hot" style="left:27%;top:84%;--glow:#9be06f" data-card="dice" aria-label="Roll the bones"><span class="ring"></span><span class="tag">Roll the bones</span></button>
       <button class="hot" style="left:74.5%;top:76%;--glow:#ff5a4f" data-card="roulette" aria-label="Spin the roulette wheel"><span class="ring"></span><span class="tag">Spin the wheel</span></button>
@@ -701,6 +706,7 @@ button{font:inherit;color:inherit}
       <button class="npc narr" type="button" data-npc="woods" aria-label="Talk to the old hermit"><img src="img/narrator.png?v=1" alt="" width="390" height="520"></button>
       <div class="bubble" id="bub-woods" aria-live="polite"></div>
       <button class="hot ahead" type="button" id="toWoodshed" style="left:64%;top:33%" aria-label="Go to the old woodshed"><span class="ring"></span><span class="tag">The woodshed</span></button>
+      <button class="hot left" style="left:6%;top:54%" data-go="cove" aria-label="Follow the grassy shore round the lake to the north cove"><span class="ring"></span><span class="tag">Along the shore</span></button>
       <button class="hot left" type="button" id="cobL" style="left:31%;top:80%" aria-label="Take the left cobblestone path"><span class="ring"></span><span class="tag">Left path</span></button>
       <button class="hot right" type="button" id="cobR" style="left:86%;top:74%" aria-label="Take the right cobblestone path"><span class="ring"></span><span class="tag">Right path</span></button>
     </section>
@@ -752,8 +758,24 @@ button{font:inherit;color:inherit}
     <section class="scene" id="s-reeds" data-crumb="The reeds" data-back="boathouse">
       <img class="bg" src="img/reeds.jpg?v=2" alt="The far shore of the clay lake at night: tall reeds and cattails, a rusty boat anchor half buried in the mud, a half-sunk rowboat, lily pads with a fat frog, the chained dock and the back of the cabin across the misty water, its front facing away toward the woods" width="1344" height="768">
       <button class="hot" style="left:50%;top:86%" data-go="shed" aria-label="Go back to the art studio"><span class="ring"></span><span class="tag">Back to the studio</span></button>
+      <button class="hot right" style="left:93%;top:70%" data-go="shack" aria-label="Follow the shore further round the lake to the ice-fishing shack"><span class="ring"></span><span class="tag">Further round the shore</span></button>
       <button class="npc narr" type="button" data-npc="reeds" aria-label="Talk to the old hermit"><img src="img/narrator.png?v=1" alt="" width="390" height="520"></button>
       <div class="bubble" id="bub-reeds" aria-live="polite"></div>
+    </section>
+
+    <!-- George 2026-12-13: the lake opens up as you progress. Clockwise from the cabin's front: studio, campsite, boathouse, reeds, the ice shack, the north cove, then back into the woods. Full circle after Krampus. -->
+    <section class="scene" id="s-shack" data-crumb="The ice shack" data-back="reeds">
+      <img class="bg" src="img/shack.jpg?v=1" alt="A frozen inlet on the far side of the clay lake at night: a lopsided ice-fishing shack on the ice with a stovepipe, a hole augered through the ice beside an overturned bucket, a sled, and the lit cabin small and far away across the lake" width="1344" height="768">
+      <div class="fog"></div>
+      <button class="hot left" style="left:7%;top:72%" data-go="reeds" aria-label="Back along the shore to the reeds"><span class="ring"></span><span class="tag">The reeds</span></button>
+      <button class="hot right" style="left:93%;top:66%" data-go="cove" aria-label="Keep following the shore to the north cove"><span class="ring"></span><span class="tag">The north cove</span></button>
+    </section>
+
+    <section class="scene" id="s-cove" data-crumb="The north cove" data-back="shack">
+      <img class="bg" src="img/cove.jpg?v=1" alt="The north cove of the clay lake at night: a rickety wooden footbridge over a frozen creek where it meets the lake, old lanterns on posts, pines closing in, and the cabin's front porch glowing across the water" width="1344" height="768">
+      <div class="fog"></div>
+      <button class="hot left" style="left:7%;top:72%" data-go="shack" aria-label="Back along the shore to the ice shack"><span class="ring"></span><span class="tag">The ice shack</span></button>
+      <button class="hot right" style="left:93%;top:70%" data-go="woods" aria-label="Cross the footbridge into the woods clearing"><span class="ring"></span><span class="tag">Into the woods</span></button>
     </section>
 
   </div>
@@ -793,6 +815,7 @@ button{font:inherit;color:inherit}
   <div class="eyebrow">13 haunted objectives</div>
   <h2 id="kh">Your karma</h2>
   <div class="kbar"><span style="color:#9be06f">Good karma<b id="kgood">0</b></span><span style="color:#ff6b5e">Bad karma<b id="kbad">0</b></span><span style="color:var(--gold)">Objectives<b id="kdone">0/13</b></span><span style="color:#8fd3ff">Story<b id="kstory">0%</b></span></div>
+  <div style="font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:#9fc6ff;margin-top:10px">THE LAKE WALK</div><div class="shorewalk" id="kshore" aria-label="How much of the walk round the lake is open"></div>
   <div class="badge13" id="badge13">All 13 done. The cabin knows your name.</div>
   <ul class="objs" id="objs"></ul>
   <div class="demo">Exploring may count toward future surprises from the artist. Karma is saved in this browser for now.</div>
@@ -1297,7 +1320,7 @@ button{font:inherit;color:inherit}
   function throwDiceCSS(a,b,done){
     dz.querySelectorAll('.die3').forEach(function(e){ e.remove() }); if(window.DICE3D) DICE3D.clear(); var D=[makeDie(),makeDie()], fx=62, fy=48;
     D.forEach(function(d){ d.style.left=fx+'%'; d.style.top=fy+'%'; d.style.opacity='0'; dz.appendChild(d); sizeDie(d) });
-    $('handFist').style.opacity=1; $('handOpen').style.opacity=0;
+    $('handFist').style.opacity=1; $('handOpen').style.opacity=0; $('handShake').style.opacity=0; $('handRel').style.opacity=0;
     var T=RM?0.2:1, live=true;
     (function loop(){ D.forEach(function(d){ shade(d.querySelector('.cube')) }); if(live) requestAnimationFrame(loop) })();
     var IN={left:'51.6%',top:'33.6%'};
@@ -1352,14 +1375,16 @@ button{font:inherit;color:inherit}
   setInterval(function(){ if(document.hidden) return; var a=$('boilT'), b=$('boil2T'); if(a&&hand.classList.contains('boil')) a.setAttribute('seed',1+Math.floor(Math.random()*90)); if(b) b.setAttribute('seed',1+Math.floor(Math.random()*90)) },SM*2);
   function toss3d(D3,a,b,done){
     dz.querySelectorAll('.die3').forEach(function(e){ e.remove() }); D3.clear();
-    var fist=$('handFist'), open=$('handOpen');
-    fist.getAnimations().concat(open.getAnimations(),hand.getAnimations()).forEach(function(x){ x.cancel() }); fist.style.opacity=1; open.style.opacity=0;
+    var fist=$('handFist'), open=$('handOpen'), shk=$('handShake'), rel=$('handRel');
+    function only(el){ [fist,open,shk,rel].forEach(function(x){ x.style.opacity=x===el?1:0 }) }
+    fist.getAnimations().concat(open.getAnimations(),hand.getAnimations()).forEach(function(x){ x.cancel() }); only(fist);
     boil(true);
     var P=function(l,t,tf){ return {left:l+'%',top:t+'%',transform:tf} };
     sm(hand,[P(80,110,'rotate(14deg)'),P(52.6,34.6,'rotate(-7deg) scale(1.02,.98)'),P(51.6,33.6,'rotate(-3deg)')],1000,'cubic-bezier(.2,.9,.3,1)')
     .then(function(){ return hold(3) })
     // the rattle: four hard shakes, each pose held two frames
-    .then(function(){ return sm(hand,[
+    .then(function(){ var k=0, iv=setInterval(function(){ k++; only(k%2?shk:fist); if(k>=6){ clearInterval(iv); only(shk) } },SM*2); // knuckles close and open on the dice, a pose every two frames
+      return sm(hand,[
         {transform:'rotate(-3deg)'},{transform:'translate(.8%,-2.6%) rotate(4deg) scale(.98,1.03)'},{transform:'translate(-.4%,1.6%) rotate(-6deg) scale(1.03,.97)'},
         {transform:'translate(.9%,-2.8%) rotate(5deg) scale(.98,1.03)'},{transform:'translate(-.3%,1.4%) rotate(-5deg) scale(1.03,.97)'},{transform:'rotate(-3deg)'}],830) })
     // anticipation: big wind-up, stretched, held
@@ -1367,7 +1392,8 @@ button{font:inherit;color:inherit}
     .then(function(){ return hold(4) })
     // the flick: three frames, a smear on the middle one, fingers open as the dice leave
     .then(function(){
-      setTimeout(function(){ fist.style.opacity=0; open.style.opacity=1; D3.toss(a,b,function(){ setTimeout(done,250) }) },SM*1.5);
+      setTimeout(function(){ only(rel) },SM*.5); // the release: fingers uncurling, a sculpted in-between
+      setTimeout(function(){ only(open); D3.toss(a,b,function(){ setTimeout(done,250) }) },SM*1.5);
       return sm(hand,[{left:'51.6%',top:'33.6%',transform:'translate(3%,-4.5%) rotate(13deg) scale(.96,1.06)'},
         {left:'49%',top:'35.6%',transform:'translate(1%,-1%) rotate(-4deg) scale(1.12,.9) skewX(-8deg)',offset:.5},
         {left:'47%',top:'37.5%',transform:'rotate(-16deg) scale(1.02,.98)'}],250) })
@@ -1397,7 +1423,7 @@ button{font:inherit;color:inherit}
   });
   // keep the dice on the felt until the next throw; clear when leaving the room
   var vp=$('vp'), cur=null, openCard=null;
-  var SCENES=['exterior','inside','peddler','tree','parlour','dock','tv','woods','path','woodshed','door','shed','camp','boathouse','reeds'];
+  var SCENES=['exterior','inside','peddler','tree','parlour','dock','tv','woods','path','woodshed','door','shed','camp','boathouse','reeds','shack','cove'];
 
   function closeCard(){ if(openCard){openCard.classList.add('off');openCard=null} }
   function center(){ vp.scrollLeft=(vp.scrollWidth-vp.clientWidth)/2; $('hint').hidden=vp.scrollWidth<=vp.clientWidth+4; if(window.__edges) setTimeout(__edges,50) }
@@ -1408,6 +1434,7 @@ button{font:inherit;color:inherit}
     if(name!=='tree' && window.TRIM) TRIM.leave();
     if(name==='altar') name='tv';
     if(SCENES.indexOf(name)<0) name='exterior';
+    if(window.SHORE && !SHORE.ok(name)){ if(cur){ SHORE.deny(name); return } name='exterior' }
     closeCard();
     var next=$('s-'+name), prev=cur&&$('s-'+cur);
     if(prev&&prev!==next){
@@ -1875,7 +1902,7 @@ button{font:inherit;color:inherit}
   function SN(u){ if(!SNOW) return u; var m=/^img\/((?:exterior|inside|dock|woods|door|shed|camp|boathouse|reeds)[a-z0-9-]*)\.jpg/.exec(u); return m&&!/-open$/.test(m[1])?'img/snow/'+m[1]+'.jpg?v='+(/^shed/.test(m[1])?3:/^woods/.test(m[1])?3:/^reeds/.test(m[1])?2:1):u }
   window.SNOW=SNOW;
   if(SNOW){ document.body.classList.add('snow'); var ii=document.querySelector('#s-inside img.bg'); if(ii) ii.setAttribute('src',SN(ii.getAttribute('src')));
-    ['exterior','dock','woods','path','door','shed','camp','boathouse','reeds'].forEach(function(n){ var sc=document.getElementById('s-'+n); if(sc){ var f=document.createElement('div'); f.className='snowfall'; f.setAttribute('aria-hidden','true'); sc.appendChild(f) } }) }
+    ['exterior','dock','woods','path','door','shed','camp','boathouse','reeds','shack','cove'].forEach(function(n){ var sc=document.getElementById('s-'+n); if(sc){ var f=document.createElement('div'); f.className='snowfall'; f.setAttribute('aria-hidden','true'); sc.appendChild(f) } }) }
   function dockPhase(){
     var d=new Date(), now=d.getHours()*60+d.getMinutes(), t=sunTimes(d), ph;
     if(now>=t.rise-40 && now<t.rise+60) ph='dawn';
@@ -1962,13 +1989,15 @@ button{font:inherit;color:inherit}
         if(R.d!==key){ R.d=key; R.n=0 }
         if(R.n>=13){ $('spinres').textContent='He lays a clawed hand on the wheel. "Thirteen spins. The wheel is tired. Come back tomorrow."'; return }
         R.n++; K.save(); spinning=true; $('spinres').innerHTML=''; var r=Math.floor(Math.random()*N);
-        rot=rot-(rot%360)+360*6+(360-r*360/N); wh.style.transform='rotate('+rot+'deg)';
+        // clay 3D wheel (media/roulette3d.js) when it's loaded; the flat CSS wheel otherwise
+        var RM3=window.matchMedia('(prefers-reduced-motion: reduce)').matches, ms=(!RM3&&window.ROUL3D)?ROUL3D.spin(r):0;
+        if(!ms){ rot=rot-(rot%360)+360*6+(360-r*360/N); wh.style.transform='rotate('+rot+'deg)' }
         setTimeout(function(){ spinning=false; var left=' ('+(13-R.n)+' spins left today)', msg, say;
           if(r===0){ msg='<b style="color:#5fd07a">Green</b>Nothing paid, nothing taken.'+left; say='“Green. The house shrugs.”' }
           else if(r%2){ K.add(1,0); msg='<b style="color:#ff6b5e">Red</b>+1 good karma'+left; say='“Red. Fine. Take it.” He flicks a little warmth your way.' }
           else { K.add(0,1); msg='<b>Black</b>+1 bad karma'+left; say='“Black.” His third eye opens. “Mine.”' }
           $('rusay').textContent=say; $('spinres').innerHTML=msg; K.toast((r===0?'Green':r%2?'Red &middot; +1 good karma':'Black &middot; +1 bad karma'),r!==0&&!(r%2));
-        },window.matchMedia('(prefers-reduced-motion: reduce)').matches?700:4800) });
+        },ms?ms+150:RM3?700:4800) });
     })();
 
     // ===== Left trail: the murder mystery. 4 versions, a new case every Friday. =====
@@ -2204,7 +2233,7 @@ button{font:inherit;color:inherit}
 
   // ---- GAME (George 2026-12-01): one persistent gameState, 3 keys, Krampus closing in, the machete fight on the dock ----
   (function(){
-    var st=K.st, OUT=['exterior','woods','door','shed','camp','boathouse','reeds'], KEYN={nightmare:'The Nightmare Box key',lake:'The Lake key',special:'The Special Box key'};
+    var st=K.st, OUT=['exterior','woods','door','shed','camp','boathouse','reeds','shack','cove'], KEYN={nightmare:'The Nightmare Box key',lake:'The Lake key',special:'The Special Box key'};
     var KW=420/942, G={mode:'careful',skip:false};
     window.__G=G;
     // migrate the old key flags into one keys list; first run under the new rules forgives old bad karma
@@ -2267,6 +2296,7 @@ button{font:inherit;color:inherit}
     // ---------- milestones ----------
     var mq=[];
     function milestone(img,h,p,btn,fn){ mq.push([img,h,p,btn,fn]); if(mq.length===1) showM() }
+    G.milestone=milestone;
     function showM(){ var m=mq[0]; if(!m) return; $('mileimg').src=m[0]; $('mileh').innerHTML=m[1]; $('milep').innerHTML=m[2]; $('mileok').textContent=m[3]||'Keep going'; $('milestone').hidden=false; setTimeout(function(){ $('mileok').focus() },60) }
     $('mileok').addEventListener('click',function(e){ e.stopPropagation(); $('milestone').hidden=true; var m=mq.shift(); if(m&&m[4]) m[4](); setTimeout(showM,250) });
 
@@ -2291,7 +2321,7 @@ button{font:inherit;color:inherit}
       return true };
 
     // ---------- first visits ----------
-    var NAMES={exterior:'The lake',inside:'The cabin',peddler:'The Peddler',tv:'The TV',tree:'The tree',parlour:'The parlour',dock:'The dock',woods:'The woods',path:'The deeper woods',woodshed:'The woodshed',door:'The studio door',shed:'The art studio',camp:'The campsite',boathouse:'The boathouse',reeds:'The reeds'};
+    var NAMES={exterior:'The lake',inside:'The cabin',peddler:'The Peddler',tv:'The TV',tree:'The tree',parlour:'The parlour',dock:'The dock',woods:'The woods',path:'The deeper woods',woodshed:'The woodshed',door:'The studio door',shed:'The art studio',camp:'The campsite',boathouse:'The boathouse',reeds:'The reeds',shack:'The ice shack',cove:'The north cove'};
     G.visit=function(n){
       if(n!=='dock'&&fighting) endFight();
       if(st.visited.indexOf(n)<0){ st.visited.push(n); st.good+=1; K.save(); K.add(0,0);
@@ -2371,6 +2401,18 @@ button{font:inherit;color:inherit}
       for(var r=0;r<3;r++) for(var c=0;c<2;c++){ var i=document.createElement('i'); i.style.left=c*50+'%'; i.style.top=r*33.333+'%'; i.style.width='50.5%'; i.style.height='33.8%'; i.style.backgroundPosition=(c*100)+'% '+(r*50)+'%'; kr.appendChild(i) }
       kst.appendChild(kr) }
     function setPx(v){ px=Math.max(16,Math.min(84,v)); $('gun').style.left=px+'%' }
+    // George 2026-12-14: he walks in, stop-motion style. 12 poses a second: each stride lifts and drops him, he rocks hoof to hoof,
+    // and when walk frames exist (KWALK) the tiles swap to the next sculpted pose instead of one stiff figure sliding forward
+    var KWALK=['img/krampus.png?v=1','img/krampus-walk-2.png?v=1','img/krampus-walk-1.png?v=1','img/krampus-walk-0.png?v=1','img/krampus.png?v=1','img/krampus-walk-3.png?v=1'], wk=null, wkPose=0; // a lurching gait: long stride on one leg, short hitch on the other
+    KWALK.forEach(function(u){ (new Image()).src=u });
+    function kFrame(n){ if(!kr) return; var src=KWALK.length?KWALK[n%KWALK.length]:'img/krampus.png?v=1'; [].forEach.call(kr.children,function(i){ i.style.backgroundImage='url('+src+')' }) }
+    function halt(){ clearInterval(wk); wk=null; if(kr){ kr.style.transform=''; kFrame(0) } }
+    function walkTo(nd,nk){ if(!kr) return; clearInterval(wk); var d0=d, k0=koff, n=Math.round(10+(nd-d0)*40), j=0;
+      wk=setInterval(function(){ if(!kr){ clearInterval(wk); return } j++; var u=j/n, e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2; d=d0+(nd-d0)*e; koff=k0+(nk-k0)*e; place();
+        wkPose++; var ph=wkPose%6, lift=[0,-.8,-1.6,-.8,0,-1.1][ph], rock=[0,1.4,2.4,1.4,0,-2.2][ph], up=lift<0; // stride: down on the plant, up mid-step
+        kr.style.transform='translateY('+lift+'%) rotate('+rock+'deg) scale('+(up?.985:1.02)+','+(up?1.015:.98)+')'; kFrame(wkPose);
+        if(ph===0||ph===4) squish(.18);
+        if(j>=n){ clearInterval(wk); wk=null; kr.style.transform=''; kFrame(0) } },1000/12) }
     G.fight=function(){
       if(st.krampusDefeated){ K.toast('Chunks of grey clay bob against the dock posts. The lake is quiet. The case is closed.'); return }
       if(fighting) return; if(cur!=='dock') show('dock');
@@ -2378,11 +2420,11 @@ button{font:inherit;color:inherit}
       if(!kr) build(); place(); hud(); lastHit=Date.now(); sync();
       jit=setInterval(function(){ if(!kr) return; [].forEach.call(kr.children,function(i){ i.style.transform='translate('+(Math.random()*2-1).toFixed(1)+'px,'+(Math.random()*2-1).toFixed(1)+'px) rotate('+(Math.random()*2-1).toFixed(1)+'deg)' }) },1000/12);
       adv=setInterval(function(){ if(busy||!$('milestone').hidden||!$('death').hidden||cur!=='dock') return;
-        if(Date.now()-lastHit<2000) return; d=Math.min(1,d+.11); koff=Math.max(-26,Math.min(26,koff+(Math.random()*2-1)*12)); place(); hud(); squish(.4); stutter(kr);
-        if(d>=1){ busy=true; thud(); crack(.6); stutter($('s-dock')); K.add(0,2); K.toast('<b>Krampus lunges onto the dock.</b> Too slow.<br><small>+2 bad karma</small>',true);
-          setTimeout(function(){ d=.45; koff=(Math.random()*2-1)*20; place(); hud(); busy=false; lastHit=Date.now() },700) } },2200);
+        if(Date.now()-lastHit<2000) return; var nd=Math.min(1,d+.11); walkTo(nd,Math.max(-26,Math.min(26,koff+(Math.random()*2-1)*12))); hud(); squish(.4);
+        if(nd>=1){ busy=true; thud(); crack(.6); stutter($('s-dock')); K.add(0,2); K.toast('<b>Krampus lunges onto the dock.</b> Too slow.<br><small>+2 bad karma</small>',true);
+          setTimeout(function(){ halt(); d=.45; koff=(Math.random()*2-1)*20; place(); hud(); busy=false; lastHit=Date.now() },700) } },2200);
     };
-    function endFight(){ document.body.classList.remove('infight'); fighting=false; clearInterval(adv); clearInterval(jit); $('s-dock').classList.remove('fight'); if(kr&&!st.krampusDefeated){ kr.remove(); kr=null } }
+    function endFight(){ document.body.classList.remove('infight'); fighting=false; clearInterval(adv); clearInterval(jit); clearInterval(wk); $('s-dock').classList.remove('fight'); if(kr&&!st.krampusDefeated){ kr.remove(); kr=null } }
     function slash(){ if(!fighting||busy||!kr) return; busy=true;
       var gun=$('gun'); gun.classList.remove('swing'); void gun.offsetWidth; gun.classList.add('swing');
       var A=$('arena').getBoundingClientRect(), R=kr.getBoundingClientRect(), kxPct=(R.left+R.width/2-A.left)/A.width*100, inReach=d>=REACH, inLine=Math.abs(kxPct-px)<Math.max(7,R.width/A.width*100*.55);
@@ -2393,7 +2435,7 @@ button{font:inherit;color:inherit}
         if(inLine){ st.harpoonHits=(st.harpoonHits||0)+1; lastHit=Date.now(); crack(1); stutter(kr); dent($('s-dock'),px/100*A.width,R.top+R.height*.45-A.top);
           kr.classList.add('hit'); setTimeout(function(){ kr&&kr.classList.remove('hit') },180);
           var pc=kr.children[(Math.random()*6)|0]; pc.style.filter='brightness(.8) hue-rotate(160deg)';
-          d=Math.max(.3,d-.14); koff=(Math.random()*2-1)*24; place(); K.save(); hud();
+          halt(); d=Math.max(.3,d-.14); koff=(Math.random()*2-1)*24; place(); K.save(); hud();
           if(st.harpoonHits>=HITS) win() }
         else { squish(.5); K.add(0,1); K.toast('The blade bites the dock. <b>Step in line with him.</b><br><small>+1 bad karma</small>',true) }
         sync() },300) }
@@ -2403,7 +2445,7 @@ button{font:inherit;color:inherit}
       if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'){ e.preventDefault(); setPx(px-6) }
       else if(e.key==='ArrowRight'||e.key==='d'||e.key==='D'){ e.preventDefault(); setPx(px+6) }
       else if(e.key===' '||e.key==='Enter'){ e.preventDefault(); slash() } });
-    function win(){ busy=true; clearInterval(adv); clearInterval(jit); var R=kr.getBoundingClientRect(), A=$('s-dock').getBoundingClientRect();
+    function win(){ busy=true; clearInterval(adv); clearInterval(jit); halt(); var R=kr.getBoundingClientRect(), A=$('s-dock').getBoundingClientRect();
       crack(1.2); setTimeout(function(){ crack(1) },160); thud(); stutter($('s-dock'));
       [].forEach.call(kr.children,function(i,k){ var a=(k/6)*6.28+Math.random(), v=120+Math.random()*160; i.animate([{transform:'none',opacity:1},{transform:'translate('+(Math.cos(a)*v)+'px,'+(Math.sin(a)*v+160)+'px) rotate('+((Math.random()*2-1)*200)+'deg)',opacity:0}],{duration:1100,easing:'steps(9)',fill:'forwards'}) });
       for(var k=0;k<22;k++){ (function(){ var c=document.createElement('i'), s=6+Math.random()*16; c.className='chunk'; c.style.width=s+'px'; c.style.height=s*.8+'px';
@@ -2514,6 +2556,40 @@ button{font:inherit;color:inherit}
   })();
 
 
+  // ---- George 2026-12-13: the walk round the lake opens up as you progress, until you can circle the whole lake ----
+  // Clockwise from the front door: the dead trees and studio, then the campsite, boathouse, reeds, ice shack and north cove, and back into the woods.
+  window.SHORE=(function(){
+    var st=K.st;
+    function keys(){ return (st.keys||[]).length }
+    var RING=[ // [scene, opens when, what blocks it, how to open it]
+      ['camp',function(){ return !!st.studioOpen },'Fallen dead trees block the shore past the studio.','Get into the <b>art studio</b> first.'],
+      ['boathouse',function(){ return keys()>=1 },'The shore path to the boathouse is iced over and slick as glass.','Find <b>Key 1</b> and the snow will start to melt.'],
+      ['reeds',function(){ return keys()>=2 },'The water is too high to wade out to the reeds.','Find <b>Key 2</b> and the lake will drop.'],
+      ['shack',function(){ return keys()>=3 },'A rusted gate and a sign: <b>KEEP OFF THE ICE</b>.','Bring all <b>3 keys</b>.'],
+      ['cove',function(){ return !!st.krampusDefeated },'Something huge is breathing in the dark of the north cove. You back away.','Beat <b>Krampus</b> on the dock and the far shore is yours.']];
+    function row(n){ for(var i=0;i<RING.length;i++) if(RING[i][0]===n) return RING[i]; return null }
+    // players who already walked a stretch keep it open
+    function ok(n){ var r=row(n); return !r || r[1]() || (st.visited||[]).indexOf(n)>=0 }
+    function opened(){ return RING.filter(function(r){ return ok(r[0]) }).length }
+    function deny(n){ var r=row(n); K.toast(r[2]+'<br><small>'+r[3]+' &middot; Lake walked: '+opened()+' of '+RING.length+' stretches open</small>',true) }
+    // locked spots show a padlock so players know there's more out there
+    var hots=[].slice.call(document.querySelectorAll('.hot[data-go]')).filter(function(h){ return row(h.dataset.go) });
+    hots.forEach(function(h){ var t=h.querySelector('.tag'); h.dataset.tag=t.textContent });
+    var LABEL={camp:'The campsite',boathouse:'The boathouse',reeds:'The reeds',shack:'The ice shack',cove:'The north cove'};
+    function paint(){ hots.forEach(function(h){ var lk=!ok(h.dataset.go); h.classList.toggle('locked',lk); h.querySelector('.tag').textContent=(lk?'\uD83D\uDD12 ':'')+h.dataset.tag });
+      var w=$('kshore'); if(w) w.innerHTML=RING.map(function(r){ return '<i class="'+(ok(r[0])?'on':'')+'" title="'+LABEL[r[0]]+'"></i>' }).join('') }
+    // announce each stretch as it opens
+    function check(){ var was=st.shoreOpen||0, now=opened(); paint(); if(now<=was){ if(now<was){ st.shoreOpen=now; K.save() } return }
+      st.shoreOpen=now; K.save(); if(!was) return; // first run: just remember where they are
+      var r=RING.filter(function(x){ return ok(x[0]) })[now-1];
+      K.toast(now===RING.length?'<b>The whole lake is open.</b> Walk all the way round, from the cabin to the north cove and back through the woods.':'<b>More of the lake opens up:</b> '+LABEL[r[0]].toLowerCase()+'.<br><small>Lake walked: '+now+' of '+RING.length+' stretches open</small>') }
+    if(window.__G){ var ch=__G.changed; __G.changed=function(){ ch.apply(this,arguments); check() } }
+    var sh=window.__scene; window.__scene=function(n){ if(sh) sh(n); check();
+      if(n==='woods'&&st.visited.indexOf('cove')>=0&&!st.circled){ st.circled=Date.now(); K.save(); K.add(3,0); setTimeout(function(){ __G.milestone('img/key.png?v=1','Full circle','You walked the whole way round the lake: the dead trees, the campsite, the boathouse, the reeds, the ice shack, the north cove and back through the woods.<br><small>+3 good karma</small>','Keep exploring') },700) } };
+    check();
+    return {ok:ok,deny:deny,opened:opened,total:RING.length};
+  })();
+
   show(location.hash.slice(1)||'exterior');
   // 2026-12-03: players with an old tab open kept playing an old build (the harpoon ending). Check for a newer build and offer a reload.
   (function(){ var BUILD='2026-12-04a'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
@@ -2523,4 +2599,5 @@ button{font:inherit;color:inherit}
     setTimeout(check,20000); setInterval(check,5*60000); document.addEventListener('visibilitychange',function(){ if(!document.hidden) check() }) })();
 })();
 </script>
-<script type="module">import * as D from "./media/dice3d.js?v=4"; window.DICE3D=D; if(location.hash==="#peddler") D.load(document.getElementById("dz")).catch(function(){});</script>
+<script type="module">import * as R3 from "./media/roulette3d.js?v=1"; window.ROUL3D=R3; document.addEventListener("click",function(e){ var b=e.target.closest&&e.target.closest("[data-card=roulette]"); if(b) R3.load(document.querySelector("#c-roulette .rwrap")).catch(function(){}) },true); if(location.hash==="#peddler") R3.load(document.querySelector("#c-roulette .rwrap")).catch(function(){});</script>
+<script type="module">import * as D from "./media/dice3d.js?v=5"; window.DICE3D=D; if(location.hash==="#peddler") D.load(document.getElementById("dz")).catch(function(){});</script>

@@ -262,6 +262,25 @@ button{font:inherit;color:inherit}
 .eyes i{width:14px;height:9px;border-radius:50%;background:#ffe14d;box-shadow:0 0 12px #ffe14d}
 .giftwrap.open .eyes{animation:eyes 2.6s .9s ease-in-out forwards}
 @keyframes eyes{0%,100%{opacity:0}20%,70%{opacity:1}}
+/* ---------- clay gifts (George 2026-12-13) ---------- */
+.reveal{margin:0 auto 12px;max-width:300px;text-align:center;animation:pop .5s cubic-bezier(.3,1.6,.5,1) backwards}
+.reveal .gimg{width:200px;height:200px;margin:0 auto 8px;border-radius:14px}
+.reveal .rar{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
+.reveal b{display:block;font-size:19px;margin:2px 0 4px}
+.reveal p{margin:0;font-size:14px;color:var(--ash)}
+.gimg{position:relative;border-radius:50%;display:grid;place-items:center;--rc:#a3968e;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--rc) 55%,#fff),var(--rc) 55%,color-mix(in srgb,var(--rc) 45%,#000));box-shadow:inset -6px -8px 14px rgba(0,0,0,.35),0 0 18px color-mix(in srgb,var(--rc) 60%,transparent)}
+.gimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.gimg span{font-family:var(--mono);font-weight:700;color:rgba(0,0,0,.55);font-size:clamp(14px,35%,48px)}
+.r-common{--rc:#a3968e}.r-uncommon{--rc:#9be06f}.r-rare{--rc:#6fa8ff}.r-epic{--rc:#b48cff}.r-legendary{--rc:#e9c46a}
+.shelf{margin-top:14px;border-top:1px solid var(--rule);padding-top:10px}
+.shelf .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-top:8px}
+.shelf .it{text-align:center;font-size:11px;line-height:1.2;color:var(--ash)}
+.shelf .it .gimg{width:56px;height:56px;margin:0 auto 4px;border-radius:10px}
+.shelf .it.miss .gimg{filter:grayscale(1) brightness(.35)}
+.shelf .it em{font-style:normal;color:var(--bone)}
+.stakeIds{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.stakeIds button{font:700 12px var(--mono);padding:5px 8px;border-radius:6px;border:1px solid var(--rule);background:#0e0a0a;color:var(--ash);cursor:pointer}
+.stakeIds button[aria-pressed=true]{background:#1d3550;border-color:#9fc6ff;color:#dff0ff}
 
 /* ---------- haunted TV ---------- */
 .tents{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
@@ -293,6 +312,8 @@ button{font:inherit;color:inherit}
 .screen .chan .ch13 strong{font-family:var(--display);font-weight:400;font-size:clamp(18px,3.4vw,44px);line-height:.95;text-transform:uppercase;color:#ff3b30;text-shadow:0 0 12px #ff000088;animation:flick 3s infinite}
 .screen .chan .ch13 button{appearance:none;cursor:pointer;border:1px solid #e9c46a;background:#120304;color:#e9c46a;font-family:var(--mono);font-weight:800;font-size:clamp(10px,1.2vw,14px);letter-spacing:.16em;padding:.5em 1.2em;border-radius:2px;text-transform:uppercase;position:relative;z-index:3}
 .screen .chan .ch13 button:hover{background:#e9c46a;color:#120304}
+.screen .chan .ch00 button{appearance:none;cursor:pointer;border:1px solid #3cff5a;background:#03140a;color:#3cff5a;font-family:var(--mono);font-weight:800;font-size:clamp(8px,1vw,12px);letter-spacing:.16em;padding:.4em 1em;border-radius:2px;text-transform:uppercase;position:relative;z-index:6;margin:4px 0}
+.screen .chan .ch00 button:hover{background:#3cff5a;color:#03140a}
 .screen .chan .ch00{background:radial-gradient(ellipse at 50% 30%,#0f2a14,#030a05 80%);color:#c9f7c4;font-family:var(--mono);flex-direction:column;align-items:center;padding:6% 7% 0;box-sizing:border-box;gap:2%;text-shadow:0 0 6px rgba(60,255,90,.35)}
 .screen .chan .ch00 em{font-style:normal;font-size:clamp(6px,.85vw,11px);letter-spacing:.2em;text-transform:uppercase;color:#e9c46a}
 .screen .chan .ch00 strong{font-family:var(--display);font-weight:400;font-size:clamp(14px,2.6vw,34px);line-height:1;text-transform:uppercase;color:#3cff5a}
@@ -389,7 +410,7 @@ button{font:inherit;color:inherit}
 .die3 .rest{position:absolute;left:-10%;bottom:-9%;width:120%;height:auto;opacity:0;filter:brightness(.78) sepia(.18) drop-shadow(0 3px 3px rgba(0,0,0,.6))}
 .die3 .sh{position:absolute;left:-18%;right:-18%;bottom:-30%;height:46%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.85),rgba(0,0,0,.45) 55%,transparent);filter:blur(1.5px)}
 #s-peddler.rolling .hot{opacity:0;pointer-events:none;transition:opacity .3s}
-.hand img{display:block;width:100%;height:auto}.hand.boil img{filter:url(#boil)}#handOpen{position:absolute;left:0;top:0;opacity:0}
+.hand img{display:block;width:100%;height:auto}.hand.boil img{filter:url(#boil)}#handOpen,.hand .hpose{position:absolute;left:0;top:0;opacity:0}
 .dz .dice3d{position:absolute;inset:0;width:100%;height:100%}
 .hand{position:absolute;z-index:5;width:52%;height:auto;left:80%;top:110%;pointer-events:none;will-change:transform,left,top;filter:drop-shadow(-10px 22px 22px rgba(0,0,0,.7)) brightness(.7) sepia(.2);transform-origin:96% 86%}
 .hide{position:absolute;z-index:5;width:5.2%;aspect-ratio:1;translate:-50% -50%;border:0;padding:0;background:none;border-radius:50%;cursor:zoom-in;-webkit-tap-highlight-color:transparent}
@@ -487,6 +508,10 @@ button{font:inherit;color:inherit}
 .hide:hover::before,.hide:focus-visible::before{border-color:rgba(233,196,106,.4)!important;background:radial-gradient(closest-side,rgba(233,196,106,.08),transparent)!important}
 .hide.vis::before{border-color:rgba(233,196,106,.22);animation:softpulse 3.4s ease-in-out infinite}
 .hide.vis.done::before{border-color:rgba(200,200,200,.12)}
+/* ---------- The lake opens up (George 2026-12-13): locked stretches of shore ---------- */
+.hot.locked .ring{filter:grayscale(1) brightness(.7);animation:none}
+.hot.locked .tag{opacity:.75}
+.shorewalk{display:flex;gap:4px;margin:8px 0 2px}.shorewalk i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.12)}.shorewalk i.on{background:#9fc6ff}
 /* ---------- Krampus game (George 2026-12-01) ---------- */
 .schooser{position:absolute;z-index:9;translate:-50% -130%;display:flex;gap:6px;padding:6px;border-radius:16px;background:linear-gradient(180deg,#3d2a23,#24170f);box-shadow:0 6px 16px rgba(0,0,0,.6)}
 .schooser button{appearance:none;border:0;border-radius:999px;padding:6px 11px 8px;font-family:var(--clay);font-weight:600;font-size:12px;cursor:pointer;color:var(--bone);background:#4a332a;white-space:nowrap}
@@ -508,6 +533,7 @@ button{font:inherit;color:inherit}
 .pumpkin img{display:block;width:100%;height:auto}
 /* roulette wheel: clay bowl, 37 pockets, a white clay ball pinned at the top */
 .rwrap{position:relative;width:min(230px,52vw);aspect-ratio:1;margin:6px auto 12px}
+.rwrap.r3d{width:min(340px,74vw);aspect-ratio:5/4;margin:0 auto 8px}.rwrap.r3d>.rwheel,.rwrap.r3d>.rptr{display:none}.rwrap .roul3d{position:absolute;inset:0;width:100%;height:100%}
 .rwheel{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 10px #5a3a22,inset 0 0 0 13px #2a190f,0 8px 0 #1a0f09,0 14px 24px rgba(0,0,0,.6);transition:transform 4.6s cubic-bezier(.12,.6,.12,1)}
 .rwheel::after{content:"";position:absolute;inset:24%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#7a5333,#3b2414);box-shadow:inset 0 3px 3px rgba(255,220,180,.25),0 2px 6px rgba(0,0,0,.6)}
 .rhub{position:absolute;left:50%;top:50%;width:14%;height:14%;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#b88a2c 60%,#5c3f10);z-index:2;box-shadow:0 2px 4px rgba(0,0,0,.6)}
@@ -624,7 +650,7 @@ button{font:inherit;color:inherit}
       <img class="bg" src="img/craps.jpg?v=16" alt="A dark private craps room sculpted in clay: the grinning three-eyed Peddler leans on a green felt craps table under a single hanging lamp, a little red and black roulette wheel at the end of the felt, two piles of chained boxes stacked behind him, striped Nightmare Boxes mixed with lavender Special Boxes, eyes peeking from under the lids" width="1344" height="768">
       <div class="fx" id="fx-peddler" aria-hidden="true"></div>
       <div class="dz" id="dz" aria-hidden="true"></div>
-      <div class="hand" id="hand"><img id="handFist" src="img/arm-fist.png?v=5" alt="" width="640" height="677"><img id="handOpen" src="img/arm-open.png?v=5" alt="" width="640" height="677"></div>
+      <div class="hand" id="hand"><img id="handFist" src="img/arm-fist.png?v=5" alt="" width="640" height="677"><img id="handOpen" src="img/arm-open.png?v=5" alt="" width="640" height="677"><img id="handShake" class="hpose" src="img/arm-shake.png?v=1" alt="" width="640" height="677"><img id="handRel" class="hpose" src="img/arm-release.png?v=1" alt="" width="640" height="677"></div>
       <button class="hot" style="left:50%;top:62%" data-card="peddler" aria-label="Talk to the Peddler"><span class="ring"></span><span class="tag">Talk to him</span></button>
       <button class="hot" style="left:27%;top:84%;--glow:#9be06f" data-card="dice" aria-label="Roll the bones"><span class="ring"></span><span class="tag">Roll the bones</span></button>
       <button class="hot" style="left:74.5%;top:76%;--glow:#ff5a4f" data-card="roulette" aria-label="Spin the roulette wheel"><span class="ring"></span><span class="tag">Spin the wheel</span></button>
@@ -633,7 +659,7 @@ button{font:inherit;color:inherit}
     <section class="scene tvoff" id="s-tv" data-crumb="The TV" data-back="inside" style="--glow:#bcd3ff">
       <img class="bg" src="img/tv.jpg?v=9" alt="A big clunky 1990s TV sculpted in clay with rabbit-ear antennas, on a clay stand with a VCR and a stack of VHS tapes, against rolled clay logs" width="1344" height="768">
       <div class="tents" id="tents" aria-hidden="true"></div>
-      <div class="screen idle off" id="screen"><video id="tvVid" playsinline preload="auto" loop muted src="media/vhs-intro.mp4?v=3"></video><img class="art" id="tvArt" alt=""><div class="thumb art" id="tvThumb"></div><div class="red"></div><div class="chan" id="chan"><canvas id="noise" width="160" height="120"></canvas><img id="chImg" alt=""><div class="bars" id="bars"></div><div class="blue" id="blue">VIDEO 1<small>Insert a tape</small></div><div class="ch00" id="ch00"><em>Channel 00 &middot; live from the lake</em><strong>Clay Market</strong><ol id="mkt"></ol><small id="mktft">Tuning in to the chain&hellip;</small></div><div class="ch13" id="ch13"><em>Channel 13 presents</em><strong>Late Night<br>Horror Quiz</strong><button type="button" id="qPlay">&#9654; Play</button></div><div class="lower" id="chLower"></div><div class="osd" id="osd">CH 03</div></div><div class="crt" id="crt"></div></div>
+      <div class="screen idle off" id="screen"><video id="tvVid" playsinline preload="auto" loop muted src="media/vhs-intro.mp4?v=3"></video><img class="art" id="tvArt" alt=""><div class="thumb art" id="tvThumb"></div><div class="red"></div><div class="chan" id="chan"><canvas id="noise" width="160" height="120"></canvas><img id="chImg" alt=""><div class="bars" id="bars"></div><div class="blue" id="blue">VIDEO 1<small>Insert a tape</small></div><div class="ch00" id="ch00"><em>Channel 00 &middot; live from the lake</em><strong>Clay Market</strong><button type="button" id="ch00w" hidden>Connect wallet</button><ol id="mkt"></ol><small id="mktft">Tuning in to the chain&hellip;</small></div><div class="ch13" id="ch13"><em>Channel 13 presents</em><strong>Late Night<br>Horror Quiz</strong><button type="button" id="qPlay">&#9654; Play</button></div><div class="lower" id="chLower"></div><div class="osd" id="osd">CH 03</div></div><div class="crt" id="crt"></div></div>
       <div class="tape" id="tape"><span class="lbl"><i class="art" id="tapeArt"></i><b id="tapeLbl">#1</b></span></div>
       <div class="tvctl" id="tvctl" hidden><button class="btn" type="button" id="rewind">Rewind</button><button class="btn red" type="button" id="eject">Eject</button></div>
       <div class="tvbtn" id="tvbtns">
@@ -680,6 +706,7 @@ button{font:inherit;color:inherit}
       <button class="npc narr" type="button" data-npc="woods" aria-label="Talk to the old hermit"><img src="img/narrator.png?v=1" alt="" width="390" height="520"></button>
       <div class="bubble" id="bub-woods" aria-live="polite"></div>
       <button class="hot ahead" type="button" id="toWoodshed" style="left:64%;top:33%" aria-label="Go to the old woodshed"><span class="ring"></span><span class="tag">The woodshed</span></button>
+      <button class="hot left" style="left:6%;top:54%" data-go="cove" aria-label="Follow the grassy shore round the lake to the north cove"><span class="ring"></span><span class="tag">Along the shore</span></button>
       <button class="hot left" type="button" id="cobL" style="left:31%;top:80%" aria-label="Take the left cobblestone path"><span class="ring"></span><span class="tag">Left path</span></button>
       <button class="hot right" type="button" id="cobR" style="left:86%;top:74%" aria-label="Take the right cobblestone path"><span class="ring"></span><span class="tag">Right path</span></button>
     </section>
@@ -731,8 +758,24 @@ button{font:inherit;color:inherit}
     <section class="scene" id="s-reeds" data-crumb="The reeds" data-back="boathouse">
       <img class="bg" src="img/reeds.jpg?v=2" alt="The far shore of the clay lake at night: tall reeds and cattails, a rusty boat anchor half buried in the mud, a half-sunk rowboat, lily pads with a fat frog, the chained dock and the back of the cabin across the misty water, its front facing away toward the woods" width="1344" height="768">
       <button class="hot" style="left:50%;top:86%" data-go="shed" aria-label="Go back to the art studio"><span class="ring"></span><span class="tag">Back to the studio</span></button>
+      <button class="hot right" style="left:93%;top:70%" data-go="shack" aria-label="Follow the shore further round the lake to the ice-fishing shack"><span class="ring"></span><span class="tag">Further round the shore</span></button>
       <button class="npc narr" type="button" data-npc="reeds" aria-label="Talk to the old hermit"><img src="img/narrator.png?v=1" alt="" width="390" height="520"></button>
       <div class="bubble" id="bub-reeds" aria-live="polite"></div>
+    </section>
+
+    <!-- George 2026-12-13: the lake opens up as you progress. Clockwise from the cabin's front: studio, campsite, boathouse, reeds, the ice shack, the north cove, then back into the woods. Full circle after Krampus. -->
+    <section class="scene" id="s-shack" data-crumb="The ice shack" data-back="reeds">
+      <img class="bg" src="img/shack.jpg?v=1" alt="A frozen inlet on the far side of the clay lake at night: a lopsided ice-fishing shack on the ice with a stovepipe, a hole augered through the ice beside an overturned bucket, a sled, and the lit cabin small and far away across the lake" width="1344" height="768">
+      <div class="fog"></div>
+      <button class="hot left" style="left:7%;top:72%" data-go="reeds" aria-label="Back along the shore to the reeds"><span class="ring"></span><span class="tag">The reeds</span></button>
+      <button class="hot right" style="left:93%;top:66%" data-go="cove" aria-label="Keep following the shore to the north cove"><span class="ring"></span><span class="tag">The north cove</span></button>
+    </section>
+
+    <section class="scene" id="s-cove" data-crumb="The north cove" data-back="shack">
+      <img class="bg" src="img/cove.jpg?v=1" alt="The north cove of the clay lake at night: a rickety wooden footbridge over a frozen creek where it meets the lake, old lanterns on posts, pines closing in, and the cabin's front porch glowing across the water" width="1344" height="768">
+      <div class="fog"></div>
+      <button class="hot left" style="left:7%;top:72%" data-go="shack" aria-label="Back along the shore to the ice shack"><span class="ring"></span><span class="tag">The ice shack</span></button>
+      <button class="hot right" style="left:93%;top:70%" data-go="woods" aria-label="Cross the footbridge into the woods clearing"><span class="ring"></span><span class="tag">Into the woods</span></button>
     </section>
 
   </div>
@@ -772,6 +815,7 @@ button{font:inherit;color:inherit}
   <div class="eyebrow">13 haunted objectives</div>
   <h2 id="kh">Your karma</h2>
   <div class="kbar"><span style="color:#9be06f">Good karma<b id="kgood">0</b></span><span style="color:#ff6b5e">Bad karma<b id="kbad">0</b></span><span style="color:var(--gold)">Objectives<b id="kdone">0/13</b></span><span style="color:#8fd3ff">Story<b id="kstory">0%</b></span></div>
+  <div style="font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:#9fc6ff;margin-top:10px">THE LAKE WALK</div><div class="shorewalk" id="kshore" aria-label="How much of the walk round the lake is open"></div>
   <div class="badge13" id="badge13">All 13 done. The cabin knows your name.</div>
   <ul class="objs" id="objs"></ul>
   <div class="demo">Exploring may count toward future surprises from the artist. Karma is saved in this browser for now.</div>
@@ -819,6 +863,7 @@ button{font:inherit;color:inherit}
     <button class="btn red" type="submit">Ask him</button>
   </form>
   <div class="result" id="presult" aria-live="polite"></div>
+  <div class="result" id="pgold" hidden></div>
   <div class="demo">Rule: earn 13 good karma by playing the games and searching the cabin, then check in. 1 Nightmare Box for every 3 Claysons (3 or more held), plus 1 Special Box for every 7. Counts come from the Nov 29 holder snapshot for now; the final snapshot is taken before the drop. Checking in records your wallet address and karma so the team can see who is testing.</div>
 </div>
 
@@ -869,6 +914,7 @@ button{font:inherit;color:inherit}
   <div id="topen" hidden>
   <h2 id="th">Open it, or leave it chained?</h2>
   <div class="giftwrap" id="gift"><img src="img/box-still.png?v=2" alt="Your Nightmare Box: black-and-white striped, wrapped in rusty chains and a padlock, yellow eyes peeking out under the lid" style="animation:jiggle 3.2s ease-in-out infinite"><div class="burst"></div><div class="eyes"><i></i><i></i></div></div>
+  <div class="reveal" id="reveal" hidden aria-live="polite"></div>
   <p id="tsay">Something under the lid is breathing. The padlock is already loose.</p>
   <div class="row" id="trow">
     <button class="btn green" type="button" id="open">Open a Nightmare Box</button>
@@ -876,7 +922,8 @@ button{font:inherit;color:inherit}
     <button class="btn" type="button" id="keep">Leave it chained</button>
   </div>
   </div>
-  <div class="demo">First look: nothing is opened or burned. What's inside is still George's secret.</div>
+  <div class="shelf" id="shelf" hidden><div class="crumb">Your gift shelf &middot; <span id="shelfN"></span></div><div class="grid" id="shelfG"></div></div>
+  <div class="demo" id="xmasDemo">Each box holds one clay gift. Special Boxes hold rarer ones. Boxes open on Christmas Day only, 12:01 am Dec 25 to midnight Dec 26 (Pacific time). Leave one chained and the next chance is Friday the 13th, August 2027. Your shelf is kept in this browser.</div>
 </div>
 
 <!-- Dock -->
@@ -886,6 +933,7 @@ button{font:inherit;color:inherit}
   <p id="dockP"></p>
   <p id="dockLore" style="margin-top:.6em">The lake is closed. The Clayson is out for the holidays, and the chain keeps him from slipping back to his rest. After the holidays he sinks to the bottom, and he won&rsquo;t surface again until Friday, August 13, 2027.</p>
   <p id="dockCount" class="eyebrow" style="margin-top:.6em"></p>
+  <div class="result" id="stakeBox" hidden></div>
   <div class="row">
     <a class="btn red" href="https://opensea.io/collection/claysons" target="_blank" rel="noopener" style="text-decoration:none">See the Claysons</a>
     <a class="btn" href="https://www.instagram.com/georgexmeta/" target="_blank" rel="noopener" style="text-decoration:none">@georgexmeta</a>
@@ -1272,7 +1320,7 @@ button{font:inherit;color:inherit}
   function throwDiceCSS(a,b,done){
     dz.querySelectorAll('.die3').forEach(function(e){ e.remove() }); if(window.DICE3D) DICE3D.clear(); var D=[makeDie(),makeDie()], fx=62, fy=48;
     D.forEach(function(d){ d.style.left=fx+'%'; d.style.top=fy+'%'; d.style.opacity='0'; dz.appendChild(d); sizeDie(d) });
-    $('handFist').style.opacity=1; $('handOpen').style.opacity=0;
+    $('handFist').style.opacity=1; $('handOpen').style.opacity=0; $('handShake').style.opacity=0; $('handRel').style.opacity=0;
     var T=RM?0.2:1, live=true;
     (function loop(){ D.forEach(function(d){ shade(d.querySelector('.cube')) }); if(live) requestAnimationFrame(loop) })();
     var IN={left:'51.6%',top:'33.6%'};
@@ -1327,14 +1375,16 @@ button{font:inherit;color:inherit}
   setInterval(function(){ if(document.hidden) return; var a=$('boilT'), b=$('boil2T'); if(a&&hand.classList.contains('boil')) a.setAttribute('seed',1+Math.floor(Math.random()*90)); if(b) b.setAttribute('seed',1+Math.floor(Math.random()*90)) },SM*2);
   function toss3d(D3,a,b,done){
     dz.querySelectorAll('.die3').forEach(function(e){ e.remove() }); D3.clear();
-    var fist=$('handFist'), open=$('handOpen');
-    fist.getAnimations().concat(open.getAnimations(),hand.getAnimations()).forEach(function(x){ x.cancel() }); fist.style.opacity=1; open.style.opacity=0;
+    var fist=$('handFist'), open=$('handOpen'), shk=$('handShake'), rel=$('handRel');
+    function only(el){ [fist,open,shk,rel].forEach(function(x){ x.style.opacity=x===el?1:0 }) }
+    fist.getAnimations().concat(open.getAnimations(),hand.getAnimations()).forEach(function(x){ x.cancel() }); only(fist);
     boil(true);
     var P=function(l,t,tf){ return {left:l+'%',top:t+'%',transform:tf} };
     sm(hand,[P(80,110,'rotate(14deg)'),P(52.6,34.6,'rotate(-7deg) scale(1.02,.98)'),P(51.6,33.6,'rotate(-3deg)')],1000,'cubic-bezier(.2,.9,.3,1)')
     .then(function(){ return hold(3) })
     // the rattle: four hard shakes, each pose held two frames
-    .then(function(){ return sm(hand,[
+    .then(function(){ var k=0, iv=setInterval(function(){ k++; only(k%2?shk:fist); if(k>=6){ clearInterval(iv); only(shk) } },SM*2); // knuckles close and open on the dice, a pose every two frames
+      return sm(hand,[
         {transform:'rotate(-3deg)'},{transform:'translate(.8%,-2.6%) rotate(4deg) scale(.98,1.03)'},{transform:'translate(-.4%,1.6%) rotate(-6deg) scale(1.03,.97)'},
         {transform:'translate(.9%,-2.8%) rotate(5deg) scale(.98,1.03)'},{transform:'translate(-.3%,1.4%) rotate(-5deg) scale(1.03,.97)'},{transform:'rotate(-3deg)'}],830) })
     // anticipation: big wind-up, stretched, held
@@ -1342,7 +1392,8 @@ button{font:inherit;color:inherit}
     .then(function(){ return hold(4) })
     // the flick: three frames, a smear on the middle one, fingers open as the dice leave
     .then(function(){
-      setTimeout(function(){ fist.style.opacity=0; open.style.opacity=1; D3.toss(a,b,function(){ setTimeout(done,250) }) },SM*1.5);
+      setTimeout(function(){ only(rel) },SM*.5); // the release: fingers uncurling, a sculpted in-between
+      setTimeout(function(){ only(open); D3.toss(a,b,function(){ setTimeout(done,250) }) },SM*1.5);
       return sm(hand,[{left:'51.6%',top:'33.6%',transform:'translate(3%,-4.5%) rotate(13deg) scale(.96,1.06)'},
         {left:'49%',top:'35.6%',transform:'translate(1%,-1%) rotate(-4deg) scale(1.12,.9) skewX(-8deg)',offset:.5},
         {left:'47%',top:'37.5%',transform:'rotate(-16deg) scale(1.02,.98)'}],250) })
@@ -1372,7 +1423,7 @@ button{font:inherit;color:inherit}
   });
   // keep the dice on the felt until the next throw; clear when leaving the room
   var vp=$('vp'), cur=null, openCard=null;
-  var SCENES=['exterior','inside','peddler','tree','parlour','dock','tv','woods','path','woodshed','door','shed','camp','boathouse','reeds'];
+  var SCENES=['exterior','inside','peddler','tree','parlour','dock','tv','woods','path','woodshed','door','shed','camp','boathouse','reeds','shack','cove'];
 
   function closeCard(){ if(openCard){openCard.classList.add('off');openCard=null} }
   function center(){ vp.scrollLeft=(vp.scrollWidth-vp.clientWidth)/2; $('hint').hidden=vp.scrollWidth<=vp.clientWidth+4; if(window.__edges) setTimeout(__edges,50) }
@@ -1383,6 +1434,7 @@ button{font:inherit;color:inherit}
     if(name!=='tree' && window.TRIM) TRIM.leave();
     if(name==='altar') name='tv';
     if(SCENES.indexOf(name)<0) name='exterior';
+    if(window.SHORE && !SHORE.ok(name)){ if(cur){ SHORE.deny(name); return } name='exterior' }
     closeCard();
     var next=$('s-'+name), prev=cur&&$('s-'+cur);
     if(prev&&prev!==next){
@@ -1424,7 +1476,7 @@ button{font:inherit;color:inherit}
   function gate(){ var g=K.st.good, ok=g>=KARMA_NEED, el=$('kgate'); if(!el) return; el.className='kgate'+(ok?' ok':'');
     el.innerHTML=ok?'&#9650; '+g+' good karma. The Peddler will see you now.':'&#9650; '+g+' of '+KARMA_NEED+' good karma. Play the games and search the cabin to earn the rest.' }
   function setBoxes(n,sp){
-    sp=sp||0; verified=n; var tot=n+sp; $('openSp').hidden=!sp; $('open').hidden=!n; var L=$('under'); L.innerHTML='';
+    sp=sp||0; verified=n; K.st.boxN=n; K.st.boxS=sp; K.save(); var tot=n+sp; setTimeout(boxBtns,0); $('openSp').hidden=!sp; $('open').hidden=!n; var L=$('under'); L.innerHTML='';
     $('tlocked').hidden=tot>0; $('topen').hidden=!(tot>0);
     if(n===0) $('tlockedP').textContent='Still bare. The Peddler checked: you need '+MIN_HELD+' Claysons for your first box, one for every '+PER_BOX+', and a special one for every '+PER_SPECIAL+'.';
     $('treeTag').textContent=tot>0?(tot+' box'+(tot===1?'':'es')+' for you'):'Under the tree';
@@ -1457,8 +1509,31 @@ button{font:inherit;color:inherit}
   var Q=["Careful. It's still warm.","That one screamed when I found it. Good sign.","Everything has a price. Yours is… interesting.","Mind the drip. It's not water.","I trade in what the fog leaves behind."];
   // George 2026-12-02: log every wallet that checks in (peddler or VCR) to George's own Google Sheet. Paste the Apps Script /exec URL here.
   var CHECKIN_URL='https://script.google.com/macros/s/AKfycbx9Tn-6udnp-ybuGbvTOpWwYudCW28UpQEsBg6iWu8gIoz1UzcJDSzoNTQASpByWZzG/exec';
-  window.CHECKIN=function(wallet,where,held){ if(wallet&&K.st.wallet!==wallet){ K.st.wallet=wallet; K.save() } if(!CHECKIN_URL||!wallet) return; try{ var st=K.st, b=new URLSearchParams({wallet:wallet,where:where,held:String(held||0),good:String(st.good||0),bad:String(st.bad||0),keys:String((st.keys||[]).length),won:st.krampusDefeated?'1':'0'});
+  window.CHECKIN=function(wallet,where,held){ if(wallet&&K.st.wallet!==wallet){ K.st.wallet=wallet; K.save() } if(!CHECKIN_URL||!wallet) return; try{ var st=K.st, b=new URLSearchParams({wallet:wallet,where:where,held:String(held||0),good:String(st.good||0),bad:String(st.bad||0),keys:String((st.keys||[]).length),won:st.krampusDefeated?'1':'0'}); var X=arguments[4]; if(X&&X.sig){ b.set('msg',X.msg); b.set('sig',X.sig) } if(arguments[3]) b.set('gift',arguments[3]);
     fetch(CHECKIN_URL,{method:'POST',mode:'no-cors',body:b}).catch(function(){}) }catch(e){} };
+  // ---- Wallet connection (George 2026-12-13) ----
+  // Once a player finishes the game, a "Connect wallet" button appears on TV channel 00. Boxes under the tree only open for a connected wallet,
+  // and trades, lake stakes and claims are signed (free, no gas). The signature goes to the check-in sheet (msg + sig) so George can verify claims.
+  // WALLET_ON=false keeps it all switched off: players type their wallet and nothing asks to connect. George: "Don't allow connection just yet."
+  var WALLET_ON=false;
+  var WALLET=window.WALLET=(function(){
+    function eth(){ return window.ethereum||null }
+    function done(){ return !!(K.st.krampusDefeated||K.st.ending2) }
+    function ok(){ return !WALLET_ON||(K.st.verified&&K.st.verified===K.st.wallet) }
+    function label(){ var b=$('ch00w'); if(!b) return; b.hidden=!(WALLET_ON&&done()); if(K.st.verified) b.textContent='✓ '+K.st.verified.slice(0,6)+'…'+K.st.verified.slice(-4) }
+    function connect(){ var E=eth(); if(!E){ K.toast('No wallet in this browser. Open claysons.xyz inside your wallet app (MetaMask, Brave, Coinbase Wallet, Rainbow) and tune to channel 00 again.',true); return Promise.reject('nowallet') }
+      return E.request({method:'eth_requestAccounts'}).then(function(a){ var w=(a&&a[0]||'').toLowerCase(); if(!w) throw 'noaccount';
+        var fresh=K.st.verified!==w; K.st.wallet=w; K.st.verified=w; K.save(); if($('wallet')) $('wallet').value=w; label();
+        if(fresh){ if(window.CHECKIN) CHECKIN(w,'wallet connect'); K.toast('<b>Wallet connected.</b> The chains under the tree will answer to you now.') }
+        if(typeof stakeUI==='function') stakeUI(); return w }) }
+    function hex(str){ var u=unescape(encodeURIComponent(str)), h='0x'; for(var i=0;i<u.length;i++) h+=('0'+u.charCodeAt(i).toString(16)).slice(-2); return h }
+    // sign(action, detail): resolves {w,msg,sig}. With the switch off it resolves at once with no signature.
+    function sign(action,detail){ if(!WALLET_ON) return Promise.resolve({w:K.st.wallet,msg:'',sig:''});
+      return connect().then(function(w){ var msg='Claysons cabin\nAction: '+action+'\nWallet: '+w+(detail?'\nDetail: '+detail:'')+'\nTime: '+new Date().toISOString();
+        return eth().request({method:'personal_sign',params:[hex(msg),w]}).then(function(sig){ return {w:w,msg:msg,sig:sig} }) }) }
+    return {connect:connect,sign:sign,ok:ok,label:label,on:function(){ return WALLET_ON }} })();
+  $('ch00w').addEventListener('click',function(e){ e.stopPropagation(); WALLET.connect().catch(function(){}) });
+  WALLET.label(); setInterval(WALLET.label,3000);
   $('pform').addEventListener('submit',function(e){
     e.preventDefault();
     var a=$('wallet').value.trim().toLowerCase(), out=$('presult');
@@ -1648,18 +1723,143 @@ button{font:inherit;color:inherit}
   // ---- Tree ----
   var gift=$('gift');
   // George 2026-11-29: each box type needs its own key. Nightmare Box key: behind the hockey mask. Special Box key: solve the woodshed murder.
+  // George 2026-12-13: every box holds one clay gift. Nightmare Boxes roll mostly common, Special Boxes roll rarer. Art goes in img/gifts/<id>.webp once rendered.
+  var RAR=['common','uncommon','rare','epic','legendary'];
+  // Only gifts with finished art go in the boxes. Add one line per approved render: [id, name, tier 0-4, line]. Art: img/gifts/<id>.webp
+  var GIFTS13=[
+    ['cathead','A severed grey tabby head',0,'Nine lives. This was the last one. The booby prize for anyone who never shows up.'],
+    ['cathead-ginger','A severed ginger cat head',0,'Orange you glad you checked in? You didn\u2019t.'],
+    ['cathead-black','A severed black cat head',0,'Bad luck crossed your path. Then it stopped.'],
+    ['cathead-calico','A severed calico cat head',0,'Three colours, zero lives.'],
+    ['schrodinger','Schr\u00f6dinger\u2019s Cat',0,'You opened the box. That settled it.','n'],
+    ['silverclay','The Silver Clay',3,'Take it to the Peddler. He will cast a custom silver mask for one of your Claysons.','n'],
+    ['goldclay','The Golden Clay',4,'Take it to the Peddler. He will turn one of your Common Claysons into a Legendary.','s']
+  ];
+  // Ideas not drawn yet: lump of clay coal, cracked candy cane, rusty jingle bell, bitten gingerbread man, bloody mitten, skull bauble,
+  // Krampus's birch switch, snow globe of the cabin, eyeball ornament, the Peddler's loaded die, broken Krampus horn, blue flame machete ornament, beating clay heart.
+  // Odds per tier (common..legendary) for each box type. A gift's 5th field limits it to one box type ('n' Nightmare, 's' Special).
+  // George 2026-12-13: The Silver Clay is about 1 in 50 Nightmare Boxes; The Golden Clay about 1 in 100 Special Boxes.
+  var ODDS={n:[58,28,12,2,0], s:[40,25,20,14,1]};
+  // Roll a tier, then pick a finished gift in it. If that tier has no finished art yet, drop to the next tier down that does.
+  function rollGift(kind){ var w=ODDS[kind], t=w.reduce(function(a,b){return a+b},0), r=Math.random()*t, tier=0;
+    for(var i=0;i<w.length;i++){ r-=w[i]; if(r<0){ tier=i; break } }
+    for(var k=tier;k>=0;k--){ var pool=GIFTS13.filter(function(g){return g[2]===k&&(!g[4]||g[4]===kind)}); if(pool.length) return pool[Math.floor(Math.random()*pool.length)] }
+    return GIFTS13[0] }
+  function gimg(g,big){ return '<div class="gimg r-'+RAR[g[2]]+'"><img src="img/gifts/'+g[0]+'.webp" alt="" onerror="this.remove()"><span>'+(big?'?':'')+'</span></div>' }
+  function opened(){ var o=K.st.opened||{n:0,s:0}; K.st.opened=o; return o }
+  function boxBtns(){ var o=opened(), n=K.st.boxN||0, sp=K.st.boxS||0, ln=Math.max(0,n-o.n), ls=Math.max(0,sp-o.s);
+    $('open').hidden=!ln; $('openSp').hidden=!ls;
+    $('open').textContent='Open a Nightmare Box'+(n>1?' ('+ln+' left)':'');
+    $('openSp').textContent='Open a Special Box'+(sp>1?' ('+ls+' left)':'');
+    if(n+sp>0&&!ln&&!ls){ $('keep').hidden=true; $('th').textContent='Every box is open. The tree is quiet now.' }
+    shelf() }
+  function shelf(){ var got=K.st.gifts||[]; $('shelf').hidden=!got.length; if(!got.length) return;
+    var c={}; got.forEach(function(x){ c[x.id]=(c[x.id]||0)+1 });
+    $('shelfN').textContent=Object.keys(c).length+' of '+GIFTS13.length+' found';
+    $('shelfG').innerHTML=GIFTS13.map(function(g){ var k=c[g[0]];
+      return '<div class="it'+(k?'':' miss')+'" title="'+(k?g[1]:'Not found yet')+'">'+gimg(g)+(k?'<em>'+g[1]+'</em>'+(k>1?' &times;'+k:''):'???')+'</div>' }).join('') }
+  // George 2026-12-13: boxes open and gifts are traded only inside these windows, Pacific time (George's zone).
+  // Christmas Day 2026 (12:01 am Dec 25 to midnight Dec 26). Boxes left unopened wait for the next one: Friday the 13th, August 2027.
+  var WINDOWS=[
+    ['Christmas Day',Date.parse('2026-12-25T00:01:00-08:00'),Date.parse('2026-12-26T00:00:00-08:00')],
+    ['Friday the 13th',Date.parse('2027-08-13T00:01:00-07:00'),Date.parse('2027-08-14T00:00:00-07:00')]
+  ];
+  function xmasWhen(t){ try{ return new Date(t).toLocaleString([], {weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}) }catch(e){ return new Date(t).toString() } }
+  function nextWin(){ var n=Date.now(); for(var i=0;i<WINDOWS.length;i++) if(n<WINDOWS[i][2]) return WINDOWS[i]; return null }
+  function xmasState(){ var w=nextWin(), n=Date.now(); return !w?'after':n>=w[1]?'open':'before' }
+  function xmasMsg(){ var w=nextWin();
+    if(!w) return 'Too late. The last chance to open these boxes has passed. The chains have rusted shut for good.';
+    var missed=w!==WINDOWS[0]?'You left it chained through Christmas. Now it waits. ':'';
+    return missed+'Not yet. The chains only loosen on <b>'+w[0]+'</b>: <b>'+xmasWhen(w[1])+'</b> to <b>'+xmasWhen(w[2])+'</b> (your time).'+(missed?'':' Finish the cabin before then.') }
+  // George 2026-12-13: upgrade gifts are traded to the Peddler. Golden Clay: a Common becomes a Legendary. Silver Clay: a custom silver mask.
+  // George talks to the owner about the new art himself; the trade is logged to the check-in sheet.
+  var TRADES=[
+    ['goldclay','The Golden Clay','he’ll turn one of your Common Claysons into a Legendary 1 of 1','golden clay upgrade','Ahh… warm. Still warm. Leave it with me. One of your Commons is about to become something nobody else has.','George will reach out to shape your new Legendary.'],
+    ['silverclay','The Silver Clay','he’ll cast a custom silver mask for one of your Claysons','silver clay mask','Cold and bright. I know just the face for it. One of yours is getting a new mask.','George will reach out to design your silver mask.']
+  ];
+  function goldOffer(){ var el=$('pgold'), html='';
+    TRADES.forEach(function(T){ var g=(K.st.gifts||[]).filter(function(x){return x.id===T[0]}), left=g.filter(function(x){return !x.traded});
+      if(!g.length) return;
+      html+=left.length?'<div style="margin-bottom:10px"><b>You found '+T[1]+(left.length>1?' &times;'+left.length:'')+'</b>Trade it to the Peddler and '+T[2]+'.<div class="row" style="margin-top:8px"><button class="btn green" type="button" data-trade="'+T[0]+'">Trade '+T[1]+'</button></div></div>'
+        :'<div style="margin-bottom:10px"><b>'+T[1]+': traded</b>The Peddler has it. '+T[5]+'</div>' });
+    el.hidden=!html; el.innerHTML=html;
+    Array.prototype.forEach.call(el.querySelectorAll('[data-trade]'),function(btn){ btn.addEventListener('click',function(){
+      var T=TRADES.filter(function(t){return t[0]===btn.getAttribute('data-trade')})[0], w=K.st.wallet;
+      if(xmasState()!=='open'){ $('psay').innerHTML='Not today. I only trade on the nights the boxes open. '+xmasMsg(); return }
+      if(!w){ $('psay').textContent='Whose is this? Show me your wallet first.'; $('wallet').focus(); return }
+      var it=(K.st.gifts||[]).filter(function(x){return x.id===T[0]&&!x.traded})[0]; if(!it) return;
+      WALLET.sign(T[3],T[1]).then(function(S){ if(S.w!==w){ $('psay').textContent='That is not the wallet you showed me.'; return }
+        it.traded=Date.now(); K.save(); if(window.CHECKIN) CHECKIN(w,T[3],0,T[1],S);
+        $('psay').textContent=T[4]; goldOffer() }).catch(function(){ $('psay').textContent='No signature, no trade. Sign with your wallet so I know it’s really you.' }) }) }) }
   function tryOpen(special){
-    var gi=gift.querySelector('img'); gi.src=special?'img/box-special.png':'img/box-still.png?v=2';
+    var gi=gift.querySelector('img'); gi.src=special?'img/box-special.png':'img/box-still.png?v=2'; $('reveal').hidden=true; gift.hidden=false;
     gift.classList.remove('open'); gift.classList.add('shake');
     var has=special?K.st.spKey:K.st.boxKey;
+    if(xmasState()!=='open'){ $('tsay').innerHTML=xmasMsg(); setTimeout(function(){ gift.classList.remove('shake') },1000); return }
+    if(!WALLET.ok()){ $('tsay').innerHTML='The chains won’t answer to a typed address. Finish the cabin, then tune the haunted TV to <b>channel 00</b> and connect your wallet.'; setTimeout(function(){ gift.classList.remove('shake') },1000); return }
     if(!has){ $('tsay').innerHTML=special?'The lavender padlock won’t budge. You need <b>the Special Box key</b>. The detective keeps it for whoever solves the murder in the art studio.':'The padlock won’t budge. You need <b>the Nightmare Box key</b>. Key 1 is buried out front. Try <b>under the porch steps</b>.'; setTimeout(function(){ gift.classList.remove('shake') },1000); return }
-    K.done('openbox'); if(window.CHECKIN&&K.st.wallet) CHECKIN(K.st.wallet,special?'open special box':'open box'); $('tsay').textContent='The key turns. The chains rattle…';
-    setTimeout(function(){ gift.classList.remove('shake'); gift.classList.add('open'); $('tsay').textContent=special?'The lavender lid lifts. Something hums inside, low and sweet. Then it slams shut. (What’s inside is revealed at the drop.)':'The lid lifts an inch. Two yellow eyes. Then it slams shut again. (What comes out is revealed at the drop.)'; },1000);
+    var o=opened(), kind=special?'s':'n'; if(o[kind]>=(special?K.st.boxS:K.st.boxN)){ gift.classList.remove('shake'); boxBtns(); return }
+    var g=rollGift(kind); o[kind]++; (K.st.gifts=K.st.gifts||[]).push({id:g[0],box:kind,at:Date.now()}); K.save();
+    $('open').disabled=$('openSp').disabled=true;
+    K.done('openbox'); if(window.CHECKIN&&K.st.wallet) CHECKIN(K.st.wallet,special?'open special box':'open box',0,g[1]); $('tsay').textContent='The key turns. The chains rattle…';
+    setTimeout(function(){ gift.classList.remove('shake'); gift.classList.add('open'); $('tsay').textContent=special?'The lavender lid lifts. Something hums inside, low and sweet…':'The lid lifts an inch. Two yellow eyes. Then a clay hand pushes something out…' },1000);
+    setTimeout(function(){ gift.hidden=true; gift.classList.remove('open');
+      var R=$('reveal'); R.innerHTML=gimg(g,1)+'<div class="rar" style="color:var(--rc)" >'+RAR[g[2]]+'</div><b>'+g[1]+'</b><p>'+g[3]+'</p>'; R.firstChild.nextSibling.className='rar r-'+RAR[g[2]]; R.hidden=false;
+      $('tsay').textContent=special?'From a Special Box. It’s on your shelf now.':'It’s on your shelf now.';
+      $('open').disabled=$('openSp').disabled=false; boxBtns(); goldOffer() },3000);
   }
   $('open').addEventListener('click',function(){ tryOpen(false) });
   $('openSp').addEventListener('click',function(){ tryOpen(true) });
-  $('keep').addEventListener('click',function(){ gift.classList.remove('open','shake'); $('tsay').textContent='Wise. It stays chained under the tree. For now.'; K.done('patience') });
+  shelf(); goldOffer();
+  $('keep').addEventListener('click',function(){ gift.classList.remove('open','shake'); $('reveal').hidden=true; gift.hidden=false; $('tsay').textContent='Wise. It stays chained under the tree. For now.'; K.done('patience') });
 
+  // ---- Lake stake (George 2026-12-13): a soft stake, nothing leaves the wallet ----
+  // After beating Krampus, a player "sinks" chosen Claysons in the lake (logged to George's sheet). On Friday the 13th, Aug 2027, the site checks
+  // on-chain that every sunk Clayson is still in that wallet. 100%: sank at least STAKE_MIN_PCT of their holdings, kept it intact, left a box
+  // chained through Christmas and opened it in August. Then they can claim a custom Legendary from George.
+  // George 2026-12-13: the same, but with under STAKE_MIN_PCT sunk, earns a smaller reward: an Epic Clayson gifted from George's wallet.
+  var STAKE_MIN_PCT=50, STAKE_CLOSE=null; // STAKE_CLOSE: last moment to sink Claysons (ms), null = until the August window opens
+  function stakeOpen(){ var n=Date.now(); return n<WINDOWS[1][1]&&(!STAKE_CLOSE||n<STAKE_CLOSE) }
+  function keptThroughXmas(){ var tot=(K.st.boxN||0)+(K.st.boxS||0), before=(K.st.gifts||[]).filter(function(g){return g.at<WINDOWS[0][2]}).length; return tot>before }
+  function openedInAug(){ return (K.st.gifts||[]).some(function(g){return g.at>=WINDOWS[1][1]&&g.at<WINDOWS[1][2]}) }
+  var stakePick={};
+  function stakeUI(){ var el=$('stakeBox'); if(!el) return; var st=K.st, w=st.wallet;
+    if(!st.krampusDefeated){ el.hidden=true; return } el.hidden=false;
+    if(st.stake){ var S=st.stake, mine=owners&&owners[S.w]||null, pct=Math.round(S.ids.length/Math.max(1,S.held)*100),
+        lost=mine?S.ids.filter(function(id){return mine.indexOf(id)<0}):[], aug=Date.now()>=WINDOWS[1][1];
+      var html='<b>'+S.ids.length+' Clayson'+(S.ids.length===1?'':'s')+' sunk in the lake</b>#'+S.ids.join(', #')+'<br>'+pct+'% of the '+S.held+' you held on '+new Date(S.at).toLocaleDateString()+'.';
+      var big=pct>=STAKE_MIN_PCT, prize=big?'custom Legendary':'Epic Clayson, gifted from George’s wallet';
+      if(!big) html+='<br><small>Under '+STAKE_MIN_PCT+'%: the lake’s reward is an Epic Clayson from George’s wallet. Sink '+STAKE_MIN_PCT+'% or more for a custom Legendary.</small>';
+      if(lost.length) html+='<br><b style="color:var(--blood)">The stake is broken.</b> #'+lost.join(', #')+' left the wallet. The lake gave them up.';
+      else if(!aug) html+='<br>They rest at the bottom until <b>'+xmasWhen(WINDOWS[1][1])+'</b>. Keep them in your wallet. Sell or move one and the stake breaks.';
+      else if(!mine) html+='<br>The lake is checking your wallet…';
+      else { var full=keptThroughXmas()&&openedInAug();
+        html+='<br><b style="color:#9fc6ff">Every one surfaced. The stake held.</b>';
+        if(S.claimed) html+='<br><b>'+(big?'100% complete.':'Complete.')+'</b> Your claim is in. George will reach out about your '+prize+'.';
+        else if(full) html+='<br><b>'+(big?'100% complete.':'Complete.')+'</b><div class="row" style="margin-top:10px"><button class="btn green" type="button" id="stakeClaim">Claim your '+(big?'custom Legendary':'Epic Clayson')+'</button></div>';
+        else html+='<br><small>To claim: keep a box chained through Christmas, then open it here on Friday the 13th.'+(Date.now()<WINDOWS[1][2]?'':' The window has closed.')+'</small>' }
+      el.innerHTML=html;
+      var cb=$('stakeClaim'); if(cb) cb.addEventListener('click',function(){ if(xmasState()!=='open') return; var act=big?'custom legendary claim':'epic gift claim';
+        WALLET.sign(act,'#'+S.ids.join(' #')).then(function(R){ if(R.w!==S.w){ K.toast('Connect the wallet that sank these Claysons.',true); return }
+          S.claimed=Date.now(); K.save(); if(window.CHECKIN) CHECKIN(S.w,act,S.held,'#'+S.ids.join(' #'),R); stakeUI() }).catch(function(){ K.toast('Sign with your wallet to claim.',true) }) });
+      return }
+    if(!stakeOpen()){ el.innerHTML='<b>The lake has frozen over.</b>It’s too late to sink a Clayson this year.'; return }
+    if(!w){ el.innerHTML='<b>Sink your Claysons</b>The lake will hold them until Friday the 13th. Show the Peddler your wallet first.'; return }
+    var ids=owners&&owners[w]; if(!ids){ el.innerHTML='<b>Sink your Claysons</b>The lake is reading your wallet…'; return }
+    if(!ids.length){ el.innerHTML='<b>Sink your Claysons</b>No Claysons in that wallet. Nothing to sink.'; return }
+    var n=ids.filter(function(id){return stakePick[id]}).length, pct=Math.round(n/ids.length*100);
+    el.innerHTML='<b>Sink your Claysons</b>Krampus is gone and the ice is thin. Pick the Claysons to sink. They never leave your wallet, but they must still be there on <b>'+xmasWhen(WINDOWS[1][1])+'</b>. Sink '+STAKE_MIN_PCT+'% or more for a custom Legendary, or fewer for an Epic Clayson from George’s wallet.'
+      +'<div class="stakeIds">'+ids.map(function(id){return '<button type="button" data-id="'+id+'" aria-pressed="'+(!!stakePick[id])+'">#'+id+'</button>'}).join('')+'</div>'
+      +'<div class="row"><button class="btn" type="button" id="stakeAll">'+(n===ids.length?'Clear':'Pick all '+ids.length)+'</button><button class="btn green" type="button" id="stakeGo"'+(n?'':' disabled')+'>Sink '+n+' ('+pct+'%)</button></div>';
+    Array.prototype.forEach.call(el.querySelectorAll('[data-id]'),function(b){ b.addEventListener('click',function(){ var id=+b.getAttribute('data-id'); stakePick[id]=!stakePick[id]; stakeUI() }) });
+    $('stakeAll').addEventListener('click',function(){ var all=n!==ids.length; stakePick={}; if(all) ids.forEach(function(id){stakePick[id]=1}); stakeUI() });
+    $('stakeGo').addEventListener('click',function(){ var pick=ids.filter(function(id){return stakePick[id]}); if(!pick.length) return;
+      WALLET.sign('lake stake','#'+pick.join(' #')).then(function(R){ if(R.w!==w){ K.toast('Connect the wallet that holds these Claysons.',true); return }
+        K.st.stake={w:w,ids:pick,held:ids.length,at:Date.now()}; K.save(); if(window.CHECKIN) CHECKIN(w,'lake stake',ids.length,'#'+pick.join(' #'),R);
+        K.toast('<b>'+pick.length+' Clayson'+(pick.length===1?'':'s')+' sunk.</b><br>See you on Friday the 13th.'); stakeUI() }).catch(function(){ K.toast('Sign with your wallet to sink them.',true) }) }) }
+  CHAIN.on(function(){ stakeUI() });
+  document.addEventListener('click',function(e){ var h=e.target.closest&&e.target.closest('[data-card="dock"]'); if(h) setTimeout(stakeUI,0) });
+  setTimeout(stakeUI,0);
   // ---- Dock: the lake matches the visitor's own time of day ----
   // Sunrise/sunset from the NOAA approximation. Longitude is guessed from the visitor's time zone, latitude defaults to 37.8N.
   function sunTimes(d){
@@ -1702,7 +1902,7 @@ button{font:inherit;color:inherit}
   function SN(u){ if(!SNOW) return u; var m=/^img\/((?:exterior|inside|dock|woods|door|shed|camp|boathouse|reeds)[a-z0-9-]*)\.jpg/.exec(u); return m&&!/-open$/.test(m[1])?'img/snow/'+m[1]+'.jpg?v='+(/^shed/.test(m[1])?3:/^woods/.test(m[1])?3:/^reeds/.test(m[1])?2:1):u }
   window.SNOW=SNOW;
   if(SNOW){ document.body.classList.add('snow'); var ii=document.querySelector('#s-inside img.bg'); if(ii) ii.setAttribute('src',SN(ii.getAttribute('src')));
-    ['exterior','dock','woods','path','door','shed','camp','boathouse','reeds'].forEach(function(n){ var sc=document.getElementById('s-'+n); if(sc){ var f=document.createElement('div'); f.className='snowfall'; f.setAttribute('aria-hidden','true'); sc.appendChild(f) } }) }
+    ['exterior','dock','woods','path','door','shed','camp','boathouse','reeds','shack','cove'].forEach(function(n){ var sc=document.getElementById('s-'+n); if(sc){ var f=document.createElement('div'); f.className='snowfall'; f.setAttribute('aria-hidden','true'); sc.appendChild(f) } }) }
   function dockPhase(){
     var d=new Date(), now=d.getHours()*60+d.getMinutes(), t=sunTimes(d), ph;
     if(now>=t.rise-40 && now<t.rise+60) ph='dawn';
@@ -1789,13 +1989,15 @@ button{font:inherit;color:inherit}
         if(R.d!==key){ R.d=key; R.n=0 }
         if(R.n>=13){ $('spinres').textContent='He lays a clawed hand on the wheel. "Thirteen spins. The wheel is tired. Come back tomorrow."'; return }
         R.n++; K.save(); spinning=true; $('spinres').innerHTML=''; var r=Math.floor(Math.random()*N);
-        rot=rot-(rot%360)+360*6+(360-r*360/N); wh.style.transform='rotate('+rot+'deg)';
+        // clay 3D wheel (media/roulette3d.js) when it's loaded; the flat CSS wheel otherwise
+        var RM3=window.matchMedia('(prefers-reduced-motion: reduce)').matches, ms=(!RM3&&window.ROUL3D)?ROUL3D.spin(r):0;
+        if(!ms){ rot=rot-(rot%360)+360*6+(360-r*360/N); wh.style.transform='rotate('+rot+'deg)' }
         setTimeout(function(){ spinning=false; var left=' ('+(13-R.n)+' spins left today)', msg, say;
           if(r===0){ msg='<b style="color:#5fd07a">Green</b>Nothing paid, nothing taken.'+left; say='“Green. The house shrugs.”' }
           else if(r%2){ K.add(1,0); msg='<b style="color:#ff6b5e">Red</b>+1 good karma'+left; say='“Red. Fine. Take it.” He flicks a little warmth your way.' }
           else { K.add(0,1); msg='<b>Black</b>+1 bad karma'+left; say='“Black.” His third eye opens. “Mine.”' }
           $('rusay').textContent=say; $('spinres').innerHTML=msg; K.toast((r===0?'Green':r%2?'Red &middot; +1 good karma':'Black &middot; +1 bad karma'),r!==0&&!(r%2));
-        },window.matchMedia('(prefers-reduced-motion: reduce)').matches?700:4800) });
+        },ms?ms+150:RM3?700:4800) });
     })();
 
     // ===== Left trail: the murder mystery. 4 versions, a new case every Friday. =====
@@ -2031,7 +2233,7 @@ button{font:inherit;color:inherit}
 
   // ---- GAME (George 2026-12-01): one persistent gameState, 3 keys, Krampus closing in, the machete fight on the dock ----
   (function(){
-    var st=K.st, OUT=['exterior','woods','door','shed','camp','boathouse','reeds'], KEYN={nightmare:'The Nightmare Box key',lake:'The Lake key',special:'The Special Box key'};
+    var st=K.st, OUT=['exterior','woods','door','shed','camp','boathouse','reeds','shack','cove'], KEYN={nightmare:'The Nightmare Box key',lake:'The Lake key',special:'The Special Box key'};
     var KW=420/942, G={mode:'careful',skip:false};
     window.__G=G;
     // migrate the old key flags into one keys list; first run under the new rules forgives old bad karma
@@ -2094,6 +2296,7 @@ button{font:inherit;color:inherit}
     // ---------- milestones ----------
     var mq=[];
     function milestone(img,h,p,btn,fn){ mq.push([img,h,p,btn,fn]); if(mq.length===1) showM() }
+    G.milestone=milestone;
     function showM(){ var m=mq[0]; if(!m) return; $('mileimg').src=m[0]; $('mileh').innerHTML=m[1]; $('milep').innerHTML=m[2]; $('mileok').textContent=m[3]||'Keep going'; $('milestone').hidden=false; setTimeout(function(){ $('mileok').focus() },60) }
     $('mileok').addEventListener('click',function(e){ e.stopPropagation(); $('milestone').hidden=true; var m=mq.shift(); if(m&&m[4]) m[4](); setTimeout(showM,250) });
 
@@ -2118,7 +2321,7 @@ button{font:inherit;color:inherit}
       return true };
 
     // ---------- first visits ----------
-    var NAMES={exterior:'The lake',inside:'The cabin',peddler:'The Peddler',tv:'The TV',tree:'The tree',parlour:'The parlour',dock:'The dock',woods:'The woods',path:'The deeper woods',woodshed:'The woodshed',door:'The studio door',shed:'The art studio',camp:'The campsite',boathouse:'The boathouse',reeds:'The reeds'};
+    var NAMES={exterior:'The lake',inside:'The cabin',peddler:'The Peddler',tv:'The TV',tree:'The tree',parlour:'The parlour',dock:'The dock',woods:'The woods',path:'The deeper woods',woodshed:'The woodshed',door:'The studio door',shed:'The art studio',camp:'The campsite',boathouse:'The boathouse',reeds:'The reeds',shack:'The ice shack',cove:'The north cove'};
     G.visit=function(n){
       if(n!=='dock'&&fighting) endFight();
       if(st.visited.indexOf(n)<0){ st.visited.push(n); st.good+=1; K.save(); K.add(0,0);
@@ -2198,6 +2401,18 @@ button{font:inherit;color:inherit}
       for(var r=0;r<3;r++) for(var c=0;c<2;c++){ var i=document.createElement('i'); i.style.left=c*50+'%'; i.style.top=r*33.333+'%'; i.style.width='50.5%'; i.style.height='33.8%'; i.style.backgroundPosition=(c*100)+'% '+(r*50)+'%'; kr.appendChild(i) }
       kst.appendChild(kr) }
     function setPx(v){ px=Math.max(16,Math.min(84,v)); $('gun').style.left=px+'%' }
+    // George 2026-12-14: he walks in, stop-motion style. 12 poses a second: each stride lifts and drops him, he rocks hoof to hoof,
+    // and when walk frames exist (KWALK) the tiles swap to the next sculpted pose instead of one stiff figure sliding forward
+    var KWALK=['img/krampus.png?v=1','img/krampus-walk-2.png?v=1','img/krampus-walk-1.png?v=1','img/krampus-walk-0.png?v=1','img/krampus.png?v=1','img/krampus-walk-3.png?v=1'], wk=null, wkPose=0; // a lurching gait: long stride on one leg, short hitch on the other
+    KWALK.forEach(function(u){ (new Image()).src=u });
+    function kFrame(n){ if(!kr) return; var src=KWALK.length?KWALK[n%KWALK.length]:'img/krampus.png?v=1'; [].forEach.call(kr.children,function(i){ i.style.backgroundImage='url('+src+')' }) }
+    function halt(){ clearInterval(wk); wk=null; if(kr){ kr.style.transform=''; kFrame(0) } }
+    function walkTo(nd,nk){ if(!kr) return; clearInterval(wk); var d0=d, k0=koff, n=Math.round(10+(nd-d0)*40), j=0;
+      wk=setInterval(function(){ if(!kr){ clearInterval(wk); return } j++; var u=j/n, e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2; d=d0+(nd-d0)*e; koff=k0+(nk-k0)*e; place();
+        wkPose++; var ph=wkPose%6, lift=[0,-.8,-1.6,-.8,0,-1.1][ph], rock=[0,1.4,2.4,1.4,0,-2.2][ph], up=lift<0; // stride: down on the plant, up mid-step
+        kr.style.transform='translateY('+lift+'%) rotate('+rock+'deg) scale('+(up?.985:1.02)+','+(up?1.015:.98)+')'; kFrame(wkPose);
+        if(ph===0||ph===4) squish(.18);
+        if(j>=n){ clearInterval(wk); wk=null; kr.style.transform=''; kFrame(0) } },1000/12) }
     G.fight=function(){
       if(st.krampusDefeated){ K.toast('Chunks of grey clay bob against the dock posts. The lake is quiet. The case is closed.'); return }
       if(fighting) return; if(cur!=='dock') show('dock');
@@ -2205,11 +2420,11 @@ button{font:inherit;color:inherit}
       if(!kr) build(); place(); hud(); lastHit=Date.now(); sync();
       jit=setInterval(function(){ if(!kr) return; [].forEach.call(kr.children,function(i){ i.style.transform='translate('+(Math.random()*2-1).toFixed(1)+'px,'+(Math.random()*2-1).toFixed(1)+'px) rotate('+(Math.random()*2-1).toFixed(1)+'deg)' }) },1000/12);
       adv=setInterval(function(){ if(busy||!$('milestone').hidden||!$('death').hidden||cur!=='dock') return;
-        if(Date.now()-lastHit<2000) return; d=Math.min(1,d+.11); koff=Math.max(-26,Math.min(26,koff+(Math.random()*2-1)*12)); place(); hud(); squish(.4); stutter(kr);
-        if(d>=1){ busy=true; thud(); crack(.6); stutter($('s-dock')); K.add(0,2); K.toast('<b>Krampus lunges onto the dock.</b> Too slow.<br><small>+2 bad karma</small>',true);
-          setTimeout(function(){ d=.45; koff=(Math.random()*2-1)*20; place(); hud(); busy=false; lastHit=Date.now() },700) } },2200);
+        if(Date.now()-lastHit<2000) return; var nd=Math.min(1,d+.11); walkTo(nd,Math.max(-26,Math.min(26,koff+(Math.random()*2-1)*12))); hud(); squish(.4);
+        if(nd>=1){ busy=true; thud(); crack(.6); stutter($('s-dock')); K.add(0,2); K.toast('<b>Krampus lunges onto the dock.</b> Too slow.<br><small>+2 bad karma</small>',true);
+          setTimeout(function(){ halt(); d=.45; koff=(Math.random()*2-1)*20; place(); hud(); busy=false; lastHit=Date.now() },700) } },2200);
     };
-    function endFight(){ document.body.classList.remove('infight'); fighting=false; clearInterval(adv); clearInterval(jit); $('s-dock').classList.remove('fight'); if(kr&&!st.krampusDefeated){ kr.remove(); kr=null } }
+    function endFight(){ document.body.classList.remove('infight'); fighting=false; clearInterval(adv); clearInterval(jit); clearInterval(wk); $('s-dock').classList.remove('fight'); if(kr&&!st.krampusDefeated){ kr.remove(); kr=null } }
     function slash(){ if(!fighting||busy||!kr) return; busy=true;
       var gun=$('gun'); gun.classList.remove('swing'); void gun.offsetWidth; gun.classList.add('swing');
       var A=$('arena').getBoundingClientRect(), R=kr.getBoundingClientRect(), kxPct=(R.left+R.width/2-A.left)/A.width*100, inReach=d>=REACH, inLine=Math.abs(kxPct-px)<Math.max(7,R.width/A.width*100*.55);
@@ -2220,7 +2435,7 @@ button{font:inherit;color:inherit}
         if(inLine){ st.harpoonHits=(st.harpoonHits||0)+1; lastHit=Date.now(); crack(1); stutter(kr); dent($('s-dock'),px/100*A.width,R.top+R.height*.45-A.top);
           kr.classList.add('hit'); setTimeout(function(){ kr&&kr.classList.remove('hit') },180);
           var pc=kr.children[(Math.random()*6)|0]; pc.style.filter='brightness(.8) hue-rotate(160deg)';
-          d=Math.max(.3,d-.14); koff=(Math.random()*2-1)*24; place(); K.save(); hud();
+          halt(); d=Math.max(.3,d-.14); koff=(Math.random()*2-1)*24; place(); K.save(); hud();
           if(st.harpoonHits>=HITS) win() }
         else { squish(.5); K.add(0,1); K.toast('The blade bites the dock. <b>Step in line with him.</b><br><small>+1 bad karma</small>',true) }
         sync() },300) }
@@ -2230,7 +2445,7 @@ button{font:inherit;color:inherit}
       if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'){ e.preventDefault(); setPx(px-6) }
       else if(e.key==='ArrowRight'||e.key==='d'||e.key==='D'){ e.preventDefault(); setPx(px+6) }
       else if(e.key===' '||e.key==='Enter'){ e.preventDefault(); slash() } });
-    function win(){ busy=true; clearInterval(adv); clearInterval(jit); var R=kr.getBoundingClientRect(), A=$('s-dock').getBoundingClientRect();
+    function win(){ busy=true; clearInterval(adv); clearInterval(jit); halt(); var R=kr.getBoundingClientRect(), A=$('s-dock').getBoundingClientRect();
       crack(1.2); setTimeout(function(){ crack(1) },160); thud(); stutter($('s-dock'));
       [].forEach.call(kr.children,function(i,k){ var a=(k/6)*6.28+Math.random(), v=120+Math.random()*160; i.animate([{transform:'none',opacity:1},{transform:'translate('+(Math.cos(a)*v)+'px,'+(Math.sin(a)*v+160)+'px) rotate('+((Math.random()*2-1)*200)+'deg)',opacity:0}],{duration:1100,easing:'steps(9)',fill:'forwards'}) });
       for(var k=0;k<22;k++){ (function(){ var c=document.createElement('i'), s=6+Math.random()*16; c.className='chunk'; c.style.width=s+'px'; c.style.height=s*.8+'px';
@@ -2341,6 +2556,40 @@ button{font:inherit;color:inherit}
   })();
 
 
+  // ---- George 2026-12-13: the walk round the lake opens up as you progress, until you can circle the whole lake ----
+  // Clockwise from the front door: the dead trees and studio, then the campsite, boathouse, reeds, ice shack and north cove, and back into the woods.
+  window.SHORE=(function(){
+    var st=K.st;
+    function keys(){ return (st.keys||[]).length }
+    var RING=[ // [scene, opens when, what blocks it, how to open it]
+      ['camp',function(){ return !!st.studioOpen },'Fallen dead trees block the shore past the studio.','Get into the <b>art studio</b> first.'],
+      ['boathouse',function(){ return keys()>=1 },'The shore path to the boathouse is iced over and slick as glass.','Find <b>Key 1</b> and the snow will start to melt.'],
+      ['reeds',function(){ return keys()>=2 },'The water is too high to wade out to the reeds.','Find <b>Key 2</b> and the lake will drop.'],
+      ['shack',function(){ return keys()>=3 },'A rusted gate and a sign: <b>KEEP OFF THE ICE</b>.','Bring all <b>3 keys</b>.'],
+      ['cove',function(){ return !!st.krampusDefeated },'Something huge is breathing in the dark of the north cove. You back away.','Beat <b>Krampus</b> on the dock and the far shore is yours.']];
+    function row(n){ for(var i=0;i<RING.length;i++) if(RING[i][0]===n) return RING[i]; return null }
+    // players who already walked a stretch keep it open
+    function ok(n){ var r=row(n); return !r || r[1]() || (st.visited||[]).indexOf(n)>=0 }
+    function opened(){ return RING.filter(function(r){ return ok(r[0]) }).length }
+    function deny(n){ var r=row(n); K.toast(r[2]+'<br><small>'+r[3]+' &middot; Lake walked: '+opened()+' of '+RING.length+' stretches open</small>',true) }
+    // locked spots show a padlock so players know there's more out there
+    var hots=[].slice.call(document.querySelectorAll('.hot[data-go]')).filter(function(h){ return row(h.dataset.go) });
+    hots.forEach(function(h){ var t=h.querySelector('.tag'); h.dataset.tag=t.textContent });
+    var LABEL={camp:'The campsite',boathouse:'The boathouse',reeds:'The reeds',shack:'The ice shack',cove:'The north cove'};
+    function paint(){ hots.forEach(function(h){ var lk=!ok(h.dataset.go); h.classList.toggle('locked',lk); h.querySelector('.tag').textContent=(lk?'\uD83D\uDD12 ':'')+h.dataset.tag });
+      var w=$('kshore'); if(w) w.innerHTML=RING.map(function(r){ return '<i class="'+(ok(r[0])?'on':'')+'" title="'+LABEL[r[0]]+'"></i>' }).join('') }
+    // announce each stretch as it opens
+    function check(){ var was=st.shoreOpen||0, now=opened(); paint(); if(now<=was){ if(now<was){ st.shoreOpen=now; K.save() } return }
+      st.shoreOpen=now; K.save(); if(!was) return; // first run: just remember where they are
+      var r=RING.filter(function(x){ return ok(x[0]) })[now-1];
+      K.toast(now===RING.length?'<b>The whole lake is open.</b> Walk all the way round, from the cabin to the north cove and back through the woods.':'<b>More of the lake opens up:</b> '+LABEL[r[0]].toLowerCase()+'.<br><small>Lake walked: '+now+' of '+RING.length+' stretches open</small>') }
+    if(window.__G){ var ch=__G.changed; __G.changed=function(){ ch.apply(this,arguments); check() } }
+    var sh=window.__scene; window.__scene=function(n){ if(sh) sh(n); check();
+      if(n==='woods'&&st.visited.indexOf('cove')>=0&&!st.circled){ st.circled=Date.now(); K.save(); K.add(3,0); setTimeout(function(){ __G.milestone('img/key.png?v=1','Full circle','You walked the whole way round the lake: the dead trees, the campsite, the boathouse, the reeds, the ice shack, the north cove and back through the woods.<br><small>+3 good karma</small>','Keep exploring') },700) } };
+    check();
+    return {ok:ok,deny:deny,opened:opened,total:RING.length};
+  })();
+
   show(location.hash.slice(1)||'exterior');
   // 2026-12-03: players with an old tab open kept playing an old build (the harpoon ending). Check for a newer build and offer a reload.
   (function(){ var BUILD='2026-12-04a'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
@@ -2350,4 +2599,5 @@ button{font:inherit;color:inherit}
     setTimeout(check,20000); setInterval(check,5*60000); document.addEventListener('visibilitychange',function(){ if(!document.hidden) check() }) })();
 })();
 </script>
-<script type="module">import * as D from "./media/dice3d.js?v=4"; window.DICE3D=D; if(location.hash==="#peddler") D.load(document.getElementById("dz")).catch(function(){});</script>
+<script type="module">import * as R3 from "./media/roulette3d.js?v=1"; window.ROUL3D=R3; document.addEventListener("click",function(e){ var b=e.target.closest&&e.target.closest("[data-card=roulette]"); if(b) R3.load(document.querySelector("#c-roulette .rwrap")).catch(function(){}) },true); if(location.hash==="#peddler") R3.load(document.querySelector("#c-roulette .rwrap")).catch(function(){});</script>
+<script type="module">import * as D from "./media/dice3d.js?v=5"; window.DICE3D=D; if(location.hash==="#peddler") D.load(document.getElementById("dz")).catch(function(){});</script>

@@ -79,6 +79,15 @@ function simulate(){
   return {F,ok:pen<.02,pen,up:B.map(b=>upFace(b.quaternion))};
 }
 
+// felt fluff kicked up where a die lands: little clay crumbs that spread and sink over a few poses
+const puffs=[];let crumbGeo,crumbMat;
+function puff(x,z,amt){ if(!crumbGeo){crumbGeo=new T.IcosahedronGeometry(.022,0);crumbMat=new T.MeshStandardMaterial({color:0x2c5a2a,roughness:1,transparent:true})}
+  const n=Math.round(4+amt*4);for(let j=0;j<n;j++){const m=new T.Mesh(crumbGeo,crumbMat.clone()),a=Math.random()*6.28,v=.05+Math.random()*.07*amt;
+    m.position.set(x,.02,z);m.userData={vx:Math.cos(a)*v,vz:Math.sin(a)*v,vy:.04+Math.random()*.05*amt,life:4+Math.floor(Math.random()*3)};m.scale.setScalar(.6+Math.random()*.9);scene.add(m);puffs.push(m)}}
+function stepPuffs(){ for(let j=puffs.length-1;j>=0;j--){const m=puffs[j],u=m.userData;
+  m.position.x+=u.vx;m.position.z+=u.vz;m.position.y=Math.max(.01,m.position.y+u.vy);u.vy-=.03;u.life--;m.material.opacity=Math.min(1,u.life/3);m.rotation.set(Math.random()*6,Math.random()*6,0);
+  if(u.life<=0){scene.remove(m);m.material.dispose();puffs.splice(j,1)}}}
+
 export async function load(dz){
   if(!ready) ready=(async()=>{[T,C]=await Promise.all([import(THREE_URL),import(CANNON_URL)]);init(dz)})();
   return ready;
@@ -98,7 +107,11 @@ export function toss(a,b,onLand,speed=1){
     if(i!==last){last=i;
       F[i].forEach((s,k)=>{const g=holders[k];let hit=false;for(let j=i-4;j<=i;j++)if(hits[k].has(j))hit=true;
         const sq=hit?.8:1,st=hit?1.11:1,b=i<F.length-1?1+(Math.random()-.5)*.03:1;
-        g.position.set(s[0],s[1]-(1-sq)*HALF,s[2]);g.scale.set(st*b,sq*b,st*b);dice[k].quaternion.set(s[3],s[4],s[5],s[6])});draw()}
-    if(i<F.length-1) raf=requestAnimationFrame(step); else if(!landed){landed=true;holders.forEach(g=>g.scale.set(1,1,1));draw();onLand&&onLand()}};
+        // smear: while a die is flying fast it stretches along its path, the way a clay die is swapped for a stretched one
+        const p=F[Math.max(0,i-5)][k],vx=s[0]-p[0],vy=s[1]-p[1],vz=s[2]-p[2],sp=Math.hypot(vx,vy,vz),sm=hit?0:Math.min(.35,sp*.9);
+        g.position.set(s[0],s[1]-(1-sq)*HALF,s[2]);g.scale.set(st*b*(1+sm*Math.abs(vx)/(sp||1)),sq*b*(1+sm*Math.abs(vy)/(sp||1)),st*b*(1+sm*Math.abs(vz)/(sp||1)));dice[k].quaternion.set(s[3],s[4],s[5],s[6]);
+        if(hit&&!g.userData.puffAt||hit&&i-g.userData.puffAt>8){g.userData.puffAt=i;puff(s[0],s[2],Math.min(1,Math.abs(vy)*6+.3))}});
+      stepPuffs();draw()}
+    if(i<F.length-1) raf=requestAnimationFrame(step); else if(!landed){landed=true;holders.forEach(g=>{g.scale.set(1,1,1);g.userData.puffAt=0});while(puffs.length)stepPuffs();draw();onLand&&onLand()}};
   raf=requestAnimationFrame(step);return true;
 }
