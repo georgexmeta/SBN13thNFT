@@ -514,7 +514,8 @@ button{font:inherit;color:inherit}
 .shorewalk{display:flex;gap:4px;margin:8px 0 2px}.shorewalk i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.12)}.shorewalk i.on{background:#9fc6ff}
 /* ---------- Lake map (George 2026-12-19): top-down view of the lake, bottom-left ---------- */
 .mmap{position:fixed;z-index:15;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));width:clamp(150px,15vw,210px);background:rgba(18,11,8,.94);border:1px solid rgba(233,196,106,.35);border-radius:14px;box-shadow:0 8px 22px rgba(0,0,0,.55);padding:6px 6px 4px;font-family:var(--mono);color:var(--bone);transition:opacity .3s}
-.mmap button.mt{appearance:none;display:flex;width:100%;justify-content:space-between;align-items:center;gap:6px;border:0;background:none;color:var(--gold);font:inherit;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;padding:0 2px 4px}
+.mmap{touch-action:none;user-select:none;-webkit-user-select:none}.mmap.drag{cursor:grabbing;opacity:.9;transition:none}.mmap button.mt{cursor:grab}
+.mmap button.mt{appearance:none;display:flex;width:100%;justify-content:space-between;align-items:center;gap:6px;border:0;background:none;color:var(--gold);font:inherit;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;cursor:grab;padding:0 2px 4px}
 .mmap svg{display:block;width:100%;height:auto}
 .mmap .here{font-size:10px;letter-spacing:.06em;color:var(--bone);opacity:.85;text-align:center;padding-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mmap.min{width:auto}.mmap.min svg,.mmap.min .here{display:none}.mmap.min button.mt{padding:2px 6px}
@@ -612,7 +613,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
   <button class="back" id="back" type="button" hidden>Back</button>
 </div>
 <div class="hint" id="hint">Swipe to look around</div>
-<div class="mmap" id="mmap" aria-label="Map of the lake"><button type="button" class="mt" id="mmapT" aria-expanded="true"><span>&#9673; The lake</span><span id="mmapI">&#8211;</span></button><svg id="mmapS" viewBox="0 0 200 150" role="img" aria-label="Top-down map of the lake and the places around it"></svg><div class="here" id="mmapH"></div></div>
+<div class="mmap" id="mmap" aria-label="Map of the lake"><button type="button" class="mt" id="mmapT" aria-expanded="true" title="Drag to move. Tap to fold. Double-tap to send it back to the corner."><span>&#9673; The lake</span><span id="mmapI">&#8211;</span></button><svg id="mmapS" viewBox="0 0 200 150" role="img" aria-label="Top-down map of the lake and the places around it"></svg><div class="here" id="mmapH"></div></div>
 <button class="edge l" id="edgeL" type="button" aria-label="Look left">&#8249;</button><button class="edge r" id="edgeR" type="button" aria-label="Look right">&#8250;</button>
 <button class="musicbtn" id="musicbtn" type="button" aria-pressed="false" aria-label="Music">&#9835; Music off</button>
 <button class="casepill" id="casepill" type="button" hidden aria-label="Open the case file">&#128269; Case file</button>
@@ -2647,9 +2648,27 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
       $('mmapS').innerHTML=h.join('');
       $('mmapH').textContent='You are at: '+(NAME[here]||'').replace(/^The /,'the ') }
     var box=$('mmap'), pref=null; try{ pref=localStorage.getItem('cabin:map') }catch(e){}
-    function setMin(m){ box.classList.toggle('min',m); document.body.classList.toggle('mapon',!m); $('mmapI').innerHTML=m?'+':'&#8211;'; $('mmapT').setAttribute('aria-expanded',String(!m)); try{ localStorage.setItem('cabin:map',m?'min':'open') }catch(e){} }
+    var pos=null; try{ pos=JSON.parse(localStorage.getItem('cabin:mappos')) }catch(e){}
+    function setMin(m){ box.classList.toggle('min',m); document.body.classList.toggle('mapon',!m&&!pos); $('mmapI').innerHTML=m?'+':'&#8211;'; $('mmapT').setAttribute('aria-expanded',String(!m)); try{ localStorage.setItem('cabin:map',m?'min':'open') }catch(e){} }
     setMin(pref?pref==='min':Math.min(innerWidth,innerHeight)<500);
-    $('mmapT').addEventListener('click',function(e){ e.stopPropagation(); setMin(!box.classList.contains('min')) });
+    // George 2026-12-19: drag the map anywhere (mouse or touch); it remembers the spot. Double-tap the title to send it back to the corner.
+    function place(){ if(!pos){ box.style.left=box.style.top=box.style.right=box.style.bottom=''; return }
+      var w=box.offsetWidth, h=box.offsetHeight, x=Math.max(4,Math.min(innerWidth-w-4,pos.x*innerWidth)), y=Math.max(4,Math.min(innerHeight-h-4,pos.y*innerHeight));
+      box.style.left=x+'px'; box.style.top=y+'px'; box.style.right='auto'; box.style.bottom='auto' }
+    var drag=null, moved=false, lastTap=0;
+    box.addEventListener('pointerdown',function(e){ if(e.button>0) return; var r=box.getBoundingClientRect(); drag={dx:e.clientX-r.left,dy:e.clientY-r.top,sx:e.clientX,sy:e.clientY,id:e.pointerId}; moved=false });
+    window.addEventListener('pointermove',function(e){ if(!drag||e.pointerId!==drag.id) return;
+      if(!moved&&Math.abs(e.clientX-drag.sx)+Math.abs(e.clientY-drag.sy)<6) return;
+      if(!moved){ moved=true; box.classList.add('drag'); try{ box.setPointerCapture(drag.id) }catch(_){} }
+      pos={x:(e.clientX-drag.dx)/innerWidth,y:(e.clientY-drag.dy)/innerHeight}; place(); e.preventDefault() });
+    function up(e){ if(!drag||e.pointerId!==drag.id) return; drag=null; if(!moved) return; box.classList.remove('drag');
+      try{ localStorage.setItem('cabin:mappos',JSON.stringify(pos)) }catch(_){} document.body.classList.remove('mapon') }
+    window.addEventListener('pointerup',up); window.addEventListener('pointercancel',up);
+    box.addEventListener('click',function(e){ e.stopPropagation(); if(moved){ moved=false; e.preventDefault(); return }
+      if(!e.target.closest('#mmapT')) return;
+      var now=Date.now(); if(now-lastTap<350&&pos){ pos=null; try{ localStorage.removeItem('cabin:mappos') }catch(_){} place(); setMin(box.classList.contains('min')); lastTap=0; return }
+      lastTap=now; setMin(!box.classList.contains('min')); place() },true);
+    window.addEventListener('resize',place); place();
     var sh=window.__scene; window.__scene=function(n){ if(sh) sh(n); draw() };
     if(window.__G){ var ch=__G.changed; __G.changed=function(){ ch.apply(this,arguments); draw() } }
     draw();
@@ -2657,7 +2676,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 
   show(location.hash.slice(1)||'exterior');
   // 2026-12-03: players with an old tab open kept playing an old build (the harpoon ending). Check for a newer build and offer a reload.
-  (function(){ var BUILD='2026-12-19c'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
+  (function(){ var BUILD='2026-12-19d'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
     function check(){ if(told) return; fetch(location.pathname+'?build='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():'' }).then(function(t){ var m=/var BUILD='([^']+)'/.exec(t||''); if(m&&m[1]!==BUILD){ told=true;
       var d=document.createElement('div'); d.setAttribute('role','status'); d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#2a1a12;color:#f4e6c8;border-radius:18px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;font-size:14px;max-width:calc(100vw - 32px)';
       d.innerHTML='<span><b>The cabin has been updated.</b> Your karma and keys are kept.</span>'; var b=document.createElement('button'); b.type='button'; b.className='btn green'; b.textContent='Reload'; b.onclick=function(){ location.reload() }; d.appendChild(b); document.body.appendChild(d) } }).catch(function(){}) }
