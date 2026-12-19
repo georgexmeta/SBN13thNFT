@@ -2413,9 +2413,9 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
       // George 2026-12-19 (player notes): keys come in any order, so the text names the keys still missing and where each one is
       var WHERE={nightmare:'the Nightmare Box key is buried under the porch steps out front',lake:'the gold Lake key is somewhere in the woods (the scarecrow knows)',special:'the detective keeps the Special Box key for whoever solves the murder with <b>10 good karma</b>'};
       var left=['nightmare','lake','special'].filter(function(k){ return st.keys.indexOf(k)<0 }).map(function(k){ return WHERE[k] });
-      var USE={nightmare:'It opens the Nightmare Boxes under the tree when they open on Christmas Day, and like every key it fits the gates round the lake.',lake:'It fits the gates round the lake, and with the others, the padlock on the dock.',special:'It opens the Special Boxes under the tree when they open on Christmas Day, and like every key it fits the gates round the lake.'};
+      var USE={nightmare:'It opens the black and white Nightmare Boxes under the tree, and the gifts inside, when they open on Christmas Day.',lake:'It opens one lock: the padlock on the dock behind the cabin. With 13 good karma you can try it now, but Krampus only fights someone who knows the whole story.',special:'It opens the lavender Special Boxes under the tree, and the gifts inside, when they open on Christmas Day.'};
       if(n<3) milestone('img/key-'+KEYIMG[id]+'.png?v=1','Key '+(n+1)+' of 4',KEYN[id]+'. <small>'+USE[id]+'</small><br>'+(left.length===1?'One left: ':'Still out there: ')+left.join('; and ')+'.');
-      else milestone('img/key-'+KEYIMG[id]+'.png?v=1','All 4 keys','The copper Studio key, the black and white Nightmare key, the gold Lake key and the lavender Special key.<br><b>The dock is waiting.</b> '+(st.good>=13?'Go to the back door and try the padlock.':'Come back with <b>13 good karma</b> (you have '+st.good+') and try the padlock.')+'<br><small>Krampus only stands and fights someone who knows <b>99%</b> of the story. You know '+storyPct()+'%.</small>','To the dock',function(){ show('dock') });
+      else milestone('img/key-'+KEYIMG[id]+'.png?v=1','All 4 keys','Copper for the studio. Black and white for the Nightmare Boxes. Lavender for the Special Boxes. <b>Gold for the dock.</b> '+(st.good>=13?'Go to the back door and try the padlock.':'Come back with <b>13 good karma</b> (you have '+st.good+') and try the padlock.')+'<br><small>Krampus only stands and fights someone who knows <b>99%</b> of the story. You know '+storyPct()+'%.</small>','To the dock',function(){ show('dock') });
       changed() };
     G.tryKey3=function(){
       if(st.spKey||st.keys.indexOf('special')>=0){ K.toast('You already have the Special Box key.'); return }
@@ -2423,12 +2423,13 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
       if(st.good<10){ K.toast('“Not yet. I don’t hand keys to just anyone.” You need <b>10 good karma</b> for the Special Box key. You have '+st.good+'.',true); return }
       st.spKey=1; K.save(); G.gotKey('special') };
     G.tryDock=function(){
-      var miss=[]; if(st.keys.length<3) miss.push((3-st.keys.length)+' more key'+(st.keys.length===2?'':'s')); if(st.good<13) miss.push((13-st.good)+' more good karma');
+      // George 2026-12-19: only the gold Lake key opens the dock
+      var miss=[]; if(st.keys.indexOf('lake')<0) miss.push('the gold Lake key'); if(st.good<13) miss.push((13-st.good)+' more good karma');
       if(miss.length){ thud(); stutter(); if(DOCK_PH==='night'&&!st.done.rattle){ K.done('rattle'); return true }
-        K.toast('The padlock won’t give. You need '+miss.join(' and ')+'.<br><small>Keys '+(st.keys.length+1)+'/4 &middot; good karma '+st.good+'/13</small>',true); return true }
-      UNLOCKFX({keys:['copper','blackwhite','gold','lavender'],lock:'iron',title:'All 4 keys',done:'The chain slides into Camp Diamond-Hand Lake.'},function(){
+        K.toast('The padlock won’t give. You need '+miss.join(' and ')+'.<br><small>Gold Lake key: '+(st.keys.indexOf('lake')<0?'not yet':'yes')+' &middot; good karma '+st.good+'/13</small>',true); return true }
+      UNLOCKFX({keys:['gold'],lock:'iron',title:'The gold Lake key',done:'The chain slides into Camp Diamond-Hand Lake.'},function(){
       crack(1); stutter(); window.__unlockDock(); K.add(5,0);
-      milestone('img/machete.png?v=1','The Legendary Blue Flame Machete','The last key turns and the chain drops into the lake. Driven into the last dock post all along, burning cold and blue: <b>the Legendary Blue Flame Machete</b>.<br><small>+5 good karma</small>','Take it',function(){
+      milestone('img/machete.png?v=1','The Legendary Blue Flame Machete','The gold key turns and the chain drops into the lake. Driven into the last dock post all along, burning cold and blue: <b>the Legendary Blue Flame Machete</b>.<br><small>+5 good karma</small>','Take it',function(){
         var pct=storyPct(), who=window.__accusedLine?__accusedLine():'Not the hermit.';
         if(pct>=99) milestone('img/krampus.png?v=1','It was Krampus',who+' The hoof prints, the lake water, the bells at night. <b>Krampus killed the artist.</b> He is coming across the water now. Step along the dock and land <b>13 blue-flame slashes</b> before he climbs onto it.','Fight',function(){ G.fight() });
         else milestone('img/krampus.png?v=1','It was Krampus',who+' The hoof prints, the lake water, the bells at night. <b>Krampus killed the artist.</b><br>He watches you from the ice, but he only stands and fights someone who knows the whole story: <b>99% or more</b>. You know <b>'+pct+'%</b>.<br><small>Still to find: '+storyMissing().slice(0,4).join('; ')+'. Your story % and the full list are on the karma card.</small>','Keep exploring') }) });
@@ -2673,7 +2674,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
       parts.push([!!st.axe,'Find the Studio key in the woodshed drawer']); parts.push([!!st.studioOpen,'Open the art studio']);
       parts.push([!!((st.case&&st.case.res==='win')||st.caseWon||st.spKey),'Name the murder weapon in the case file']);
       parts.push([!!st.accused,'Accuse a suspect in the case file']);
-      parts.push([!!st.shack,'Knock, spy or break in at the ice shack (it opens with all 4 keys)']);
+      parts.push([!!st.shack,'Knock, spy or break in at the ice shack (it opens once the weapon is named)']);
       var pu=Math.min(7,st.pumpkins.length); for(var j=0;j<7;j++) parts.push([pu>j,'Pick up the grinning pumpkins round the lake ('+pu+' of 7)']);
       Object.keys(PAR_N).forEach(function(k){ parts.push([!!(P.seen&&P.seen[k]),'Search '+PAR_N[k]+' in the parlour']) });
       return parts }
@@ -2771,12 +2772,12 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
   // Clockwise from the front door: the dead trees and studio, then the campsite, boathouse, reeds, ice shack and north cove, and back into the woods.
   window.SHORE=(function(){
     var st=K.st;
-    function keys(){ return (st.keys||[]).length }
     var RING=[ // [scene, opens when, what blocks it, how to open it]
       ['camp',function(){ return !!st.studioOpen },'Fallen dead trees block the shore past the studio.','Open the <b>art studio</b> with Key 1 first.'],
-      ['boathouse',function(){ return keys()>=1 },'The shore path to the boathouse is iced over and slick as glass.','Find <b>another key</b>, any of them, and the snow will start to melt.'],
-      ['reeds',function(){ return keys()>=2 },'The water is too high to wade out to the reeds.','Find <b>one more key</b> and the lake will drop.'],
-      ['shack',function(){ return keys()>=3 },'A rusted gate and a sign: <b>KEEP OFF THE ICE</b>.','Bring all <b>4 keys</b>.'],
+      // George 2026-12-19: each key opens only its own lock, so the shore opens with the story instead of with keys
+      ['boathouse',function(){ return (st.visited||[]).indexOf('camp')>=0 },'The shore path to the boathouse is iced over and slick as glass.','Follow the prints to the <b>campsite</b> first. They lead on from there.'],
+      ['reeds',function(){ return !!(st.case&&st.case.clues&&st.case.clues.length)||!!st.caseWon },'The water is too high to wade out to the reeds.','Find your first <b>clue</b> for the detective, and the lake will drop.'],
+      ['shack',function(){ return !!st.caseWon||!!(st.case&&st.case.res==='win') },'A rusted gate and a sign: <b>KEEP OFF THE ICE</b>.','Name the <b>murder weapon</b> and the detective will cut the padlock.'],
       ['cove',function(){ return !!st.krampusDefeated },'Something huge is breathing in the dark of the north cove. You back away.','Beat <b>Krampus</b> on the dock and the far shore is yours.']];
     function row(n){ for(var i=0;i<RING.length;i++) if(RING[i][0]===n) return RING[i]; return null }
     // players who already walked a stretch keep it open
@@ -2801,7 +2802,8 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     // George 2026-12-19: the first walk into a stretch a key opened plays the padlock film with that key (keys in the order they were found)
     var GATE={boathouse:[0,'The boathouse is open.'],reeds:[1,'The water drops. The reeds are open.'],shack:[2,'The rusted gate swings open. The ice shack is yours.']},
       KCOL={nightmare:'blackwhite',lake:'gold',special:'lavender'}, KT={nightmare:'The Nightmare Box key',lake:'The Lake key',special:'The Special Box key'};
-    function gate(n,then){ var g=GATE[n]; if(!g||(st.gates||{})[n]||(st.visited||[]).indexOf(n)>=0) return false;
+    function gate(n,then){ return false; // George 2026-12-19: no key opens the shore any more (each key has its own lock)
+      var g=GATE[n]; if(!g||(st.gates||{})[n]||(st.visited||[]).indexOf(n)>=0) return false;
       var id=(st.keys||[])[g[0]]; if(!KCOL[id]) return false;
       (st.gates=st.gates||{})[n]=1; K.save(); UNLOCKFX({keys:[KCOL[id]],lock:'gate',title:KT[id],done:g[1]},then); return true }
     return {ok:ok,deny:deny,opened:opened,total:RING.length,gate:gate};
