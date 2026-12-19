@@ -92,17 +92,18 @@ function buildKey(id){
 // ---------- stage ----------
 function css(){ if(document.getElementById('u3dcss')) return; const s=document.createElement('style'); s.id='u3dcss';
   s.textContent='.u3d{position:fixed;inset:0;z-index:58;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,rgba(64,34,20,.96),rgba(6,3,2,.99) 70%);opacity:0;transition:opacity .3s;cursor:pointer;touch-action:none}'
-  +'.u3d.on{opacity:1}.u3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block}'
+  +'.u3d.on{opacity:1}.u3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}.u3d .cap,.u3d .skip{z-index:3}.u3d .grain{z-index:2}'
   +'.u3d .cap{position:absolute;left:0;right:0;bottom:calc(44px + env(safe-area-inset-bottom,0px));text-align:center;pointer-events:none;color:var(--bone,#f1e6d2);text-shadow:0 3px 10px #000}'
   +'.u3d .cap b{display:block;font-family:var(--clay,inherit);font-size:clamp(22px,4.4vw,38px);color:#ffcf7a;letter-spacing:.02em}'
   +'.u3d .cap span{display:block;margin-top:6px;font-size:15px;opacity:0;transition:opacity .4s}.u3d .cap span.on{opacity:1}'
   +'.u3d .skip{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:50%;translate:-50% 0;font:700 11px/1 var(--mono,monospace);letter-spacing:.14em;text-transform:uppercase;color:rgba(241,230,210,.55);pointer-events:none}'
+  +'.u3d .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(5px) brightness(.48) saturate(1.15);transform:scale(1.08);transition:transform 9s linear;pointer-events:none}.u3d .bgimg.go{transform:scale(1.2)}.u3d .bgimg[hidden]{display:none}'
   +'.u3d .grain{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.55));mix-blend-mode:multiply}';
   document.head.appendChild(s) }
 function stage(){
   if(ov) return; css();
   ov=document.createElement('div'); ov.className='u3d'; ov.hidden=true; ov.setAttribute('role','dialog'); ov.setAttribute('aria-label','Unlocking');
-  ov.innerHTML='<div class="cap" aria-live="polite"><b></b><span></span></div><div class="grain"></div><div class="skip">Tap to skip</div>';
+  ov.innerHTML='<img class="bgimg" alt=""><div class="cap" aria-live="polite"><b></b><span></span></div><div class="grain"></div><div class="skip">Tap to skip</div>';
   capH=ov.querySelector('.cap b'); capP=ov.querySelector('.cap span'); document.body.appendChild(ov);
 }
 function initGL(){
@@ -126,6 +127,7 @@ export async function play(o={}){
   const ids=(o.keys&&o.keys.length?o.keys:['copper']).slice(0,4);
   running=new Promise(resolve=>{
     let over=false, timer=0;
+    const bi=ov.querySelector('.bgimg'); bi.classList.remove('go'); if(o.bg){ bi.src=o.bg; bi.hidden=false; setTimeout(()=>bi.classList.add('go'),60) } else bi.hidden=true;
     capH.textContent=o.title||''; capP.textContent=o.done||''; capP.classList.remove('on');
     ov.hidden=false; requestAnimationFrame(()=>ov.classList.add('on'));
     const finish=()=>{ if(over) return; over=true; clearTimeout(timer); ov.classList.remove('on'); removeEventListener('keydown',onKey,true); ov.removeEventListener('pointerdown',onTap);
@@ -143,15 +145,63 @@ export async function play(o={}){
 }
 function sfx(name,v){ try{ const s=window.__G&&window.__G.sfx; if(s&&s[name]) s[name](v) }catch(e){} }
 
+// George 2026-12-19: each film matches the place it happens in. The scene's own art sits blurred behind, the light follows its time
+// of day, and the lock hangs on something from that place: the studio's boarded, paint-splattered door, the box under the tree,
+// the rusted shore gate, or the dock post. Snow falls outside in December.
+const LIGHT={
+  night:{sky:0x8fa6d8,hemi:.6,lamp:0xffc98a,li:44,rim:0x9cc0ff,ri:1.3,exp:1.05},
+  dawn:{sky:0xffc8b0,hemi:.9,lamp:0xffb37a,li:46,rim:0xb8a8ff,ri:1,exp:1.12},
+  day:{sky:0xfff2dc,hemi:1.25,lamp:0xfff1d6,li:50,rim:0xffffff,ri:.7,exp:1.18},
+  dusk:{sky:0xff9c6a,hemi:.85,lamp:0xff9050,li:46,rim:0x8a7cff,ri:1.1,exp:1.08},
+  indoor:{sky:0xffd2a0,hemi:.75,lamp:0xffb070,li:52,rim:0xff7a3a,ri:1,exp:1.1}};
+function wood(base){ const t=skinTex({base:base||'#5a3a22',dark:'rgba(25,12,5,.45)',light:'rgba(210,160,110,.16)'}); t.repeat.set(.4,2.2); return t }
+function buildEnv(o,lk,floor){
+  const g=new T.Group(); scene.add(g); const bottom=floor.position.y, snow=!!o.snow&&o.place!=='tree', ticks=[];
+  if(o.place==='door'){ // the studio's front door: boards, a paint-splattered wall and two planks nailed in an X
+    for(let i=0;i<7;i++){ const b=mesh(wobble(new T.BoxGeometry(.5,4.4,.14,2,8,1),.01),clay(0xffffff,{map:wood(['#5c3b24','#4f321e','#664329'][i%3])})); b.position.set(-1.5+i*.5,.6,-1.3); b.rotation.z=(Math.random()-.5)*.02; g.add(b) }
+    const paint=[0x5fae3c,0x7d3fa6,0xd2a12c];
+    for(let i=0;i<14;i++){ const d=new T.Mesh(new T.SphereGeometry(.06+Math.random()*.12,14,10),clay(paint[i%3],{rough:.5,bump:.4})); d.scale.set(1+Math.random()*.6,.7+Math.random()*.5,.04); d.position.set(-1.7+Math.random()*3.4,-1+Math.random()*3.2,-1.22); g.add(d) }
+    for(const a of [.52,-.52]){ const p=mesh(wobble(new T.BoxGeometry(3.9,.42,.13,10,2,1),.01),clay(0xffffff,{map:wood('#6b4a2c')})); p.position.set(0,.25,-1.1); p.rotation.z=a; g.add(p);
+      for(const x of [-1.6,1.6]){ const n=mesh(new T.CylinderGeometry(.04,.04,.05,10),clay(0x3a3330,{metal:.5,rough:.5})); n.rotation.x=Math.PI/2; n.position.set(x*Math.cos(a),.25+x*Math.sin(a),-1.03); g.add(n) } } }
+  else if(o.place==='tree'){ // the box under the tree: its striped (or lavender) side, the lid, and eyes under the lid
+    const sp=o.lock==='special', tex=skinTex(sp?LOCKS.special:LOCKS.nightmare); tex.repeat.set(sp?1:1.6,1);
+    const box=mesh(wobble(new T.BoxGeometry(3.6,2.5,.5,8,6,2),.004),clay(0xffffff,{map:tex})); box.position.set(0,-.25,-1.35); g.add(box);
+    const lid=mesh(wobble(new T.BoxGeometry(3.85,.4,.75,8,2,2),.006),clay(0xffffff,{map:tex})); lid.position.set(0,1.12,-1.32); g.add(lid);
+    const eyeM=new T.MeshBasicMaterial({color:sp?0xf7e9ff:0xffd23a});
+    const eyes=[-.32,.32].map(x=>{ const e=new T.Mesh(new T.SphereGeometry(.07,14,10),eyeM); e.scale.set(1.25,.6,.3); e.position.set(x+.9,.88,-1.08); g.add(e); return e });
+    const dark=new T.Mesh(new T.PlaneGeometry(1.6,.18),new T.MeshBasicMaterial({color:0x050303})); dark.position.set(.9,.88,-1.095); g.add(dark);
+    ticks.push(t=>{ const blink=(t%2.4)>2.2; eyes.forEach(e=>e.visible=!blink) }) }
+  else if(o.place==='shore'){ // the rusted gate across the shore path
+    const rust=clay(0xffffff,{map:skinTex(LOCKS.gate),rough:.7,metal:.3});
+    for(let i=0;i<9;i++){ const b=mesh(wobble(new T.CylinderGeometry(.05,.055,4.6,10,8),.01),rust); b.position.set(-2+i*.5,.4,-1.05); g.add(b);
+      const tip=mesh(new T.ConeGeometry(.09,.22,8),rust); tip.position.set(-2+i*.5,2.75,-1.05); g.add(tip) }
+    for(const y of [-1.15,1.75]){ const r=mesh(wobble(new T.BoxGeometry(4.6,.12,.1,12,1,1),.01),rust); r.position.set(0,y,-.99); g.add(r) } }
+  else if(o.place==='dock'){ // the last dock post, and the boards underfoot
+    const post=mesh(wobble(new T.CylinderGeometry(.42,.46,5,20,10),.012),clay(0xffffff,{map:wood('#4a3020')})); post.position.set(0,.5,-1.35); g.add(post);
+    for(let i=0;i<8;i++){ const b=mesh(wobble(new T.BoxGeometry(.55,.14,4,2,1,8),.01),clay(0xffffff,{map:wood(['#5a3a22','#4c301c'][i%2])})); b.position.set(-2.1+i*.6,bottom-.07,0); g.add(b) }
+    floor.visible=false }
+  if(snow){ // falling clay snow, and a cap of it on the lock
+    const cap=mesh(wobble(new T.SphereGeometry(.5,20,10,0,Math.PI*2,0,Math.PI/2),.03),clay(0xf4f6fb,{rough:.9,bump:1})); cap.scale.set(lk.w*.95,.16,.62); cap.position.set(0,lk.h/2+.05,0); lk.g.add(cap);
+    const N=160, flake=new T.InstancedMesh(new T.IcosahedronGeometry(.022,1),new T.MeshStandardMaterial({color:0xf4f6fb,roughness:.9}),N), m=new T.Matrix4(), P=[];
+    for(let i=0;i<N;i++) P.push([Math.random()*7-3.5,Math.random()*6-2.5,Math.random()*4.5-2.5,.3+Math.random()*.4,Math.random()*6]);
+    scene.add(flake);
+    ticks.push(t=>{ P.forEach((q,i)=>{ let y=q[1]-t*q[3]; y=((y+2.5)%6+6)%6-2.5; m.makeTranslation(q[0]+Math.sin(t*.8+q[4])*.15,y,q[2]); flake.setMatrixAt(i,m) }); flake.instanceMatrix.needsUpdate=true }) }
+  g.traverse(m=>{ if(m.isMesh){ m.castShadow=false; m.receiveShadow=true } });
+  return t=>ticks.forEach(f=>f(t))
+}
+
 function shoot(ids,o,finish,setTimer){
   scene=new T.Scene();
-  scene.add(new T.HemisphereLight(0xffe2b8,0x1a0c06,.8));
-  lamp=new T.SpotLight(0xffc98a,46,14,.55,.6,1.3); lamp.position.set(-1.6,3.2,3.4); lamp.castShadow=true; lamp.shadow.mapSize.set(1024,1024); lamp.shadow.bias=-.0006; lamp.shadow.radius=3; scene.add(lamp,lamp.target);
-  const rim=new T.DirectionalLight(0x8fb4ff,.9); rim.position.set(2.6,1.4,-2.4); scene.add(rim); // cold lake light from behind
-  const fill=new T.PointLight(0xff8a4a,3,6); fill.position.set(1.8,-.6,2); scene.add(fill);
+  const L=LIGHT[o.time]||LIGHT.night, avg=new T.Color(o.avg||0x402818);
+  renderer.toneMappingExposure=L.exp;
+  scene.add(new T.HemisphereLight(new T.Color(L.sky).lerp(avg,.25),0x0b0a10,L.hemi));
+  lamp=new T.SpotLight(L.lamp,L.li,14,.55,.6,1.3); lamp.position.set(-1.6,3.2,3.4); lamp.castShadow=true; lamp.shadow.mapSize.set(1024,1024); lamp.shadow.bias=-.0006; lamp.shadow.radius=3; scene.add(lamp,lamp.target);
+  const rim=new T.DirectionalLight(L.rim,L.ri); rim.position.set(2.6,1.4,-2.4); scene.add(rim); // cold lake light from behind
+  const fill=new T.PointLight(new T.Color(L.lamp).lerp(avg.clone().multiplyScalar(2.2),.6),3,6); fill.position.set(1.8,-.6,2); scene.add(fill);
   const n=ids.length, lk=buildLock(o.lock||'iron',n); scene.add(lk.g);
   // a soft shadow under everything so it doesn't float in a void
   const floor=new T.Mesh(new T.CircleGeometry(3,40),new T.ShadowMaterial({opacity:.45})); floor.rotation.x=-Math.PI/2; floor.position.y=-lk.h/2-.5; floor.receiveShadow=true; scene.add(floor);
+  const envTick=buildEnv(o,lk,floor);
   // the keys, each flying in from its own corner
   const keys=ids.map((id,i)=>{ const k=buildKey(id); lk.g.add(k); const [hx,hy]=lk.holes[i]; const side=i%2?-1:1;
     return {k,hx,hy:hy-.02,from:new T.Vector3(hx+side*(1.9+Math.random()*.4),hy+1.1+Math.random()*.4,FRONT+2.2),spin:(Math.random()<.5?-1:1)*(2.2+Math.random()*1.6)} });
@@ -160,7 +210,7 @@ function shoot(ids,o,finish,setTimer){
   const beats=keys.map((_,i)=>{ const s=T0+(i?KEY1+(i-1)*KEYN:0), d=i?KEYN:KEY1; return {s,fly:s+d*.42,push:s+d*.62,turn:s+d*.9} });
   const tPop=beats[n-1].turn+.25, tSwing=tPop+.35, tEnd=tPop+1.9;
   const crumbs=[], cg=new T.Group(); scene.add(cg); const cm=clay(lk.crumbCol,{bump:2});
-  const dist=n>=4?6.3:n>=2?5.9:5.4;
+  const dist=n>=4?6.8:n>=2?6.4:5.9;
   const said={};
   let last=-1;
   const t0=performance.now();
@@ -169,7 +219,7 @@ function shoot(ids,o,finish,setTimer){
     if(t!==last){ last=t;
       // camera: a slow push in, a hair of boil every exposure
       const push=ease(seg(t,0,tEnd));
-      const r=(dist-.55*push)*Math.max(1,Math.pow(1.1/camera.aspect,.85)), a=.56-.08*push; camera.position.set(r*Math.sin(a)+(Math.random()-.5)*.012,.75+(Math.random()-.5)*.012,r*Math.cos(a)); camera.lookAt(0,-.12,0);
+      const r=(dist-.55*push)*Math.max(1,Math.pow(1.1/camera.aspect,.85)), a=.56-.08*push; camera.position.set(r*Math.sin(a)+(Math.random()-.5)*.012,.75+(Math.random()-.5)*.012,r*Math.cos(a)); camera.lookAt(0,.12,0);
       lamp.intensity=46*(1+(Math.random()-.5)*.07);
       keys.forEach((K,i)=>{ const b=beats[i], k=K.k, end=new T.Vector3(K.hx,K.hy,FRONT+.34), inn=new T.Vector3(K.hx,K.hy,FRONT-.3);
         k.visible=t>=b.s;
@@ -193,7 +243,7 @@ function shoot(ids,o,finish,setTimer){
         const cy=-lk.h/2-.62; crumbs.forEach(q=>{ const p=q.c.position; if(p.y>cy){ q.v.y-=9.8/12; p.addScaledVector(q.v,1/12); q.c.rotation.x+=q.r.x/12; q.c.rotation.y+=q.r.y/12; if(p.y<cy){ p.y=cy; q.c.scale.y=.55 } } });
         lk.body.scale.set(1+.05*Math.max(0,1-dt*5),1-.05*Math.max(0,1-dt*5),1) }
       if(t>=tSwing+.3) capP.classList.add('on');
-      renderer.render(scene,camera) }
+      envTick(t); renderer.render(scene,camera) }
     if(real<tEnd) setTimer(setTimeout(frame,1000/24)); else finish() };
   frame();
 }
