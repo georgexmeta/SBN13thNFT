@@ -2500,24 +2500,11 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     var dead=false;
     function changed(){ var p=prox(); prints(); dockK(); fitK(); breath();
       $('vign').style.opacity=st.krampusDefeated?0:p>=6?Math.min(1,(p-5)/8).toFixed(2):0;
-      if(st.bad>=13&&!dead&&!taking){ if(st.keys.length||st.dockOpen){ taking=true; endFight(); setTimeout(takeKey,300) } else { dead=true; endFight(); setTimeout(die,fighting?600:300) } }
+      // George 2026-12-19: if Krampus catches you (13 bad karma) before he's beaten, the run is over: back to the front path with karma, keys and progress reset
+      if(st.bad>=13&&!dead&&!st.krampusDefeated){ dead=true; endFight(); setTimeout(die,fighting?600:300) }
       sync() }
-    // George 2026-12-19 (player notes): softer death. At 13 bad karma Krampus takes your most recent key and hides it back where you found it,
-    // and your bad karma drops to 6. Only a player with no keys left loses the whole run.
-    var taking=false;
-    function takeKey(){ crack(1); thud(); stutter();
-      var HOME={nightmare:['the Nightmare Box key','buries it again under the porch steps'],lake:['the gold Lake key','pushes it back into the hollow log in the woods'],special:['the Special Box key','drops it at the detective’s feet. She looks shaken']};
-      var msg;
-      if(st.dockOpen&&!st.krampusDefeated){ st.harpoonHits=0; msg='He tears the Blue Flame Machete out of your hands and laughs, then lets it drop on the dock. Every slash you landed has healed.' }
-      else { var id=st.keys.pop();
-        if(id==='nightmare') st.boxKey=0;
-        if(id==='lake'){ st.key=0; if(st.woods&&st.woods.step>2) st.woods.step=2 }
-        if(id==='special') st.spKey=0;
-        msg='He takes <b>'+HOME[id][0]+'</b> out of your coat pocket and '+HOME[id][1]+'. Go and get it back.' }
-      st.bad=6; st.taken=(st.taken||0)+1; K.save(); K.add(0,0);
-      milestone('img/krampus.png?v=1','Krampus caught up with you','Thirteen bad karma. The bells got louder, the breathing got closer, and then he was right behind you.<br>'+msg+'<br><small>Bad karma back to 6. Lose every key and the next time he catches you, your run is over.</small>','Get up',function(){ taking=false; changed() }) }
     G.changed=changed;
-    function die(){ crack(1); thud(); if(st.route&&st.route.end==='dark'){ $('deathp').innerHTML='You took the dark path through the woods, '+(3-rightTurns(st.route.p))+' wrong turns out of 3. Krampus was waiting at the end of it. It was quick.<br><b>You lost. Your run is over.</b> Start again, and choose your paths more carefully.'; $('death').hidden=false; setTimeout(function(){ $('restart').focus() },60); return } $('deathp').innerHTML=(st.wrongTurns?'You went down the wrong path '+st.wrongTurns+' time'+(st.wrongTurns>1?'s':'')+'. ':'')+'Thirteen bad karma. The bells got louder, the breathing got closer, and Krampus found you first. It was quick.<br><b>Your run is over.</b> Start again, and choose your paths more carefully.'; $('death').hidden=false; setTimeout(function(){ $('restart').focus() },60) }
+    function die(){ crack(1); thud(); if(st.route&&st.route.end==='dark'){ $('deathp').innerHTML='You took the dark path through the woods, '+(3-rightTurns(st.route.p))+' wrong turns out of 3. Krampus was waiting at the end of it. It was quick.<br><b>You lost. Your run is over.</b> Start again, and choose your paths more carefully.'; $('death').hidden=false; setTimeout(function(){ $('restart').focus() },60); return } $('deathp').innerHTML=(st.wrongTurns?'You went down the wrong path '+st.wrongTurns+' time'+(st.wrongTurns>1?'s':'')+'. ':'')+'Thirteen bad karma. The bells got louder, the breathing got closer, and Krampus found you first. It was quick.<br><b>Your run is over.</b> Your karma, keys and everything you found are gone. Start again from the cabin’s front path, and watch your bad karma.'; $('death').hidden=false; setTimeout(function(){ $('restart').focus() },60) }
     $('restart').addEventListener('click',function(){ var keep={cseed:st.cseed,rolls:st.rolls,owned:st.owned,gv:1,runs:(st.runs||0)+1};
       try{ localStorage.setItem('cabin:karma',JSON.stringify(keep)); localStorage.removeItem('claysons:gameState') }catch(e){} location.hash=''; location.reload() });
 
