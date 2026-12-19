@@ -811,7 +811,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 <div class="card off" id="c-key" role="dialog" aria-labelledby="keyh" style="--glow:#9fc6ff">
   <div class="eyebrow">The woods</div>
   <h2 id="keyh">The key to the lake</h2>
-  <img class="keyimg" src="img/key-lavender.png?v=1" alt="A lavender clay skeleton key with a grinning skull for a handle" width="130" height="300">
+  <img class="keyimg" src="img/key-gold.png?v=1" alt="A gold clay skeleton key with a grinning skull for a handle" width="130" height="300">
   <p>Cold, heavy and wet. A grinning little skull for a handle. It smells like the bottom of the lake.</p>
   <p>Take it to the dock behind the cabin. The padlock has been waiting.</p>
   <div class="row"><button class="btn green" type="button" id="toDock">Go to the dock &rarr;</button></div>
@@ -2244,7 +2244,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 
   // ---- GAME (George 2026-12-01): one persistent gameState, 3 keys, Krampus closing in, the machete fight on the dock ----
   (function(){
-    var st=K.st, OUT=['exterior','woods','door','shed','camp','boathouse','reeds','shack','cove'], KEYN={nightmare:'The Nightmare Box key, black iron with a bone-white skull',lake:'The Lake key, lavender clay',special:'The Special Box key, solid gold'}, KEYIMG={nightmare:'blackwhite',lake:'lavender',special:'gold'};
+    var st=K.st, OUT=['exterior','woods','door','shed','camp','boathouse','reeds','shack','cove'], KEYN={nightmare:'The Nightmare Box key, black iron with a bone-white skull',lake:'The Lake key, solid gold',special:'The Special Box key, lavender clay to match its box'}, KEYIMG={nightmare:'blackwhite',lake:'gold',special:'lavender'};
     var KW=420/942, G={mode:'careful',skip:false};
     window.__G=G;
     // migrate the old key flags into one keys list; first run under the new rules forgives old bad karma
@@ -2315,9 +2315,9 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
       if(st.keys.indexOf(id)<0) st.keys.push(id); K.save(); squish(1); stutter();
       var n=st.keys.length;
       // George 2026-12-19: the studio key from the woodshed is Key 1, so these three are Keys 2 to 4
-      // George 2026-12-19: key colours in order: copper, black/white, lavender, gold
+      // George 2026-12-19: key colours in order: copper, black/white, gold (Lake), lavender (Special, matches its box)
       if(n<3) milestone('img/key-'+KEYIMG[id]+'.png?v=1','Key '+(n+1)+' of 4',KEYN[id]+'.<br>'+(n===1?'Two more are out there. One is deeper in the woods, and the detective keeps the last one.':'One left. The detective keeps it for whoever solves the murder with <b>10 good karma</b> or more.'));
-      else milestone('img/key-'+KEYIMG[id]+'.png?v=1','All 4 keys','The copper Studio key, the black and white Nightmare key, the lavender Lake key and the gold Special key.<br><b>The dock is waiting.</b> '+(st.good>=13?'Go to the back door and try the padlock.':'Come back with <b>13 good karma</b> (you have '+st.good+') and try the padlock.'),'To the dock');
+      else milestone('img/key-'+KEYIMG[id]+'.png?v=1','All 4 keys','The copper Studio key, the black and white Nightmare key, the gold Lake key and the lavender Special key.<br><b>The dock is waiting.</b> '+(st.good>=13?'Go to the back door and try the padlock.':'Come back with <b>13 good karma</b> (you have '+st.good+') and try the padlock.'),'To the dock');
       changed() };
     G.tryKey3=function(){
       if(st.spKey||st.keys.indexOf('special')>=0){ K.toast('You already have Key 4.'); return }
@@ -2652,7 +2652,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 
   show(location.hash.slice(1)||'exterior');
   // 2026-12-03: players with an old tab open kept playing an old build (the harpoon ending). Check for a newer build and offer a reload.
-  (function(){ var BUILD='2026-12-19a'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
+  (function(){ var BUILD='2026-12-19b'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
     function check(){ if(told) return; fetch(location.pathname+'?build='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():'' }).then(function(t){ var m=/var BUILD='([^']+)'/.exec(t||''); if(m&&m[1]!==BUILD){ told=true;
       var d=document.createElement('div'); d.setAttribute('role','status'); d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#2a1a12;color:#f4e6c8;border-radius:18px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;font-size:14px;max-width:calc(100vw - 32px)';
       d.innerHTML='<span><b>The cabin has been updated.</b> Your karma and keys are kept.</span>'; var b=document.createElement('button'); b.type='button'; b.className='btn green'; b.textContent='Reload'; b.onclick=function(){ location.reload() }; d.appendChild(b); document.body.appendChild(d) } }).catch(function(){}) }
