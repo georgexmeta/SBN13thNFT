@@ -3045,5 +3045,5 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
 })();
 </script>
 <script type="module">import * as R3 from "./media/roulette3d.js?v=1"; window.ROUL3D=R3; document.addEventListener("click",function(e){ var b=e.target.closest&&e.target.closest("[data-card=roulette]"); if(b) R3.load(document.querySelector("#c-roulette .rwrap")).catch(function(){}) },true); if(location.hash==="#peddler") R3.load(document.querySelector("#c-roulette .rwrap")).catch(function(){});</script>
-<script type="module">import * as U3 from "./media/unlock3d.js?v=3"; window.UNLOCK3D=U3; try{ var s=JSON.parse(localStorage.getItem("cabin:karma")||"{}"); if(s.axe||(s.keys&&s.keys.length)) setTimeout(U3.preload,4000) }catch(e){}</script>
+<script type="module">import * as U3 from "./media/unlock3d.js?v=4"; window.UNLOCK3D=U3; try{ var s=JSON.parse(localStorage.getItem("cabin:karma")||"{}"); if(s.axe||(s.keys&&s.keys.length)) setTimeout(U3.preload,4000) }catch(e){}</script>
 <script type="module">import * as D from "./media/dice3d.js?v=5"; window.DICE3D=D; if(location.hash==="#peddler") D.load(document.getElementById("dz")).catch(function(){});</script>
