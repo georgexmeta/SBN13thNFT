@@ -14,8 +14,8 @@ const KEYS={ // body colour, bow colour, metal-ness, flecks
 const LOCKS={ // padlock body
   iron:{base:'#58514b',dark:'rgba(30,24,20,.35)',light:'rgba(150,72,30,.4)',shackle:0x8d8a84},
   gate:{base:'#4b3e34',dark:'rgba(20,10,5,.35)',light:'rgba(170,85,30,.5)',shackle:0x7a6f66},
-  nightmare:{stripes:['#f1ece2','#161414'],shackle:0x9a958e},
-  special:{base:'#9288e6',dark:'rgba(90,60,140,.35)',light:'rgba(255,255,255,.35)',shackle:0xd8cdf4}};
+  nightmare:{stripes:['#f1ece2','#161414'],skin:'img/unlock/skin-nightmare.jpg',shackle:0x9a958e},
+  special:{base:'#9288e6',skin:'img/unlock/skin-special.jpg',dark:'rgba(90,60,140,.35)',light:'rgba(255,255,255,.35)',shackle:0xd8cdf4}};
 
 function tile(g,n,f){ for(const dx of [-n,0,n]) for(const dy of [-n,0,n]){ g.save();g.translate(dx,dy);f();g.restore() } }
 function skinTex(o){ // clay skin: thumb dents and smears; rust or stripes underneath
@@ -51,8 +51,10 @@ function buildLock(kind,n){
   const sh=rrect(w,h,.2); holes.forEach(([x,y])=>sh.holes.push(keyhole(x,y)));
   const geo=new T.ExtrudeGeometry(sh,{depth:DEPTH,bevelEnabled:true,bevelThickness:BEV,bevelSize:.08,bevelSegments:6,curveSegments:20});
   geo.translate(0,0,-DEPTH/2); wobble(geo,.005);
-  const tex=skinTex(L); tex.repeat.set(1.6/w*1.2,1.2/h*1.1); // ExtrudeGeometry UVs are in world units
-  const body=mesh(geo,clay(0xffffff,{map:tex}));g.add(body);
+  let tex; // ExtrudeGeometry UVs are in world units
+  if(L.skin){ tex=new T.TextureLoader().load(new URL(L.skin,document.baseURI).href); tex.colorSpace=T.SRGBColorSpace; tex.wrapS=tex.wrapT=T.MirroredRepeatWrapping; tex.repeat.set(1/w,1/h); tex.offset.set(.5,.5) }
+  else { tex=skinTex(L); tex.repeat.set(1.6/w*1.2,1.2/h*1.1) }
+  const body=mesh(geo,clay(kind==='special'?0xc4b8ff:0xffffff,{map:tex}));g.add(body);
   // the dark throat behind each keyhole, and a brass escutcheon ring round it
   const ring=clay(kind==='special'?0xf0e8ff:0xb8862e,{rough:.5,metal:.35,bump:.6});
   holes.forEach(([x,y])=>{ const back=new T.Mesh(new T.PlaneGeometry(.2,.32),new T.MeshBasicMaterial({color:0x050302})); back.position.set(x,y-.05,-.05); g.add(back);
@@ -163,14 +165,13 @@ function buildEnv(o,lk,floor){
     for(let i=0;i<14;i++){ const d=new T.Mesh(new T.SphereGeometry(.06+Math.random()*.12,14,10),clay(paint[i%3],{rough:.5,bump:.4})); d.scale.set(1+Math.random()*.6,.7+Math.random()*.5,.04); d.position.set(-1.7+Math.random()*3.4,-1+Math.random()*3.2,-1.22); g.add(d) }
     for(const a of [.52,-.52]){ const p=mesh(wobble(new T.BoxGeometry(3.9,.42,.13,10,2,1),.01),clay(0xffffff,{map:wood('#6b4a2c')})); p.position.set(0,.25,-1.1); p.rotation.z=a; g.add(p);
       for(const x of [-1.6,1.6]){ const n=mesh(new T.CylinderGeometry(.04,.04,.05,10),clay(0x3a3330,{metal:.5,rough:.5})); n.rotation.x=Math.PI/2; n.position.set(x*Math.cos(a),.25+x*Math.sin(a),-1.03); g.add(n) } } }
-  else if(o.place==='tree'){ // the box under the tree: its striped (or lavender) side, the lid, and eyes under the lid
-    const sp=o.lock==='special', tex=skinTex(sp?LOCKS.special:LOCKS.nightmare); tex.repeat.set(sp?1:1.6,1);
-    const box=mesh(wobble(new T.BoxGeometry(3.6,2.5,.5,8,6,2),.004),clay(0xffffff,{map:tex})); box.position.set(0,-.25,-1.35); g.add(box);
-    const lid=mesh(wobble(new T.BoxGeometry(3.85,.4,.75,8,2,2),.006),clay(0xffffff,{map:tex})); lid.position.set(0,1.12,-1.32); g.add(lid);
-    const eyeM=new T.MeshBasicMaterial({color:sp?0xf7e9ff:0xffd23a});
-    const eyes=[-.32,.32].map(x=>{ const e=new T.Mesh(new T.SphereGeometry(.07,14,10),eyeM); e.scale.set(1.25,.6,.3); e.position.set(x+.9,.88,-1.08); g.add(e); return e });
-    const dark=new T.Mesh(new T.PlaneGeometry(1.6,.18),new T.MeshBasicMaterial({color:0x050303})); dark.position.set(.9,.88,-1.095); g.add(dark);
-    ticks.push(t=>{ const blink=(t%2.4)>2.2; eyes.forEach(e=>e.visible=!blink) }) }
+  else if(o.place==='tree'){ // George 2026-12-19: the real Xmas box art stands behind the lock, its own padlock hidden behind ours
+    const sp=o.lock==='special', B=sp?{src:'img/box-special.png',w:240,h:222,lx:.30,ly:.59,H:3.3}:{src:'img/box-still.png?v=2',w:451,h:480,lx:.585,ly:.37,H:3.9};
+    const tex=new T.TextureLoader().load(new URL(B.src,document.baseURI).href); tex.colorSpace=T.SRGBColorSpace;
+    const W=B.H*B.w/B.h, art=new T.Mesh(new T.PlaneGeometry(W,B.H),new T.MeshStandardMaterial({map:tex,alphaTest:.5,roughness:.9,metalness:0,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:sp?.45:.25,color:sp?0xb8b0ff:0xffffff}));
+    const a=.52, d=1.5, right=new T.Vector3(Math.cos(a),0,-Math.sin(a)), back=new T.Vector3(-Math.sin(a),0,-Math.cos(a));
+    art.rotation.y=a; art.position.copy(back.multiplyScalar(d)).addScaledVector(right,-(B.lx-.5)*W*1.25).add(new T.Vector3(0,-.2+(B.ly-.5)*B.H*1.25,0));
+    art.scale.setScalar(1.25); art.receiveShadow=true; g.add(art) }
   else if(o.place==='shore'){ // the rusted gate across the shore path
     const rust=clay(0xffffff,{map:skinTex(LOCKS.gate),rough:.7,metal:.3});
     for(let i=0;i<9;i++){ const b=mesh(wobble(new T.CylinderGeometry(.05,.055,4.6,10,8),.01),rust); b.position.set(-2+i*.5,.4,-1.05); g.add(b);

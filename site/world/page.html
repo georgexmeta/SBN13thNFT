@@ -2342,7 +2342,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
       var miss=[]; if(st.keys.length<3) miss.push((3-st.keys.length)+' more key'+(st.keys.length===2?'':'s')); if(st.good<13) miss.push((13-st.good)+' more good karma');
       if(miss.length){ thud(); stutter(); if(DOCK_PH==='night'&&!st.done.rattle){ K.done('rattle'); return true }
         K.toast('The padlock won’t give. You need '+miss.join(' and ')+'.<br><small>Keys '+(st.keys.length+1)+'/4 &middot; good karma '+st.good+'/13</small>',true); return true }
-      UNLOCKFX({keys:['copper','blackwhite','gold','lavender'],lock:'iron',title:'All 4 keys',done:'The chain slides into Camp Diamond-Hand Lake.'},function(){
+      UNLOCKFX({keys:['gold'],lock:'iron',title:'The gold Lake key',done:'The chain slides into Camp Diamond-Hand Lake.'},function(){
       crack(1); stutter(); window.__unlockDock(); K.add(5,0);
       milestone('img/machete.png?v=1','The Legendary Blue Flame Machete','The last key turns and the chain drops into the lake. Driven into the last dock post all along, burning cold and blue: <b>the Legendary Blue Flame Machete</b>.<br><small>+5 good karma</small>','Take it',function(){
         milestone('img/krampus.png?v=1','It was Krampus','Not a rival painter. Not the hermit. The hoof prints, the lake water, the bells at night. <b>Krampus killed the artist.</b> He is coming across the water now. Step along the dock and land <b>13 blue-flame slashes</b> before he climbs onto it.','Fight',function(){ G.fight() }) }) });
@@ -2699,5 +2699,5 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
 })();
 </script>
 <script type="module">import * as R3 from "./media/roulette3d.js?v=1"; window.ROUL3D=R3; document.addEventListener("click",function(e){ var b=e.target.closest&&e.target.closest("[data-card=roulette]"); if(b) R3.load(document.querySelector("#c-roulette .rwrap")).catch(function(){}) },true); if(location.hash==="#peddler") R3.load(document.querySelector("#c-roulette .rwrap")).catch(function(){});</script>
-<script type="module">import * as U3 from "./media/unlock3d.js?v=3"; window.UNLOCK3D=U3; try{ var s=JSON.parse(localStorage.getItem("cabin:karma")||"{}"); if(s.axe||(s.keys&&s.keys.length)) setTimeout(U3.preload,4000) }catch(e){}</script>
+<script type="module">import * as U3 from "./media/unlock3d.js?v=4"; window.UNLOCK3D=U3; try{ var s=JSON.parse(localStorage.getItem("cabin:karma")||"{}"); if(s.axe||(s.keys&&s.keys.length)) setTimeout(U3.preload,4000) }catch(e){}</script>
 <script type="module">import * as D from "./media/dice3d.js?v=5"; window.DICE3D=D; if(location.hash==="#peddler") D.load(document.getElementById("dz")).catch(function(){});</script>
