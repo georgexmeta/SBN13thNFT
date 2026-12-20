@@ -902,7 +902,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 <div class="card off" id="c-peddler" role="dialog" aria-labelledby="ph">
   <div class="eyebrow">The Melding Peddler</div>
   <h2 id="ph">How many boxes are yours?</h2>
-  <p class="say" id="psay">&hellip;come closer. Earn me thirteen good karma first. Then show me your wallet. Every three Claysons gets you a Nightmare Box, and every seven gets you something special.</p>
+  <p class="say" id="psay">&hellip;come closer. Earn me thirteen good karma first. Then show me your wallet. Every six Claysons gets you a Nightmare Box, and every seven gets you something special.</p>
   <p class="say" id="pstory" style="color:#e9c46a;font-size:14px;margin-top:-4px"></p>
   <p class="kgate" id="kgate"></p>
   <form class="row" id="pform">
@@ -912,7 +912,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
   </form>
   <div class="result" id="presult" aria-live="polite"></div>
   <div class="result" id="pgold" hidden></div>
-  <div class="demo">Rule: earn 13 good karma by playing the games and searching the cabin, then check in. 1 Nightmare Box for every 3 Claysons (3 or more held), plus 1 Special Box for every 7. Counts come from the Nov 29 holder snapshot for now; the final snapshot is taken before the drop. Checking in records your wallet address and karma so the team can see who is testing.</div>
+  <div class="demo">Rule: earn 13 good karma by playing the games and searching the cabin, then check in. 1 Nightmare Box for every 6 Claysons, plus 1 Special Box for every 7 (13 held = 2 + 1). No more than 130 boxes are given in all. Counts follow your wallet live until they lock to an on-chain snapshot at noon Pacific on Dec 24. After that, buying or moving Claysons changes nothing. Checking in records your wallet address and karma so the team can see who is testing.</div>
 </div>
 
 <!-- Late Night Horror Quiz -->
@@ -1528,7 +1528,17 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
   window.addEventListener('hashchange',function(){ var n=location.hash.slice(1); if(n&&n!==cur) show(n) });
 
   // ---- Box rule (George 2026-11-29): 1 Nightmare Box per 3 Claysons (3+ held), plus 1 Special Box per 7 ----
-  var PER_BOX=3, MIN_HELD=3, PER_SPECIAL=7, KARMA_NEED=13, verified=null;
+  // George 2026-12-20: 1 Nightmare Box per 6 Claysons, 1 Special Box per 7 (13 held = 2 + 1). Never more than BOX_CAP boxes in all:
+  // if holdings push the total over, the biggest allocations lose a Nightmare Box first (then a Special), one at a time, until it fits.
+  var PER_BOX=6, MIN_HELD=6, PER_SPECIAL=7, BOX_CAP=130, KARMA_NEED=13, verified=null;
+  var allocCache=null, allocSrc=null;
+  function alloc(H){ if(!H) return {}; if(allocSrc===H&&allocCache) return allocCache; var A={}, tot=0;
+    for(var w in H){ var n=+H[w]||0, b=n>=MIN_HELD?Math.floor(n/PER_BOX):0, sp=Math.floor(n/PER_SPECIAL); if(b||sp){ A[w]=[b,sp,n]; tot+=b+sp } }
+    var keys=Object.keys(A);
+    while(tot>BOX_CAP){ keys.sort(function(x,y){ var a=A[x],c=A[y]; return (c[0]+c[1])-(a[0]+a[1])||c[2]-a[2]||(x<y?-1:1) }); var top=A[keys[0]];
+      if(top[0]>0) top[0]--; else if(top[1]>0) top[1]--; else break; tot-- }
+    allocSrc=H; allocCache=A; return A }
+  window.__alloc=function(){ var A=alloc(holders), n=0, s2=0; for(var w in A){ n+=A[w][0]; s2+=A[w][1] } return {nightmare:n,special:s2,total:n+s2,wallets:Object.keys(A).length} };
   window.__gate=function(){ gate() };
   function gate(){ var g=K.st.good, ok=g>=KARMA_NEED, el=$('kgate'); if(!el) return; el.className='kgate'+(ok?' ok':'');
     el.innerHTML=ok?'&#9650; '+g+' good karma. The Peddler will see you now'+(K.st.peddlerEnd==='caught'?', lopsided and dripping, but open for business.':'.'):'&#9650; '+g+' of '+KARMA_NEED+' good karma. Play the games and search the cabin to earn the rest.' }
@@ -1562,7 +1572,12 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
 
   // ---- Peddler ----
   var holders=null;
-  fetch('holders.json').then(function(r){return r.json()}).then(function(j){holders=j; var m=0; for(var k in j){ var b=j[k]>=MIN_HELD?Math.floor(j[k]/PER_BOX)+Math.floor(j[k]/PER_SPECIAL):0; if(b>m) m=b } if(m) MAX_BOXES=m; }).catch(function(){});
+  // George 2026-12-20: box counts freeze to an on-chain snapshot on Dec 24 (boxes-frozen.json, {block, at, holders}). Once that file is
+  // published the live chain no longer changes anyone's boxes. Before it exists, counts follow live holdings.
+  var frozen=null;
+  fetch('boxes-frozen.json',{cache:'no-cache'}).then(function(r){ if(!r.ok) throw r.status; return r.json() }).then(function(j){ if(j&&j.holders){ frozen=j; holders=j.holders; allocCache=null;
+    var m=0, A=alloc(holders); for(var k in A){ var b=A[k][0]+A[k][1]; if(b>m) m=b } if(m) MAX_BOXES=m } }).catch(function(){});
+  fetch('holders.json').then(function(r){return r.json()}).then(function(j){ if(frozen) return; holders=j; var m=0; var A=alloc(j); for(var k in A){ var b=A[k][0]+A[k][1]; if(b>m) m=b } if(m) MAX_BOXES=m; }).catch(function(){});
   var Q=["Careful. It's still warm.","That one screamed when I found it. Good sign.","Everything has a price. Yours is… interesting.","Mind the drip. It's not water.","I trade in what the fog leaves behind."];
   // George 2026-12-02: log every wallet that checks in (peddler or VCR) to George's own Google Sheet. Paste the Apps Script /exec URL here.
   var CHECKIN_URL='https://script.google.com/macros/s/AKfycbx9Tn-6udnp-ybuGbvTOpWwYudCW28UpQEsBg6iWu8gIoz1UzcJDSzoNTQASpByWZzG/exec';
@@ -1650,9 +1665,9 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     var n=holders[a]||0; CHECKIN(a,'peddler',n);
     if(!n){ setBoxes(0); $('psay').textContent='No Claysons in there. No Claysons, no boxes. Come back with clay on your hands.'; out.innerHTML=''; return }
     $('psay').textContent=Q[Math.floor(Math.random()*Q.length)]; K.done('peddler');
-    var boxes=n>=MIN_HELD?Math.floor(n/PER_BOX):0, sp=Math.floor(n/PER_SPECIAL);
+    var al=alloc(holders)[a]||[0,0], boxes=al[0], sp=al[1];
     setBoxes(boxes,sp);
-    if(!boxes){ $('psay').textContent='Only '+n+'? Bring me three and we\u2019ll talk. One box for every three.'; out.innerHTML='<b>0 Nightmare Boxes</b>You hold '+n+' Clayson'+(n===1?'':'s')+'. Hold 3 or more to qualify.'; return }
+    if(!boxes){ $('psay').textContent='Only '+n+'? Bring me six and we\u2019ll talk. One box for every six.'; out.innerHTML='<b>0 Nightmare Boxes</b>You hold '+n+' Clayson'+(n===1?'':'s')+'. Hold 6 or more to qualify.'; return }
     if(sp) $('psay').textContent='Seven or more\u2026 these are not for everyone. I keep the special ones for you.';
     var html='<b>'+boxes+' Nightmare Box'+(boxes===1?'':'es')+(sp?' + '+sp+' Special Box'+(sp===1?'':'es'):'')+'</b>You hold '+n+' Clayson'+(n===1?'':'s')+'. The Peddler has set aside:<div class="boxes">';
     for(var i=0;i<Math.min(sp,40);i++) html+='<span class="sp" title="Special Box"></span>';
@@ -1720,7 +1735,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     };
   })();
   var owners=null;
-  CHAIN.on(function(own,hold){ owners=own; holders=hold; var m=0; for(var k in hold){ var b=hold[k]>=MIN_HELD?Math.floor(hold[k]/PER_BOX)+Math.floor(hold[k]/PER_SPECIAL):0; if(b>m) m=b } if(m) MAX_BOXES=m });
+  CHAIN.on(function(own,hold){ owners=own; if(frozen) return; holders=hold; var m=0; var A=alloc(hold); for(var k in A){ var b=A[k][0]+A[k][1]; if(b>m) m=b } if(m) MAX_BOXES=m });
   fetch('owners.json').then(function(r){return r.json()}).then(function(j){ CHAIN.start(j) }).catch(function(){ CHAIN.start({}) });
   function sprite(el,id){ var k=id-1, s=Math.floor(k/100), c=k%10, r=Math.floor((k%100)/10);
     el.style.backgroundImage='url(img/thumbs/s'+s+'.jpg)'; el.style.backgroundPosition=(c*100/9)+'% '+(r*100/9)+'%'; }
