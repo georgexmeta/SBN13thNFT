@@ -912,7 +912,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
   </form>
   <div class="result" id="presult" aria-live="polite"></div>
   <div class="result" id="pgold" hidden></div>
-  <div class="demo">Rule: earn 13 good karma by playing the games and searching the cabin, then check in. 1 Nightmare Box for every 6 Claysons, plus 1 Special Box for every 7 (13 held = 2 + 1). No more than 130 boxes are given in all. Counts follow your wallet live until they lock to an on-chain snapshot at noon Pacific on Dec 24. After that, buying or moving Claysons changes nothing. Checking in records your wallet address and karma so the team can see who is testing.</div>
+  <div class="demo">Rule: earn 13 good karma by playing the games and searching the cabin, then check in. 1 Nightmare Box for every 6 Claysons, plus 1 Special Box for every 7 (13 held = 2 + 1). No more than 130 boxes are given in all. Counts follow your wallet live until they lock to an on-chain snapshot at 11:55 PM Pacific on Dec 24 (Christmas Eve). After that, buying or moving Claysons changes nothing. Checking in records your wallet address and karma so the team can see who is testing.</div>
 </div>
 
 <!-- Late Night Horror Quiz -->
@@ -1572,7 +1572,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
 
   // ---- Peddler ----
   var holders=null;
-  // George 2026-12-20: box counts freeze to an on-chain snapshot on Dec 24 (boxes-frozen.json, {block, at, holders}). Once that file is
+  // George 2026-12-20: box counts freeze to an on-chain snapshot on Dec 24 at 11:55 PM PT (boxes-frozen.json, {block, at, holders}). Once that file is
   // published the live chain no longer changes anyone's boxes. Before it exists, counts follow live holdings.
   var frozen=null;
   fetch('boxes-frozen.json',{cache:'no-cache'}).then(function(r){ if(!r.ok) throw r.status; return r.json() }).then(function(j){ if(j&&j.holders){ frozen=j; holders=j.holders; allocCache=null;
