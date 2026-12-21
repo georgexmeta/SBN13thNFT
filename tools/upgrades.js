@@ -25,7 +25,7 @@ const SLOTS = ["mask", "weapon", "hand", "legendary"], BOOBY_TRAP = 255;
 function slotOf(id) {
   if (/^cat|^schrodinger/.test(id)) return BOOBY_TRAP;
   if (/^mask-/.test(id) || id === "silverclay") return 0;
-  if (id === "chrome-machete") return 1;
+  if (/^chrome-/.test(id)) return 1;          // chrome weapons (machete, and any chrome hatchet, cleaver or saw added later)
   if (id === "golden-hook") return 2;
   if (id === "goldclay") return 3;
   throw new Error("gift '" + id + "' has no slot yet: add it to slotOf in tools/upgrades.js");
