@@ -30,11 +30,12 @@ function slotOf(id) {
   if (id === "goldclay") return 3;
   throw new Error("gift '" + id + "' has no slot yet: add it to slotOf in tools/upgrades.js");
 }
-const commonOnly = id => id === "goldclay" || (/^mask-/.test(id) && !/^mask-gold-/.test(id));   // gold masks fit any Clayson
+const commonOnly = id => id === "goldclay";   // every mask (gold and platinum) fits any Clayson
 function table(S) {
   const g = S.GIFTS13;
   return { tier: g.map(x => x[2]), box: g.map(x => x[4] === "n" ? 1 : x[4] === "s" ? 2 : 0), slot: g.map(x => slotOf(x[0])), commonOnly: g.map(x => commonOnly(x[0])),
-    odds: [S.ODDS.n, S.ODDS.s] };
+    odds: [S.ODDS.n, S.ODDS.s],
+    gateTiers: S.GATE.map(G => G[2].reduce((m, t) => m | (1 << t), 0)), gateCatX: S.GATE.map(G => G[3]) };
 }
 
 // Pull the box rule, the gift table and the odds out of the site, so this script can never drift from what players see.
@@ -47,21 +48,24 @@ function site() {
     grab(/function alloc\(H\)\{[\s\S]*?allocSrc=H; allocCache=A; return A \}/, "alloc()"),
     grab(/var GIFTS13=\[[\s\S]*?\n  \];/, "GIFTS13"),
     grab(/var ODDS=[^;]*;/, "ODDS"),
+    grab(/var GATE=[^;]*;/, "GATE"),
   ].join("\n");
   const ctx = {};
-  vm.runInNewContext(code + "\nthis.alloc=alloc; this.GIFTS13=GIFTS13; this.ODDS=ODDS;", ctx);
+  vm.runInNewContext(code + "\nthis.alloc=alloc; this.GIFTS13=GIFTS13; this.ODDS=ODDS; this.GATE=GATE;", ctx);
   return ctx;
 }
 
 // The gift maths, byte for byte the same as rollGift in the contract and rollGiftFor on the site.
-function roll(S, seed, wallet, kind, index) {
+// gate: the player's story gate when they opened the box (0 under 70%, 1 for 70-91%, 2 for 92%+ or Krampus beaten), from GATE on the site.
+function roll(S, seed, wallet, kind, index, gate) {
   const buf = Buffer.concat([Buffer.from(seed.slice(2), "hex"), Buffer.from(wallet.slice(2), "hex"), Buffer.from([kind === "s" ? 1 : 0, (index >> 8) & 255, index & 255])]);
   const h = crypto.createHash("sha256").update(buf).digest();
-  const w = S.ODDS[kind], total = w.reduce((a, b) => a + b, 0);
+  const G = S.GATE[gate], allow = G[2], w = S.ODDS[kind].map((p, i) => allow.indexOf(i) >= 0 ? (i === 0 ? p * G[3] : p) : 0), total = w.reduce((a, b) => a + b, 0);
   let r = h.readUInt32BE(0) % total, tier = 4;
   for (let i = 0; i < 4; i++) { if (r < w[i]) { tier = i; break; } r -= w[i]; }
   const pick = h.readUInt32BE(4);
   for (let k = tier; k >= 0; k--) {
+    if (allow.indexOf(k) < 0) continue;
     const pool = S.GIFTS13.map((g, id) => [g, id]).filter(([g]) => g[2] === k && (!g[4] || g[4] === kind));
     if (pool.length) return pool[pick % pool.length][1];
   }
@@ -126,6 +130,7 @@ async function main() {
     S.GIFTS13.forEach((x, i) => console.log(String(i).padStart(2), x[0].padEnd(16), "tier " + x[2], ["either box", "Nightmare only", "Special only"][T.box[i]], T.slot[i] === BOOBY_TRAP ? "booby trap" : SLOTS[T.slot[i]] + (T.commonOnly[i] ? ", Common only" : "")));
     console.log("\nsetGifts:\n  tier       " + JSON.stringify(T.tier) + "\n  box        " + JSON.stringify(T.box) + "\n  slot       " + JSON.stringify(T.slot) + "\n  commonOnly " + JSON.stringify(T.commonOnly));
     console.log("setOdds:\n  kind 0 " + JSON.stringify(T.odds[0]) + "\n  kind 1 " + JSON.stringify(T.odds[1]));
+    console.log("setGates:\n  tiers " + JSON.stringify(T.gateTiers) + "\n  catX  " + JSON.stringify(T.gateCatX));
     return;
   }
   if (cmd === "round") {

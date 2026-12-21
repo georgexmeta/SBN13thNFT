@@ -7,24 +7,27 @@ is not changed. The upgrade contract only checks `ownerOf`.
 ## Rules
 
 - **One upgrade per gift.** Each box (wallet, box type, box number) can be minted once.
-- **Cat parts never upgrade.** The four severed cat heads and Schrödinger's Cat are the booby traps for not finishing the game.
-- **One per slot.** A Clayson has a mask slot (chrome masks and the Silver Clay), a weapon slot (Chrome Machete), a hand slot (Golden Hook)
-  and a legendary slot (Golden Clay), so it can't wear two masks.
-- **Common only.** Chrome masks and the Golden Clay only fit Common Claysons. Once the Golden Clay makes a Clayson Legendary, it isn't Common any more.
-- **Box gifts are fixed.** A box's gift comes from `sha256(seed, wallet, box type, box number)`. The site and the contract run the same maths,
-  so reopening a box always shows the same gift, and the shelf always matches what mints. The seed is the block hash of the Dec 24 snapshot
-  block, so nobody can choose it.
+- **Cat parts never upgrade.** The four severed cat heads and Schrödinger's Cat are the booby traps.
+- **One mask per Clayson.** Gold and Platinum masks fill the mask slot and fit any Clayson. The contract also has weapon, hand and
+  legendary slots, plus a Common-only flag, for gifts that may come back later (the Golden Clay used both).
+- **Story gates.** What a box can hold depends on how far the player got, as on the site (`GATE`): under 70% it's cat parts or Gold,
+  with cat parts three times as likely. From 70 to 91% it's cat parts or Gold. At 92% and up, or once Krampus is beaten, it's cat parts,
+  Gold or Platinum. The site sends the player's gate with the mint.
+- **Box gifts are fixed.** A box's gift comes from `sha256(seed, wallet, box type, box number)`, weighted by the gate's odds. The site and the
+  contract run the same maths, so the shelf always matches what mints. The seed is the block hash of the Dec 24 snapshot block, so nobody can choose it.
+- **Known limit:** story progress only exists in the player's browser, so the chain can't check it. Someone who edits their browser, or
+  calls the contract directly, can claim the top gate. They still only get what their own boxes roll, and each box mints only once.
 
 ## Setup (once)
 
 ```bash
 npm i ethers@6
 node tools/upgrades.js commons metadata/claysons-traits-CURRENT.csv   # (CSV from the main branch) writes site/world/commons.json, prints setCommons
-node tools/upgrades.js table                                           # prints setGifts and setOdds from the site's gift list
+node tools/upgrades.js table                                           # prints setGifts, setOdds and setGates from the site
 ```
 
 1. In Remix, deploy `ClaysonUpgrades` on Robinhood Chain (chain ID 4663) with the Claysons address `0xebeea5e9b5483d53df59da10dd753ee5a33baa19`.
-2. Call `setCommons`, `setGifts`, and `setOdds` (kind 0 = Nightmare, kind 1 = Special) with the printed values. Once the hard-staking vault is deployed, call `setVault(vault)` so stakers can still upgrade the Claysons they staked.
+2. Call `setCommons`, `setGifts`, `setOdds` (kind 0 = Nightmare, kind 1 = Special) and `setGates` with the printed values. Once the hard-staking vault is deployed, call `setVault(vault)` so stakers can still upgrade the Claysons they staked.
 3. Paste the contract address into `UPGRADES_CA` in `site/world/page.html` (and regenerate `index.html`).
 
 If a new gift is added to the boxes (like the Queen mask), run `table` again and call `setGifts` again. This must happen before `lockTable`.

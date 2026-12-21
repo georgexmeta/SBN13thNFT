@@ -28,31 +28,40 @@ async function expectRevert(p, reason) {
   const mock = await (await new ethers.ContractFactory(C.mock.abi, C.mock.evm.bytecode.object, owner).deploy()).waitForDeployment();
   const up = await (await new ethers.ContractFactory(C.up.abi, C.up.evm.bytecode.object, owner).deploy(await mock.getAddress())).waitForDeployment();
 
-  // Table and Commons from the site, exactly as George would load them.
+  // Part A: the site's own gift table, odds and story gates, exactly as George would load them, roll the same on chain and in JS.
   const S = U.site(), T = U.table(S);
-  await (await up.setGifts(T.tier, T.box, T.slot, T.commonOnly)).wait();
-  await (await up.setOdds(0, T.odds[0])).wait(); await (await up.setOdds(1, T.odds[1])).wait();
+  const load = async (c, T) => {
+    await (await c.setGifts(T.tier, T.box, T.slot, T.commonOnly)).wait();
+    await (await c.setOdds(0, T.odds[0])).wait(); await (await c.setOdds(1, T.odds[1])).wait();
+    await (await c.setGates(T.gateTiers, T.gateCatX)).wait();
+  };
+  const site = await (await new ethers.ContractFactory(C.up.abi, C.up.evm.bytecode.object, owner).deploy(await mock.getAddress())).waitForDeployment();
+  await load(site, T);
+  const seed = ethers.hexlify(ethers.randomBytes(32));
+  let checked = 0;
+  for (let w = 0; w < 12; w++) {
+    const wallet = ethers.Wallet.createRandom().address.toLowerCase();
+    for (const kind of ["n", "s"]) for (let i = 0; i < 6; i++) for (let g = 0; g < 3; g++) {
+      assert.equal(Number(await site.rollGift(seed, wallet, kind === "s" ? 1 : 0, i, g)), U.roll(S, seed, wallet, kind, i, g), `roll mismatch ${wallet} ${kind} ${i} gate ${g}`); checked++;
+    }
+  }
+  console.log("ok ", checked, "box rolls match between the contract and the JS, across all 3 story gates");
+  fs.writeFileSync(path.join(require("os").tmpdir(), "upgrade-rolls.json"), JSON.stringify({ seed, rolls: [...Array(60)].map((_, k) => { const w = ethers.Wallet.createRandom().address.toLowerCase(), kind = k % 2 ? "s" : "n", g = k % 3; return [w, kind, k % 5, g, S.GIFTS13[U.roll(S, seed, w, kind, k % 5, g)][0]]; }) }));
+  // Story gates: under 70% only cat parts or gold, never the top tier; at the top gate the top tier shows up.
+  const tierCount = (kind, g) => { const c = [0, 0, 0, 0, 0]; for (let i = 0; i < 3000; i++) c[S.GIFTS13[U.roll(S, seed, "0x" + i.toString(16).padStart(40, "0"), kind, 0, g)][2]]++; return c; };
+  const g0 = tierCount("n", 0), g2 = tierCount("s", 2);
+  assert.equal(g0[3], 0, "gate 0 gave a top-tier gift"); assert(g2[3] > 0, "gate 2 never gave a top-tier gift");
+  console.log("ok  gate 0 Nightmare tiers", JSON.stringify(g0), "| gate 2 Special tiers", JSON.stringify(g2));
+
+  // Part B: the minting rules, on a small table that has every kind of gift (cat parts, a Common-only mask, an any-Clayson mask, a Common-only Legendary).
+  const R = { tier: [0, 1, 2, 3], box: [0, 0, 0, 2], slot: [255, 0, 0, 3], commonOnly: [false, true, false, true], odds: [[25, 25, 25, 25, 0], [25, 25, 25, 25, 0]], gateTiers: [3, 7, 15], gateCatX: [3, 1, 1] };
+  await load(up, R);
+  const SR = { GIFTS13: [["cat", "Cat parts", 0], ["mask-c", "Common-only mask", 1], ["mask-a", "Any-Clayson mask", 2], ["goldclay", "Legendary clay", 3, 0, "s"]], ODDS: { n: R.odds[0], s: R.odds[1] }, GATE: [[0, 70, [0, 1], 3], [70, 92, [0, 1, 2], 1], [92, 101, [0, 1, 2, 3], 1]] };
   const commons = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "site", "world", "commons.json"), "utf8"));
   const words = Array(6).fill(0n); commons.forEach(id => { words[id >> 8] |= 1n << BigInt(id & 255); });
   await (await up.setCommons(words)).wait();
   assert.equal(await up.isCommon(commons[0]), true); assert.equal(await up.isCommon(1), false);
-  console.log("ok  gift table, odds and", commons.length, "Commons loaded");
-
-  // 1. The contract and the JS roll agree on every box.
-  const seed = ethers.hexlify(ethers.randomBytes(32));
-  let checked = 0;
-  for (let w = 0; w < 25; w++) {
-    const wallet = ethers.Wallet.createRandom().address.toLowerCase();
-    for (const kind of ["n", "s"]) for (let i = 0; i < 8; i++) {
-      assert.equal(Number(await up.rollGift(seed, wallet, kind === "s" ? 1 : 0, i)), U.roll(S, seed, wallet, kind, i), `roll mismatch ${wallet} ${kind} ${i}`); checked++;
-    }
-  }
-  console.log("ok ", checked, "box rolls match between the contract and the JS");
-  fs.writeFileSync(path.join(require("os").tmpdir(), "upgrade-rolls.json"), JSON.stringify({ seed, rolls: [...Array(40)].map((_, k) => { const w = ethers.Wallet.createRandom().address.toLowerCase(), kind = k % 2 ? "s" : "n"; return [w, kind, k % 5, S.GIFTS13[U.roll(S, seed, w, kind, k % 5)][0]]; }) }));
-
-  // Odds sanity: a Nightmare Box gives cat parts about 58% of the time.
-  let cats = 0; for (let i = 0; i < 4000; i++) if (T.slot[U.roll(S, seed, "0x" + i.toString(16).padStart(40, "0"), "n", 0)] === 255) cats++;
-  assert(cats > 2100 && cats < 2550, "cat odds off: " + cats);
+  const GATE = 2;
 
   // 2. Find a seed where alice's boxes hold a booby trap, a Common-only mask, and an any-tier gift.
   const A = { [await alice.getAddress()]: 30, [await bob.getAddress()]: 7 }; // alice: 5 Nightmare + 4 Special, bob: 1 + 1
@@ -60,8 +69,8 @@ async function expectRevert(p, reason) {
   let round, gs, sd;
   for (let t = 0; ; t++) {
     sd = ethers.id("seed " + t);
-    gs = [...Array(5)].map((_, i) => ["n", i, U.roll(S, sd, aw, "n", i)]).concat([...Array(4)].map((_, i) => ["s", i, U.roll(S, sd, aw, "s", i)]));
-    if (gs.some(g => T.slot[g[2]] === 255) && gs.some(g => T.commonOnly[g[2]] && T.slot[g[2]] === 0) && gs.some(g => !T.commonOnly[g[2]] && T.slot[g[2]] !== 255)) break;
+    gs = [...Array(5)].map((_, i) => ["n", i, U.roll(SR, sd, aw, "n", i, GATE)]).concat([...Array(4)].map((_, i) => ["s", i, U.roll(SR, sd, aw, "s", i, GATE)]));
+    if (gs.some(g => R.slot[g[2]] === 255) && gs.some(g => R.commonOnly[g[2]] && R.slot[g[2]] === 0) && gs.some(g => !R.commonOnly[g[2]] && R.slot[g[2]] === 0)) break;
   }
   round = U.buildRound(A, sd);
   const [n, s, proof] = round.wallets[aw];
@@ -72,55 +81,56 @@ async function expectRevert(p, reason) {
   const common = commons[0], common2 = commons[1], notCommon = [...Array(1300)].map((_, i) => i + 1).find(i => !commons.includes(i));
   for (const id of [common, common2, notCommon]) await (await mock.set(id, await alice.getAddress())).wait();
   const K = k => (k === "s" ? 1 : 0);
-  const trap = gs.find(g => T.slot[g[2]] === 255), mask = gs.find(g => T.commonOnly[g[2]] && T.slot[g[2]] === 0), any = gs.find(g => !T.commonOnly[g[2]] && T.slot[g[2]] !== 255);
+  const trap = gs.find(g => R.slot[g[2]] === 255), mask = gs.find(g => R.commonOnly[g[2]] && R.slot[g[2]] === 0), any = gs.find(g => !R.commonOnly[g[2]] && R.slot[g[2]] === 0);
 
-  await expectRevert(ua.mintUpgrade.staticCall(common, K(mask[0]), mask[1], n, s, proof), "upgrades closed");
+  await expectRevert(ua.mintUpgrade.staticCall(common, K(mask[0]), mask[1], GATE, n, s, proof), "upgrades closed");
   await (await up.setOpen(true)).wait();
-  await expectRevert(ua.mintUpgrade.staticCall(common, K(mask[0]), mask[1], n, s, proof), "upgrades closed"); // table not locked yet
+  await expectRevert(ua.mintUpgrade.staticCall(common, K(mask[0]), mask[1], GATE, n, s, proof), "upgrades closed"); // table not locked yet
   await (await up.lockTable()).wait();
   await expectRevert(up.setOdds.staticCall(0, [1, 1, 1, 1, 1]), "locked");
+  await expectRevert(ua.mintUpgrade.staticCall(common, K(mask[0]), mask[1], 3, n, s, proof), "bad story gate");
   await expectRevert(uc.setOpen.staticCall(false), "OwnableUnauthorizedAccount");
 
-  await expectRevert(ua.mintUpgrade.staticCall(common, K(trap[0]), trap[1], n, s, proof), "cat parts can't upgrade");
-  await expectRevert(ua.mintUpgrade.staticCall(notCommon, K(mask[0]), mask[1], n, s, proof), "Common Claysons only");
-  await expectRevert(ua.mintUpgrade.staticCall(common, K(mask[0]), mask[1], n + 1, s, proof), "not in snapshot");
-  await expectRevert(ua.mintUpgrade.staticCall(common, 0, n, n, s, proof), "no such box");
-  await expectRevert(uc.mintUpgrade.staticCall(common, K(mask[0]), mask[1], n, s, proof), "not in snapshot");
+  await expectRevert(ua.mintUpgrade.staticCall(common, K(trap[0]), trap[1], GATE, n, s, proof), "cat parts can't upgrade");
+  await expectRevert(ua.mintUpgrade.staticCall(notCommon, K(mask[0]), mask[1], GATE, n, s, proof), "Common Claysons only");
+  await expectRevert(ua.mintUpgrade.staticCall(common, K(mask[0]), mask[1], GATE, n + 1, s, proof), "not in snapshot");
+  await expectRevert(ua.mintUpgrade.staticCall(common, 0, n, GATE, n, s, proof), "no such box");
+  await expectRevert(uc.mintUpgrade.staticCall(common, K(mask[0]), mask[1], GATE, n, s, proof), "not in snapshot");
   const bw = (await bob.getAddress()).toLowerCase(), [bn, bs, bp] = round.wallets[bw];
-  await expectRevert(ub.mintUpgrade.staticCall(common, 0, 0, bn, bs, bp), "not your Clayson");
+  await expectRevert(ub.mintUpgrade.staticCall(common, 0, 0, GATE, bn, bs, bp), "not your Clayson");
 
-  const rc = await (await ua.mintUpgrade(common, K(mask[0]), mask[1], n, s, proof)).wait();
+  const rc = await (await ua.mintUpgrade(common, K(mask[0]), mask[1], GATE, n, s, proof)).wait();
   const ev = up.interface.parseLog(rc.logs[0]);
   assert.equal(Number(ev.args.gift), mask[2]); assert.equal(Number(ev.args.tokenId), common);
-  console.log("ok  minted", S.GIFTS13[mask[2]][1], "onto Common #" + common, "for", rc.gasUsed.toString(), "gas");
-  await expectRevert(ua.mintUpgrade.staticCall(common2, K(mask[0]), mask[1], n, s, proof), "gift already used");
-  const secondMask = gs.find(g => g !== mask && T.slot[g[2]] === 0);
-  if (secondMask) await expectRevert(ua.mintUpgrade.staticCall(common, K(secondMask[0]), secondMask[1], n, s, proof), "slot already upgraded");
+  console.log("ok  minted the", SR.GIFTS13[mask[2]][1], "onto Common #" + common, "for", rc.gasUsed.toString(), "gas");
+  await expectRevert(ua.mintUpgrade.staticCall(common2, K(mask[0]), mask[1], GATE, n, s, proof), "gift already used");
+  const secondMask = gs.find(g => g !== mask && R.slot[g[2]] === 0);
+  if (secondMask) await expectRevert(ua.mintUpgrade.staticCall(common, K(secondMask[0]), secondMask[1], GATE, n, s, proof), "slot already upgraded");
   const up4 = (await up.upgradesOf(common)).map(Number);
   assert.equal(up4[0], mask[2]); assert.deepEqual(up4.slice(1), [-1, -1, -1]);
-  await (await ua.mintUpgrade(notCommon, K(any[0]), any[1], n, s, proof)).wait();
-  console.log("ok  minted", S.GIFTS13[any[2]][1], "onto non-Common #" + notCommon);
+  await (await ua.mintUpgrade(notCommon, K(any[0]), any[1], GATE, n, s, proof)).wait();
+  console.log("ok  minted the", SR.GIFTS13[any[2]][1], "onto non-Common #" + notCommon);
 
   // Golden Clay (if it's in the boxes) makes a Common Legendary, after which Common-only masks no longer fit it.
-  const gold = T.slot.indexOf(3);
-  const sd2 = (() => { for (let t = 0; ; t++) { const x = ethers.id("gold " + t); if ((gold < 0 || U.roll(S, x, bw, "s", 0) === gold) && T.slot[U.roll(S, x, bw, "n", 0)] === 0 && T.commonOnly[U.roll(S, x, bw, "n", 0)]) return x; } })();
+  const gold = R.slot.indexOf(3);
+  const sd2 = (() => { for (let t = 0; ; t++) { const x = ethers.id("gold " + t); if (U.roll(SR, x, bw, "s", 0, GATE) === gold && R.slot[U.roll(SR, x, bw, "n", 0, GATE)] === 0 && R.commonOnly[U.roll(SR, x, bw, "n", 0, GATE)]) return x; } })();
   const r2 = U.buildRound(A, sd2), [bn2, bs2, bp2] = r2.wallets[bw];
   await (await up.setRound(r2.root, sd2)).wait();
   await (await mock.set(common2, await bob.getAddress())).wait();
   if (gold >= 0) {
-    await (await ub.mintUpgrade(common2, 1, 0, bn2, bs2, bp2)).wait();
+    await (await ub.mintUpgrade(common2, 1, 0, GATE, bn2, bs2, bp2)).wait();
     assert.equal(await up.isCommon(common2), false);
-    await expectRevert(ub.mintUpgrade.staticCall(common2, 0, 0, bn2, bs2, bp2), "Common Claysons only");
+    await expectRevert(ub.mintUpgrade.staticCall(common2, 0, 0, GATE, bn2, bs2, bp2), "Common Claysons only");
   }
   // A Clayson hard-staked in the vault can still be upgraded by whoever staked it, and nobody else.
   const vault = await (await new ethers.ContractFactory(C.vault.abi, C.vault.evm.bytecode.object, owner).deploy()).waitForDeployment();
   const staked = commons[2], va = await vault.getAddress();
   await (await mock.set(staked, va)).wait(); await (await vault.set(staked, await bob.getAddress())).wait();
-  await expectRevert(ub.mintUpgrade.staticCall(staked, 0, 0, bn2, bs2, bp2), "not your Clayson"); // vault not set yet
+  await expectRevert(ub.mintUpgrade.staticCall(staked, 0, 0, GATE, bn2, bs2, bp2), "not your Clayson"); // vault not set yet
   await (await up.setVault(va)).wait();
-  await expectRevert(ua.mintUpgrade.staticCall(staked, 0, 0, bn2, bs2, bp2), "not in snapshot");
+  await expectRevert(ua.mintUpgrade.staticCall(staked, 0, 0, GATE, bn2, bs2, bp2), "not in snapshot");
   assert.equal((await up.holderOf(staked)).toLowerCase(), bw);
-  await (await ub.mintUpgrade(staked, 0, 0, bn2, bs2, bp2)).wait();
+  await (await ub.mintUpgrade(staked, 0, 0, GATE, bn2, bs2, bp2)).wait();
   console.log("ok  staker upgraded #" + staked, "while it sat in the vault");
   console.log(gold >= 0 ? "ok  Golden Clay made #" + common2 + " Legendary; Common-only masks no longer fit it" : "--  no Golden Clay in the boxes right now, skipped that check");
   console.log("\nall contract tests passed");
