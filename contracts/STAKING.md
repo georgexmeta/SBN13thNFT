@@ -19,7 +19,7 @@ is in the "Claysons hard staking flywheel" doc.
 
 1. Deploy `ClaysonVault` with `claysons_ = 0xebeea5e9b5483d53df59da10dd753ee5a33baa19`, `start_ = 1798790400` (Jan 1 2027, 00:00 PST),
    `end_ = 1818140400` (Aug 13 2027, 00:00 PDT). Nobody can stake before the start time.
-2. Deploy `ClaysonRewards` with the WETH address on Robinhood Chain and `withdrawAfter_ = 1825916400` (Nov 10 2027, 11 PM Pacific, about 90 days after the finale).
+2. Deploy `ClaysonRewards` with `weth_ = 0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73` (Robinhood Chain L2 WETH, per docs.robinhood.com/chain/contracts) and `withdrawAfter_ = 1825916400` (Nov 10 2027, 11 PM Pacific, about 90 days after the finale).
 3. On ClaysonUpgrades, call `setVault(<vault address>)`.
 4. Put the vault address and its deploy block in `staking/config.json`, `VAULT_CA` in `site/world/page.html`, and add project wallets to `exclude`.
 

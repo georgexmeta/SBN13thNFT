@@ -9,7 +9,7 @@ pragma solidity ^0.8.24;
 // can claim every month or once at the end, and an old proof can never pay twice.
 // tools/staking.js builds the roots and proofs from ClaysonVault's events.
 //
-// Deploy from Remix on Robinhood Chain with weth_ = the WETH token address on Robinhood Chain.
+// Deploy from Remix on Robinhood Chain with weth_ = 0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73 (Robinhood Chain L2 WETH).
 
 import "@openzeppelin/contracts@5.0.2/access/Ownable.sol";
 import "@openzeppelin/contracts@5.0.2/token/ERC20/IERC20.sol";
