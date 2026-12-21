@@ -2101,8 +2101,8 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
   function openGift(special,o,kind){
     var pct=storyNow(), gi=gateIdx(pct), idx=o[kind]; o[kind]++; K.save(); $('open').disabled=$('openSp').disabled=true;
     rollGiftFor(K.st.verified,kind,idx,gi).then(function(R){ var g=R[0], rec={id:g[0],box:kind,at:Date.now(),pct:pct,gate:gi}; if(R[1]) rec.i=idx;
-      (K.st.gifts=K.st.gifts||[]).push(rec); K.save(); showGift(special,g,pct) }) }
-  function showGift(special,g,pct){
+      (K.st.gifts=K.st.gifts||[]).push(rec); K.save(); showGift(special,g,pct,kind) }) }
+  function showGift(special,g,pct,kind){
     K.done('openbox'); if(window.CHECKIN&&K.st.wallet) CHECKIN(K.st.wallet,(special?'open special box':'open box')+' @'+pct+'%',0,g[1]); $('tsay').textContent='The key turns. The chains rattle…';
     setTimeout(function(){ gift.classList.remove('shake'); gift.classList.add('open'); $('tsay').textContent=special?'The lavender lid lifts. Something hums inside, low and sweet…':'The lid lifts an inch. Two yellow eyes. Then a clay hand pushes something out…' },1000);
     setTimeout(function(){ giftFilm(g,kind,showRev) },1600);
