@@ -1,0 +1,164 @@
+// Gift upgrades on Robinhood Chain (contracts/ClaysonUpgrades.sol). Needs ethers 6:  npm i ethers@6
+//
+//   node tools/upgrades.js commons metadata/claysons-traits-CURRENT.csv
+//       Writes site/world/commons.json and prints the six numbers to paste into setCommons (once, after deploying).
+//
+//   node tools/upgrades.js table
+//       Prints the setGifts and setOdds arguments from the gift list on the site (run again whenever a gift is added, before lockTable).
+//       Cat parts become booby traps (never mint); chrome masks and the Golden Clay are Common-only.
+//
+//   node tools/upgrades.js round site/world/boxes-frozen.json [--seed 0x...]
+//       Run right after the Dec 24 snapshot is published. Uses the same box rule as the site (read from site/world/page.html),
+//       takes the snapshot block's hash as the gift seed, and writes site/world/upgrades.json (seed, root, every wallet's boxes and proof).
+//       Publish the site, then call setRound(root, seed) and lockTable() on the contract, and setOpen(true) when trading opens.
+//
+//   node tools/upgrades.js pending <contract address> [from block]
+//       Lists every upgrade minted so far as CSV (token, gift, slot, wallet, tx): the art George still has to sculpt.
+const fs = require("fs"), path = require("path"), vm = require("vm"), crypto = require("crypto");
+const { keccak256, solidityPacked, getAddress, concat, JsonRpcProvider, Interface } = require("ethers");
+
+const RPC = "https://rpc.mainnet.chain.robinhood.com";
+const PAGE = path.join(__dirname, "..", "site", "world", "page.html");
+const OUT = path.join(__dirname, "..", "site", "world");
+const SLOTS = ["mask", "weapon", "hand", "legendary"], BOOBY_TRAP = 255;
+// Which slot each gift fills on a Clayson. Cat parts are booby traps for not finishing the game: they never upgrade anything.
+function slotOf(id) {
+  if (/^cat|^schrodinger/.test(id)) return BOOBY_TRAP;
+  if (/^mask-/.test(id) || id === "silverclay") return 0;
+  if (/^chrome-/.test(id)) return 1;          // chrome weapons (machete, and any chrome hatchet, cleaver or saw added later)
+  if (id === "golden-hook") return 2;
+  if (id === "goldclay") return 3;
+  throw new Error("gift '" + id + "' has no slot yet: add it to slotOf in tools/upgrades.js");
+}
+const commonOnly = id => id === "goldclay" || (/^mask-/.test(id) && !/^mask-gold-/.test(id));   // gold masks fit any Clayson
+function table(S) {
+  const g = S.GIFTS13;
+  return { tier: g.map(x => x[2]), box: g.map(x => x[4] === "n" ? 1 : x[4] === "s" ? 2 : 0), slot: g.map(x => slotOf(x[0])), commonOnly: g.map(x => commonOnly(x[0])),
+    odds: [S.ODDS.n, S.ODDS.s] };
+}
+
+// Pull the box rule, the gift table and the odds out of the site, so this script can never drift from what players see.
+function site() {
+  const src = fs.readFileSync(PAGE, "utf8");
+  const grab = (re, what) => { const m = src.match(re); if (!m) throw new Error("couldn't find " + what + " in page.html"); return m[0]; };
+  const code = [
+    grab(/var PER_BOX=[^\n]*/, "the box rule"),
+    grab(/var allocCache=null[^\n]*/, "allocCache"),
+    grab(/function alloc\(H\)\{[\s\S]*?allocSrc=H; allocCache=A; return A \}/, "alloc()"),
+    grab(/var GIFTS13=\[[\s\S]*?\n  \];/, "GIFTS13"),
+    grab(/var ODDS=[^;]*;/, "ODDS"),
+  ].join("\n");
+  const ctx = {};
+  vm.runInNewContext(code + "\nthis.alloc=alloc; this.GIFTS13=GIFTS13; this.ODDS=ODDS;", ctx);
+  return ctx;
+}
+
+// The gift maths, byte for byte the same as rollGift in the contract and rollGiftFor on the site.
+function roll(S, seed, wallet, kind, index) {
+  const buf = Buffer.concat([Buffer.from(seed.slice(2), "hex"), Buffer.from(wallet.slice(2), "hex"), Buffer.from([kind === "s" ? 1 : 0, (index >> 8) & 255, index & 255])]);
+  const h = crypto.createHash("sha256").update(buf).digest();
+  const w = S.ODDS[kind], total = w.reduce((a, b) => a + b, 0);
+  let r = h.readUInt32BE(0) % total, tier = 4;
+  for (let i = 0; i < 4; i++) { if (r < w[i]) { tier = i; break; } r -= w[i]; }
+  const pick = h.readUInt32BE(4);
+  for (let k = tier; k >= 0; k--) {
+    const pool = S.GIFTS13.map((g, id) => [g, id]).filter(([g]) => g[2] === k && (!g[4] || g[4] === kind));
+    if (pool.length) return pool[pick % pool.length][1];
+  }
+  return 0;
+}
+
+const leaf = (w, n, s) => keccak256(solidityPacked(["address", "uint8", "uint8"], [w, n, s]));
+function tree(leaves) {
+  let level = [...leaves].sort();
+  const layers = [level];
+  while (level.length > 1) {
+    const next = [];
+    for (let i = 0; i < level.length; i += 2) {
+      if (i + 1 === level.length) { next.push(level[i]); continue; }
+      const [a, b] = [level[i], level[i + 1]].sort();
+      next.push(keccak256(concat([a, b])));
+    }
+    layers.push(level = next);
+  }
+  return layers;
+}
+function proof(layers, lf) {
+  let idx = layers[0].indexOf(lf);
+  const out = [];
+  for (const level of layers.slice(0, -1)) {
+    const sib = idx ^ 1;
+    if (sib < level.length) out.push(level[sib]);
+    idx >>= 1;
+  }
+  return out;
+}
+
+function buildRound(holders, seed) {
+  const S = site(), A = S.alloc(holders), wallets = {}, leaves = {};
+  for (const w of Object.keys(A)) {
+    const [n, s] = A[w];
+    if (n > 255 || s > 255) throw new Error(w + " has more than 255 boxes");
+    const a = getAddress(w).toLowerCase();
+    leaves[a] = leaf(getAddress(w), n, s);
+  }
+  const layers = tree(Object.values(leaves)), root = layers[layers.length - 1][0];
+  for (const a of Object.keys(leaves)) { const [n, s] = A[a] || A[Object.keys(A).find(k => k.toLowerCase() === a)]; wallets[a] = [n, s, proof(layers, leaves[a])]; }
+  return { S, root, wallets };
+}
+
+async function main() {
+  const [cmd, arg, ...rest] = process.argv.slice(2);
+  if (cmd === "commons") {
+    const rows = fs.readFileSync(arg, "utf8").split(/\r?\n/).filter(Boolean);
+    const head = rows.shift().split(","), ti = head.indexOf("attributes[Tier]");
+    const ids = rows.map(r => r.match(/("([^"]|"")*"|[^,]*)(,|$)/g).map(c => c.replace(/,$/, "")))
+      .filter(c => c[ti] === "Common").map(c => +c[0]).sort((a, b) => a - b);
+    fs.writeFileSync(path.join(OUT, "commons.json"), JSON.stringify(ids) + "\n");
+    const words = Array(6).fill(0n);
+    ids.forEach(id => { words[id >> 8] |= 1n << BigInt(id & 255); });
+    console.log(ids.length + " Commons written to site/world/commons.json");
+    console.log("setCommons:\n[" + words.map(String).join(",") + "]");
+    return;
+  }
+  if (cmd === "table") {
+    const S = site(), T = table(S);
+    S.GIFTS13.forEach((x, i) => console.log(String(i).padStart(2), x[0].padEnd(16), "tier " + x[2], ["either box", "Nightmare only", "Special only"][T.box[i]], T.slot[i] === BOOBY_TRAP ? "booby trap" : SLOTS[T.slot[i]] + (T.commonOnly[i] ? ", Common only" : "")));
+    console.log("\nsetGifts:\n  tier       " + JSON.stringify(T.tier) + "\n  box        " + JSON.stringify(T.box) + "\n  slot       " + JSON.stringify(T.slot) + "\n  commonOnly " + JSON.stringify(T.commonOnly));
+    console.log("setOdds:\n  kind 0 " + JSON.stringify(T.odds[0]) + "\n  kind 1 " + JSON.stringify(T.odds[1]));
+    return;
+  }
+  if (cmd === "round") {
+    const frozen = JSON.parse(fs.readFileSync(arg, "utf8"));
+    let seed = rest[0] === "--seed" ? rest[1] : null;
+    if (!seed) {
+      if (!frozen.block) throw new Error("boxes-frozen.json has no block number; pass --seed 0x...");
+      const b = await new JsonRpcProvider(RPC).getBlock(frozen.block);
+      seed = b.hash;
+    }
+    const { root, wallets } = buildRound(frozen.holders, seed);
+    let n = 0, s = 0; for (const w in wallets) { n += wallets[w][0]; s += wallets[w][1]; }
+    fs.writeFileSync(path.join(OUT, "upgrades.json"), JSON.stringify({ block: frozen.block || null, seed, root, wallets }) + "\n");
+    console.log(`${Object.keys(wallets).length} wallets, ${n} Nightmare + ${s} Special boxes. Wrote site/world/upgrades.json`);
+    console.log("setRound:\n  root " + root + "\n  seed " + seed);
+    return;
+  }
+  if (cmd === "pending") {
+    const S = site(), p = new JsonRpcProvider(RPC);
+    const I = new Interface(["event Upgraded(uint256 indexed tokenId, uint8 indexed gift, uint8 slot, address indexed wallet, uint8 kind, uint8 index)"]);
+    const from = +(rest[0] || 0), head = await p.getBlockNumber(), SPAN = 9_900_000;
+    console.log("token,gift,slot,wallet,box,tx");
+    for (let a = from; a <= head; a += SPAN) {
+      const logs = await p.getLogs({ address: arg, topics: [I.getEvent("Upgraded").topicHash], fromBlock: a, toBlock: Math.min(head, a + SPAN - 1) });
+      for (const l of logs) {
+        const e = I.parseLog(l).args;
+        console.log([e.tokenId, JSON.stringify(S.GIFTS13[Number(e.gift)][1]), SLOTS[Number(e.slot)], e.wallet, (Number(e.kind) ? "Special " : "Nightmare ") + (Number(e.index) + 1), l.transactionHash].join(","));
+      }
+    }
+    return;
+  }
+  console.log("usage: node tools/upgrades.js table | commons <traits.csv> | round <boxes-frozen.json> [--seed 0x..] | pending <contract> [from block]");
+}
+
+module.exports = { site, roll, buildRound, leaf, table };
+if (require.main === module) main().catch(e => { console.error(e.message || e); process.exit(1); });

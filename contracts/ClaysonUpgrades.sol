@@ -1,0 +1,179 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+// Claysons gift upgrades: a holder mints the gift from one of their Xmas boxes onto the Clayson they choose.
+//
+// How a gift is decided (the same maths runs on claysons.xyz, so the shelf and the chain always agree):
+//   h    = sha256(seed ‖ wallet ‖ kind ‖ index)       kind 0 = Nightmare Box, 1 = Special Box; index = 0 for the wallet's first box of that kind
+//   tier = first 4 bytes of h, mod the box's total odds, walked through that box's odds (common..legendary)
+//   gift = next 4 bytes of h, mod the size of that tier's pool (falling to a lower tier if the pool is empty)
+// The seed is the block hash of the Dec 24 snapshot block, so nobody (George included) can pick it, and reopening a box always gives the same gift.
+//
+// Rules (George 2026-12-21):
+//   * one upgrade per gift: every (wallet, box kind, box index) can be minted once
+//   * cat parts (the four severed cat heads and Schrodinger's Cat) are booby traps and can't be minted
+//   * each Clayson has one slot per upgrade type (mask, weapon, hand, legendary), so it can't wear two masks
+//   * chrome masks and the Golden Clay only go on Common Claysons; a Clayson made Legendary by the Golden Clay is no longer Common
+//
+// Box allocations (wallet -> Nightmare count, Special count) are a Merkle root built by tools/upgrades.js from the frozen snapshot.
+// The live Claysons contract is not touched: this contract only reads ownerOf. George renders the new art from the Upgraded events
+// (tools/upgrades.js pending) and updates the token's metadata.
+// Deploy from Remix on Robinhood Chain (chain ID 4663) with the Claysons address 0xebeea5e9b5483d53df59da10dd753ee5a33baa19.
+
+import "@openzeppelin/contracts@5.0.2/access/Ownable.sol";
+import "@openzeppelin/contracts@5.0.2/utils/cryptography/MerkleProof.sol";
+
+interface IClaysons {
+    function ownerOf(uint256 tokenId) external view returns (address);
+}
+
+interface IClaysonVault {
+    function stakerOf(uint256 tokenId) external view returns (address);   // address(0) when not staked
+}
+
+contract ClaysonUpgrades is Ownable {
+    uint8 public constant SLOT_MASK = 0;
+    uint8 public constant SLOT_WEAPON = 1;
+    uint8 public constant SLOT_HAND = 2;
+    uint8 public constant SLOT_LEGEND = 3;
+    uint8 public constant BOOBY_TRAP = 255;     // cat parts: no slot, never minted
+
+    struct Gift {
+        uint8 tier;        // 0 common .. 4 legendary
+        uint8 box;         // 0 either box, 1 Nightmare only, 2 Special only
+        uint8 slot;        // SLOT_* or BOOBY_TRAP
+        bool commonOnly;   // only fits a Common Clayson
+    }
+
+    IClaysons public immutable claysons;
+    Gift[] public gifts;                         // same order as GIFTS13 on claysons.xyz
+    uint16[5][2] public odds;                    // [kind][tier], set from ODDS on the site
+    bytes32 public root;                         // Merkle root of (wallet, nightmare, special)
+    bytes32 public seed;                         // block hash of the snapshot block
+    bool public open;                            // upgrades can be minted
+    bool public tableLocked;                     // gifts and odds can no longer change
+    address public vault;                        // hard-staking vault: its stakers can upgrade the Claysons they staked
+
+    mapping(bytes32 => bool) public used;                        // keccak(wallet, kind, index) => minted
+    mapping(uint256 => mapping(uint8 => uint8)) internal fitted; // tokenId => slot => gift id + 1
+    uint256[6] public commons;                                   // bitmap of Common token IDs (1..1300)
+
+    event Upgraded(uint256 indexed tokenId, uint8 indexed gift, uint8 slot, address indexed wallet, uint8 kind, uint8 index);
+    event Round(bytes32 root, bytes32 seed);
+
+    constructor(address claysons_) Ownable(msg.sender) {
+        claysons = IClaysons(claysons_);
+        // The gift table and odds are loaded from claysons.xyz with setGifts and setOdds (tools/upgrades.js table prints the calls),
+        // then frozen with lockTable before the boxes open.
+    }
+
+    // ---- minting ----
+
+    /// Mint the gift in box `index` of `kind` (0 Nightmare, 1 Special) onto Clayson `tokenId`.
+    /// `nightmare`, `special` and `proof` come from upgrades.json on claysons.xyz.
+    function mintUpgrade(uint256 tokenId, uint8 kind, uint8 index, uint8 nightmare, uint8 special, bytes32[] calldata proof) external {
+        require(open && tableLocked, "upgrades closed");
+        require(kind < 2, "bad box kind");
+        require(index < (kind == 0 ? nightmare : special), "no such box");
+        require(MerkleProof.verifyCalldata(proof, root, leaf(msg.sender, nightmare, special)), "not in snapshot");
+        require(holderOf(tokenId) == msg.sender, "not your Clayson");
+
+        bytes32 key = keccak256(abi.encodePacked(msg.sender, kind, index));
+        require(!used[key], "gift already used");
+
+        uint8 id = giftOf(msg.sender, kind, index);
+        Gift memory g = gifts[id];
+        require(g.slot != BOOBY_TRAP, "cat parts can't upgrade");
+        require(fitted[tokenId][g.slot] == 0, "slot already upgraded");
+        if (g.commonOnly) require(isCommon(tokenId), "Common Claysons only");
+
+        used[key] = true;
+        fitted[tokenId][g.slot] = id + 1;
+        emit Upgraded(tokenId, id, g.slot, msg.sender, kind, index);
+    }
+
+    // ---- views ----
+
+    /// Who may upgrade a Clayson: its owner, or whoever staked it if it sits in the staking vault.
+    function holderOf(uint256 tokenId) public view returns (address) {
+        address o = claysons.ownerOf(tokenId);
+        if (o == vault && vault != address(0)) return IClaysonVault(vault).stakerOf(tokenId);
+        return o;
+    }
+
+    function leaf(address wallet, uint8 nightmare, uint8 special) public pure returns (bytes32) {
+        return keccak256(abi.encodePacked(wallet, nightmare, special));
+    }
+
+    function giftOf(address wallet, uint8 kind, uint8 index) public view returns (uint8) {
+        return rollGift(seed, wallet, kind, index);
+    }
+
+    function rollGift(bytes32 seed_, address wallet, uint8 kind, uint8 index) public view returns (uint8) {
+        bytes32 h = sha256(abi.encodePacked(seed_, wallet, kind, uint16(index)));
+        uint256 total;
+        for (uint256 t = 0; t < 5; t++) total += odds[kind][t];
+        uint256 r = uint32(bytes4(h)) % total;
+        uint256 tier;
+        for (tier = 0; tier < 4; tier++) {
+            if (r < odds[kind][tier]) break;
+            r -= odds[kind][tier];
+        }
+        uint256 pick = uint32(bytes4(h << 32));
+        for (uint256 k = tier + 1; k > 0; k--) {
+            uint256 n = _pool(uint8(k - 1), kind, type(uint256).max);
+            if (n > 0) return uint8(_pool(uint8(k - 1), kind, pick % n));
+        }
+        return 0;
+    }
+
+    function isCommon(uint256 tokenId) public view returns (bool) {
+        if (tokenId == 0 || tokenId > 1536) return false;
+        if (fitted[tokenId][SLOT_LEGEND] != 0) return false;
+        return (commons[tokenId >> 8] >> (tokenId & 255)) & 1 == 1;
+    }
+
+    /// The gift id fitted in each slot of a Clayson (mask, weapon, hand, legendary), or -1 for an empty slot.
+    function upgradesOf(uint256 tokenId) external view returns (int16[4] memory out) {
+        for (uint8 s = 0; s < 4; s++) out[s] = int16(uint16(fitted[tokenId][s])) - 1;
+    }
+
+    function giftCount() external view returns (uint256) { return gifts.length; }
+
+    // ---- owner ----
+
+    function setRound(bytes32 root_, bytes32 seed_) external onlyOwner { root = root_; seed = seed_; emit Round(root_, seed_); }
+    function setOpen(bool o) external onlyOwner { open = o; }
+    function setVault(address v) external onlyOwner { vault = v; }
+    function setCommons(uint256[6] calldata bits) external onlyOwner { commons = bits; }
+
+    /// Replace the whole gift table, in the same order as GIFTS13 on the site. tools/upgrades.js table prints these four lists.
+    function setGifts(uint8[] calldata tier, uint8[] calldata box, uint8[] calldata slot, bool[] calldata commonOnly) external onlyOwner {
+        require(!tableLocked, "locked");
+        require(tier.length == box.length && box.length == slot.length && slot.length == commonOnly.length, "length mismatch");
+        delete gifts;
+        for (uint256 i = 0; i < tier.length; i++) _gift(tier[i], box[i], slot[i], commonOnly[i]);
+    }
+    function setOdds(uint8 kind, uint16[5] calldata w) external onlyOwner { require(!tableLocked, "locked"); odds[kind] = w; }
+    /// Freeze the gift table and odds before boxes open, so nobody's gift can change afterwards.
+    function lockTable() external onlyOwner { require(gifts.length > 0, "no gifts"); tableLocked = true; }
+
+    // ---- internal ----
+
+    function _gift(uint8 tier, uint8 box, uint8 slot, bool commonOnly) internal {
+        require(tier < 5 && box < 3 && (slot < 4 || slot == BOOBY_TRAP), "bad gift");
+        gifts.push(Gift(tier, box, slot, commonOnly));
+    }
+
+    // With want == max: the pool size. Otherwise: the id of the want-th gift in the pool.
+    function _pool(uint8 tier, uint8 kind, uint256 want) internal view returns (uint256) {
+        uint256 n;
+        for (uint256 i = 0; i < gifts.length; i++) {
+            Gift memory g = gifts[i];
+            if (g.tier != tier || (g.box != 0 && g.box != kind + 1)) continue;
+            if (n == want) return i;
+            n++;
+        }
+        return n;
+    }
+}
