@@ -1851,8 +1851,14 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     ['schrodinger','Schr\u00f6dinger\u2019s Cat',0,'You opened the box. That settled it.','n'],
     // George 2026-12-19: chrome clay masks (Uncommon) and the Chrome Machete (Rare) from both boxes; the Golden Hook (Epic) from Special Boxes only.
     ['mask-stalker','The Stalker, a chrome clay mask',1,'Take it to the Peddler. He will fit a chrome mask on one of your Common Claysons.'],
-    ['mask-wailer','The Wailer, a chrome clay mask',1,'Take it to the Peddler. He will fit a chrome mask on one of your Common Claysons.'],
+    ['mask-wailer','The Wailer, a crowned chrome clay mask',1,'Take it to the Peddler. He will fit a chrome mask on one of your Common Claysons.'],
     ['mask-goalie','The Goalie, a chrome clay mask',1,'Take it to the Peddler. He will fit a chrome mask on one of your Common Claysons.'],
+    ['mask-sun','The Sun, a chrome clay mask',1,'Take it to the Peddler. He will fit a chrome mask on one of your Common Claysons.'],
+    ['mask-moon','The Crescent Moon, a chrome clay mask',1,'Take it to the Peddler. He will fit a chrome mask on one of your Common Claysons.'],
+    ['mask-pig','The Pig, a chrome clay mask',1,'Take it to the Peddler. He will fit a chrome mask on one of your Common Claysons.'],
+    ['mask-rabbit','The Rabbit, a chrome clay mask',1,'Take it to the Peddler. He will fit a chrome mask on one of your Common Claysons.'],
+    ['mask-deer','The Deer, a chrome clay mask',1,'Take it to the Peddler. He will fit a chrome mask on one of your Common Claysons.'],
+    ['mask-lion','The Lion, a chrome clay mask',1,'Take it to the Peddler. He will fit a chrome mask on one of your Common Claysons.'],
     ['chrome-machete','The Chrome Machete',2,'Take it to the Peddler. He will put a chrome machete in the fist of one of your Claysons.'],
     ['golden-hook','The Golden Hook',3,'Take it to the Peddler. He will give one of your Claysons a golden hook for a hand.','s'],
     ['silverclay','The Silver Clay',3,'Take it to the Peddler. He will cast a custom silver mask for one of your Claysons.','n'],
@@ -1868,7 +1874,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     for(var i=0;i<w.length;i++){ r-=w[i]; if(r<0){ tier=i; break } }
     for(var k=tier;k>=0;k--){ var pool=GIFTS13.filter(function(g){return g[2]===k&&(!g[4]||g[4]===kind)}); if(pool.length) return pool[Math.floor(Math.random()*pool.length)] }
     return GIFTS13[0] }
-  function gimg(g,big){ return '<div class="gimg r-'+RAR[g[2]]+'"><img src="img/gifts/'+g[0]+'.webp" alt="" onerror="this.remove()"><span>'+(big?'?':'')+'</span></div>' }
+  function gimg(g,big){ return '<div class="gimg r-'+RAR[g[2]]+'"><img src="img/gifts/'+g[0]+'.webp?v=2" alt="" onerror="this.remove()"><span>'+(big?'?':'')+'</span></div>' }
   function opened(){ var o=K.st.opened||{n:0,s:0}; K.st.opened=o; return o }
   function boxBtns(){ var o=opened(), n=K.st.boxN||0, sp=K.st.boxS||0, ln=Math.max(0,n-o.n), ls=Math.max(0,sp-o.s);
     $('open').hidden=!ln; $('openSp').hidden=!ls;
@@ -1901,6 +1907,12 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     ['mask-stalker','The Stalker mask','he\u2019ll fit The Stalker chrome mask on one of your Common Claysons','chrome mask: stalker','Blank and cold. It already knows your face. One of your Commons is getting a new one.','George will reach out about your chrome mask.'],
     ['mask-wailer','The Wailer mask','he\u2019ll fit The Wailer chrome mask on one of your Common Claysons','chrome mask: wailer','Hear it? It never stops screaming. One of your Commons will wear it well.','George will reach out about your chrome mask.'],
     ['mask-goalie','The Goalie mask','he\u2019ll fit The Goalie chrome mask on one of your Common Claysons','chrome mask: goalie','Full of holes, and every one has a story. One of your Commons is suiting up.','George will reach out about your chrome mask.'],
+    ['mask-sun','The Sun mask','he\u2019ll fit The Sun chrome mask on one of your Common Claysons','chrome mask: sun','It smiles with its eyes shut. It already knows how this ends. One of your Commons will shine.','George will reach out about your chrome mask.'],
+    ['mask-moon','The Crescent Moon mask','he\u2019ll fit The Crescent Moon chrome mask on one of your Common Claysons','chrome mask: moon','Half asleep, half watching. The lake looks different by its light. One of your Commons will wear the night.','George will reach out about your chrome mask.'],
+    ['mask-pig','The Pig mask','he\u2019ll fit The Pig chrome mask on one of your Common Claysons','chrome mask: pig','Snout up, ears flopped. It looks pleased with itself. One of your Commons will feast.','George will reach out about your chrome mask.'],
+    ['mask-rabbit','The Rabbit mask','he\u2019ll fit The Rabbit chrome mask on one of your Common Claysons','chrome mask: rabbit','Ears up. It heard you coming a mile off. One of your Commons will never sleep again.','George will reach out about your chrome mask.'],
+    ['mask-deer','The Deer mask','he\u2019ll fit The Deer chrome mask on one of your Common Claysons','chrome mask: deer','It froze in the headlights once. Never again. One of your Commons gets the antlers.','George will reach out about your chrome mask.'],
+    ['mask-lion','The Lion mask','he\u2019ll fit The Lion chrome mask on one of your Common Claysons','chrome mask: lion','A mane like a storm and not a sound out of it. One of your Commons will rule the lake.','George will reach out about your chrome mask.'],
     ['chrome-machete','The Chrome Machete','he\u2019ll put a chrome machete in the fist of one of your Claysons','chrome machete','Mind the edge. I polished it myself. One of yours is about to look very sharp.','George will reach out about your chrome machete.'],
     ['golden-hook','The Golden Hook','he\u2019ll give one of your Claysons a golden hook for a hand','golden hook','Gold doesn\u2019t rust and it doesn\u2019t let go. One of yours just lost a hand, and gained a better one.','George will reach out about your golden hook.'],
     ['silverclay','The Silver Clay','he’ll cast a custom silver mask for one of your Claysons','silver clay mask','Cold and bright. I know just the face for it. One of yours is getting a new mask.','George will reach out to design your silver mask.']
