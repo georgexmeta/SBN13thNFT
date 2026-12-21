@@ -1889,7 +1889,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
   // cat parts are booby traps and never mint. Each box's gift comes from sha256(seed, wallet, box kind, box number), the same maths the contract
   // runs, so reopening a box always gives the same gift and the shelf matches what the chain will mint. upgrades.json (built by tools/upgrades.js
   // from the Dec 24 snapshot) holds the seed and each wallet's Merkle proof. Paste the deployed contract address into UPGRADES_CA to switch minting on.
-  var UPGRADES_CA='', UPG=null, COMMONS=null, UPG_RPC='https://rpc.mainnet.chain.robinhood.com', MINT_SEL='0x2d23d507';
+  var UPGRADES_CA='', VAULT_CA='', UPG=null, COMMONS=null, UPG_RPC='https://rpc.mainnet.chain.robinhood.com', MINT_SEL='0x2d23d507';
   fetch('upgrades.json',{cache:'no-cache'}).then(function(r){ if(!r.ok) throw r.status; return r.json() }).then(function(j){ if(j&&j.seed){ UPG=j; if(typeof goldOffer==='function') goldOffer() } }).catch(function(){});
   fetch('commons.json').then(function(r){ if(!r.ok) throw r.status; return r.json() }).then(function(j){ COMMONS={}; j.forEach(function(id){ COMMONS[id]=1 }) }).catch(function(){});
   function hexb(h){ h=String(h).replace(/^0x/,''); var b=new Uint8Array(h.length/2); for(var i=0;i<b.length;i++) b[i]=parseInt(h.substr(i*2,2),16); return b }
@@ -1973,7 +1973,12 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
         it.traded=Date.now(); K.save(); if(window.CHECKIN) CHECKIN(w,T[3],0,T[1],S);
         $('psay').textContent=T[4]; goldOffer() }).catch(function(){ $('psay').textContent='No signature, no trade. Sign with your wallet so I know it’s really you.' }) }) }) }
   // Pick which of your Claysons gets the gift, then mint it (the holder pays the gas, a fraction of a cent on Robinhood Chain).
-  function picker(T,it){ var el=$('pgold'), w=K.st.verified, mine=((owners||{})[w]||[]).slice(), only=commonOnly(T[0]);
+  // Claysons hard-staked in the vault (VAULT_CA, set at deploy) can still be upgraded by whoever staked them: stakedBy(wallet) lists them.
+  function stakedOf(w){ if(!VAULT_CA) return Promise.resolve([]);
+    return upgRpc('eth_call',[{to:VAULT_CA,data:'0x5f56a31a'+w32(w)},'latest']).then(function(r){ var d=(r&&r.result||'0x').slice(2), out=[];
+      if(d.length<128) return out; var n=parseInt(d.slice(64,128),16); for(var i=0;i<n;i++) out.push(parseInt(d.slice(128+i*64,192+i*64),16)); return out }).catch(function(){ return [] }) }
+  function picker(T,it){ $('pgold').innerHTML='<b>Laying out your Claysons\u2026</b>'; stakedOf(K.st.verified).then(function(st){ pickerShow(T,it,st) }) }
+  function pickerShow(T,it,staked){ var el=$('pgold'), w=K.st.verified, mine=((owners||{})[w]||[]).concat(staked.filter(function(id){ return ((owners||{})[w]||[]).indexOf(id)<0 })).sort(function(a,b){return a-b}), only=commonOnly(T[0]);
     var ok=mine.filter(function(id){ return !only||!COMMONS||COMMONS[id] });
     el.innerHTML='<b>Which Clayson gets '+T[1]+'?</b>'+(only?'It only fits a Common Clayson. ':'')+(ok.length?'Tap one. Your wallet will ask you to confirm the mint.':'You don\u2019t hold a Clayson it fits.')
       +'<div class="upick">'+ok.map(function(id){ return '<button type="button" data-tok="'+id+'" aria-label="Clayson #'+id+'"><i></i><em>#'+id+'</em></button>' }).join('')+'</div>'
