@@ -982,6 +982,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
   <p id="dockLore" style="margin-top:.6em">The lake is closed. The Clayson is out for the holidays, and the chain keeps him from slipping back to his rest. After the holidays he sinks to the bottom, and he won&rsquo;t surface again until Friday, August 13, 2027.</p>
   <p id="dockCount" class="eyebrow" style="margin-top:.6em"></p>
   <div class="result" id="stakeBox" hidden></div>
+  <div class="result" id="vaultBox" hidden></div>
   <div class="row">
     <a class="btn red" href="https://opensea.io/collection/claysons" target="_blank" rel="noopener" style="text-decoration:none">See the Claysons</a>
     <a class="btn" href="https://www.instagram.com/georgexmeta/" target="_blank" rel="noopener" style="text-decoration:none">@georgexmeta</a>
@@ -2093,6 +2094,64 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
   CHAIN.on(function(){ stakeUI() });
   document.addEventListener('click',function(e){ var h=e.target.closest&&e.target.closest('[data-card="dock"]'); if(h) setTimeout(stakeUI,0) });
   setTimeout(stakeUI,0);
+  // ---- Diamond-Hand Dock (George 2026-12-21): hard staking from Fri Jan 1 to Fri Aug 13, 2027 ----
+  // Claysons go into ClaysonVault (VAULT_CA). Campfire: leave after 13 days, 1x. Diamond-Hand: locked to Aug 13, 2x, shares the Finale Chest.
+  // Clay balances come from clay.json and WETH claims from rewards.json, both written by tools/staking.js. REWARDS_CA is ClaysonRewards.
+  var REWARDS_CA='', VAULT_START=1798790400e3, VAULT_END=1818140400e3, CAMPFIRE_MIN=13*864e5, vaultPick={}, vaultLock=1, vaultBreak={}, VS={w:null,staked:null,info:{},approved:null,clay:null,rew:null};
+  function idsData(ids){ return w32(ids.length)+ids.map(w32).join('') }
+  function vaultLoad(w){ if(!VAULT_CA||!w) return Promise.resolve();
+    var nft='0xebeea5e9b5483d53df59da10dd753ee5a33baa19';
+    return Promise.all([
+      stakedOf(w),
+      upgRpc('eth_call',[{to:nft,data:'0xe985e9c5'+w32(w)+w32(VAULT_CA)},'latest']).then(function(r){ return !!(r&&r.result&&/1$/.test(r.result)) }),
+      fetch('clay.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null }).catch(function(){ return null }),
+      REWARDS_CA?fetch('rewards.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null }).catch(function(){ return null }):null,
+      REWARDS_CA?upgRpc('eth_call',[{to:REWARDS_CA,data:'0xc884ef83'+w32(w)},'latest']).then(function(r){ return BigInt(r&&r.result||'0x0') }).catch(function(){ return 0n }):0n
+    ]).then(function(a){ var ids=a[0]||[];
+      return Promise.all(ids.map(function(id){ return upgRpc('eth_call',[{to:VAULT_CA,data:'0x24a66539'+w32(id)},'latest']).then(function(r){ var d=(r&&r.result||'0x').slice(2);
+        return {id:id,lock:parseInt(d.slice(64,128)||'0',16),since:parseInt(d.slice(128,192)||'0',16)*1e3} }) })).then(function(info){
+        VS={w:w,staked:ids,info:{},approved:a[1],clay:a[2]&&a[2].clay?Math.floor(a[2].clay[w]||0):null,rew:null};
+        info.forEach(function(x){ VS.info[x.id]=x });
+        var c=a[3]&&a[3].claims&&a[3].claims[w]; if(c){ var due=BigInt(c.cumulative)-a[4]; VS.rew={cumulative:c.cumulative,proof:c.proof,due:due>0n?due:0n} } }) }) }
+  function eth(v){ var s=(Number(v)/1e18).toFixed(6).replace(/0+$/,'').replace(/\.$/,''); return s+' WETH' }
+  function vaultTx(data,say,to){ return WALLET.send({to:to||VAULT_CA,data:data}).then(function(){ K.toast(say); setTimeout(function(){ vaultLoad(VS.w).then(vaultUI) },6000) })
+    .catch(function(e){ if(e==='connect') return; var m=revertMsg(e); K.toast(e&&e.code===4001?'Cancelled.':(m||'The dock refused that. Try again.'),true) }) }
+  function vaultUI(){ var el=$('vaultBox'); if(!el) return; var now=Date.now(), w=K.st.verified||K.st.wallet;
+    el.hidden=false;
+    if(!VAULT_CA||now<VAULT_START){ el.innerHTML='<b>The Diamond-Hand Dock opens Friday, January 1</b>Lock your Claysons at the dock until Friday the 13th, August 2027. Stakers earn Clay to spend at the Peddler and a monthly share of the creator royalties, paid on the 13th. Diamond-Hand stakers earn double and split the Finale Chest.'; return }
+    if(!w){ el.innerHTML='<b>The Diamond-Hand Dock</b>Show the Peddler your wallet to stake your Claysons.'; return }
+    if(VS.w!==w||!VS.staked){ el.innerHTML='<b>The Diamond-Hand Dock</b>Checking the dock for your Claysons…'; vaultLoad(w).then(vaultUI); return }
+    var over=now>=VAULT_END, own=(owners&&owners[w]||[]).filter(function(id){ return VS.staked.indexOf(id)<0 });
+    var html='<b>The Diamond-Hand Dock</b>';
+    if(VS.clay!=null) html+='You have <span style="color:#e9c46a;font-weight:700">'+VS.clay.toLocaleString()+' Clay</span>. ';
+    html+=VS.staked.length?VS.staked.length+' Clayson'+(VS.staked.length===1?' is':'s are')+' tied to the dock.':'Nothing tied to the dock yet.';
+    if(VS.rew&&VS.rew.due>0n) html+='<div class="row" style="margin-top:8px"><button class="btn green" type="button" id="vClaim">Claim '+eth(VS.rew.due)+'</button></div>';
+    if(VS.staked.length){ html+='<div class="stakeIds">'+VS.staked.map(function(id){ var x=VS.info[id]||{}, d=x.lock===1, free=over||(!d&&now>=x.since+CAMPFIRE_MIN);
+        var tag=d?'\u25C6':'\u25B3', label=free?'Untie':d?(vaultBreak[id]?'Confirm break':'Break lock'):'Free '+new Date(x.since+CAMPFIRE_MIN).toLocaleDateString([], {month:'short',day:'numeric'});
+        return '<button type="button" data-out="'+id+'"'+(!free&&!d?' disabled':'')+' title="'+(d?'Diamond-Hand':'Campfire')+'">'+tag+' #'+id+' \u00B7 '+label+'</button>' }).join('')+'</div>';
+      var camp=VS.staked.filter(function(id){ return (VS.info[id]||{}).lock===0 });
+      if(camp.length&&!over) html+='<div class="row"><button class="btn" type="button" id="vUp">Make '+camp.length+' Campfire Diamond-Hand</button></div>';
+      if(Object.keys(vaultBreak).length) html+='<small style="color:var(--blood)">Breaking a Diamond-Hand lock gives up this month\u2019s royalty share and the Finale Chest. Krampus takes his cut. You keep your Clay.</small>' }
+    if(!over&&own.length){ var n=own.filter(function(id){ return vaultPick[id] }).length;
+      html+='<div style="margin-top:10px">Pick Claysons to tie up:</div><div class="stakeIds">'+own.map(function(id){ return '<button type="button" data-id="'+id+'" aria-pressed="'+(!!vaultPick[id])+'">#'+id+'</button>' }).join('')+'</div>'
+        +'<div class="stakeIds"><button type="button" data-lock="1" aria-pressed="'+(vaultLock===1)+'">\u25C6 Diamond-Hand \u00B7 2x, locked to Aug 13</button><button type="button" data-lock="0" aria-pressed="'+(vaultLock===0)+'">\u25B3 Campfire \u00B7 1x, leave after 13 days</button></div>'
+        +'<div class="row"><button class="btn" type="button" id="vAll">'+(n===own.length?'Clear':'Pick all '+own.length)+'</button>'
+        +(VS.approved?'<button class="btn green" type="button" id="vGo"'+(n?'':' disabled')+'>Tie '+n+' to the dock</button>':'<button class="btn green" type="button" id="vApprove">Let the dock hold your Claysons</button>')+'</div>' }
+    el.innerHTML=html;
+    Array.prototype.forEach.call(el.querySelectorAll('[data-id]'),function(b){ b.addEventListener('click',function(){ var id=+b.getAttribute('data-id'); vaultPick[id]=!vaultPick[id]; vaultUI() }) });
+    Array.prototype.forEach.call(el.querySelectorAll('[data-lock]'),function(b){ b.addEventListener('click',function(){ vaultLock=+b.getAttribute('data-lock'); vaultUI() }) });
+    Array.prototype.forEach.call(el.querySelectorAll('[data-out]'),function(b){ b.addEventListener('click',function(){ var id=+b.getAttribute('data-out'), x=VS.info[id]||{}, early=!over&&x.lock===1;
+      if(early&&!vaultBreak[id]){ vaultBreak[id]=1; vaultUI(); return }
+      delete vaultBreak[id]; vaultTx('0x3228337a'+w32(64)+w32(early?1:0)+idsData([id]),'#'+id+' is untied. Confirmed in a few seconds.') }) });
+    var a=$('vAll'); if(a) a.addEventListener('click',function(){ var all=own.some(function(id){ return !vaultPick[id] }); vaultPick={}; if(all) own.forEach(function(id){ vaultPick[id]=1 }); vaultUI() });
+    var ap=$('vApprove'); if(ap) ap.addEventListener('click',function(){ vaultTx('0xa22cb465'+w32(VAULT_CA)+w32(1),'The dock can hold your Claysons now.','0xebeea5e9b5483d53df59da10dd753ee5a33baa19') });
+    var go=$('vGo'); if(go) go.addEventListener('click',function(){ var pick=own.filter(function(id){ return vaultPick[id] }); if(!pick.length) return;
+      vaultTx('0xd1ca41a9'+w32(64)+w32(vaultLock)+idsData(pick),'<b>'+pick.length+' Clayson'+(pick.length===1?'':'s')+' tied to the dock.</b><br>'+(vaultLock?'Locked until Friday the 13th.':'Free to leave in 13 days.')).then(function(){ vaultPick={} }) });
+    var up=$('vUp'); if(up) up.addEventListener('click',function(){ var camp=VS.staked.filter(function(id){ return (VS.info[id]||{}).lock===0 }); vaultTx('0x6c0daecb'+w32(32)+idsData(camp),'Diamond-Hand now. Locked until Friday the 13th.') });
+    var cl=$('vClaim'); if(cl) cl.addEventListener('click',function(){ var R=VS.rew; vaultTx('0x2f52ebb7'+w32(BigInt(R.cumulative))+w32(64)+w32(R.proof.length)+R.proof.map(function(x){ return x.replace(/^0x/,'') }).join(''),'Claimed '+eth(R.due)+'.',REWARDS_CA) }) }
+  CHAIN.on(function(){ vaultUI() });
+  document.addEventListener('click',function(e){ var h=e.target.closest&&e.target.closest('[data-card="dock"]'); if(h){ VS.staked=null; setTimeout(vaultUI,0) } });
+  setTimeout(vaultUI,0);
   // ---- Dock: the lake matches the visitor's own time of day ----
   // Sunrise/sunset from the NOAA approximation. Longitude is guessed from the visitor's time zone, latitude defaults to 37.8N.
   function sunTimes(d){
