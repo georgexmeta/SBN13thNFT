@@ -30,7 +30,7 @@ function slotOf(id) {
   if (id === "goldclay") return 3;
   throw new Error("gift '" + id + "' has no slot yet: add it to slotOf in tools/upgrades.js");
 }
-const commonOnly = id => id === "goldclay" || /^mask-/.test(id);
+const commonOnly = id => id === "goldclay" || (/^mask-/.test(id) && !/^mask-gold-/.test(id));   // gold masks fit any Clayson
 function table(S) {
   const g = S.GIFTS13;
   return { tier: g.map(x => x[2]), box: g.map(x => x[4] === "n" ? 1 : x[4] === "s" ? 2 : 0), slot: g.map(x => slotOf(x[0])), commonOnly: g.map(x => commonOnly(x[0])),

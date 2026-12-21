@@ -1914,7 +1914,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     var buf=new Uint8Array(55); buf.set(hexb(UPG.seed),0); buf.set(hexb(wallet),32); buf[52]=kind==='s'?1:0; buf[53]=(index>>8)&255; buf[54]=index&255;
     return crypto.subtle.digest('SHA-256',buf).then(function(d){ return [pickGift(kind,new Uint8Array(d)),true] },function(){ return [rollGift(kind),false] }) }
   window.__rollGiftFor=function(w,kind,i,seed){ var keep=UPG; if(seed) UPG={seed:seed}; var p=rollGiftFor(w,kind,i).then(function(r){ return r[0][0] }); UPG=keep; return p };
-  function commonOnly(id){ return id==='goldclay'||id.indexOf('mask-')===0 }
+  function commonOnly(id){ return id==='goldclay'||(id.indexOf('mask-')===0&&id.indexOf('mask-gold-')!==0) }
   function w32(n){ return ('0'.repeat(64)+BigInt(n).toString(16)).slice(-64) }
   function mintData(token,kind,index,A){ var pr=A[2]||[]; return MINT_SEL+w32(token)+w32(kind==='s'?1:0)+w32(index)+w32(A[0])+w32(A[1])+w32(192)+w32(pr.length)+pr.map(function(x){ return x.replace(/^0x/,'') }).join('') }
   function upgRpc(method,params){ return fetch(UPG_RPC,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:method,params:params})}).then(function(r){ return r.json() }) }
