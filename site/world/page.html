@@ -1876,16 +1876,14 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     ['mask-gold-lion','The Golden Lion, a gold clay mask',3,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.'],
     ['mask-gold-queen','The Golden Queen, a gold clay mask',3,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.'],
     ['mask-gold-gas','The Golden Gas Mask, a gold clay mask',3,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.'],
-    ['chrome-machete','The Chrome Machete',2,'Take it to the Peddler. He will put a chrome machete in the fist of one of your Claysons.'],
     ['golden-hook','The Golden Hook',3,'Take it to the Peddler. He will give one of your Claysons a golden hook for a hand.','s'],
-    ['silverclay','The Silver Clay',3,'Take it to the Peddler. He will cast a custom silver mask for one of your Claysons.','n'],
-    ['goldclay','The Golden Clay',4,'Take it to the Peddler. He will turn one of your Common Claysons into a Legendary.','s']
   ];
   // Ideas not drawn yet: lump of clay coal, cracked candy cane, rusty jingle bell, bitten gingerbread man, bloody mitten, skull bauble,
   // Krampus's birch switch, snow globe of the cabin, eyeball ornament, the Peddler's loaded die, broken Krampus horn, blue flame machete ornament, beating clay heart.
   // Odds per tier (common..legendary) for each box type. A gift's 5th field limits it to one box type ('n' Nightmare, 's' Special).
   // George 2026-12-13: The Silver Clay is about 1 in 50 Nightmare Boxes; The Golden Clay about 1 in 100 Special Boxes.
-  var ODDS={n:[58,28,12,2,0], s:[20,32,30,17,1]}; // George 2026-12-19: lavender boxes lean to the better gifts
+  var ODDS={n:[58,40,0,2,0], s:[20,62,0,18,0]}; // George 2026-12-20: no Chrome Machete, Golden Clay or Silver Clay in the boxes; their odds moved to the masks (Rare to chrome, Legendary to gold).
+ // George 2026-12-19: lavender boxes lean to the better gifts
   // Roll a tier, then pick a finished gift in it. If that tier has no finished art yet, drop to the next tier down that does.
   function rollGift(kind){ var w=ODDS[kind], t=w.reduce(function(a,b){return a+b},0), r=Math.random()*t, tier=0;
     for(var i=0;i<w.length;i++){ r-=w[i]; if(r<0){ tier=i; break } }
