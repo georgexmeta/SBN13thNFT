@@ -1,0 +1,48 @@
+// Checks the Clay, monthly share and Finale Chest maths in tools/staking.js on made-up events.
+//   npm i ethers@6 && node contracts/test/staking-math.test.js
+const assert = require("assert"), { ethers } = require("ethers");
+const S = require("../../tools/staking.js");
+const [JAN1, FEB13, MAR13] = S.BOUNDS, END = S.BOUNDS.at(-1), DAY = 86400;
+const rarity = { 1: 1, 2: 1, 3: 1, 4: 3, 5: 1 };   // 4 is a Legendary
+const A = "0x00000000000000000000000000000000000000aa", B = "0x00000000000000000000000000000000000000bb", G = "0x00000000000000000000000000000000000000cc";
+const ev = [
+  { time: JAN1, type: "stake", wallet: A, id: 1, lock: 1 },             // A: one Common, Diamond-Hand all season
+  { time: JAN1, type: "stake", wallet: B, id: 4, lock: 0 },             // B: Legendary on Campfire, leaves in March
+  { time: JAN1, type: "stake", wallet: G, id: 5, lock: 1 },             // G: project wallet, excluded from royalties
+  { time: MAR13 + 5 * DAY, type: "unstake", wallet: B, id: 4, lock: 0, broke: false },
+];
+
+// Clay: a Diamond Common earns 20 a day for the whole season.
+let sim = S.simulate(ev, rarity, END);
+const days = (END - JAN1) / DAY;
+assert(Math.abs(sim.clay[A] - 20 * days) < 1e-6, "A clay " + sim.clay[A]);
+assert(Math.abs(sim.clay[B] - 30 * (MAR13 + 5 * DAY - JAN1) / DAY) < 1e-6, "B clay");
+console.log(`ok  Diamond Common earns ${Math.round(sim.clay[A])} Clay over ${days} days`);
+
+// Set bonus: 3 staked in one wallet earn 10% more each.
+const three = [1, 2, 3].map(id => ({ time: JAN1, type: "stake", wallet: A, id, lock: 0 }));
+assert(Math.abs(S.simulate(three, rarity, JAN1 + DAY).clay[A] - 33) < 1e-6);
+console.log("ok  set bonus at 3 staked");
+
+// Royalties: 1 WETH pool each month.
+const pools = Object.fromEntries(S.PAYDAYS.map(d => [d, "1"]));
+let { owed, chest } = S.payouts(S.simulate(ev, rarity, FEB13), pools, [G], 0);
+// Feb 13: A weight 2/day, B 3/day, G excluded: A gets 2/5 and B 3/5 of 0.75.
+assert.equal(ethers.formatEther(owed[A]), "0.3"); assert.equal(ethers.formatEther(owed[B]), "0.45");
+assert.equal(owed[G], undefined); assert.equal(ethers.formatEther(chest), "0.25");
+console.log("ok  Feb 13: 75% split by weight, project wallet left out, 25% to the chest");
+
+// March 13 to April 13: B leaves on Mar 18 and forfeits that month to the chest.
+({ owed, chest } = S.payouts(S.simulate(ev, rarity, S.BOUNDS[3]), pools, [G], 2));
+const aprDays = (S.BOUNDS[3] - MAR13) / DAY, marA = 0.75 * 2 * aprDays / (2 * aprDays + 3 * 5);    // A's weight over (A + B's forfeited weight)
+assert(Math.abs(Number(ethers.formatEther(owed[A])) - (0.3 + 0.75 * 2 / 5 + marA)) < 1e-9);
+assert.equal(ethers.formatEther(owed[B]), "0.9");   // Feb and Mar paid, April forfeited
+console.log("ok  leaving early forfeits only the month it happened in");
+
+// Finale: everything left in the chest goes to A, the only non-project Diamond staker still in at the end.
+sim = S.simulate(ev, rarity, END);
+({ owed, chest } = S.payouts(sim, pools, [G], 6));
+const total = Object.values(owed).reduce((a, b) => a + b, 0n);
+assert(Number(ethers.formatEther(7n * 10n ** 18n - total)) < 1e-9, "all 7 WETH paid out, got " + ethers.formatEther(total));
+console.log("ok  Aug 13: the Finale Chest pays out, all", ethers.formatEther(total), "WETH distributed");
+console.log("all staking maths tests passed");
