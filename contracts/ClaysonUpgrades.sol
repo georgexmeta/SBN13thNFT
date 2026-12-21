@@ -5,15 +5,18 @@ pragma solidity ^0.8.24;
 //
 // How a gift is decided (the same maths runs on claysons.xyz, so the shelf and the chain always agree):
 //   h    = sha256(seed ‖ wallet ‖ kind ‖ index)       kind 0 = Nightmare Box, 1 = Special Box; index = 0 for the wallet's first box of that kind
-//   tier = first 4 bytes of h, mod the box's total odds, walked through that box's odds (common..legendary)
-//   gift = next 4 bytes of h, mod the size of that tier's pool (falling to a lower tier if the pool is empty)
+//   tier = first 4 bytes of h, mod the total of the box's odds for the tiers the player's story gate allows, walked through those odds
+//   gift = next 4 bytes of h, mod the size of that tier's pool (falling to a lower allowed tier if the pool is empty)
+// Story gates (George 2026-12-21): 0 = under 70% of the story (cat parts or gold, cat parts 3x as likely), 1 = 70-91% (cat parts or gold),
+// 2 = 92% and up or Krampus beaten (cat parts, gold or platinum). Story progress lives in the player's browser, so the gate is passed in by
+// the site when minting and can't be checked on chain: a player who edits their browser could claim gate 2.
 // The seed is the block hash of the Dec 24 snapshot block, so nobody (George included) can pick it, and reopening a box always gives the same gift.
 //
 // Rules (George 2026-12-21):
 //   * one upgrade per gift: every (wallet, box kind, box index) can be minted once
 //   * cat parts (the four severed cat heads and Schrodinger's Cat) are booby traps and can't be minted
 //   * each Clayson has one slot per upgrade type (mask, weapon, hand, legendary), so it can't wear two masks
-//   * chrome masks and the Golden Clay only go on Common Claysons; a Clayson made Legendary by the Golden Clay is no longer Common
+//   * gifts marked commonOnly (none right now; the Golden Clay was) only go on Common Claysons, and a Clayson made Legendary is no longer Common
 //
 // Box allocations (wallet -> Nightmare count, Special count) are a Merkle root built by tools/upgrades.js from the frozen snapshot.
 // The live Claysons contract is not touched: this contract only reads ownerOf. George renders the new art from the Upgraded events
@@ -48,6 +51,8 @@ contract ClaysonUpgrades is Ownable {
     IClaysons public immutable claysons;
     Gift[] public gifts;                         // same order as GIFTS13 on claysons.xyz
     uint16[5][2] public odds;                    // [kind][tier], set from ODDS on the site
+    uint8[3] public gateTiers;                   // per story gate: bitmask of allowed tiers (bit t = tier t)
+    uint8[3] public gateCatX;                    // per story gate: multiplier on the cat-parts (tier 0) odds
     bytes32 public root;                         // Merkle root of (wallet, nightmare, special)
     bytes32 public seed;                         // block hash of the snapshot block
     bool public open;                            // upgrades can be minted
@@ -71,9 +76,10 @@ contract ClaysonUpgrades is Ownable {
 
     /// Mint the gift in box `index` of `kind` (0 Nightmare, 1 Special) onto Clayson `tokenId`.
     /// `nightmare`, `special` and `proof` come from upgrades.json on claysons.xyz.
-    function mintUpgrade(uint256 tokenId, uint8 kind, uint8 index, uint8 nightmare, uint8 special, bytes32[] calldata proof) external {
+    function mintUpgrade(uint256 tokenId, uint8 kind, uint8 index, uint8 gate, uint8 nightmare, uint8 special, bytes32[] calldata proof) external {
         require(open && tableLocked, "upgrades closed");
         require(kind < 2, "bad box kind");
+        require(gate < 3, "bad story gate");
         require(index < (kind == 0 ? nightmare : special), "no such box");
         require(MerkleProof.verifyCalldata(proof, root, leaf(msg.sender, nightmare, special)), "not in snapshot");
         require(holderOf(tokenId) == msg.sender, "not your Clayson");
@@ -81,7 +87,7 @@ contract ClaysonUpgrades is Ownable {
         bytes32 key = keccak256(abi.encodePacked(msg.sender, kind, index));
         require(!used[key], "gift already used");
 
-        uint8 id = giftOf(msg.sender, kind, index);
+        uint8 id = rollGift(seed, msg.sender, kind, index, gate);
         Gift memory g = gifts[id];
         require(g.slot != BOOBY_TRAP, "cat parts can't upgrade");
         require(fitted[tokenId][g.slot] == 0, "slot already upgraded");
@@ -105,22 +111,29 @@ contract ClaysonUpgrades is Ownable {
         return keccak256(abi.encodePacked(wallet, nightmare, special));
     }
 
-    function giftOf(address wallet, uint8 kind, uint8 index) public view returns (uint8) {
-        return rollGift(seed, wallet, kind, index);
+    function giftOf(address wallet, uint8 kind, uint8 index, uint8 gate) public view returns (uint8) {
+        return rollGift(seed, wallet, kind, index, gate);
     }
 
-    function rollGift(bytes32 seed_, address wallet, uint8 kind, uint8 index) public view returns (uint8) {
+    function rollGift(bytes32 seed_, address wallet, uint8 kind, uint8 index, uint8 gate) public view returns (uint8) {
         bytes32 h = sha256(abi.encodePacked(seed_, wallet, kind, uint16(index)));
+        uint8 allow = gateTiers[gate];
+        uint256[5] memory w;
         uint256 total;
-        for (uint256 t = 0; t < 5; t++) total += odds[kind][t];
+        for (uint256 t = 0; t < 5; t++) {
+            if ((allow >> t) & 1 == 1) w[t] = t == 0 ? uint256(odds[kind][t]) * gateCatX[gate] : odds[kind][t];
+            total += w[t];
+        }
+        require(total > 0, "no odds");
         uint256 r = uint32(bytes4(h)) % total;
         uint256 tier;
         for (tier = 0; tier < 4; tier++) {
-            if (r < odds[kind][tier]) break;
-            r -= odds[kind][tier];
+            if (r < w[tier]) break;
+            r -= w[tier];
         }
         uint256 pick = uint32(bytes4(h << 32));
         for (uint256 k = tier + 1; k > 0; k--) {
+            if ((allow >> (k - 1)) & 1 == 0) continue;
             uint256 n = _pool(uint8(k - 1), kind, type(uint256).max);
             if (n > 0) return uint8(_pool(uint8(k - 1), kind, pick % n));
         }
@@ -155,6 +168,8 @@ contract ClaysonUpgrades is Ownable {
         for (uint256 i = 0; i < tier.length; i++) _gift(tier[i], box[i], slot[i], commonOnly[i]);
     }
     function setOdds(uint8 kind, uint16[5] calldata w) external onlyOwner { require(!tableLocked, "locked"); odds[kind] = w; }
+    /// Story gates, from GATE on the site: allowed-tier bitmasks and cat-parts multipliers for gates 0, 1, 2.
+    function setGates(uint8[3] calldata tiers, uint8[3] calldata catX) external onlyOwner { require(!tableLocked, "locked"); gateTiers = tiers; gateCatX = catX; }
     /// Freeze the gift table and odds before boxes open, so nobody's gift can change afterwards.
     function lockTable() external onlyOwner { require(gifts.length > 0, "no gifts"); tableLocked = true; }
 

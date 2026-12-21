@@ -716,7 +716,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
     </section>
 
     <section class="scene" id="s-parlour" data-crumb="The Xmas parlour" data-back="tree" style="--glow:#9be06f">
-      <img class="bg" src="img/parlour.jpg?v=1" alt="The other half of the haunted Christmas room in clay: a long table set with a rotting grey roast and cracked pudding, a tall nutcracker with crooked teeth, a pile of torn gifts with one bulging box, a rocking chair with an eyeless teddy, a frosted window with a pale face in it, a wooden advent calendar of thirteen little doors, and a toy train circling the floor" width="1344" height="768">
+      <img class="bg" src="img/parlour.jpg?v=2" alt="The other half of the haunted Christmas room in clay, with a small three-drawer chest under the portrait: a long table set with a rotting grey roast and cracked pudding, a tall nutcracker with crooked teeth, a pile of torn gifts with one bulging box, a rocking chair with an eyeless teddy, a frosted window with a pale face in it, a wooden advent calendar of thirteen little doors, and a toy train circling the floor" width="1344" height="768">
       <div class="fx" aria-hidden="true"></div>
       <button class="hot left" style="left:23%;top:42%" data-go="tree" aria-label="Back to the tree"><span class="ring"></span><span class="tag">The tree</span></button>
     </section>
@@ -829,7 +829,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
     <div class="weps" id="caseweps"></div>
   </div>
   <div id="casewho"></div>
-  <div class="row"><button class="btn green" type="button" id="k3btn" hidden>Ask the detective for the Special Box key</button></div>
+  <div class="row"><button class="btn green" type="button" id="k3btn" hidden>Ask the detective about the Special Box key</button></div>
   <div class="demo">A new case washes up every Friday. Each visitor gets their own version, so don't trust anyone else's answer.</div>
 </div>
 
@@ -1467,6 +1467,9 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
   }
   $('roll').addEventListener('click',function(){
     if(rolling) return;
+    // George 2026-12-21: the Peddler won't play any games until you've found the copper Studio key
+    if(!K.st.axe){ $('rollres').innerHTML='He closes a clawed hand over the dice. “No key, no game. Find the <b>copper key</b> first. Then we’ll play.”'; return }
+    K.st.pplay=1;
     var R=K.st.rolls; if(R.d!==todayKey()){ R.d=todayKey(); R.n=0 }
     if(R.n>=13){ $('rollres').textContent='He sweeps the dice off the felt. "Thirteen is plenty. Come back tomorrow."'; return }
     var a=1+Math.floor(Math.random()*6), b=1+Math.floor(Math.random()*6); R.n++; K.save();
@@ -1871,65 +1874,78 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     ['cathead-black','A severed black cat head',0,'Bad luck crossed your path. Then it stopped.'],
     ['cathead-calico','A severed calico cat head',0,'Three colours, zero lives.'],
     ['schrodinger','Schr\u00f6dinger\u2019s Cat',0,'You opened the box. That settled it.','n'],
-    // George 2026-12-19: chrome clay masks (Uncommon) and the Chrome Machete (Rare) from both boxes; the Golden Hook (Epic) from Special Boxes only.
-    ['mask-jester','The Jester, a chrome clay mask',1,'Take it to the Peddler. He will fit a chrome mask on one of your Common Claysons.'],
-    ['mask-wailer','The Wailer, a crowned chrome clay mask',1,'Take it to the Peddler. He will fit a chrome mask on one of your Common Claysons.'],
-    ['mask-goalie','The Goalie, a chrome clay mask',1,'Take it to the Peddler. He will fit a chrome mask on one of your Common Claysons.'],
-    ['mask-sun','The Sun, a chrome clay mask',1,'Take it to the Peddler. He will fit a chrome mask on one of your Common Claysons.'],
-    ['mask-moon','The Crescent Moon, a chrome clay mask',1,'Take it to the Peddler. He will fit a chrome mask on one of your Common Claysons.'],
-    ['mask-pig','The Pig, a chrome clay mask',1,'Take it to the Peddler. He will fit a chrome mask on one of your Common Claysons.'],
-    ['mask-rabbit','The Rabbit, a chrome clay mask',1,'Take it to the Peddler. He will fit a chrome mask on one of your Common Claysons.'],
-    ['mask-deer','The Deer, a chrome clay mask',1,'Take it to the Peddler. He will fit a chrome mask on one of your Common Claysons.'],
-    ['mask-lion','The Lion, a chrome clay mask',1,'Take it to the Peddler. He will fit a chrome mask on one of your Common Claysons.'],
-    ['mask-queen','The Queen, a crowned chrome clay mask',1,'Take it to the Peddler. He will fit a chrome mask on one of your Common Claysons.'],
-    ['mask-gas','The Gas Mask, a chrome clay mask',1,'Take it to the Peddler. He will fit a chrome mask on one of your Common Claysons.'],
-    ['mask-gold-jester','The Golden Jester, a gold clay mask',3,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.'],
-    ['mask-gold-wailer','The Golden Wailer, a gold clay mask',3,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.'],
-    ['mask-gold-goalie','The Golden Goalie, a gold clay mask',3,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.'],
-    ['mask-gold-sun','The Golden Sun, a gold clay mask',3,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.'],
-    ['mask-gold-moon','The Golden Crescent Moon, a gold clay mask',3,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.'],
-    ['mask-gold-pig','The Golden Pig, a gold clay mask',3,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.'],
-    ['mask-gold-rabbit','The Golden Rabbit, a gold clay mask',3,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.'],
-    ['mask-gold-deer','The Golden Deer, a gold clay mask',3,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.'],
-    ['mask-gold-lion','The Golden Lion, a gold clay mask',3,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.'],
-    ['mask-gold-queen','The Golden Queen, a gold clay mask',3,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.'],
-    ['mask-gold-gas','The Golden Gas Mask, a gold clay mask',3,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.'],
-    ['chrome-machete','The Chrome Machete',2,'Take it to the Peddler. He will put a chrome machete in the fist of one of your Claysons.'],
-    ['golden-hook','The Golden Hook',3,'Take it to the Peddler. He will give one of your Claysons a golden hook for a hand.','s'],
-    ['silverclay','The Silver Clay',3,'Take it to the Peddler. He will cast a custom silver mask for one of your Claysons.','n'],
-    ['goldclay','The Golden Clay',4,'Take it to the Peddler. He will turn one of your Common Claysons into a Legendary.','s']
+    // George 2026-12-20: platinum clay masks (Epic, the top prize) and gold clay masks (Rare) from both boxes; cat parts are the booby prizes.
+    ['mask-platinum-jester','The Platinum Jester, a platinum clay mask',3,'Take it to the Peddler. He will fit a platinum mask on one of your Claysons.'],
+    ['mask-platinum-wailer','The Platinum Wailer, a platinum clay mask',3,'Take it to the Peddler. He will fit a platinum mask on one of your Claysons.'],
+    ['mask-platinum-goalie','The Platinum Goalie, a platinum clay mask',3,'Take it to the Peddler. He will fit a platinum mask on one of your Claysons.'],
+    ['mask-platinum-sun','The Platinum Sun, a platinum clay mask',3,'Take it to the Peddler. He will fit a platinum mask on one of your Claysons.'],
+    ['mask-platinum-moon','The Platinum Crescent Moon, a platinum clay mask',3,'Take it to the Peddler. He will fit a platinum mask on one of your Claysons.'],
+    ['mask-platinum-pig','The Platinum Pig, a platinum clay mask',3,'Take it to the Peddler. He will fit a platinum mask on one of your Claysons.'],
+    ['mask-platinum-rabbit','The Platinum Rabbit, a platinum clay mask',3,'Take it to the Peddler. He will fit a platinum mask on one of your Claysons.'],
+    ['mask-platinum-deer','The Platinum Deer, a platinum clay mask',3,'Take it to the Peddler. He will fit a platinum mask on one of your Claysons.'],
+    ['mask-platinum-lion','The Platinum Lion, a platinum clay mask',3,'Take it to the Peddler. He will fit a platinum mask on one of your Claysons.'],
+    ['mask-platinum-queen','The Platinum Queen, a platinum clay mask',3,'Take it to the Peddler. He will fit a platinum mask on one of your Claysons.'],
+    ['mask-platinum-gas','The Platinum Gas Mask, a platinum clay mask',3,'Take it to the Peddler. He will fit a platinum mask on one of your Claysons.'],
+    ['mask-platinum-plague','The Platinum Plague Doctor, a platinum clay mask',3,'Take it to the Peddler. He will fit a platinum mask on one of your Claysons.'],
+    ['mask-platinum-owl','The Platinum Owl, a platinum clay mask',3,'Take it to the Peddler. He will fit a platinum mask on one of your Claysons.'],
+    ['mask-gold-jester','The Golden Jester, a gold clay mask',2,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.'],
+    ['mask-gold-wailer','The Golden Wailer, a gold clay mask',2,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.'],
+    ['mask-gold-plague','The Golden Plague Doctor, a gold clay mask',2,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.'],
+    ['mask-gold-owl','The Golden Owl, a gold clay mask',2,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.'],
+    ['mask-gold-goalie','The Golden Goalie, a gold clay mask',2,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.'],
+    ['mask-gold-sun','The Golden Sun, a gold clay mask',2,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.'],
+    ['mask-gold-moon','The Golden Crescent Moon, a gold clay mask',2,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.'],
+    ['mask-gold-pig','The Golden Pig, a gold clay mask',2,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.'],
+    ['mask-gold-rabbit','The Golden Rabbit, a gold clay mask',2,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.'],
+    ['mask-gold-deer','The Golden Deer, a gold clay mask',2,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.'],
+    ['mask-gold-lion','The Golden Lion, a gold clay mask',2,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.'],
+    ['mask-gold-queen','The Golden Queen, a gold clay mask',2,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.'],
+    ['mask-gold-gas','The Golden Gas Mask, a gold clay mask',2,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.'],
   ];
   // Ideas not drawn yet: lump of clay coal, cracked candy cane, rusty jingle bell, bitten gingerbread man, bloody mitten, skull bauble,
   // Krampus's birch switch, snow globe of the cabin, eyeball ornament, the Peddler's loaded die, broken Krampus horn, blue flame machete ornament, beating clay heart.
   // Odds per tier (common..legendary) for each box type. A gift's 5th field limits it to one box type ('n' Nightmare, 's' Special).
   // George 2026-12-13: The Silver Clay is about 1 in 50 Nightmare Boxes; The Golden Clay about 1 in 100 Special Boxes.
-  var ODDS={n:[58,28,12,2,0], s:[20,32,30,17,1]}; // George 2026-12-19: lavender boxes lean to the better gifts
+  var ODDS={n:[58,0,40,2,0], s:[20,0,62,18,0]}; // George 2026-12-20: masks and cat parts only. Platinum masks are the top prize (Epic), gold masks below them (Rare).
+ // George 2026-12-19: lavender boxes lean to the better gifts
   // Roll a tier, then pick a finished gift in it. If that tier has no finished art yet, drop to the next tier down that does.
-  function rollGift(kind){ var w=ODDS[kind], t=w.reduce(function(a,b){return a+b},0), r=Math.random()*t, tier=0;
+  // George 2026-12-20: what a box can hold depends on how far the player got. Cat parts are always possible. Platinum is the top prize, gold below it.
+  // Under 70% of the story: cat parts or a gold mask, with cat parts three times as likely. 70-91%: cat parts or a gold mask.
+  // 92% and up (or Krampus beaten): cat parts, gold or platinum. Tiers: 0 cat parts, 2 gold mask, 3 platinum mask. Odds are the box's ODDS, kept only for the allowed tiers.
+  var GATE=[[0,70,[0,2],3],[70,92,[0,2],1],[92,101,[0,2,3],1]], GATE_DONE=[0,2,3];
+  function storyNow(){ return window.__G&&__G.storyPct?__G.storyPct():0 }
+  function gateOf(pct){ if(K.st.krampusDefeated) return [0,0,GATE_DONE,1]; for(var i=0;i<GATE.length;i++) if(pct>=GATE[i][0]&&pct<GATE[i][1]) return GATE[i]; return GATE[0] }
+  function giftTiers(pct){ return gateOf(pct)[2] }
+  window.__giftTiers=giftTiers;
+  function rollGift(kind,tiers,catX){ tiers=tiers||giftTiers(storyNow()); catX=catX||1;
+    var w=ODDS[kind].map(function(p,i){ return tiers.indexOf(i)>=0?(i===0?p*catX:p):0 }), t=w.reduce(function(a,b){return a+b},0), r=Math.random()*t, tier=0;
     for(var i=0;i<w.length;i++){ r-=w[i]; if(r<0){ tier=i; break } }
-    for(var k=tier;k>=0;k--){ var pool=GIFTS13.filter(function(g){return g[2]===k&&(!g[4]||g[4]===kind)}); if(pool.length) return pool[Math.floor(Math.random()*pool.length)] }
+    for(var k=tier;k>=0;k--){ if(tiers.indexOf(k)<0) continue; var pool=GIFTS13.filter(function(g){return g[2]===k&&(!g[4]||g[4]===kind)}); if(pool.length) return pool[Math.floor(Math.random()*pool.length)] }
     return GIFTS13[0] }
   // George 2026-12-21: gifts are minted onto the Clayson the holder picks (contracts/ClaysonUpgrades.sol on Robinhood Chain). One upgrade per gift;
   // cat parts are booby traps and never mint. Each box's gift comes from sha256(seed, wallet, box kind, box number), the same maths the contract
   // runs, so reopening a box always gives the same gift and the shelf matches what the chain will mint. upgrades.json (built by tools/upgrades.js
   // from the Dec 24 snapshot) holds the seed and each wallet's Merkle proof. Paste the deployed contract address into UPGRADES_CA to switch minting on.
-  var UPGRADES_CA='', VAULT_CA='', UPG=null, COMMONS=null, UPG_RPC='https://rpc.mainnet.chain.robinhood.com', MINT_SEL='0x2d23d507';
+  var UPGRADES_CA='', VAULT_CA='', UPG=null, COMMONS=null, UPG_RPC='https://rpc.mainnet.chain.robinhood.com', MINT_SEL='0xf76dbb55';
   fetch('upgrades.json',{cache:'no-cache'}).then(function(r){ if(!r.ok) throw r.status; return r.json() }).then(function(j){ if(j&&j.seed){ UPG=j; if(typeof goldOffer==='function') goldOffer() } }).catch(function(){});
   fetch('commons.json').then(function(r){ if(!r.ok) throw r.status; return r.json() }).then(function(j){ COMMONS={}; j.forEach(function(id){ COMMONS[id]=1 }) }).catch(function(){});
   function hexb(h){ h=String(h).replace(/^0x/,''); var b=new Uint8Array(h.length/2); for(var i=0;i<b.length;i++) b[i]=parseInt(h.substr(i*2,2),16); return b }
   function u32(b,o){ return b[o]*16777216+b[o+1]*65536+b[o+2]*256+b[o+3] }
-  function pickGift(kind,h){ var w=ODDS[kind], t=w.reduce(function(a,b){return a+b},0), r=u32(h,0)%t, tier=4, pick=u32(h,4);
+  // G is the story gate [from%, to%, allowed tiers, cat-parts multiplier], exactly as rollGift uses it.
+  function pickGift(kind,h,G){ var w=ODDS[kind].map(function(p,i){ return G[2].indexOf(i)>=0?(i===0?p*G[3]:p):0 }), t=w.reduce(function(a,b){return a+b},0), r=u32(h,0)%t, tier=4, pick=u32(h,4);
     for(var i=0;i<4;i++){ if(r<w[i]){ tier=i; break } r-=w[i] }
-    for(var k=tier;k>=0;k--){ var pool=GIFTS13.filter(function(g){return g[2]===k&&(!g[4]||g[4]===kind)}); if(pool.length) return pool[pick%pool.length] }
+    for(var k=tier;k>=0;k--){ if(G[2].indexOf(k)<0) continue; var pool=GIFTS13.filter(function(g){return g[2]===k&&(!g[4]||g[4]===kind)}); if(pool.length) return pool[pick%pool.length] }
     return GIFTS13[0] }
   // Resolves [gift, minted?]: minted is true when the gift came from the on-chain seed and can be minted.
-  function rollGiftFor(wallet,kind,index){ if(!UPG||!wallet||!(window.crypto&&crypto.subtle)) return Promise.resolve([rollGift(kind),false]);
+  // Which story gate (0, 1, 2 in GATE) a player is in; Krampus beaten counts as the top gate. The contract takes this number when minting.
+  function gateIdx(pct){ if(K.st.krampusDefeated) return GATE.length-1; for(var i=0;i<GATE.length;i++) if(pct>=GATE[i][0]&&pct<GATE[i][1]) return i; return 0 }
+  function rollGiftFor(wallet,kind,index,gi){ var G=GATE[gi]; if(!UPG||!wallet||!(window.crypto&&crypto.subtle)) return Promise.resolve([rollGift(kind,G[2],G[3]),false]);
     var buf=new Uint8Array(55); buf.set(hexb(UPG.seed),0); buf.set(hexb(wallet),32); buf[52]=kind==='s'?1:0; buf[53]=(index>>8)&255; buf[54]=index&255;
-    return crypto.subtle.digest('SHA-256',buf).then(function(d){ return [pickGift(kind,new Uint8Array(d)),true] },function(){ return [rollGift(kind),false] }) }
-  window.__rollGiftFor=function(w,kind,i,seed){ var keep=UPG; if(seed) UPG={seed:seed}; var p=rollGiftFor(w,kind,i).then(function(r){ return r[0][0] }); UPG=keep; return p };
-  function commonOnly(id){ return id==='goldclay'||(id.indexOf('mask-')===0&&id.indexOf('mask-gold-')!==0) }
+    return crypto.subtle.digest('SHA-256',buf).then(function(d){ return [pickGift(kind,new Uint8Array(d),G),true] },function(){ return [rollGift(kind,G[2],G[3]),false] }) }
+  window.__rollGiftFor=function(w,kind,i,seed,gi){ var keep=UPG; if(seed) UPG={seed:seed}; var p=rollGiftFor(w,kind,i,gi||0).then(function(r){ return r[0][0] }); UPG=keep; return p };
+  function commonOnly(id){ return id==='goldclay' }
   function w32(n){ return ('0'.repeat(64)+BigInt(n).toString(16)).slice(-64) }
-  function mintData(token,kind,index,A){ var pr=A[2]||[]; return MINT_SEL+w32(token)+w32(kind==='s'?1:0)+w32(index)+w32(A[0])+w32(A[1])+w32(192)+w32(pr.length)+pr.map(function(x){ return x.replace(/^0x/,'') }).join('') }
+  function mintData(token,kind,index,gate,A){ var pr=A[2]||[]; return MINT_SEL+w32(token)+w32(kind==='s'?1:0)+w32(index)+w32(gate)+w32(A[0])+w32(A[1])+w32(224)+w32(pr.length)+pr.map(function(x){ return x.replace(/^0x/,'') }).join('') }
   function upgRpc(method,params){ return fetch(UPG_RPC,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:method,params:params})}).then(function(r){ return r.json() }) }
   function revertMsg(e){ var d=e&&(e.data&&(e.data.data||e.data)||''); if(typeof d==='string'&&d.indexOf('0x08c379a0')===0){ var b=hexb(d.slice(10)), n=u32(b,60); return new TextDecoder().decode(b.slice(64,64+n)) } return (e&&e.message)||'' }
   var MINT_SAY={'upgrades closed':'Not tonight. The minting table is shut.','not your Clayson':'That one isn\u2019t in your wallet any more.','gift already used':'You already minted that gift. One upgrade per gift.',
@@ -1964,19 +1980,23 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
   // George talks to the owner about the new art himself; the trade is logged to the check-in sheet.
   var TRADES=[
     ['goldclay','The Golden Clay','he’ll turn one of your Common Claysons into a Legendary 1 of 1','golden clay upgrade','Ahh… warm. Still warm. Leave it with me. One of your Commons is about to become something nobody else has.','George will reach out to shape your new Legendary.'],
-    ['mask-jester','The Jester mask','he\u2019ll fit The Jester chrome mask on one of your Common Claysons','chrome mask: jester','Hear the bells? It laughs at every joke, especially the ones on you. One of your Commons will play the fool.','George will reach out about your chrome mask.'],
-    ['mask-wailer','The Wailer mask','he\u2019ll fit The Wailer chrome mask on one of your Common Claysons','chrome mask: wailer','Hear it? It never stops screaming. One of your Commons will wear it well.','George will reach out about your chrome mask.'],
-    ['mask-goalie','The Goalie mask','he\u2019ll fit The Goalie chrome mask on one of your Common Claysons','chrome mask: goalie','Full of holes, and every one has a story. One of your Commons is suiting up.','George will reach out about your chrome mask.'],
-    ['mask-sun','The Sun mask','he\u2019ll fit The Sun chrome mask on one of your Common Claysons','chrome mask: sun','It smiles with its eyes shut. It already knows how this ends. One of your Commons will shine.','George will reach out about your chrome mask.'],
-    ['mask-moon','The Crescent Moon mask','he\u2019ll fit The Crescent Moon chrome mask on one of your Common Claysons','chrome mask: moon','Half asleep, half watching. The lake looks different by its light. One of your Commons will wear the night.','George will reach out about your chrome mask.'],
-    ['mask-pig','The Pig mask','he\u2019ll fit The Pig chrome mask on one of your Common Claysons','chrome mask: pig','Snout up, ears flopped. It looks pleased with itself. One of your Commons will feast.','George will reach out about your chrome mask.'],
-    ['mask-rabbit','The Rabbit mask','he\u2019ll fit The Rabbit chrome mask on one of your Common Claysons','chrome mask: rabbit','Ears up. It heard you coming a mile off. One of your Commons will never sleep again.','George will reach out about your chrome mask.'],
-    ['mask-deer','The Deer mask','he\u2019ll fit The Deer chrome mask on one of your Common Claysons','chrome mask: deer','It froze in the headlights once. Never again. One of your Commons gets the antlers.','George will reach out about your chrome mask.'],
-    ['mask-lion','The Lion mask','he\u2019ll fit The Lion chrome mask on one of your Common Claysons','chrome mask: lion','A mane like a storm and not a sound out of it. One of your Commons will rule the lake.','George will reach out about your chrome mask.'],
-    ['mask-queen','The Queen mask','he\u2019ll fit The Queen chrome mask on one of your Common Claysons','chrome mask: queen','She has never once smiled for him. One of your Commons will wear the crown.','George will reach out about your chrome mask.'],
-    ['mask-gas','The Gas Mask','he\u2019ll fit The Gas Mask in chrome on one of your Common Claysons','chrome mask: gas','Two filters and one breath at a time. Whatever is in the lake air, one of your Commons won\u2019t smell it.','George will reach out about your chrome mask.'],
+    ['mask-platinum-jester','The Platinum Jester mask','he\u2019ll fit The Platinum Jester on one of your Claysons','platinum mask: jester','Hear the bells? It laughs at every joke, especially the ones on you. One of your Claysons will play the fool.','George will reach out about your platinum mask.'],
+    ['mask-platinum-wailer','The Platinum Wailer mask','he\u2019ll fit The Platinum Wailer on one of your Claysons','platinum mask: wailer','Hear it? It never stops screaming. One of your Claysons will wear it well.','George will reach out about your platinum mask.'],
+    ['mask-platinum-goalie','The Platinum Goalie mask','he\u2019ll fit The Platinum Goalie on one of your Claysons','platinum mask: goalie','Full of holes, and every one has a story. One of your Claysons is suiting up.','George will reach out about your platinum mask.'],
+    ['mask-platinum-sun','The Platinum Sun mask','he\u2019ll fit The Platinum Sun on one of your Claysons','platinum mask: sun','It smiles with its eyes shut. It already knows how this ends. One of your Claysons will shine.','George will reach out about your platinum mask.'],
+    ['mask-platinum-moon','The Platinum Crescent Moon mask','he\u2019ll fit The Platinum Crescent Moon on one of your Claysons','platinum mask: moon','Half asleep, half watching. The lake looks different by its light. One of your Claysons will wear the night.','George will reach out about your platinum mask.'],
+    ['mask-platinum-pig','The Platinum Pig mask','he\u2019ll fit The Platinum Pig on one of your Claysons','platinum mask: pig','Snout up, ears flopped. It looks pleased with itself. One of your Claysons will feast.','George will reach out about your platinum mask.'],
+    ['mask-platinum-rabbit','The Platinum Rabbit mask','he\u2019ll fit The Platinum Rabbit on one of your Claysons','platinum mask: rabbit','Ears up. It heard you coming a mile off. One of your Claysons will never sleep again.','George will reach out about your platinum mask.'],
+    ['mask-platinum-deer','The Platinum Deer mask','he\u2019ll fit The Platinum Deer on one of your Claysons','platinum mask: deer','It froze in the headlights once. Never again. One of your Claysons gets the antlers.','George will reach out about your platinum mask.'],
+    ['mask-platinum-lion','The Platinum Lion mask','he\u2019ll fit The Platinum Lion on one of your Claysons','platinum mask: lion','A mane like a storm and not a sound out of it. One of your Claysons will rule the lake.','George will reach out about your platinum mask.'],
+    ['mask-platinum-queen','The Platinum Queen mask','he\u2019ll fit The Platinum Queen on one of your Claysons','platinum mask: queen','She has never once smiled for him. One of your Claysons will wear the crown.','George will reach out about your platinum mask.'],
+    ['mask-platinum-gas','The Platinum Gas Mask','he\u2019ll fit The Platinum Gas Mask on one of your Claysons','platinum mask: gas','Two filters and one breath at a time. Whatever is in the lake air, one of your Claysons won\u2019t smell it.','George will reach out about your platinum mask.'],
+    ['mask-platinum-plague','The Platinum Plague Doctor mask','he\u2019ll fit The Platinum Plague Doctor on one of your Claysons','platinum mask: plague','The beak is stuffed with dried herbs. It smells like a cure and looks like the disease. One of your Claysons will wear it.','George will reach out about your platinum mask.'],
+    ['mask-platinum-owl','The Platinum Owl mask','he\u2019ll fit The Platinum Owl on one of your Claysons','platinum mask: owl','It sees everything on the lake at night and tells no one. One of your Claysons will wear it.','George will reach out about your platinum mask.'],
     ['mask-gold-jester','The Golden Jester mask','he\u2019ll fit The Golden Jester mask in gold on one of your Claysons','gold mask: jester','Solid gold, and it still looks hungry. One of your Claysons will wear it like a king.','George will reach out about your gold mask.'],
     ['mask-gold-wailer','The Golden Wailer mask','he\u2019ll fit The Golden Wailer mask in gold on one of your Claysons','gold mask: wailer','Solid gold, and it still looks hungry. One of your Claysons will wear it like a king.','George will reach out about your gold mask.'],
+    ['mask-gold-plague','The Golden Plague Doctor mask','he\u2019ll fit The Golden Plague Doctor mask in gold on one of your Claysons','gold mask: plague','Solid gold, and it still looks hungry. One of your Claysons will wear it like a king.','George will reach out about your gold mask.'],
+    ['mask-gold-owl','The Golden Owl mask','he\u2019ll fit The Golden Owl mask in gold on one of your Claysons','gold mask: owl','Solid gold, and it still looks hungry. One of your Claysons will wear it like a king.','George will reach out about your gold mask.'],
     ['mask-gold-goalie','The Golden Goalie mask','he\u2019ll fit The Golden Goalie mask in gold on one of your Claysons','gold mask: goalie','Solid gold, and it still looks hungry. One of your Claysons will wear it like a king.','George will reach out about your gold mask.'],
     ['mask-gold-sun','The Golden Sun mask','he\u2019ll fit The Golden Sun mask in gold on one of your Claysons','gold mask: sun','Solid gold, and it still looks hungry. One of your Claysons will wear it like a king.','George will reach out about your gold mask.'],
     ['mask-gold-moon','The Golden Crescent Moon mask','he\u2019ll fit The Golden Crescent Moon mask in gold on one of your Claysons','gold mask: moon','Solid gold, and it still looks hungry. One of your Claysons will wear it like a king.','George will reach out about your gold mask.'],
@@ -1985,7 +2005,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     ['mask-gold-deer','The Golden Deer mask','he\u2019ll fit The Golden Deer mask in gold on one of your Claysons','gold mask: deer','Solid gold, and it still looks hungry. One of your Claysons will wear it like a king.','George will reach out about your gold mask.'],
     ['mask-gold-lion','The Golden Lion mask','he\u2019ll fit The Golden Lion mask in gold on one of your Claysons','gold mask: lion','Solid gold, and it still looks hungry. One of your Claysons will wear it like a king.','George will reach out about your gold mask.'],
     ['mask-gold-queen','The Golden Queen mask','he\u2019ll fit The Golden Queen mask in gold on one of your Claysons','gold mask: queen','Solid gold, and it still looks hungry. One of your Claysons will wear it like a king.','George will reach out about your gold mask.'],
-    ['mask-gold-gas','The Golden Gas Mask mask','he\u2019ll fit The Golden Gas Mask mask in gold on one of your Claysons','gold mask: gas','Solid gold, and it still looks hungry. One of your Claysons will wear it like a king.','George will reach out about your gold mask.'],
+    ['mask-gold-gas','The Golden Gas Mask','he\u2019ll fit The Golden Gas Mask on one of your Claysons','gold mask: gas','Solid gold, and it still looks hungry. One of your Claysons will wear it like a king.','George will reach out about your gold mask.'],
     ['chrome-machete','The Chrome Machete','he\u2019ll put a chrome machete in the fist of one of your Claysons','chrome machete','Mind the edge. I polished it myself. One of yours is about to look very sharp.','George will reach out about your chrome machete.'],
     ['golden-hook','The Golden Hook','he\u2019ll give one of your Claysons a golden hook for a hand','golden hook','Gold doesn\u2019t rust and it doesn\u2019t let go. One of yours just lost a hand, and gained a better one.','George will reach out about your golden hook.'],
     ['silverclay','The Silver Clay','he’ll cast a custom silver mask for one of your Claysons','silver clay mask','Cold and bright. I know just the face for it. One of yours is getting a new mask.','George will reach out to design your silver mask.']
@@ -2020,7 +2040,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
       +'<div class="row" style="margin-top:8px"><button class="btn" type="button" id="upback">Not now</button></div>';
     Array.prototype.forEach.call(el.querySelectorAll('[data-tok]'),function(b){ sprite(b.querySelector('i'),+b.getAttribute('data-tok')); b.addEventListener('click',function(){ mintOnto(T,it,+b.getAttribute('data-tok'),b) }) });
     $('upback').addEventListener('click',goldOffer) }
-  function mintOnto(T,it,token,btn){ var w=K.st.verified, A=UPG.wallets[w], data=mintData(token,it.box,it.i,A), bs=$('pgold').querySelectorAll('button');
+  function mintOnto(T,it,token,btn){ var w=K.st.verified, A=UPG.wallets[w], data=mintData(token,it.box,it.i,it.gate||0,A), bs=$('pgold').querySelectorAll('button');
     Array.prototype.forEach.call(bs,function(b){ b.disabled=true }); btn.classList.add('on'); $('psay').textContent='Hold still. Let me see how it sits on #'+token+'\u2026';
     function fail(t){ $('psay').textContent=t; Array.prototype.forEach.call(bs,function(b){ b.disabled=false }); btn.classList.remove('on') }
     upgRpc('eth_call',[{from:w,to:UPGRADES_CA,data:data},'latest']).then(function(r){ if(r.error){ var m=revertMsg(r.error); if(m==='gift already used'){ it.traded=Date.now(); K.save() } throw {say:MINT_SAY[m]||('The Peddler shakes his head: '+(m||'it won\u2019t go on.'))} }
@@ -2030,24 +2050,25 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
         if(r&&r.result) return r.result; if(n>45) return null; return wait(n+1) }) })(0).then(function(rc){
         if(rc&&rc.status!=='0x1') throw {say:'The mint failed on the chain. Nothing was used up. Try again.'};
         it.traded=Date.now(); it.token=token; it.tx=tx; K.save(); if(window.CHECKIN) CHECKIN(w,'mint '+T[3],0,T[1]+' on #'+token);
-        $('psay').textContent=T[4].replace(/One of your( Commons)?|One of yours/,'#'+token); goldOffer() }) })
+        $('psay').textContent=T[4].replace(/One of yours|One of your( Commons| Claysons)?/,'#'+token); goldOffer() }) })
     .catch(function(e){ if(e&&e.code===4001) fail('Cold feet? Keep it, then. Come back when you\u2019re sure.'); else if(e==='chain') fail('Switch your wallet to Robinhood Chain, then try again.'); else if(e==='connect') fail('Connect your wallet first.'); else fail((e&&e.say)||'Something slipped. Try again.') }) }
   function tryOpen(special){
     var gi=gift.querySelector('img'); gi.src=special?'img/box-special.png':'img/box-still.png?v=2'; $('reveal').hidden=true; gift.hidden=false;
     gift.classList.remove('open'); gift.classList.add('shake');
     var has=special?K.st.spKey:K.st.boxKey;
-    if(xmasState()!=='open'){ $('tsay').innerHTML=xmasMsg(); setTimeout(function(){ gift.classList.remove('shake') },1000); return }
+    // George 2026-12-21: the lavender key is easy to find but won't turn until Christmas Day
+    if(xmasState()!=='open'){ $('tsay').innerHTML=(special&&has?'The lavender key slides into the padlock, then stops dead. <b>It won’t turn until Christmas Day.</b> ':'')+xmasMsg(); setTimeout(function(){ gift.classList.remove('shake') },1000); return }
     if(!WALLET.ok()){ $('tsay').innerHTML='The chains won’t answer to a typed address. <b>Connect your wallet</b> (top of the screen) to open your boxes.'; setTimeout(function(){ gift.classList.remove('shake') },1000); return }
-    if(!has){ $('tsay').innerHTML=special?'The lavender padlock won’t budge. You need <b>the Special Box key</b>. The detective keeps it for whoever solves the murder in the art studio.':'The padlock won’t budge. You need <b>the Nightmare Box key</b>. It’s buried out front. Try <b>under the porch steps</b>.'; setTimeout(function(){ gift.classList.remove('shake') },1000); return }
+    if(!has){ $('tsay').innerHTML=special?'The lavender padlock won’t budge. You need <b>the Special Box key</b>. It’s in a drawer in the <b>Xmas parlour</b>, under the portrait.':'The padlock won’t budge. You need <b>the Nightmare Box key</b>. It’s buried out front. Try <b>under the porch steps</b>.'; setTimeout(function(){ gift.classList.remove('shake') },1000); return }
     var o=opened(), kind=special?'s':'n'; if(o[kind]>=(special?K.st.boxS:K.st.boxN)){ gift.classList.remove('shake'); boxBtns(); return }
     $('open').disabled=$('openSp').disabled=true;
     UNLOCKFX(special?{place:'tree',keys:['lavender'],lock:'special',title:'The Special Box key',done:'The lavender padlock springs open.'}:{place:'tree',keys:['blackwhite'],lock:'nightmare',title:'The Nightmare Box key',done:'The chains fall away.'},function(){ openGift(special,o,kind) }) }
   function openGift(special,o,kind){
-    var idx=o[kind]; o[kind]++; K.save(); $('open').disabled=$('openSp').disabled=true;
-    rollGiftFor(K.st.verified,kind,idx).then(function(R){ var g=R[0], rec={id:g[0],box:kind,at:Date.now()}; if(R[1]) rec.i=idx;
-      (K.st.gifts=K.st.gifts||[]).push(rec); K.save(); showGift(special,g) }) }
-  function showGift(special,g){
-    K.done('openbox'); if(window.CHECKIN&&K.st.wallet) CHECKIN(K.st.wallet,special?'open special box':'open box',0,g[1]); $('tsay').textContent='The key turns. The chains rattle…';
+    var pct=storyNow(), gi=gateIdx(pct), idx=o[kind]; o[kind]++; K.save(); $('open').disabled=$('openSp').disabled=true;
+    rollGiftFor(K.st.verified,kind,idx,gi).then(function(R){ var g=R[0], rec={id:g[0],box:kind,at:Date.now(),pct:pct,gate:gi}; if(R[1]) rec.i=idx;
+      (K.st.gifts=K.st.gifts||[]).push(rec); K.save(); showGift(special,g,pct) }) }
+  function showGift(special,g,pct){
+    K.done('openbox'); if(window.CHECKIN&&K.st.wallet) CHECKIN(K.st.wallet,(special?'open special box':'open box')+' @'+pct+'%',0,g[1]); $('tsay').textContent='The key turns. The chains rattle…';
     setTimeout(function(){ gift.classList.remove('shake'); gift.classList.add('open'); $('tsay').textContent=special?'The lavender lid lifts. Something hums inside, low and sweet…':'The lid lifts an inch. Two yellow eyes. Then a clay hand pushes something out…' },1000);
     setTimeout(function(){ gift.hidden=true; gift.classList.remove('open');
       var R=$('reveal'); R.innerHTML=gimg(g,1)+'<div class="rar" style="color:var(--rc)" >'+RAR[g[2]]+'</div><b>'+g[1]+'</b><p>'+g[3]+'</p>'; R.firstChild.nextSibling.className='rar r-'+RAR[g[2]]; R.hidden=false;
@@ -2265,10 +2286,15 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
 
     // ===== Right trail: the woods key hunt. Scarecrow -> well -> hollow log. =====
     var W=K.st.woods||{step:0,seen:{}}; K.st.woods=W;
+    function othersMissing(){ var st=K.st, ks=st.keys||[], m=[]; if(!st.axe) m.push('the copper Studio key'); if(ks.indexOf('nightmare')<0) m.push('the Nightmare Box key (porch steps)'); if(ks.indexOf('special')<0) m.push('the Special Box key (the Xmas parlour drawers)'); return m.join(', ') }
+    function othersFirst(){ return !othersMissing() }
     var WOODS=[
-      ['scarecrow',55,40,'The scarecrow',function(){ if(W.step===0&&!K.st.studioOpen) return 'The scarecrow’s stitched head stays bowed. <b>Not yet.</b> Not until you’ve seen what happened to him.'; if(W.step===0){ W.step=1; return 'The scarecrow’s stitched head creaks round to look at you. A voice like dry straw: <b>“I watched him lower it into the dark, where the water used to be.”</b>' } return 'The scarecrow stares. It has said all it is going to say.' }],
+      ['scarecrow',55,40,'The scarecrow',function(){ if(W.step===0&&!K.st.studioOpen) return 'The scarecrow’s stitched head stays bowed. <b>Not yet.</b> Not until you’ve seen what happened to him.';
+        // George 2026-12-21: the gold Lake key is the last key. The scarecrow won't talk until you hold the other three.
+        if(W.step===0&&!othersFirst()) return 'The scarecrow’s stitched head creaks halfway round, then stops. A voice like dry straw: <b>“The gold one is last. Come back with the other three.”</b><br><small>You still need: '+othersMissing()+'.</small>';
+        if(W.step===0){ W.step=1; return 'The scarecrow’s stitched head creaks round to look at you. A voice like dry straw: <b>“I watched him lower it into the dark, where the water used to be.”</b>' } return 'The scarecrow stares. It has said all it is going to say.' }],
       ['well',42,62,'The old well',function(){ if(W.step===1){ W.step=2; return 'You crank the bucket up. No key, just a wet scrap of paper: <b>“Too obvious. It sleeps where the axe can’t reach, inside the tree that already fell.”</b>' } if(W.step>1) return 'The bucket swings, empty.'; return 'You drop a pebble down the well. It takes far too long to land.' }],
-      ['log',72,65,'The hollow log',function(){ if(W.step===2){ W.step=3; K.st.key=1; K.save(); K.add(3,0); setTimeout(function(){ __G.gotKey('lake') },300); return 'You reach deep inside the hollow log. Slime, beetles... and something cold and heavy. <b>The gold Lake key!</b><br><small>+3 good karma</small>' } if(W.step>2) return 'Just beetles now.'; return 'You peer into the hollow log. Too dark. Something in there clicks at you.' }],
+      ['log',72,65,'The hollow log',function(){ if(W.step===2&&!othersFirst()) return 'Something cold and heavy is wedged deep in the log, but it won’t come loose. <b>Not until you hold the other three keys.</b>'; if(W.step===2){ W.step=3; K.st.key=1; K.save(); K.add(3,0); setTimeout(function(){ __G.gotKey('lake') },300); return 'You reach deep inside the hollow log. Slime, beetles... and something cold and heavy. <b>The gold Lake key!</b><br><small>+3 good karma</small>' } if(W.step>2) return 'Just beetles now.'; return 'You peer into the hollow log. Too dark. Something in there clicks at you.' }],
       ['stump',61,57,'The stump and the axe',function(){ return 'That old axe is rusted solid into the stump. The <b>woodshed</b> straight ahead is where he kept his keys.' }],
       ['trap',54,68,'The bear trap',function(first){ window.__evid&&__evid('h_trap'); if(first){ K.add(0,1); return '<b>SNAP!</b> The trap bites your sleeve. You get away, but the woods heard that. Scratched into the jaw: <b>PROPERTY OF THE HERMIT</b>.<br><small>+1 bad karma</small>' } return 'You give the trap a wide berth this time. It’s the hermit’s, and it’s set right across the path.' }],
       ['lanternL',34,45,'The left lantern',function(){ return 'The lantern swings with no wind. Someone wants this clearing lit.' }],
@@ -2288,6 +2314,12 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
       ['chair',88,62,'The rocking chair',function(){ window.__evid&&__evid('y_eyes'); return 'Still rocking, though nobody touched it. The teddy’s button eyes are new, sewn on crooked with fishing line. The detective finds the <b>old</b> ones in <b>your</b> coat pocket and gives you a long look.' }],
       ['train',22,86,'The toy train',function(){ window.__evid&&__evid('k_mud'); return 'The detective crouches by the track. “Last carriage. A tiny clay hand, and a smear of <b>lake mud</b> on the wheels. Something walked in here wet.”' }]
     ];
+    // George 2026-12-21: three drawers in the chest under the portrait. The lavender Special Box key is in the middle one.
+    [['d1',50,45.5,'The top drawer','Christmas cards, all addressed to the artist, all unopened. The stamps are from the year he vanished.'],['d2',50,50,'The middle drawer',null],['d3',50,54.5,'The bottom drawer','Spare buttons. Dozens of them, sorted by size. The teddy’s originals would have fit right in.']].forEach(function(d){
+      spot('parlour',d[1],d[2],d[3],function(b){ var st=K.st, first=!P.seen[d[0]]; P.seen[d[0]]=1; b.classList.add('done'); if(first&&__G.mode!=='rough') K.add(1,0); K.save();
+        if(d[4]){ K.toast('<b>'+d[3]+'.</b> '+d[4]); return }
+        if(st.spKey||(st.keys||[]).indexOf('special')>=0){ K.toast('<b>'+d[3]+'.</b> Empty now, just a lavender smudge where the key lay.'); return }
+        st.spKey=1; K.save(); K.toast('<b>'+d[3]+'.</b> It sticks, then slides open. Inside, wrapped in tissue paper: a lavender clay key, with a tag in the artist’s hand: <b>“Not before Christmas Day.”</b>'); setTimeout(function(){ __G.gotKey('special') },600) },P.seen[d[0]]) });
     PAR.forEach(function(w){ spot('parlour',w[1],w[2],w[3],function(b){ var first=!P.seen[w[0]]; P.seen[w[0]]=1; b.classList.add('done'); var msg=w[4](first); if(first&&__G.mode!=='rough') K.add(1,0); K.save(); K.toast('<b>'+w[3]+'.</b> '+msg+(first?'<br><small>'+(__G.mode==='rough'?'Rough search':'+1 good karma, careful search')+'</small>':'')) },P.seen[w[0]]) });
     var ADV=['A tiny clay mouse, frozen mid-scream.','A tooth. A child’s tooth. Fresh.','A bell from Krampus’s chain. It rings by itself.','A birch twig, tied with red string.','A note: “He is closer than yesterday.”','A sugar mouse with real whiskers.','A lump of coal, still warm.','A miniature padlock with no keyhole.','A pine needle and a drop of red wax.','A key-shaped cookie. It is not a key.','A Christmas card signed by thirteen names, all crossed out.','A wet footprint, inside the door.','Nothing. The door was already open. Something took today’s gift first.'];
     spot('parlour',89,27,'The advent calendar',function(b){ var d=new Date(), key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
@@ -2299,7 +2331,8 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     (function(){ var wh=$('rwheel'); if(!wh) return; var N=37, segs=[], rot=0, spinning=false;
       for(var i=0;i<N;i++){ var c=i===0?'#2f9a4a':(i%2?'#c8231c':'#1b1414'); segs.push(c+' '+(i*360/N).toFixed(3)+'deg '+((i+1)*360/N).toFixed(3)+'deg') }
       wh.style.background='conic-gradient(from '+(-180/N).toFixed(3)+'deg,'+segs.join(',')+')';
-      $('spin').addEventListener('click',function(){ if(spinning) return; var d=new Date(), key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(), R=K.st.spins||(K.st.spins={d:'',n:0});
+      $('spin').addEventListener('click',function(){ if(spinning) return;
+        if(!K.st.axe){ $('spinres').innerHTML='He lays his hand flat on the wheel. “No key, no game. Find the <b>copper key</b> first.”'; return } K.st.pplay=1; var d=new Date(), key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(), R=K.st.spins||(K.st.spins={d:'',n:0});
         if(R.d!==key){ R.d=key; R.n=0 }
         if(R.n>=13){ $('spinres').textContent='He lays a clawed hand on the wheel. "Thirteen spins. The wheel is tired. Come back tomorrow."'; return }
         R.n++; K.save(); spinning=true; $('spinres').innerHTML=''; var r=Math.floor(Math.random()*N);
@@ -2428,7 +2461,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     function refresh(){
       $('caseleft').textContent=C.res==null?(MAXS-C.used)+' of '+MAXS+' searches left · name it now for +'+reward()+' good karma':'';
       $('caseclues').innerHTML=C.clues.length?C.clues.map(function(k){ return '<li>'+CL[k]+'</li>' }).join(''):'<li>No clues yet. Search the woodshed, follow the prints around the lake, and check his Christmas parlour back in the cabin.</li>';
-      $('caseacc').hidden=C.res!=null; var k3=$('k3btn'); if(k3){ k3.hidden=!(C.res==='win'&&!K.st.spKey); k3.textContent=K.st.good>=10?'Ask the detective for the Special Box key':'The Special Box key needs 10 good karma (you have '+K.st.good+')' }
+      $('caseacc').hidden=C.res!=null; var k3=$('k3btn'); if(k3){ k3.hidden=!(C.res==='win'&&!K.st.spKey); k3.textContent='Ask the detective about the Special Box key' }
       [].forEach.call($('caseweps').children,function(b){ var x=C.wrong.indexOf(b.dataset.k)>=0; b.disabled=x; b.style.opacity=x?.35:''; b.style.textDecoration=x?'line-through':'' });
       var s=$('casesay');
       if(C.res==='win'&&K.st.accused) s.innerHTML=K.st.accSay||('“The '+WEP[V[0]].toLowerCase()+'. And you named '+SUS[K.st.accused][0]+'. We’ll see if you were right.”');
@@ -2507,7 +2540,10 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
         var first=!S[s[0]]; S[s[0]]=1; b.classList.add('done'); K.save(); var rough=window.__G&&__G.mode==='rough'; if(first&&!rough) K.add(1,0);
         var n=SPOTS.filter(function(q){ return S[q[0]] }).length;
         setTimeout(function(){
-          if(KEY_SPOT===s[0]){ if(!K.st.studioOpen){ K.toast('<b>'+s[4]+'.</b> Fresh dirt, packed hard. Something is buried here, but it can wait. <b>Find the artist first.</b>'); return } if(!K.st.boxKey){ K.st.boxKey=1; K.save(); K.add(2,0); __G.gotKey('nightmare') } else K.toast('<b>'+s[4]+'.</b> Just the wet dirt where the Nightmare Box key was buried.'); return }
+          if(KEY_SPOT===s[0]){ if(!K.st.studioOpen){ K.toast('<b>'+s[4]+'.</b> Fresh dirt, packed hard. Something is buried here, but it can wait. <b>Find the artist first.</b>'); return }
+            // George 2026-12-21: the Nightmare Box key comes after the copper key, a game at the Peddler's table, and about 35% of the story
+            var pp=__G.storyPct?__G.storyPct():100;
+            if(!K.st.boxKey&&(!K.st.pplay||pp<35)){ K.toast('<b>'+s[4]+'.</b> Your fingers touch cold iron in the packed dirt, but it won’t come loose. '+(!K.st.pplay?'Something laughs from the cabin, at the Peddler’s table. <b>Play one of his games first.</b>':'<b>Learn more of the story first</b> (you know '+pp+'%, the dirt gives at 35%).')); return } if(!K.st.boxKey){ K.st.boxKey=1; K.save(); K.add(2,0); __G.gotKey('nightmare') } else K.toast('<b>'+s[4]+'.</b> Just the wet dirt where the Nightmare Box key was buried.'); return }
           K.toast('<b>'+s[4]+'.</b> '+s[5]+'<br><small>'+(first?(rough?'Rough search, no karma for it':'+1 good karma')+' &middot; searched '+n+' of 13 hiding places':'Already searched')+'</small>');
           if(first&&n===13) setTimeout(function(){ K.toast('Every hiding place searched. <b>The key to the lake isn’t in the cabin.</b> Try the woods, down the right-hand trail.') },3800);
         },450);
@@ -2525,7 +2561,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     $('frameHot').addEventListener('click',function(e){ e.stopPropagation(); open() });
     $('pClose').addEventListener('click',close);
     V.addEventListener('click',function(e){ if(e.target===V) close() });
-    T.addEventListener('click',function(){ var t=F.classList.toggle('turned'); T.textContent=t?'Turn it back':'Look behind the frame';
+    T.addEventListener('click',function(){ var t=F.classList.toggle('turned'); if(t&&!K.st.pbio){ K.st.pbio=1; K.save() } T.textContent=t?'Turn it back':'Look behind the frame';
       if(t&&window.searchFrame&&!(K.st.hides||{}).frame) setTimeout(window.searchFrame,1000) });
     document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!V.classList.contains('off')){ e.stopImmediatePropagation(); close() } },true);
   })();
@@ -2689,17 +2725,16 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
       // George 2026-12-19: the studio key from the woodshed is Key 1, so these three are Keys 2 to 4
       // George 2026-12-19: key colours in order: copper, black/white, gold (Lake), lavender (Special, matches its box)
       // George 2026-12-19 (player notes): keys come in any order, so the text names the keys still missing and where each one is
-      var WHERE={nightmare:'the Nightmare Box key is buried under the porch steps out front',lake:'the gold Lake key is somewhere in the woods (the scarecrow knows)',special:'the detective keeps the Special Box key for whoever solves the murder with <b>10 good karma</b>'};
-      var left=['nightmare','lake','special'].filter(function(k){ return st.keys.indexOf(k)<0 }).map(function(k){ return WHERE[k] });
+      var WHERE={nightmare:'the Nightmare Box key is buried under the porch steps out front (play the Peddler’s games first)',lake:'the gold Lake key comes last: once you hold the other three, ask the scarecrow in the woods',special:'the Special Box key is in a drawer in the Xmas parlour, under the portrait'};
+      var left=['nightmare','special','lake'].filter(function(k){ return st.keys.indexOf(k)<0 }).map(function(k){ return WHERE[k] });
       var USE={nightmare:'It opens the black and white Nightmare Boxes under the tree, and the gifts inside, when they open on Christmas Day.',lake:'It opens one lock: the padlock on the dock behind the cabin. With 13 good karma you can try it now, but Krampus only fights someone who knows the whole story.',special:'It opens the lavender Special Boxes under the tree, and the gifts inside, when they open on Christmas Day.'};
       if(n<3) milestone('img/key-'+KEYIMG[id]+'.png?v=1','Key '+(n+1)+' of 4',KEYN[id]+'. <small>'+USE[id]+'</small><br>'+(left.length===1?'One left: ':'Still out there: ')+left.join('; and ')+'.');
       else milestone('img/key-'+KEYIMG[id]+'.png?v=1','All 4 keys','Copper for the studio. Black and white for the Nightmare Boxes. Lavender for the Special Boxes. <b>Gold for the dock.</b> '+(st.good>=13?'Go to the back door and try the padlock.':'Come back with <b>13 good karma</b> (you have '+st.good+') and try the padlock.')+'<br><small>Krampus only stands and fights someone who knows <b>99%</b> of the story. You know '+storyPct()+'%.</small>','To the dock',function(){ show('dock') });
       changed() };
     G.tryKey3=function(){
       if(st.spKey||st.keys.indexOf('special')>=0){ K.toast('You already have the Special Box key.'); return }
-      if(!st.caseWon&&(!st.case||st.case.res!=='win')){ K.toast('Solve the murder first. The detective only trusts whoever finds the weapon.'); return }
-      if(st.good<10){ K.toast('“Not yet. I don’t hand keys to just anyone.” You need <b>10 good karma</b> for the Special Box key. You have '+st.good+'.',true); return }
-      st.spKey=1; K.save(); G.gotKey('special') };
+      // George 2026-12-21: the lavender key is in one of the drawers in the Xmas parlour; the detective tells you where
+      K.toast('The detective shrugs. “The <b>Special Box key</b>? He kept it in his Xmas parlour. Try the <b>chest of drawers</b> under the portrait.”') };
     G.tryDock=function(){
       // George 2026-12-19: only the gold Lake key opens the dock
       var miss=[]; if(st.keys.indexOf('lake')<0) miss.push('the gold Lake key'); if(st.good<13) miss.push((13-st.good)+' more good karma');
@@ -2954,14 +2989,16 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     pR.addEventListener('click',function(e){ e.stopPropagation(); turn('R') });
     pE.addEventListener('click',function(e){ e.stopPropagation(); var R=st.route; if(R.end==='true') show('dock'); else if(R.end==='lost'||R.end==='past') arrive() });
     var oldScene=window.__scene; window.__scene=function(n){ if(oldScene) oldScene(n); if(n==='path'){ drawPath(); if(!st.route.p&&!st.route.end) setTimeout(function(){ show('woods') },0) } };
-    var SCN=['exterior','inside','peddler','tv','tree','parlour','dock','woods','woodshed','shed','camp','boathouse','reeds'];
+    var SCN=['exterior','inside','peddler','tv','tree','parlour','dock','woods','woodshed','door','shed','camp','boathouse','reeds'];
     // George 2026-12-19 (player notes): the karma card lists what's still missing, so 99% isn't a mystery
-    var SCN_N={exterior:'the cabin’s front path',inside:'inside the cabin',peddler:'the Peddler',tv:'the TV',tree:'the Xmas tree',parlour:'the Xmas parlour',dock:'the dock',woods:'the woods',woodshed:'the woodshed',shed:'the art studio',camp:'the campsite',boathouse:'the boathouse',reeds:'the reeds'};
+    var SCN_N={door:'the artist’s boarded-up studio',exterior:'the cabin’s front path',inside:'inside the cabin',peddler:'the Peddler',tv:'the TV',tree:'the Xmas tree',parlour:'the Xmas parlour',dock:'the dock',woods:'the woods',woodshed:'the woodshed',shed:'the art studio',camp:'the campsite',boathouse:'the boathouse',reeds:'the reeds'};
     var PAR_N={nut:'the nutcracker',portrait:'the family portrait',window:'the frosted window',gifts:'the pile of gifts',chair:'the rocking chair',train:'the toy train'};
     function storyParts(){ var P=st.parlour||{seen:{}}, parts=[];
       SCN.forEach(function(n){ parts.push([st.visited.indexOf(n)>=0,'Visit '+SCN_N[n]]) });
-      [['nightmare','Find the Nightmare Box key (under the porch steps)'],['lake','Find the gold Lake key (the scarecrow in the woods knows)'],['special','Get the Special Box key from the detective']].forEach(function(k){ parts.push([st.keys.indexOf(k[0])>=0,k[1]]) });
+      [['nightmare','Find the Nightmare Box key (under the porch steps)'],['special','Find the Special Box key in the Xmas parlour drawers'],['lake','Find the gold Lake key last (the scarecrow talks once you hold the other three)']].forEach(function(k){ parts.push([st.keys.indexOf(k[0])>=0,k[1]]) });
       var t=(st.route&&st.route.p||'').length; for(var i=0;i<3;i++) parts.push([t>i,'Take turn '+(i+1)+' of 3 on the cobblestone paths in the woods']);
+      parts.push([!!st.pbio,'Read the artist’s story behind his portrait in the cabin']);
+      parts.push([!!st.pplay,'Play a game at the Peddler’s table (after the copper key)']);
       parts.push([!!st.axe,'Find the Studio key in the woodshed drawer']); parts.push([!!st.studioOpen,'Open the art studio']);
       parts.push([!!((st.case&&st.case.res==='win')||st.caseWon||st.spKey),'Name the murder weapon in the case file']);
       parts.push([!!st.accused,'Accuse a suspect in the case file']);
@@ -2993,6 +3030,9 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     function axeTag(){ $('takeAxe').querySelector('.tag').textContent=st.axe?'The empty drawer':'The drawer'; $('toTrail').hidden=!st.studioOpen } axeTag();
     $('toWoodshed').addEventListener('click',function(e){ e.stopPropagation(); show('woodshed','64% 33%') });
     $('takeAxe').addEventListener('click',function(e){ e.stopPropagation(); if(st.axe){ K.toast('Just wood shavings and an old pencil stub in the drawer now. The copper key is with you.'); return }
+      // George 2026-12-21: the copper key comes after you know who the artist is and have seen his boarded-up studio (about 15-20% of the story)
+      var need=[]; if(st.visited.indexOf('inside')<0) need.push('go inside his cabin'); if(!st.pbio) need.push('read his story behind the portrait in the cabin'); if(st.visited.indexOf('door')<0) need.push('find his boarded-up studio through the dead trees, left of the cabin');
+      if(need.length){ thud(); K.toast('<b>The drawer.</b> It’s jammed shut, swollen with damp. Whoever owns this place doesn’t trust strangers. First '+need.join(', ')+'.',true); return }
       st.axe=1; K.save(); K.add(1,0); squish(1); thud(); axeTag();
       milestone('img/key-copper.png?v=1','Key 1 of 4','The Studio key. You tug the stiff drawer open. Under the wood shavings, at the very back: a green-flecked copper key on a loop of twine. The tag reads <b>STUDIO</b>.<br><b>His studio is locked up tight.</b> Go back past the cabin and take the left trail through the dead trees.<br><small>+1 good karma</small>','Keep going') });
     $('chop').addEventListener('click',function(e){ e.stopPropagation(); if(st.studioOpen){ show('shed'); return }
