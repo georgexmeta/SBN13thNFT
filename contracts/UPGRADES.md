@@ -42,14 +42,18 @@ node tools/upgrades.js round site/world/boxes-frozen.json   # writes site/world/
 2. Call `setRound(root, seed)`, then `lockTable()`. After that, nobody's gift can change.
 3. Call `setOpen(true)` when trading opens (12:01 AM Dec 25), and `setOpen(false)` when it closes.
 
-## Afterwards: the new art
+## Afterwards: the new art (C1.5)
 
 ```bash
 node tools/upgrades.js pending <contract address>
+python3 tools/fit_mask.py <token art> <mask render> <platinum|gold> <out.png>   # GEMINI_API_KEY, about 4 cents a render
 ```
 
-This lists every minted upgrade (token, gift, slot, wallet, tx). Sculpt each new image with the mask at the same 45° right-facing angle
-as the Clayson, then update that token's metadata in OpenSea Studio.
+`pending` lists every minted upgrade (token, gift, wallet, tx). For each one, `fit_mask.py` puts the mask on that Clayson's own art. The mask is
+turned 45° right with the head and scaled to the face. The hair, hats, crowns, pose and background are kept. The mask renders are in
+`xmas-gifts/platinum-masks` and `xmas-gifts/gold-masks` in the project files. Check each render (rerun with `--seed` if a mask comes out
+front-facing or too big), then update that token's image and metadata in OpenSea Studio. Fit tests on four reference Claysons are in
+`c15-mask-fit/` in the project files.
 
 ## Tests
 
