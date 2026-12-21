@@ -264,6 +264,11 @@ button{font:inherit;color:inherit}
 .reveal b{display:block;font-size:19px;margin:2px 0 4px}
 .reveal p{margin:0;font-size:14px;color:var(--ash)}
 .gimg{position:relative;border-radius:50%;display:grid;place-items:center;--rc:#a3968e;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--rc) 55%,#fff),var(--rc) 55%,color-mix(in srgb,var(--rc) 45%,#000));box-shadow:inset -6px -8px 14px rgba(0,0,0,.35),0 0 18px color-mix(in srgb,var(--rc) 60%,transparent)}
+.upick{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;max-height:260px;overflow:auto}
+.upick button{width:76px;padding:0;border:2px solid transparent;border-radius:10px;background:#0006;color:inherit;cursor:pointer;font:inherit}
+.upick button:hover,.upick button.on{border-color:#9be06f}
+.upick i{display:block;width:72px;height:72px;border-radius:8px;background-size:1000% 1000%}
+.upick em{display:block;font-style:normal;font-size:12px;padding:2px 0}
 .gimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .gimg span{font-family:var(--mono);font-weight:700;color:rgba(0,0,0,.55);font-size:clamp(14px,35%,48px)}
 .r-common{--rc:#a3968e}.r-uncommon{--rc:#9be06f}.r-rare{--rc:#6fa8ff}.r-epic{--rc:#b48cff}.r-legendary{--rc:#e9c46a}
@@ -1646,7 +1651,11 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
       return resume().then(function(p){ if(!p){ open(); throw 'connect' } var w=K.st.verified;
         var msg='Claysons cabin\nAction: '+action+'\nWallet: '+w+(detail?'\nDetail: '+detail:'')+'\nTime: '+new Date().toISOString();
         return p.request({method:'personal_sign',params:[hex(msg),w]}).then(function(sig){ return {w:w,msg:msg,sig:sig} }) }) }
-    return {sign:sign,ok:ok,label:label,open:open,__out:out,on:function(){ return WALLET_ON },chains:CHAINS} })();
+    // send({to,data}): switches the wallet to Robinhood Chain, then asks it to send the transaction. Resolves the tx hash.
+    function send(tx){ return resume().then(function(p){ if(!p){ open(); throw 'connect' }
+      return (chain===4663?Promise.resolve():switchTo(4663)).then(function(){ if(chain!==4663) throw 'chain';
+        return p.request({method:'eth_sendTransaction',params:[{from:K.st.verified,to:tx.to,data:tx.data}]}) }) }) }
+    return {sign:sign,send:send,ok:ok,label:label,open:open,__out:out,on:function(){ return WALLET_ON },chains:CHAINS} })();
   $('wbtn').addEventListener('click',function(e){ e.stopPropagation(); if(openCard===$('c-wallet')){ closeCard(); return } WALLET.open() });
   $('ch00w').addEventListener('click',function(e){ e.stopPropagation(); WALLET.open() });
   $('wout').addEventListener('click',function(){ WALLET.__out&&WALLET.__out() });
@@ -1875,6 +1884,31 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     for(var i=0;i<w.length;i++){ r-=w[i]; if(r<0){ tier=i; break } }
     for(var k=tier;k>=0;k--){ var pool=GIFTS13.filter(function(g){return g[2]===k&&(!g[4]||g[4]===kind)}); if(pool.length) return pool[Math.floor(Math.random()*pool.length)] }
     return GIFTS13[0] }
+  // George 2026-12-21: gifts are minted onto the Clayson the holder picks (contracts/ClaysonUpgrades.sol on Robinhood Chain). One upgrade per gift;
+  // cat parts are booby traps and never mint. Each box's gift comes from sha256(seed, wallet, box kind, box number), the same maths the contract
+  // runs, so reopening a box always gives the same gift and the shelf matches what the chain will mint. upgrades.json (built by tools/upgrades.js
+  // from the Dec 24 snapshot) holds the seed and each wallet's Merkle proof. Paste the deployed contract address into UPGRADES_CA to switch minting on.
+  var UPGRADES_CA='', UPG=null, COMMONS=null, UPG_RPC='https://rpc.mainnet.chain.robinhood.com', MINT_SEL='0x2d23d507';
+  fetch('upgrades.json',{cache:'no-cache'}).then(function(r){ if(!r.ok) throw r.status; return r.json() }).then(function(j){ if(j&&j.seed){ UPG=j; if(typeof goldOffer==='function') goldOffer() } }).catch(function(){});
+  fetch('commons.json').then(function(r){ if(!r.ok) throw r.status; return r.json() }).then(function(j){ COMMONS={}; j.forEach(function(id){ COMMONS[id]=1 }) }).catch(function(){});
+  function hexb(h){ h=String(h).replace(/^0x/,''); var b=new Uint8Array(h.length/2); for(var i=0;i<b.length;i++) b[i]=parseInt(h.substr(i*2,2),16); return b }
+  function u32(b,o){ return b[o]*16777216+b[o+1]*65536+b[o+2]*256+b[o+3] }
+  function pickGift(kind,h){ var w=ODDS[kind], t=w.reduce(function(a,b){return a+b},0), r=u32(h,0)%t, tier=4, pick=u32(h,4);
+    for(var i=0;i<4;i++){ if(r<w[i]){ tier=i; break } r-=w[i] }
+    for(var k=tier;k>=0;k--){ var pool=GIFTS13.filter(function(g){return g[2]===k&&(!g[4]||g[4]===kind)}); if(pool.length) return pool[pick%pool.length] }
+    return GIFTS13[0] }
+  // Resolves [gift, minted?]: minted is true when the gift came from the on-chain seed and can be minted.
+  function rollGiftFor(wallet,kind,index){ if(!UPG||!wallet||!(window.crypto&&crypto.subtle)) return Promise.resolve([rollGift(kind),false]);
+    var buf=new Uint8Array(55); buf.set(hexb(UPG.seed),0); buf.set(hexb(wallet),32); buf[52]=kind==='s'?1:0; buf[53]=(index>>8)&255; buf[54]=index&255;
+    return crypto.subtle.digest('SHA-256',buf).then(function(d){ return [pickGift(kind,new Uint8Array(d)),true] },function(){ return [rollGift(kind),false] }) }
+  window.__rollGiftFor=function(w,kind,i,seed){ var keep=UPG; if(seed) UPG={seed:seed}; var p=rollGiftFor(w,kind,i).then(function(r){ return r[0][0] }); UPG=keep; return p };
+  function commonOnly(id){ return id==='goldclay'||id.indexOf('mask-')===0 }
+  function w32(n){ return ('0'.repeat(64)+BigInt(n).toString(16)).slice(-64) }
+  function mintData(token,kind,index,A){ var pr=A[2]||[]; return MINT_SEL+w32(token)+w32(kind==='s'?1:0)+w32(index)+w32(A[0])+w32(A[1])+w32(192)+w32(pr.length)+pr.map(function(x){ return x.replace(/^0x/,'') }).join('') }
+  function upgRpc(method,params){ return fetch(UPG_RPC,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:method,params:params})}).then(function(r){ return r.json() }) }
+  function revertMsg(e){ var d=e&&(e.data&&(e.data.data||e.data)||''); if(typeof d==='string'&&d.indexOf('0x08c379a0')===0){ var b=hexb(d.slice(10)), n=u32(b,60); return new TextDecoder().decode(b.slice(64,64+n)) } return (e&&e.message)||'' }
+  var MINT_SAY={'upgrades closed':'Not tonight. The minting table is shut.','not your Clayson':'That one isn\u2019t in your wallet any more.','gift already used':'You already minted that gift. One upgrade per gift.',
+    'slot already upgraded':'That Clayson already wears one of those. Pick another.','Common Claysons only':'This one only fits a Common Clayson.','not in snapshot':'Your wallet wasn\u2019t in the Christmas Eve snapshot.',"cat parts can't upgrade":'Cat parts don\u2019t upgrade anything. That\u2019s the joke.','no such box':'That box isn\u2019t yours.'};
   function gimg(g,big){ return '<div class="gimg r-'+RAR[g[2]]+'"><img src="img/gifts/'+g[0]+'.webp?v=3" alt="" onerror="this.remove()"><span>'+(big?'?':'')+'</span></div>' }
   function opened(){ var o=K.st.opened||{n:0,s:0}; K.st.opened=o; return o }
   function boxBtns(){ var o=opened(), n=K.st.boxN||0, sp=K.st.boxS||0, ln=Math.max(0,n-o.n), ls=Math.max(0,sp-o.s);
@@ -1919,20 +1953,43 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     ['golden-hook','The Golden Hook','he\u2019ll give one of your Claysons a golden hook for a hand','golden hook','Gold doesn\u2019t rust and it doesn\u2019t let go. One of yours just lost a hand, and gained a better one.','George will reach out about your golden hook.'],
     ['silverclay','The Silver Clay','he’ll cast a custom silver mask for one of your Claysons','silver clay mask','Cold and bright. I know just the face for it. One of yours is getting a new mask.','George will reach out to design your silver mask.']
   ];
+  function canMint(it){ return !!(UPGRADES_CA&&UPG&&it&&it.i!=null&&UPG.wallets&&K.st.verified&&UPG.wallets[K.st.verified]) }
   function goldOffer(){ var el=$('pgold'), html='';
     TRADES.forEach(function(T){ var g=(K.st.gifts||[]).filter(function(x){return x.id===T[0]}), left=g.filter(function(x){return !x.traded});
       if(!g.length) return;
-      html+=left.length?'<div style="margin-bottom:10px"><b>You found '+T[1]+(left.length>1?' &times;'+left.length:'')+'</b>Trade it to the Peddler and '+T[2]+'.<div class="row" style="margin-top:8px"><button class="btn green" type="button" data-trade="'+T[0]+'">Trade '+T[1]+'</button></div></div>'
-        :'<div style="margin-bottom:10px"><b>'+T[1]+': traded</b>The Peddler has it. '+T[5]+'</div>' });
+      var mint=left.some(canMint), done=g.filter(function(x){return x.traded&&x.token}).map(function(x){return '#'+x.token});
+      html+=left.length?'<div style="margin-bottom:10px"><b>You found '+T[1]+(left.length>1?' &times;'+left.length:'')+'</b>'+(mint?'Mint it and '+T[2].replace(/one of your( Common)? Claysons/,function(m,c){ return 'the'+(c||'')+' Clayson you pick' }):'Trade it to the Peddler and '+T[2])+'.<div class="row" style="margin-top:8px"><button class="btn green" type="button" data-trade="'+T[0]+'">'+(mint?'Mint '+T[1]+' onto a Clayson':'Trade '+T[1])+'</button></div></div>'
+        :'<div style="margin-bottom:10px"><b>'+T[1]+': '+(done.length?'minted onto '+done.join(', '):'traded')+'</b>'+(done.length?'It\u2019s on the chain. George is sculpting the new art.':'The Peddler has it. '+T[5])+'</div>' });
     el.hidden=!html; el.innerHTML=html;
     Array.prototype.forEach.call(el.querySelectorAll('[data-trade]'),function(btn){ btn.addEventListener('click',function(){
       var T=TRADES.filter(function(t){return t[0]===btn.getAttribute('data-trade')})[0], w=K.st.wallet;
       if(xmasState()!=='open'){ $('psay').innerHTML='Not today. I only trade on the nights the boxes open. '+xmasMsg(); return }
       if(!w){ $('psay').textContent='Whose is this? Show me your wallet first.'; $('wallet').focus(); return }
-      var it=(K.st.gifts||[]).filter(function(x){return x.id===T[0]&&!x.traded})[0]; if(!it) return;
+      var it=(K.st.gifts||[]).filter(function(x){return x.id===T[0]&&!x.traded&&canMint(x)})[0]; if(it){ picker(T,it); return }
+      it=(K.st.gifts||[]).filter(function(x){return x.id===T[0]&&!x.traded})[0]; if(!it) return;
       WALLET.sign(T[3],T[1]).then(function(S){ if(S.w!==w){ $('psay').textContent='That is not the wallet you showed me.'; return }
         it.traded=Date.now(); K.save(); if(window.CHECKIN) CHECKIN(w,T[3],0,T[1],S);
         $('psay').textContent=T[4]; goldOffer() }).catch(function(){ $('psay').textContent='No signature, no trade. Sign with your wallet so I know it’s really you.' }) }) }) }
+  // Pick which of your Claysons gets the gift, then mint it (the holder pays the gas, a fraction of a cent on Robinhood Chain).
+  function picker(T,it){ var el=$('pgold'), w=K.st.verified, mine=((owners||{})[w]||[]).slice(), only=commonOnly(T[0]);
+    var ok=mine.filter(function(id){ return !only||!COMMONS||COMMONS[id] });
+    el.innerHTML='<b>Which Clayson gets '+T[1]+'?</b>'+(only?'It only fits a Common Clayson. ':'')+(ok.length?'Tap one. Your wallet will ask you to confirm the mint.':'You don\u2019t hold a Clayson it fits.')
+      +'<div class="upick">'+ok.map(function(id){ return '<button type="button" data-tok="'+id+'" aria-label="Clayson #'+id+'"><i></i><em>#'+id+'</em></button>' }).join('')+'</div>'
+      +'<div class="row" style="margin-top:8px"><button class="btn" type="button" id="upback">Not now</button></div>';
+    Array.prototype.forEach.call(el.querySelectorAll('[data-tok]'),function(b){ sprite(b.querySelector('i'),+b.getAttribute('data-tok')); b.addEventListener('click',function(){ mintOnto(T,it,+b.getAttribute('data-tok'),b) }) });
+    $('upback').addEventListener('click',goldOffer) }
+  function mintOnto(T,it,token,btn){ var w=K.st.verified, A=UPG.wallets[w], data=mintData(token,it.box,it.i,A), bs=$('pgold').querySelectorAll('button');
+    Array.prototype.forEach.call(bs,function(b){ b.disabled=true }); btn.classList.add('on'); $('psay').textContent='Hold still. Let me see how it sits on #'+token+'\u2026';
+    function fail(t){ $('psay').textContent=t; Array.prototype.forEach.call(bs,function(b){ b.disabled=false }); btn.classList.remove('on') }
+    upgRpc('eth_call',[{from:w,to:UPGRADES_CA,data:data},'latest']).then(function(r){ if(r.error){ var m=revertMsg(r.error); if(m==='gift already used'){ it.traded=Date.now(); K.save() } throw {say:MINT_SAY[m]||('The Peddler shakes his head: '+(m||'it won\u2019t go on.'))} }
+      $('psay').textContent='It fits. Confirm the mint in your wallet.'; return WALLET.send({to:UPGRADES_CA,data:data}) })
+    .then(function(tx){ $('psay').textContent='Minting onto #'+token+'\u2026 the clay is setting.';
+      return (function wait(n){ return new Promise(function(res){ setTimeout(res,2000) }).then(function(){ return upgRpc('eth_getTransactionReceipt',[tx]) }).then(function(r){
+        if(r&&r.result) return r.result; if(n>45) return null; return wait(n+1) }) })(0).then(function(rc){
+        if(rc&&rc.status!=='0x1') throw {say:'The mint failed on the chain. Nothing was used up. Try again.'};
+        it.traded=Date.now(); it.token=token; it.tx=tx; K.save(); if(window.CHECKIN) CHECKIN(w,'mint '+T[3],0,T[1]+' on #'+token);
+        $('psay').textContent=T[4].replace(/One of your( Commons)?|One of yours/,'#'+token); goldOffer() }) })
+    .catch(function(e){ if(e&&e.code===4001) fail('Cold feet? Keep it, then. Come back when you\u2019re sure.'); else if(e==='chain') fail('Switch your wallet to Robinhood Chain, then try again.'); else if(e==='connect') fail('Connect your wallet first.'); else fail((e&&e.say)||'Something slipped. Try again.') }) }
   function tryOpen(special){
     var gi=gift.querySelector('img'); gi.src=special?'img/box-special.png':'img/box-still.png?v=2'; $('reveal').hidden=true; gift.hidden=false;
     gift.classList.remove('open'); gift.classList.add('shake');
@@ -1944,8 +2001,10 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     $('open').disabled=$('openSp').disabled=true;
     UNLOCKFX(special?{place:'tree',keys:['lavender'],lock:'special',title:'The Special Box key',done:'The lavender padlock springs open.'}:{place:'tree',keys:['blackwhite'],lock:'nightmare',title:'The Nightmare Box key',done:'The chains fall away.'},function(){ openGift(special,o,kind) }) }
   function openGift(special,o,kind){
-    var g=rollGift(kind); o[kind]++; (K.st.gifts=K.st.gifts||[]).push({id:g[0],box:kind,at:Date.now()}); K.save();
-    $('open').disabled=$('openSp').disabled=true;
+    var idx=o[kind]; o[kind]++; K.save(); $('open').disabled=$('openSp').disabled=true;
+    rollGiftFor(K.st.verified,kind,idx).then(function(R){ var g=R[0], rec={id:g[0],box:kind,at:Date.now()}; if(R[1]) rec.i=idx;
+      (K.st.gifts=K.st.gifts||[]).push(rec); K.save(); showGift(special,g) }) }
+  function showGift(special,g){
     K.done('openbox'); if(window.CHECKIN&&K.st.wallet) CHECKIN(K.st.wallet,special?'open special box':'open box',0,g[1]); $('tsay').textContent='The key turns. The chains rattle…';
     setTimeout(function(){ gift.classList.remove('shake'); gift.classList.add('open'); $('tsay').textContent=special?'The lavender lid lifts. Something hums inside, low and sweet…':'The lid lifts an inch. Two yellow eyes. Then a clay hand pushes something out…' },1000);
     setTimeout(function(){ gift.hidden=true; gift.classList.remove('open');
