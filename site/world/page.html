@@ -1697,7 +1697,14 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     function chunks(calls,n){ var out=[], p=Promise.resolve(); for(var i=0;i<calls.length;i+=n) (function(c){ p=p.then(function(){ return rpc(c).then(function(r){ out=out.concat(r) }) }) })(calls.slice(i,i+n)); return p.then(function(){ return out }) }
     function logs(from,to){ var c=[]; for(var a=from;a<=to;a+=SPAN) c.push(['eth_getLogs',[{address:CA,topics:[TR],fromBlock:'0x'+a.toString(16),toBlock:'0x'+Math.min(to,a+SPAN-1).toString(16)}]]);
       return c.length?chunks(c,4).then(function(r){ return [].concat.apply([],r) }):Promise.resolve([]) }
-    function emit(){ var own={}, hold={}; for(var id in tok){ var a=tok[id]; (own[a]=own[a]||[]).push(+id) } for(var a in own){ own[a].sort(function(x,y){return x-y}); hold[a]=own[a].length }
+    // Hard staking (George 2026-12-21): Claysons held by the vault (VAULT_CA) count for the wallet that staked them, via stakerOf.
+    var stk={}, stkBusy=false;
+    function staker(id){ var v=typeof VAULT_CA==='string'&&VAULT_CA?VAULT_CA.toLowerCase():''; var a=tok[id]; return v&&a===v&&stk[id]?stk[id]:a }
+    function vaultIds(){ var v=typeof VAULT_CA==='string'&&VAULT_CA?VAULT_CA.toLowerCase():''; if(!v||stkBusy) return;
+      var miss=Object.keys(tok).filter(function(id){ return tok[id]===v&&!stk[id] }); if(!miss.length) return; stkBusy=true;
+      chunks(miss.map(function(id){ return ['eth_call',[{to:v,data:'0xac86e186'+('0'.repeat(64)+(+id).toString(16)).slice(-64)},'latest']] }),50).then(function(r){
+        r.forEach(function(x,i){ var a='0x'+String(x||'').slice(-40); if(/^0x[0-9a-f]{40}$/.test(a)&&!/^0x0{40}$/.test(a)) stk[miss[i]]=a }); stkBusy=false; emit() }).catch(function(){ stkBusy=false }) }
+    function emit(){ var own={}, hold={}; vaultIds(); for(var id in tok){ var a=staker(id); (own[a]=own[a]||[]).push(+id) } for(var a in own){ own[a].sort(function(x,y){return x-y}); hold[a]=own[a].length }
       subs.forEach(function(f){ try{ f(own,hold,sales,live) }catch(e){} }) }
     // decode Seaport OrderFulfilled: a Clayson for currency, either a listing bought or an offer taken
     function words(d){ d=d.slice(2); var w=[]; for(var i=0;i<d.length;i+=64) w.push(d.slice(i,i+64)); return w }
@@ -1720,7 +1727,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     function poll(){ if(busy) return Promise.resolve(); busy=true;
       return rpc([['eth_blockNumber',[]]]).then(function(r){ var head=parseInt(r[0],16); if(!last) last=head-SPAN;
         if(head<=last) return;
-        return logs(last+1,head).then(function(L){ checked=Date.now(); L.forEach(function(l){ tok[parseInt(l.topics[3],16)]='0x'+l.topics[2].slice(26) }); last=head; live=true;
+        return logs(last+1,head).then(function(L){ checked=Date.now(); L.forEach(function(l){ var i=parseInt(l.topics[3],16); tok[i]='0x'+l.topics[2].slice(26); delete stk[i] }); last=head; live=true;
           var p=Promise.resolve(0), first=!salesReady;
           if(!salesReady){ // first pass: the most recent sales, looking back up to ~3 weeks
             p=logs(head-2*SPAN,head).then(function(A){ salesReady=true; return addSales(txsOf(A).slice(0,16)) }) }
