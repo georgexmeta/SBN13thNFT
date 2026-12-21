@@ -26,7 +26,7 @@ async function expectRevert(p, reason) {
   const provider = new ethers.BrowserProvider(ganache.provider({ logging: { quiet: true }, wallet: { totalAccounts: 6 }, chain: { hardfork: "merge" } }));
   const [owner, alice, bob, carol] = await Promise.all([0, 1, 2, 3].map(i => provider.getSigner(i)));
   const mock = await (await new ethers.ContractFactory(C.mock.abi, C.mock.evm.bytecode.object, owner).deploy()).waitForDeployment();
-  const up = await (await new ethers.ContractFactory(C.up.abi, C.up.evm.bytecode.object, owner).deploy(await mock.getAddress())).waitForDeployment();
+  const up = await (await new ethers.ContractFactory(C.up.abi, C.up.evm.bytecode.object, owner).deploy(await mock.getAddress(), "ipfs://c15/", await owner.getAddress(), 1000)).waitForDeployment();
 
   // Part A: the site's own gift table, odds and story gates, exactly as George would load them, roll the same on chain and in JS.
   const S = U.site(), T = U.table(S);
@@ -35,7 +35,7 @@ async function expectRevert(p, reason) {
     await (await c.setOdds(0, T.odds[0])).wait(); await (await c.setOdds(1, T.odds[1])).wait();
     await (await c.setGates(T.gateTiers, T.gateCatX)).wait();
   };
-  const site = await (await new ethers.ContractFactory(C.up.abi, C.up.evm.bytecode.object, owner).deploy(await mock.getAddress())).waitForDeployment();
+  const site = await (await new ethers.ContractFactory(C.up.abi, C.up.evm.bytecode.object, owner).deploy(await mock.getAddress(), "ipfs://c15/", await owner.getAddress(), 1000)).waitForDeployment();
   await load(site, T);
   const seed = ethers.hexlify(ethers.randomBytes(32));
   let checked = 0;
@@ -100,8 +100,13 @@ async function expectRevert(p, reason) {
   await expectRevert(ub.mintUpgrade.staticCall(common, 0, 0, GATE, bn, bs, bp), "not your Clayson");
 
   const rc = await (await ua.mintUpgrade(common, K(mask[0]), mask[1], GATE, n, s, proof)).wait();
-  const ev = up.interface.parseLog(rc.logs[0]);
-  assert.equal(Number(ev.args.gift), mask[2]); assert.equal(Number(ev.args.tokenId), common);
+    const ev2 = rc.logs.map(l => { try { return up.interface.parseLog(l); } catch (e) { return null; } }).find(e => e && e.name === "Upgraded");
+  assert.equal(Number(ev2.args.gift), mask[2]); assert.equal(Number(ev2.args.tokenId), common);
+  // The mint creates C1.5 token #1 for alice; her original Clayson stays hers.
+  assert.equal(Number(ev2.args.c15Id), 1); assert.equal(await up.ownerOf(1), await alice.getAddress());
+  const c = await up.c15(1); assert.equal(Number(c.clayson), common); assert.equal(Number(c.gift), mask[2]);
+  assert.equal(await up.tokenURI(1), "ipfs://c15/1.json"); assert.equal(await mock.ownerOf(common), await alice.getAddress());
+  const [, roy] = await up.royaltyInfo(1, 10000); assert.equal(Number(roy), 1000);
   console.log("ok  minted the", SR.GIFTS13[mask[2]][1], "onto Common #" + common, "for", rc.gasUsed.toString(), "gas");
   await expectRevert(ua.mintUpgrade.staticCall(common2, K(mask[0]), mask[1], GATE, n, s, proof), "gift already used");
   const secondMask = gs.find(g => g !== mask && R.slot[g[2]] === 0);

@@ -1,0 +1,54 @@
+"""C1.5: fit a minted Platinum or Gold mask onto a Clayson's own art with Gemini's image model.
+
+    python3 tools/fit_mask.py <clayson image> <mask image> <platinum|gold> <out.png> [--seed N]
+
+The Clayson image is the token's current art. The mask image is the gift render (xmas-gifts/platinum-masks or gold-masks).
+The key comes from GEMINI_API_KEY. Model: GEMINI_IMAGE_MODEL (default gemini-2.5-flash-image). Each render costs about 4 cents.
+
+Fit rules (George 2026-12-21): the mask is worn on the face, turned with the head (Claysons face about 45 degrees right),
+scaled to that Clayson's head, and nothing else about the Clayson changes: pose, body, hands, weapon, backpack, clothes,
+hair, hats or crowns, background and lighting stay as they are.
+"""
+import base64, json, os, sys, urllib.request
+
+MODEL = os.environ.get("GEMINI_IMAGE_MODEL", "gemini-2.5-flash-image")
+
+PROMPT = """Edit the first image only. It is a claymation character called a Clayson.
+Put the {finish} mask from the second image on the Clayson's face, as if it were sculpted and fitted onto this exact figure:
+- The mask covers the face only, from brow to chin, and sits snugly on it, held by a thin dark strap that wraps around the head.
+- Turn the mask with the head. The head faces about 45 degrees to the viewer's right, so the mask must too: a three-quarter view, with the mask's nose pointing the same way as the Clayson's nose, its far eye partly hidden, and the same tilt and perspective as the face it covers. Never show the mask facing straight at the viewer.
+- The head keeps exactly its size and position. Scale the mask down to this face: it is no wider or taller than the face it covers (decorations such as rays, ears or a crown may stick out a little around it), and its edges line up with the sides of the face and the jaw. Keep the mask's own design (its shape, features, rays, ears, crown or horns) recognisable, in polished {metal} with a hand-sculpted clay finish and soft studio reflections that match the scene's lighting.
+- Hair, ears, hats, hoods, bonnets and crowns stay where they are and go over or around the mask naturally. The mask's eye holes show darkness or the Clayson's eyes.
+- Change nothing else. Only the face area is edited: the background scene (every building, tree, wall, sky and prop behind the Clayson) stays exactly as it is in the first image, and so do the pose, body, hands, held items, backpack, clothes, framing, colours and lighting. Same square image size.
+Do not include the gift box, tissue paper, chain, padlock or anything else from the second image except the mask."""
+
+METAL = {"platinum": "bright silvery platinum", "gold": "warm polished gold"}
+
+
+def part(path):
+    mime = "image/png" if path.lower().endswith(".png") else "image/jpeg"
+    return {"inline_data": {"mime_type": mime, "data": base64.b64encode(open(path, "rb").read()).decode()}}
+
+
+def fit(clayson, mask, finish, out, seed=13, key=None):
+    body = {"contents": [{"parts": [part(clayson), part(mask), {"text": PROMPT.format(finish=finish.capitalize(), metal=METAL[finish])}]}],
+            "generationConfig": {"responseModalities": ["IMAGE"], "seed": seed, "imageConfig": {"aspectRatio": "1:1"}}}
+    req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent",
+                                 data=json.dumps(body).encode(), headers={"Content-Type": "application/json", **({"x-goog-api-key": key} if key else {})})
+    with urllib.request.urlopen(req, timeout=180) as r:
+        res = json.load(r)
+    for c in res.get("candidates", []):
+        for p in c.get("content", {}).get("parts", []):
+            d = p.get("inline_data") or p.get("inlineData")
+            if d:
+                open(out, "wb").write(base64.b64decode(d["data"]))
+                return out
+    raise RuntimeError("no image returned: " + json.dumps(res)[:400])
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if len(a) < 4 or a[2] not in METAL:
+        sys.exit(__doc__)
+    seed = int(a[a.index("--seed") + 1]) if "--seed" in a else 13
+    print(fit(a[0], a[1], a[2], a[3], seed, os.environ.get("GEMINI_API_KEY")))
