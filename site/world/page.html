@@ -636,6 +636,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 .overlay h2{font-family:var(--clay);font-size:clamp(26px,5vw,44px);margin:0;color:#ff6b5e}
 .overlay p{max-width:520px;margin:0;font-size:15px;line-height:1.5}
 .overlay.gold{background:radial-gradient(ellipse at 50% 45%,rgba(70,50,6,.92),rgba(5,3,0,.97))}.overlay.gold h2{color:#ffe08a}
+.gfilm{position:fixed;inset:0;z-index:9999;background:#000;display:flex;align-items:center;justify-content:center}.gfilm video{width:100%;height:100%;object-fit:contain}.gfilm button{position:absolute;right:16px;bottom:16px;padding:8px 16px;border-radius:20px;border:1px solid #fff6;background:#0008;color:#fff;font:inherit;cursor:pointer}
 </style>
 
 <div class="bar">
@@ -2079,6 +2080,19 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     var o=opened(), kind=special?'s':'n'; if(o[kind]>=(special?K.st.boxS:K.st.boxN)){ gift.classList.remove('shake'); boxBtns(); return }
     $('open').disabled=$('openSp').disabled=true;
     UNLOCKFX(special?{place:'tree',keys:['lavender'],lock:'special',title:'The Special Box key',done:'The lavender padlock springs open.'}:{place:'tree',keys:['blackwhite'],lock:'nightmare',title:'The Nightmare Box key',done:'The chains fall away.'},function(){ openGift(special,o,kind) }) }
+  // George 2026-12-21: each gift has a reveal film (media/gifts). Masks: mask-<gold|platinum>-<name>.mp4. Cat parts: cat-trap-<spiral|lavender>-<cat>.mp4
+  // (spiral = Black & White box, lavender = Lavender box). Lavender Schrodinger isn't filmed yet, so it uses the spiral one.
+  var CATFILM={cathead:'grey-tabby','cathead-ginger':'ginger','cathead-black':'black','cathead-calico':'calico',schrodinger:'schrodinger'};
+  function filmOf(g,kind){ if(/^mask-(gold|platinum)-/.test(g[0])) return g[0]; var c=CATFILM[g[0]]; if(!c) return null;
+    var box=kind==='s'&&c!=='schrodinger'?'lavender':'spiral'; return 'cat-trap-'+box+'-'+c }
+  function giftFilm(g,kind,done){ var f=filmOf(g,kind); if(!f){ done(); return }
+    var ov=document.createElement('div'); ov.className='gfilm'; ov.innerHTML='<video playsinline preload="auto" poster="media/gifts/'+f+'.jpg" src="media/gifts/'+f+'.mp4"></video><button type="button">Skip</button>';
+    document.body.appendChild(ov); var v=ov.querySelector('video'), fin=false;
+    function end(){ if(fin) return; fin=true; try{ v.pause() }catch(e){} ov.remove(); done() }
+    v.addEventListener('ended',end); v.addEventListener('error',end); ov.querySelector('button').addEventListener('click',end);
+    var p=v.play(); if(p&&p.catch) p.catch(function(){ v.muted=true; v.play().catch(end) });
+    setTimeout(end,20000) }
+  window.__giftFilm=function(id,kind,cb){ var g=GIFTS13.filter(function(x){return x[0]===id})[0]; return g&&giftFilm(g,kind,cb||function(){}),g&&filmOf(g,kind) };
   function openGift(special,o,kind){
     var pct=storyNow(), gi=gateIdx(pct), idx=o[kind]; o[kind]++; K.save(); $('open').disabled=$('openSp').disabled=true;
     rollGiftFor(K.st.verified,kind,idx,gi).then(function(R){ var g=R[0], rec={id:g[0],box:kind,at:Date.now(),pct:pct,gate:gi}; if(R[1]) rec.i=idx;
@@ -2086,10 +2100,11 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
   function showGift(special,g,pct){
     K.done('openbox'); if(window.CHECKIN&&K.st.wallet) CHECKIN(K.st.wallet,(special?'open special box':'open box')+' @'+pct+'%',0,g[1]); $('tsay').textContent='The key turns. The chains rattle…';
     setTimeout(function(){ gift.classList.remove('shake'); gift.classList.add('open'); $('tsay').textContent=special?'The lavender lid lifts. Something hums inside, low and sweet…':'The lid lifts an inch. Two yellow eyes. Then a clay hand pushes something out…' },1000);
-    setTimeout(function(){ gift.hidden=true; gift.classList.remove('open');
+    setTimeout(function(){ giftFilm(g,kind,showRev) },1600);
+    function showRev(){ gift.hidden=true; gift.classList.remove('open');
       var R=$('reveal'); R.innerHTML=gimg(g,1)+'<div class="rar" style="color:var(--rc)" >'+RAR[g[2]]+'</div><b>'+g[1]+'</b><p>'+g[3]+'</p>'; R.firstChild.nextSibling.className='rar r-'+RAR[g[2]]; R.hidden=false;
       $('tsay').textContent=special?'From a Special Box. It’s on your shelf now.':'It’s on your shelf now.';
-      $('open').disabled=$('openSp').disabled=false; boxBtns(); goldOffer() },3000);
+      $('open').disabled=$('openSp').disabled=false; boxBtns(); goldOffer() }
   }
   $('open').addEventListener('click',function(){ tryOpen(false) });
   $('openSp').addEventListener('click',function(){ tryOpen(true) });
