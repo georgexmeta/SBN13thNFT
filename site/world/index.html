@@ -1880,7 +1880,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     for(var i=0;i<w.length;i++){ r-=w[i]; if(r<0){ tier=i; break } }
     for(var k=tier;k>=0;k--){ var pool=GIFTS13.filter(function(g){return g[2]===k&&(!g[4]||g[4]===kind)}); if(pool.length) return pool[Math.floor(Math.random()*pool.length)] }
     return GIFTS13[0] }
-  function gimg(g,big){ return '<div class="gimg r-'+RAR[g[2]]+'"><img src="img/gifts/'+g[0]+'.webp?v=3" alt="" onerror="this.remove()"><span>'+(big?'?':'')+'</span></div>' }
+  function gimg(g,big){ return '<div class="gimg r-'+RAR[g[2]]+'"><img src="img/gifts/'+g[0]+'.webp?v=4" alt="" onerror="this.remove()"><span>'+(big?'?':'')+'</span></div>' }
   function opened(){ var o=K.st.opened||{n:0,s:0}; K.st.opened=o; return o }
   function boxBtns(){ var o=opened(), n=K.st.boxN||0, sp=K.st.boxS||0, ln=Math.max(0,n-o.n), ls=Math.max(0,sp-o.s);
     $('open').hidden=!ln; $('openSp').hidden=!ls;
