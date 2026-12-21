@@ -12,8 +12,9 @@
 //       takes the snapshot block's hash as the gift seed, and writes site/world/upgrades.json (seed, root, every wallet's boxes and proof).
 //       Publish the site, then call setRound(root, seed) and lockTable() on the contract, and setOpen(true) when trading opens.
 //
-//   node tools/upgrades.js pending <contract address> [from block]
-//       Lists every upgrade minted so far as CSV (token, gift, slot, wallet, tx): the art George still has to sculpt.
+//   node tools/upgrades.js pending <contract address> [from block] [--json <dir>] [--images <base URL>]
+//       Lists every C1.5 minted so far as CSV (C1.5 id, Clayson, gift, slot, wallet, box, tx): the art still to render with tools/fit_mask.py.
+//       With --json, also writes each C1.5 token's metadata (<c15 id>.json) pointing at <base URL><c15 id>.png.
 const fs = require("fs"), path = require("path"), vm = require("vm"), crypto = require("crypto");
 const { keccak256, solidityPacked, getAddress, concat, JsonRpcProvider, Interface } = require("ethers");
 
@@ -150,14 +151,20 @@ async function main() {
   }
   if (cmd === "pending") {
     const S = site(), p = new JsonRpcProvider(RPC);
-    const I = new Interface(["event Upgraded(uint256 indexed tokenId, uint8 indexed gift, uint8 slot, address indexed wallet, uint8 kind, uint8 index)"]);
-    const from = +(rest[0] || 0), head = await p.getBlockNumber(), SPAN = 9_900_000;
-    console.log("token,gift,slot,wallet,box,tx");
+    const I = new Interface(["event Upgraded(uint256 indexed tokenId, uint8 indexed gift, uint8 slot, address indexed wallet, uint8 kind, uint8 index, uint256 c15Id)"]);
+    const jsonDir = rest.includes("--json") ? rest[rest.indexOf("--json") + 1] : null, imgBase = rest.includes("--images") ? rest[rest.indexOf("--images") + 1] : "ipfs://<image CID>/";
+    if (jsonDir) fs.mkdirSync(jsonDir, { recursive: true });
+    const from = rest[0] && !rest[0].startsWith("--") ? +rest[0] : 0, head = await p.getBlockNumber(), SPAN = 9_900_000;
+    console.log("c15,clayson,gift,slot,wallet,box,tx");
     for (let a = from; a <= head; a += SPAN) {
       const logs = await p.getLogs({ address: arg, topics: [I.getEvent("Upgraded").topicHash], fromBlock: a, toBlock: Math.min(head, a + SPAN - 1) });
       for (const l of logs) {
         const e = I.parseLog(l).args;
-        console.log([e.tokenId, JSON.stringify(S.GIFTS13[Number(e.gift)][1]), SLOTS[Number(e.slot)], e.wallet, (Number(e.kind) ? "Special " : "Nightmare ") + (Number(e.index) + 1), l.transactionHash].join(","));
+        const g = S.GIFTS13[Number(e.gift)], c15 = Number(e.c15Id), finish = /platinum/.test(g[0]) ? "Platinum" : /gold/.test(g[0]) ? "Gold" : "Other";
+        if (jsonDir) fs.writeFileSync(path.join(jsonDir, c15 + ".json"), JSON.stringify({ name: "Claysons C1.5 #" + c15,
+          description: "Claysons #" + e.tokenId + " wearing " + g[1].replace(/, a .*$/, "") + ", minted from a Christmas 2026 gift box. C1.5: the mask updates.",
+          image: imgBase + c15 + ".png", attributes: [{ trait_type: "Clayson", value: "#" + e.tokenId }, { trait_type: "Mask", value: g[1].replace(/, a .*$/, "") }, { trait_type: "Finish", value: finish }, { trait_type: "Box", value: Number(e.kind) ? "Lavender" : "Nightmare" }] }, null, 1) + "\n");
+        console.log([c15, e.tokenId, JSON.stringify(g[1]), SLOTS[Number(e.slot)], e.wallet, (Number(e.kind) ? "Special " : "Nightmare ") + (Number(e.index) + 1), l.transactionHash].join(","));
       }
     }
     return;

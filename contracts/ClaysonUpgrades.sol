@@ -23,6 +23,8 @@ pragma solidity ^0.8.24;
 // (tools/upgrades.js pending) and updates the token's metadata.
 // Deploy from Remix on Robinhood Chain (chain ID 4663) with the Claysons address 0xebeea5e9b5483d53df59da10dd753ee5a33baa19.
 
+import "@openzeppelin/contracts@5.0.2/token/ERC721/ERC721.sol";
+import "@openzeppelin/contracts@5.0.2/token/common/ERC2981.sol";
 import "@openzeppelin/contracts@5.0.2/access/Ownable.sol";
 import "@openzeppelin/contracts@5.0.2/utils/cryptography/MerkleProof.sol";
 
@@ -34,7 +36,9 @@ interface IClaysonVault {
     function stakerOf(uint256 tokenId) external view returns (address);   // address(0) when not staked
 }
 
-contract ClaysonUpgrades is Ownable {
+/// Claysons C1.5: every mint creates a new token in the C1.5 collection, the holder's chosen Clayson wearing the mask from their box.
+/// The original Clayson is untouched and stays in their wallet; the C1.5 token records which Clayson and which gift it came from.
+contract ClaysonUpgrades is ERC721, ERC2981, Ownable {
     uint8 public constant SLOT_MASK = 0;
     uint8 public constant SLOT_WEAPON = 1;
     uint8 public constant SLOT_HAND = 2;
@@ -63,11 +67,21 @@ contract ClaysonUpgrades is Ownable {
     mapping(uint256 => mapping(uint8 => uint8)) internal fitted; // tokenId => slot => gift id + 1
     uint256[6] public commons;                                   // bitmap of Common token IDs (1..1300)
 
-    event Upgraded(uint256 indexed tokenId, uint8 indexed gift, uint8 slot, address indexed wallet, uint8 kind, uint8 index);
+    struct C15 { uint16 clayson; uint8 gift; }
+    mapping(uint256 => C15) public c15;          // C1.5 token id => the Clayson it was made from and the gift it wears
+    uint256 public totalSupply;
+    string private baseURI;                      // ipfs://<CID>/ or https://claysons.xyz/c15/, + <id>.json
+    string private contractMeta;
+
+    event Upgraded(uint256 indexed tokenId, uint8 indexed gift, uint8 slot, address indexed wallet, uint8 kind, uint8 index, uint256 c15Id);
     event Round(bytes32 root, bytes32 seed);
 
-    constructor(address claysons_) Ownable(msg.sender) {
+    constructor(address claysons_, string memory baseURI_, address royaltyReceiver, uint96 royaltyBps)
+        ERC721("Claysons C1.5", "CLAY15") Ownable(msg.sender)
+    {
         claysons = IClaysons(claysons_);
+        baseURI = baseURI_;
+        _setDefaultRoyalty(royaltyReceiver, royaltyBps);   // 1000 = 10%, same as Claysons
         // The gift table and odds are loaded from claysons.xyz with setGifts and setOdds (tools/upgrades.js table prints the calls),
         // then frozen with lockTable before the boxes open.
     }
@@ -95,7 +109,10 @@ contract ClaysonUpgrades is Ownable {
 
         used[key] = true;
         fitted[tokenId][g.slot] = id + 1;
-        emit Upgraded(tokenId, id, g.slot, msg.sender, kind, index);
+        uint256 c15Id = ++totalSupply;
+        c15[c15Id] = C15(uint16(tokenId), id);
+        _safeMint(msg.sender, c15Id);
+        emit Upgraded(tokenId, id, g.slot, msg.sender, kind, index, c15Id);
     }
 
     // ---- views ----
@@ -153,11 +170,24 @@ contract ClaysonUpgrades is Ownable {
 
     function giftCount() external view returns (uint256) { return gifts.length; }
 
+    function tokenURI(uint256 id) public view override returns (string memory) {
+        _requireOwned(id);
+        return string.concat(baseURI, Strings.toString(id), ".json");
+    }
+    function contractURI() external view returns (string memory) { return contractMeta; }
+    function supportsInterface(bytes4 id) public view override(ERC721, ERC2981) returns (bool) { return super.supportsInterface(id); }
+
     // ---- owner ----
 
     function setRound(bytes32 root_, bytes32 seed_) external onlyOwner { root = root_; seed = seed_; emit Round(root_, seed_); }
     function setOpen(bool o) external onlyOwner { open = o; }
     function setVault(address v) external onlyOwner { vault = v; }
+    /// C1.5 metadata: each token's JSON (image = the fitted render, name "Claysons C1.5 #<id>", Clayson and mask traits) lives at baseURI<id>.json.
+    function setBaseURI(string calldata u) external onlyOwner { baseURI = u; emit BatchMetadataUpdate(1, type(uint256).max); }
+    function setContractURI(string calldata u) external onlyOwner { contractMeta = u; }
+    function setRoyalty(address r, uint96 bps) external onlyOwner { _setDefaultRoyalty(r, bps); }
+
+    event BatchMetadataUpdate(uint256 fromTokenId, uint256 toTokenId);   // EIP-4906, so OpenSea refreshes after new art
     function setCommons(uint256[6] calldata bits) external onlyOwner { commons = bits; }
 
     /// Replace the whole gift table, in the same order as GIFTS13 on the site. tools/upgrades.js table prints these four lists.

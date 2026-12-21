@@ -2007,8 +2007,8 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     TRADES.forEach(function(T){ var g=(K.st.gifts||[]).filter(function(x){return x.id===T[0]}), left=g.filter(function(x){return !x.traded});
       if(!g.length) return;
       var mint=left.some(canMint), done=g.filter(function(x){return x.traded&&x.token}).map(function(x){return '#'+x.token});
-      html+=left.length?'<div style="margin-bottom:10px"><b>You found '+T[1]+(left.length>1?' &times;'+left.length:'')+'</b>'+(mint?'Mint it and '+T[2].replace(/one of your( Common)? Claysons/,function(m,c){ return 'the'+(c||'')+' Clayson you pick' }):'Trade it to the Peddler and '+T[2])+'.<div class="row" style="margin-top:8px"><button class="btn green" type="button" data-trade="'+T[0]+'">'+(mint?'Mint '+T[1]+' onto a Clayson':'Trade '+T[1])+'</button></div></div>'
-        :'<div style="margin-bottom:10px"><b>'+T[1]+': '+(done.length?'minted onto '+done.join(', '):'traded')+'</b>'+(done.length?'It\u2019s on the chain. George is sculpting the new art.':'The Peddler has it. '+T[5])+'</div>' });
+      html+=left.length?'<div style="margin-bottom:10px"><b>You found '+T[1]+(left.length>1?' &times;'+left.length:'')+'</b>'+(mint?'Mint it as a C1.5 and '+T[2].replace(/one of your( Common)? Claysons/,function(m,c){ return 'the'+(c||'')+' Clayson you pick' }):'Trade it to the Peddler and '+T[2])+'.<div class="row" style="margin-top:8px"><button class="btn green" type="button" data-trade="'+T[0]+'">'+(mint?'Mint a C1.5 with '+T[1]:'Trade '+T[1])+'</button></div></div>'
+        :'<div style="margin-bottom:10px"><b>'+T[1]+': '+(done.length?'minted as a C1.5 of '+done.join(', '):'traded')+'</b>'+(done.length?'Your C1.5 is in your wallet. Its masked art is on the way.':'The Peddler has it. '+T[5])+'</div>' });
     el.hidden=!html; el.innerHTML=html;
     Array.prototype.forEach.call(el.querySelectorAll('[data-trade]'),function(btn){ btn.addEventListener('click',function(){
       var T=TRADES.filter(function(t){return t[0]===btn.getAttribute('data-trade')})[0], w=K.st.wallet;
@@ -2027,7 +2027,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
   function picker(T,it){ $('pgold').innerHTML='<b>Laying out your Claysons\u2026</b>'; stakedOf(K.st.verified).then(function(st){ pickerShow(T,it,st) }) }
   function pickerShow(T,it,staked){ var el=$('pgold'), w=K.st.verified, mine=((owners||{})[w]||[]).concat(staked.filter(function(id){ return ((owners||{})[w]||[]).indexOf(id)<0 })).sort(function(a,b){return a-b}), only=commonOnly(T[0]);
     var ok=mine.filter(function(id){ return !only||!COMMONS||COMMONS[id] });
-    el.innerHTML='<b>Which Clayson gets '+T[1]+'?</b>'+(only?'It only fits a Common Clayson. ':'')+(ok.length?'Tap one. Your wallet will ask you to confirm the mint.':'You don\u2019t hold a Clayson it fits.')
+    el.innerHTML='<b>Which Clayson gets '+T[1]+'?</b>Your original stays in your wallet. You get a new C1.5 of it wearing the mask. '+(only?'It only fits a Common Clayson. ':'')+(ok.length?'Tap one. Your wallet will ask you to confirm the mint.':'You don\u2019t hold a Clayson it fits.')
       +'<div class="upick">'+ok.map(function(id){ return '<button type="button" data-tok="'+id+'" aria-label="Clayson #'+id+'"><i></i><em>#'+id+'</em></button>' }).join('')+'</div>'
       +'<div class="row" style="margin-top:8px"><button class="btn" type="button" id="upback">Not now</button></div>';
     Array.prototype.forEach.call(el.querySelectorAll('[data-tok]'),function(b){ sprite(b.querySelector('i'),+b.getAttribute('data-tok')); b.addEventListener('click',function(){ mintOnto(T,it,+b.getAttribute('data-tok'),b) }) });

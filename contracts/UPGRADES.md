@@ -1,8 +1,9 @@
-# Gift upgrades: minting a gift onto a Clayson
+# Claysons C1.5: minting a masked Clayson from a gift
 
 Holders open their Xmas boxes on claysons.xyz, then take an upgrade gift to the Peddler, pick which of their Claysons gets it, and
-mint it on Robinhood Chain (`ClaysonUpgrades.sol`). The holder pays the gas, which is a fraction of a cent. The live Claysons contract
-is not changed. The upgrade contract only checks `ownerOf`.
+mint it on Robinhood Chain (`ClaysonUpgrades.sol`). Each mint creates a new token in the **Claysons C1.5** collection: that Clayson wearing
+the mask. The original Clayson stays untouched in the holder's wallet. Only wallets with boxes in the Christmas Eve snapshot can mint, which
+means 6+ Claysons. The holder pays the gas, which is a fraction of a cent. The live Claysons contract is not changed.
 
 ## Rules
 
@@ -26,7 +27,7 @@ node tools/upgrades.js commons metadata/claysons-traits-CURRENT.csv   # (CSV fro
 node tools/upgrades.js table                                           # prints setGifts, setOdds and setGates from the site
 ```
 
-1. In Remix, deploy `ClaysonUpgrades` on Robinhood Chain (chain ID 4663) with the Claysons address `0xebeea5e9b5483d53df59da10dd753ee5a33baa19`.
+1. In Remix, deploy `ClaysonUpgrades` on Robinhood Chain (chain ID 4663) with: the Claysons address `0xebeea5e9b5483d53df59da10dd753ee5a33baa19`, the C1.5 metadata base (for example `https://claysons.xyz/c15/`, or `ipfs://<CID>/` later), your royalty wallet, and `1000` (10%).
 2. Call `setCommons`, `setGifts`, `setOdds` (kind 0 = Nightmare, kind 1 = Special) and `setGates` with the printed values. Once the hard-staking vault is deployed, call `setVault(vault)` so stakers can still upgrade the Claysons they staked.
 3. Paste the contract address into `UPGRADES_CA` in `site/world/page.html` (and regenerate `index.html`).
 
@@ -49,10 +50,11 @@ node tools/upgrades.js pending <contract address>
 python3 tools/fit_mask.py <token art> <mask render> <platinum|gold> <out.png>   # GEMINI_API_KEY, about 4 cents a render
 ```
 
-`pending` lists every minted upgrade (token, gift, wallet, tx). For each one, `fit_mask.py` puts the mask on that Clayson's own art. The mask is
+`pending` lists every C1.5 minted (C1.5 id, Clayson, gift, wallet, tx). With `--json <dir> --images <base URL>` it also writes each
+C1.5 token's metadata. Upload the fitted images and JSON, point `setBaseURI` at the folder, and OpenSea refreshes the collection. For each one, `fit_mask.py` puts the mask on that Clayson's own art. The mask is
 turned 45° right with the head and scaled to the face. The hair, hats, crowns, pose and background are kept. The mask renders are in
 `xmas-gifts/platinum-masks` and `xmas-gifts/gold-masks` in the project files. Check each render (rerun with `--seed` if a mask comes out
-front-facing or too big), then update that token's image and metadata in OpenSea Studio. Fit tests on four reference Claysons are in
+front-facing or too big), and save it as `<C1.5 id>.png`. Fit tests on four reference Claysons are in
 `c15-mask-fit/` in the project files.
 
 ## Tests
