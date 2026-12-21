@@ -101,14 +101,17 @@ async function expectRevert(p, reason) {
   await (await ua.mintUpgrade(notCommon, K(any[0]), any[1], n, s, proof)).wait();
   console.log("ok  minted", S.GIFTS13[any[2]][1], "onto non-Common #" + notCommon);
 
-  // Golden Clay makes a Common Legendary, after which Common-only masks no longer fit it.
-  const sd2 = (() => { for (let t = 0; ; t++) { const x = ethers.id("gold " + t); if (U.roll(S, x, bw, "s", 0) === T.slot.indexOf(3) && T.slot[U.roll(S, x, bw, "n", 0)] === 0 && T.commonOnly[U.roll(S, x, bw, "n", 0)]) return x; } })();
+  // Golden Clay (if it's in the boxes) makes a Common Legendary, after which Common-only masks no longer fit it.
+  const gold = T.slot.indexOf(3);
+  const sd2 = (() => { for (let t = 0; ; t++) { const x = ethers.id("gold " + t); if ((gold < 0 || U.roll(S, x, bw, "s", 0) === gold) && T.slot[U.roll(S, x, bw, "n", 0)] === 0 && T.commonOnly[U.roll(S, x, bw, "n", 0)]) return x; } })();
   const r2 = U.buildRound(A, sd2), [bn2, bs2, bp2] = r2.wallets[bw];
   await (await up.setRound(r2.root, sd2)).wait();
   await (await mock.set(common2, await bob.getAddress())).wait();
-  await (await ub.mintUpgrade(common2, 1, 0, bn2, bs2, bp2)).wait();
-  assert.equal(await up.isCommon(common2), false);
-  await expectRevert(ub.mintUpgrade.staticCall(common2, 0, 0, bn2, bs2, bp2), "Common Claysons only");
+  if (gold >= 0) {
+    await (await ub.mintUpgrade(common2, 1, 0, bn2, bs2, bp2)).wait();
+    assert.equal(await up.isCommon(common2), false);
+    await expectRevert(ub.mintUpgrade.staticCall(common2, 0, 0, bn2, bs2, bp2), "Common Claysons only");
+  }
   // A Clayson hard-staked in the vault can still be upgraded by whoever staked it, and nobody else.
   const vault = await (await new ethers.ContractFactory(C.vault.abi, C.vault.evm.bytecode.object, owner).deploy()).waitForDeployment();
   const staked = commons[2], va = await vault.getAddress();
@@ -119,6 +122,6 @@ async function expectRevert(p, reason) {
   assert.equal((await up.holderOf(staked)).toLowerCase(), bw);
   await (await ub.mintUpgrade(staked, 0, 0, bn2, bs2, bp2)).wait();
   console.log("ok  staker upgraded #" + staked, "while it sat in the vault");
-  console.log("ok  Golden Clay made #" + common2, "Legendary; Common-only masks no longer fit it");
+  console.log(gold >= 0 ? "ok  Golden Clay made #" + common2 + " Legendary; Common-only masks no longer fit it" : "--  no Golden Clay in the boxes right now, skipped that check");
   console.log("\nall contract tests passed");
 })().catch(e => { console.error(e); process.exit(1); });
