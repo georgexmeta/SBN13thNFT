@@ -381,6 +381,26 @@ button{font:inherit;color:inherit}
 .wnet button[aria-pressed=true]{border-color:#3cff5a;color:#3cff5a}
 .kpill .g{color:#9be06f}.kpill .b{color:#ff6b5e}.kpill .n{color:var(--gold)}
 .kpill.bump{animation:bump .5s}
+/* George 2026-12-21: key inventory, a grid of the 4 keys showing which you hold and which are still missing */
+.kinv{position:fixed;z-index:31;right:max(16px,env(safe-area-inset-right,0px));top:calc(100px + env(safe-area-inset-top,0px));appearance:none;cursor:pointer;display:flex;gap:4px;align-items:center;border:0;border-radius:999px;padding:5px 12px 6px 8px;background:linear-gradient(180deg,#3d2a23,#24170f);box-shadow:inset 0 2px 1px rgba(255,236,214,.2),inset 0 -3px 3px rgba(0,0,0,.45),0 4px 14px rgba(0,0,0,.5);color:var(--gold);font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:.06em}
+.kinv img{width:14px;height:28px;object-fit:contain;filter:drop-shadow(0 1px 1px #000)}
+.kinv img.miss{filter:brightness(0) drop-shadow(0 0 1px rgba(255,236,214,.5));opacity:.55}
+.kinv b{margin-left:4px}
+.kinv.bump{animation:bump .5s}
+body.infight .kinv{display:none}
+.invgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:6px 0 10px}
+@media (max-width:460px){.invgrid{grid-template-columns:repeat(2,1fr)}}
+.islot{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 6px 9px;border-radius:16px;background:linear-gradient(180deg,#1c120d,#120b08);box-shadow:inset 0 3px 6px rgba(0,0,0,.6),inset 0 -1px 0 rgba(255,236,214,.08);border:2px solid transparent}
+.islot.have{border-color:color-mix(in srgb,var(--kc) 70%,transparent);background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--kc) 22%,#1c120d),#120b08 70%)}
+.islot .iimg{position:relative;width:100%;height:96px;display:grid;place-items:center}
+.islot .iimg img{max-height:96px;max-width:70%;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6))}
+.islot.miss .iimg img{filter:brightness(0) drop-shadow(0 0 2px rgba(255,236,214,.35));opacity:.4}
+.islot.miss .iimg::after{content:"?";position:absolute;font-family:var(--clay);font-weight:700;font-size:34px;color:rgba(243,230,212,.55);text-shadow:0 2px 0 #000}
+.islot b{display:block;font-family:var(--clay);font-weight:700;font-size:14px;line-height:1.15;margin-top:6px;color:#f3e6d4}
+.islot .ist{display:inline-block;margin:5px 0 4px;font-family:var(--mono);font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:#0008;color:var(--ash)}
+.islot.have .ist{color:#120b08;background:var(--kc)}
+.islot small{display:block;font-size:11.5px;line-height:1.35;color:var(--ash)}
+.islot.miss small{color:#cfe8ff}
 @keyframes bump{40%{transform:scale(1.15)}}
 .toast{position:fixed;z-index:40;left:50%;top:calc(98px + env(safe-area-inset-top,0px));transform:translate(-50%,-10px);opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;
   background:rgba(5,4,10,.92);border:1px solid var(--gold);border-radius:4px;padding:10px 14px;font-family:var(--mono);font-size:12px;color:var(--bone);max-width:calc(100vw - 32px);text-align:center;line-height:1.5}
@@ -625,6 +645,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 <button class="musicbtn" id="musicbtn" type="button" aria-pressed="false" aria-label="Music">&#9835; Music off</button>
 <button class="casepill" id="casepill" type="button" hidden aria-label="Open the case file">&#128269; Case file</button>
 <button class="kpill" id="kpill" type="button" aria-label="Your karma and haunted objectives"><span class="g" id="kg">&#9650; 0</span><span class="b" id="kb">&#9660; 0</span><span class="n" id="kn">0/13</span></button>
+<button class="kinv" id="kinv" type="button" aria-label="Your keys: which you hold and which are still missing"><span id="kinvs" style="display:flex;gap:2px"></span><b id="kinvn">0/4</b></button>
 <div class="pview off" id="pview" role="dialog" aria-modal="true" aria-label="The artist's portrait" aria-hidden="true">
   <div class="pflip" id="pflip">
     <div class="pface pfront"><img class="pimg" src="img/artist.webp?v=2" alt="Portrait of the artist: a green clay creature in a mustard hoodie dripping with slime, one riveted metal eye and one crystal eye, gold grills and a purple tongue, holding a green paint roller and a spray can"><img class="pfr" src="img/frame-front.webp?v=1" alt=""></div>
@@ -861,6 +882,14 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
   <div class="badge13" id="badge13">All 13 done. The cabin knows your name.</div>
   <ul class="objs" id="objs"></ul>
   <div class="demo">Exploring may count toward future surprises from the artist. Karma is saved in this browser for now.</div>
+</div>
+
+<div class="card off" id="c-inv" role="dialog" aria-labelledby="invh" style="--glow:#e9c46a">
+  <div class="eyebrow">Inventory</div>
+  <h2 id="invh">Your keys</h2>
+  <p id="invsum"></p>
+  <div class="invgrid" id="invgrid"></div>
+  <div class="demo">Keys are saved in this browser with the rest of your run. If Krampus catches you, the run starts over and the keys go back where you found them.</div>
 </div>
 
 <!-- Dice -->
@@ -2873,6 +2902,30 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     G.storyMissing=storyMissing;
     G.storyPct=storyPct;
     var ks=$('kstory'); var oldSync=sync; sync=function(){ var g=oldSync(); g.storyPercent=storyPct(); g.pathTaken=st.route.p; g.pathEnding=st.route.end; g.rightTurns=rightTurns(st.route.p); g.wrongTurns=st.wrongTurns||0; if(ks) ks.textContent=g.storyPercent+'%'; var km=$('kmissing'); if(km){ var m=storyMissing(); km.innerHTML=st.krampusDefeated||!m.length?'':'<b>Still to find for 99%:</b> '+m.join('; ')+'.' } return g }; G.sync=sync;
+    // ---------- George 2026-12-21: key inventory grid. The 4 keys in story order: which you hold, which are used, and where the missing ones are ----------
+    (function(){
+      var INV=[
+        ['copper','The Studio key','copper','#d98a4e','Opens the artist’s boarded-up studio.',function(){ return !!st.axe },function(){ return !!st.studioOpen },'In the woodshed drawer. It stays jammed until you’ve been inside the cabin, read the artist’s story behind his portrait and found his boarded-up studio.'],
+        ['nightmare','The Nightmare Box key','blackwhite','#e8e4dc','Opens the black and white Nightmare Boxes under the tree.',function(){ return st.keys.indexOf('nightmare')>=0 },null,'Buried under the porch steps out front. The dirt won’t give until you’ve played one of the Peddler’s games and know 35% of the story.'],
+        ['special','The Special Box key','lavender','#c7a6ff','Opens the lavender Special Boxes under the tree.',function(){ return st.keys.indexOf('special')>=0 },null,'In the chest of drawers under the portrait in the Xmas parlour.'],
+        ['lake','The gold Lake key','gold','#e9c46a','Opens the padlock on the dock behind the cabin.',function(){ return st.keys.indexOf('lake')>=0 },function(){ return !!st.dockOpen },'Always the last key. Once you hold the other three, ask the scarecrow in the woods.']];
+      var last=-1;
+      function xmas(){ try{ return xmasState() }catch(e){ return 'open' } }
+      function draw(){
+        var n=0, pill='', grid='';
+        INV.forEach(function(k){ var have=k[5](), used=have&&k[6]&&k[6](); if(have) n++;
+          var src='img/key-'+k[2]+'.png?v=1', st2=have?(used?'Used':'Found'):'Missing', note=have?k[4]:k[7];
+          if(have&&k[0]==='special'&&xmas()==='before') note+=' <b>It won’t turn until Christmas Day.</b>';
+          if(have&&k[0]==='lake'&&!used) note+=' You need 13 good karma to turn it.';
+          pill+='<img src="'+src+'" alt=""'+(have?'':' class="miss"')+'>';
+          grid+='<div class="islot '+(have?'have':'miss')+'" style="--kc:'+k[3]+'"><div class="iimg"><img src="'+src+'" alt="'+(have?k[1]:'A missing key')+'"></div><b>'+(have?k[1]:'???')+'</b><span class="ist">'+st2+'</span><small>'+note+'</small></div>' });
+        $('kinvs').innerHTML=pill; $('kinvn').textContent=n+'/4';
+        $('invgrid').innerHTML=grid;
+        $('invsum').innerHTML=n===4?'All 4 keys. <b>Gold for the dock.</b>':n===0?'You haven’t found any keys yet. There are 4 hidden around Camp Diamond-Hand Lake.':'You hold <b>'+n+' of 4</b>. '+(4-n===1?'One is':(4-n)+' are')+' still out there.';
+        if(last>=0&&n>last){ var p=$('kinv'); p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump') } last=n }
+      var s0=sync; sync=function(){ var g=s0(); draw(); return g }; G.sync=sync;
+      $('kinv').addEventListener('click',function(e){ e.stopPropagation(); var c=$('c-inv'); if(openCard===c){ closeCard(); return } closeCard(); draw(); openCard=c; c.classList.remove('off') });
+      draw() })();
     // Ending 1 needs 99%+ of the story. Below that, Krampus won't stand and fight: Ending 2, a box of chance gifts that scales with how you did.
     var GIFTS=[['A lump of coal',0],['A cracked candy cane',1],['A skull bauble',2],['A silver sleigh bell',3],['A golden sleigh bell',4],['A broken Krampus horn',5]];
     function rollGifts(pct){ var n=1+Math.min(3,Math.floor(pct/25)), out=[]; for(var i=0;i<n;i++){ var r=Math.random()*60+pct*.35+Math.min(13,st.good)*1.2-Math.min(13,st.bad)*1.5, t=r<25?0:r<45?1:r<62?2:r<78?3:r<92?4:5; out.push(GIFTS[t][0]) } return out }
