@@ -24,7 +24,7 @@ node tools/upgrades.js table                                           # prints 
 ```
 
 1. In Remix, deploy `ClaysonUpgrades` on Robinhood Chain (chain ID 4663) with the Claysons address `0xebeea5e9b5483d53df59da10dd753ee5a33baa19`.
-2. Call `setCommons`, `setGifts`, and `setOdds` (kind 0 = Nightmare, kind 1 = Special) with the printed values.
+2. Call `setCommons`, `setGifts`, and `setOdds` (kind 0 = Nightmare, kind 1 = Special) with the printed values. Once the hard-staking vault is deployed, call `setVault(vault)` so stakers can still upgrade the Claysons they staked.
 3. Paste the contract address into `UPGRADES_CA` in `site/world/page.html` (and regenerate `index.html`).
 
 If a new gift is added to the boxes (like the Queen mask), run `table` again and call `setGifts` again. This must happen before `lockTable`.

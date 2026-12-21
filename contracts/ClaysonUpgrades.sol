@@ -27,6 +27,10 @@ interface IClaysons {
     function ownerOf(uint256 tokenId) external view returns (address);
 }
 
+interface IClaysonVault {
+    function stakerOf(uint256 tokenId) external view returns (address);   // address(0) when not staked
+}
+
 contract ClaysonUpgrades is Ownable {
     uint8 public constant SLOT_MASK = 0;
     uint8 public constant SLOT_WEAPON = 1;
@@ -48,6 +52,7 @@ contract ClaysonUpgrades is Ownable {
     bytes32 public seed;                         // block hash of the snapshot block
     bool public open;                            // upgrades can be minted
     bool public tableLocked;                     // gifts and odds can no longer change
+    address public vault;                        // hard-staking vault: its stakers can upgrade the Claysons they staked
 
     mapping(bytes32 => bool) public used;                        // keccak(wallet, kind, index) => minted
     mapping(uint256 => mapping(uint8 => uint8)) internal fitted; // tokenId => slot => gift id + 1
@@ -71,7 +76,7 @@ contract ClaysonUpgrades is Ownable {
         require(kind < 2, "bad box kind");
         require(index < (kind == 0 ? nightmare : special), "no such box");
         require(MerkleProof.verifyCalldata(proof, root, leaf(msg.sender, nightmare, special)), "not in snapshot");
-        require(claysons.ownerOf(tokenId) == msg.sender, "not your Clayson");
+        require(holderOf(tokenId) == msg.sender, "not your Clayson");
 
         bytes32 key = keccak256(abi.encodePacked(msg.sender, kind, index));
         require(!used[key], "gift already used");
@@ -88,6 +93,13 @@ contract ClaysonUpgrades is Ownable {
     }
 
     // ---- views ----
+
+    /// Who may upgrade a Clayson: its owner, or whoever staked it if it sits in the staking vault.
+    function holderOf(uint256 tokenId) public view returns (address) {
+        address o = claysons.ownerOf(tokenId);
+        if (o == vault && vault != address(0)) return IClaysonVault(vault).stakerOf(tokenId);
+        return o;
+    }
 
     function leaf(address wallet, uint8 nightmare, uint8 special) public pure returns (bytes32) {
         return keccak256(abi.encodePacked(wallet, nightmare, special));
@@ -132,6 +144,7 @@ contract ClaysonUpgrades is Ownable {
 
     function setRound(bytes32 root_, bytes32 seed_) external onlyOwner { root = root_; seed = seed_; emit Round(root_, seed_); }
     function setOpen(bool o) external onlyOwner { open = o; }
+    function setVault(address v) external onlyOwner { vault = v; }
     function setCommons(uint256[6] calldata bits) external onlyOwner { commons = bits; }
 
     /// Replace the whole gift table, in the same order as GIFTS13 on the site. tools/upgrades.js table prints these four lists.

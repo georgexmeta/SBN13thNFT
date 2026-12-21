@@ -8,12 +8,12 @@ function compile() {
   const OZ = path.dirname(require.resolve("@openzeppelin/contracts/package.json")) + "/";
   const sources = {
     "ClaysonUpgrades.sol": { content: fs.readFileSync(path.join(__dirname, "..", "ClaysonUpgrades.sol"), "utf8") },
-    "Mock.sol": { content: "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.24;\ncontract MockClaysons { mapping(uint256=>address) public ownerOf; function set(uint256 id,address a) external { ownerOf[id]=a; } }" },
+    "Mock.sol": { content: "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.24;\ncontract MockClaysons { mapping(uint256=>address) public ownerOf; function set(uint256 id,address a) external { ownerOf[id]=a; } }\ncontract MockVault { mapping(uint256=>address) public stakerOf; function set(uint256 id,address a) external { stakerOf[id]=a; } }" },
   };
   const input = { language: "Solidity", sources, settings: { optimizer: { enabled: true, runs: 200 }, evmVersion: "paris", outputSelection: { "*": { "*": ["abi", "evm.bytecode.object"] } } } };
   const out = JSON.parse(solc.compile(JSON.stringify(input), { import: p => { const m = p.match(/^@openzeppelin\/contracts(@[\d.]+)?\/(.*)$/); return m ? { contents: fs.readFileSync(OZ + m[2], "utf8") } : { error: "not found" }; } }));
   const errs = (out.errors || []).filter(e => e.severity === "error"); if (errs.length) throw new Error(errs.map(e => e.formattedMessage).join("\n"));
-  return { up: out.contracts["ClaysonUpgrades.sol"].ClaysonUpgrades, mock: out.contracts["Mock.sol"].MockClaysons };
+  return { up: out.contracts["ClaysonUpgrades.sol"].ClaysonUpgrades, mock: out.contracts["Mock.sol"].MockClaysons, vault: out.contracts["Mock.sol"].MockVault };
 }
 
 async function expectRevert(p, reason) {
@@ -109,6 +109,16 @@ async function expectRevert(p, reason) {
   await (await ub.mintUpgrade(common2, 1, 0, bn2, bs2, bp2)).wait();
   assert.equal(await up.isCommon(common2), false);
   await expectRevert(ub.mintUpgrade.staticCall(common2, 0, 0, bn2, bs2, bp2), "Common Claysons only");
+  // A Clayson hard-staked in the vault can still be upgraded by whoever staked it, and nobody else.
+  const vault = await (await new ethers.ContractFactory(C.vault.abi, C.vault.evm.bytecode.object, owner).deploy()).waitForDeployment();
+  const staked = commons[2], va = await vault.getAddress();
+  await (await mock.set(staked, va)).wait(); await (await vault.set(staked, await bob.getAddress())).wait();
+  await expectRevert(ub.mintUpgrade.staticCall(staked, 0, 0, bn2, bs2, bp2), "not your Clayson"); // vault not set yet
+  await (await up.setVault(va)).wait();
+  await expectRevert(ua.mintUpgrade.staticCall(staked, 0, 0, bn2, bs2, bp2), "not in snapshot");
+  assert.equal((await up.holderOf(staked)).toLowerCase(), bw);
+  await (await ub.mintUpgrade(staked, 0, 0, bn2, bs2, bp2)).wait();
+  console.log("ok  staker upgraded #" + staked, "while it sat in the vault");
   console.log("ok  Golden Clay made #" + common2, "Legendary; Common-only masks no longer fit it");
   console.log("\nall contract tests passed");
 })().catch(e => { console.error(e); process.exit(1); });
