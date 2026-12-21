@@ -1864,7 +1864,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     ['cathead-calico','A severed calico cat head',0,'Three colours, zero lives.'],
     ['schrodinger','Schr\u00f6dinger\u2019s Cat',0,'You opened the box. That settled it.','n'],
     // George 2026-12-19: chrome clay masks (Uncommon) and the Chrome Machete (Rare) from both boxes; the Golden Hook (Epic) from Special Boxes only.
-    ['mask-stalker','The Stalker, a chrome clay mask',1,'Take it to the Peddler. He will fit a chrome mask on one of your Common Claysons.'],
+    ['mask-jester','The Jester, a chrome clay mask',1,'Take it to the Peddler. He will fit a chrome mask on one of your Common Claysons.'],
     ['mask-wailer','The Wailer, a crowned chrome clay mask',1,'Take it to the Peddler. He will fit a chrome mask on one of your Common Claysons.'],
     ['mask-goalie','The Goalie, a chrome clay mask',1,'Take it to the Peddler. He will fit a chrome mask on one of your Common Claysons.'],
     ['mask-sun','The Sun, a chrome clay mask',1,'Take it to the Peddler. He will fit a chrome mask on one of your Common Claysons.'],
@@ -1914,7 +1914,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
   function revertMsg(e){ var d=e&&(e.data&&(e.data.data||e.data)||''); if(typeof d==='string'&&d.indexOf('0x08c379a0')===0){ var b=hexb(d.slice(10)), n=u32(b,60); return new TextDecoder().decode(b.slice(64,64+n)) } return (e&&e.message)||'' }
   var MINT_SAY={'upgrades closed':'Not tonight. The minting table is shut.','not your Clayson':'That one isn\u2019t in your wallet any more.','gift already used':'You already minted that gift. One upgrade per gift.',
     'slot already upgraded':'That Clayson already wears one of those. Pick another.','Common Claysons only':'This one only fits a Common Clayson.','not in snapshot':'Your wallet wasn\u2019t in the Christmas Eve snapshot.',"cat parts can't upgrade":'Cat parts don\u2019t upgrade anything. That\u2019s the joke.','no such box':'That box isn\u2019t yours.'};
-  function gimg(g,big){ return '<div class="gimg r-'+RAR[g[2]]+'"><img src="img/gifts/'+g[0]+'.webp?v=3" alt="" onerror="this.remove()"><span>'+(big?'?':'')+'</span></div>' }
+  function gimg(g,big){ return '<div class="gimg r-'+RAR[g[2]]+'"><img src="img/gifts/'+g[0]+'.webp?v=6" alt="" onerror="this.remove()"><span>'+(big?'?':'')+'</span></div>' }
   function opened(){ var o=K.st.opened||{n:0,s:0}; K.st.opened=o; return o }
   function boxBtns(){ var o=opened(), n=K.st.boxN||0, sp=K.st.boxS||0, ln=Math.max(0,n-o.n), ls=Math.max(0,sp-o.s);
     $('open').hidden=!ln; $('openSp').hidden=!ls;
@@ -1944,7 +1944,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
   // George talks to the owner about the new art himself; the trade is logged to the check-in sheet.
   var TRADES=[
     ['goldclay','The Golden Clay','he’ll turn one of your Common Claysons into a Legendary 1 of 1','golden clay upgrade','Ahh… warm. Still warm. Leave it with me. One of your Commons is about to become something nobody else has.','George will reach out to shape your new Legendary.'],
-    ['mask-stalker','The Stalker mask','he\u2019ll fit The Stalker chrome mask on one of your Common Claysons','chrome mask: stalker','Blank and cold. It already knows your face. One of your Commons is getting a new one.','George will reach out about your chrome mask.'],
+    ['mask-jester','The Jester mask','he\u2019ll fit The Jester chrome mask on one of your Common Claysons','chrome mask: jester','Hear the bells? It laughs at every joke, especially the ones on you. One of your Commons will play the fool.','George will reach out about your chrome mask.'],
     ['mask-wailer','The Wailer mask','he\u2019ll fit The Wailer chrome mask on one of your Common Claysons','chrome mask: wailer','Hear it? It never stops screaming. One of your Commons will wear it well.','George will reach out about your chrome mask.'],
     ['mask-goalie','The Goalie mask','he\u2019ll fit The Goalie chrome mask on one of your Common Claysons','chrome mask: goalie','Full of holes, and every one has a story. One of your Commons is suiting up.','George will reach out about your chrome mask.'],
     ['mask-sun','The Sun mask','he\u2019ll fit The Sun chrome mask on one of your Common Claysons','chrome mask: sun','It smiles with its eyes shut. It already knows how this ends. One of your Commons will shine.','George will reach out about your chrome mask.'],
