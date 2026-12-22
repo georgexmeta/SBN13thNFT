@@ -64,6 +64,7 @@ contract ClaysonUpgrades is ERC721, ERC2981, Ownable {
     uint16[5][2] public odds;                    // [kind][tier], set from ODDS on the site
     uint8[3] public gateTiers;                   // per story gate: bitmask of allowed tiers (bit t = tier t)
     uint8[3] public gateCatX;                    // per story gate: multiplier on the cat-parts (tier 0) odds
+    mapping(address => bool) public alwaysMask;  // George 2026-12-22: his team and personal wallets' boxes always hold a mask (top gate, no cat parts)
     bytes32 public root;                         // Merkle root of (wallet, nightmare, special)
     bytes32 public seed;                         // block hash of the snapshot block
     bool public open;                            // upgrades can be minted (also only inside the mint window, if one is set)
@@ -180,7 +181,7 @@ contract ClaysonUpgrades is ERC721, ERC2981, Ownable {
 
     function rollGift(bytes32 seed_, address wallet, uint8 kind, uint8 index, uint8 gate) public view returns (uint8) {
         bytes32 h = sha256(abi.encodePacked(seed_, wallet, kind, uint16(index)));
-        uint8 allow = gateTiers[gate];
+        uint8 allow = alwaysMask[wallet] ? gateTiers[2] & 0xFE : gateTiers[gate];
         uint256[5] memory w;
         uint256 total;
         for (uint256 t = 0; t < 5; t++) {
@@ -251,6 +252,8 @@ contract ClaysonUpgrades is ERC721, ERC2981, Ownable {
     function setOdds(uint8 kind, uint16[5] calldata w) external onlyOwner { require(!tableLocked, "locked"); odds[kind] = w; }
     /// Story gates, from GATE on the site: allowed-tier bitmasks and cat-parts multipliers for gates 0, 1, 2.
     function setGates(uint8[3] calldata tiers, uint8[3] calldata catX) external onlyOwner { require(!tableLocked, "locked"); gateTiers = tiers; gateCatX = catX; }
+    /// Wallets whose boxes always hold a mask, from CREATOR_WALLETS on the site (tools/upgrades.js table prints them).
+    function setAlwaysMask(address[] calldata w, bool on) external onlyOwner { require(!tableLocked, "locked"); for (uint256 i = 0; i < w.length; i++) alwaysMask[w[i]] = on; }
     /// Freeze the gift table and odds before boxes open, so nobody's gift can change afterwards.
     function lockTable() external onlyOwner { require(gifts.length > 0, "no gifts"); tableLocked = true; }
 

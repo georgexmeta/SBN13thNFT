@@ -47,6 +47,14 @@ async function expectRevert(p, reason) {
     }
   }
   console.log("ok ", checked, "box rolls match between the contract and the JS, across all 3 story gates");
+  // George's wallets: every box holds a mask (Gold in Nightmare, Platinum in Special), at any story gate, on chain and in JS alike.
+  await (await site.setAlwaysMask(S.CREATOR_WALLETS, true)).wait();
+  for (const cw0 of S.CREATOR_WALLETS) for (const kind of ["n", "s"]) for (let i = 0; i < 8; i++) for (let g = 0; g < 3; g++) {
+    const js = U.roll(S, seed, cw0, kind, i, g);
+    assert.equal(Number(await site.rollGift(seed, cw0, kind === "s" ? 1 : 0, i, g)), js, "creator roll mismatch");
+    assert.notEqual(T.slot[js], 255, "creator box gave cat parts"); assert.equal(S.GIFTS13[js][2], kind === "s" ? 3 : 2);
+  }
+  console.log("ok  George's two wallets always get a mask: Gold from Nightmare, Platinum from Special, at every gate");
   fs.writeFileSync(path.join(require("os").tmpdir(), "upgrade-rolls.json"), JSON.stringify({ seed, rolls: [...Array(60)].map((_, k) => { const w = ethers.Wallet.createRandom().address.toLowerCase(), kind = k % 2 ? "s" : "n", g = k % 3; return [w, kind, k % 5, g, S.GIFTS13[U.roll(S, seed, w, kind, k % 5, g)][0]]; }) }));
   // Story gates: under 70% only cat parts or gold, never the top tier; at the top gate the top tier shows up.
   const tierCount = (kind, g) => { const c = [0, 0, 0, 0, 0]; for (let i = 0; i < 3000; i++) c[S.GIFTS13[U.roll(S, seed, "0x" + i.toString(16).padStart(40, "0"), kind, 0, g)][2]]++; return c; };

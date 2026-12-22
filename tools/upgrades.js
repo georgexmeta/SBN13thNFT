@@ -11,6 +11,7 @@
 //       Run right after the Dec 24 snapshot is published. Uses the same box rule as the site (read from site/world/page.html),
 //       takes the snapshot block's hash as the gift seed, and writes site/world/upgrades.json (seed, root, every wallet's boxes and proof).
 //       Publish the site, then call setRound(root, seed) and lockTable() on the contract, and setOpen(true) when trading opens.
+//       For the test contracts: round <holders.json> --seed 0x... --out upgrades-test.json
 //
 //   node tools/upgrades.js pending <contract address> [from block] [--json <dir>] [--images <base URL>]
 //       Lists every C1.5 minted so far as CSV (C1.5 id, Clayson, gift, slot, wallet, box, tx): the art still to render with tools/fit_mask.py.
@@ -50,9 +51,10 @@ function site() {
     grab(/var GIFTS13=\[[\s\S]*?\n  \];/, "GIFTS13"),
     grab(/var ODDS=[^;]*;/, "ODDS"),
     grab(/var GATE=\[\[[^;]*;/, "GATE (the gift story gates, not the lake gates)"),
+    grab(/var CREATOR_WALLETS=[^;]*;/, "CREATOR_WALLETS"),
   ].join("\n");
   const ctx = {};
-  vm.runInNewContext(code + "\nthis.alloc=alloc; this.GIFTS13=GIFTS13; this.ODDS=ODDS; this.GATE=GATE;", ctx);
+  vm.runInNewContext(code + "\nthis.alloc=alloc; this.GIFTS13=GIFTS13; this.ODDS=ODDS; this.GATE=GATE; this.CREATOR_WALLETS=CREATOR_WALLETS;", ctx);
   return ctx;
 }
 
@@ -61,7 +63,8 @@ function site() {
 function roll(S, seed, wallet, kind, index, gate) {
   const buf = Buffer.concat([Buffer.from(seed.slice(2), "hex"), Buffer.from(wallet.slice(2), "hex"), Buffer.from([kind === "s" ? 1 : 0, (index >> 8) & 255, index & 255])]);
   const h = crypto.createHash("sha256").update(buf).digest();
-  const G = S.GATE[gate], allow = G[2], w = S.ODDS[kind].map((p, i) => allow.indexOf(i) >= 0 ? (i === 0 ? p * G[3] : p) : 0), total = w.reduce((a, b) => a + b, 0);
+  const top = S.GATE[S.GATE.length - 1], creator = (S.CREATOR_WALLETS || []).indexOf(wallet.toLowerCase()) >= 0;
+  const G = creator ? [0, 0, top[2].filter(t => t > 0), 1] : S.GATE[gate], allow = G[2], w = S.ODDS[kind].map((p, i) => allow.indexOf(i) >= 0 ? (i === 0 ? p * G[3] : p) : 0), total = w.reduce((a, b) => a + b, 0);
   let r = h.readUInt32BE(0) % total, tier = 4;
   for (let i = 0; i < 4; i++) { if (r < w[i]) { tier = i; break; } r -= w[i]; }
   const pick = h.readUInt32BE(4);
@@ -132,11 +135,13 @@ async function main() {
     console.log("\nsetGifts:\n  tier       " + JSON.stringify(T.tier) + "\n  box        " + JSON.stringify(T.box) + "\n  slot       " + JSON.stringify(T.slot) + "\n  commonOnly " + JSON.stringify(T.commonOnly));
     console.log("setOdds:\n  kind 0 " + JSON.stringify(T.odds[0]) + "\n  kind 1 " + JSON.stringify(T.odds[1]));
     console.log("setGates:\n  tiers " + JSON.stringify(T.gateTiers) + "\n  catX  " + JSON.stringify(T.gateCatX));
+    console.log("setAlwaysMask (true):\n  " + JSON.stringify(S.CREATOR_WALLETS));
     return;
   }
   if (cmd === "round") {
     const frozen = JSON.parse(fs.readFileSync(arg, "utf8"));
-    let seed = rest[0] === "--seed" ? rest[1] : null;
+    let seed = rest.includes("--seed") ? rest[rest.indexOf("--seed") + 1] : null;
+    const outName = rest.includes("--out") ? rest[rest.indexOf("--out") + 1] : "upgrades.json";
     if (!seed) {
       if (!frozen.block) throw new Error("boxes-frozen.json has no block number; pass --seed 0x...");
       const b = await new JsonRpcProvider(RPC).getBlock(frozen.block);
@@ -144,8 +149,8 @@ async function main() {
     }
     const { root, wallets } = buildRound(frozen.holders, seed);
     let n = 0, s = 0; for (const w in wallets) { n += wallets[w][0]; s += wallets[w][1]; }
-    fs.writeFileSync(path.join(OUT, "upgrades.json"), JSON.stringify({ block: frozen.block || null, seed, root, wallets }) + "\n");
-    console.log(`${Object.keys(wallets).length} wallets, ${n} Nightmare + ${s} Special boxes. Wrote site/world/upgrades.json`);
+    fs.writeFileSync(path.join(OUT, outName), JSON.stringify({ block: frozen.block || null, seed, root, wallets }) + "\n");
+    console.log(`${Object.keys(wallets).length} wallets, ${n} Nightmare + ${s} Special boxes. Wrote site/world/${outName}`);
     console.log("setRound:\n  root " + root + "\n  seed " + seed);
     return;
   }
