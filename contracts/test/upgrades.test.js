@@ -8,12 +8,13 @@ function compile() {
   const OZ = path.dirname(require.resolve("@openzeppelin/contracts/package.json")) + "/";
   const sources = {
     "ClaysonUpgrades.sol": { content: fs.readFileSync(path.join(__dirname, "..", "ClaysonUpgrades.sol"), "utf8") },
+    "ClaysonBoxes.sol": { content: fs.readFileSync(path.join(__dirname, "..", "ClaysonBoxes.sol"), "utf8") },
     "Mock.sol": { content: "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.24;\ncontract MockClaysons { mapping(uint256=>address) public ownerOf; function set(uint256 id,address a) external { ownerOf[id]=a; } }\ncontract MockVault { mapping(uint256=>address) public stakerOf; function set(uint256 id,address a) external { stakerOf[id]=a; } }" },
   };
   const input = { language: "Solidity", sources, settings: { optimizer: { enabled: true, runs: 200 }, evmVersion: "paris", outputSelection: { "*": { "*": ["abi", "evm.bytecode.object"] } } } };
   const out = JSON.parse(solc.compile(JSON.stringify(input), { import: p => { const m = p.match(/^@openzeppelin\/contracts(@[\d.]+)?\/(.*)$/); return m ? { contents: fs.readFileSync(OZ + m[2], "utf8") } : { error: "not found" }; } }));
   const errs = (out.errors || []).filter(e => e.severity === "error"); if (errs.length) throw new Error(errs.map(e => e.formattedMessage).join("\n"));
-  return { up: out.contracts["ClaysonUpgrades.sol"].ClaysonUpgrades, mock: out.contracts["Mock.sol"].MockClaysons, vault: out.contracts["Mock.sol"].MockVault };
+  return { up: out.contracts["ClaysonUpgrades.sol"].ClaysonUpgrades, mock: out.contracts["Mock.sol"].MockClaysons, vault: out.contracts["Mock.sol"].MockVault, boxes: out.contracts["ClaysonBoxes.sol"].ClaysonBoxes };
 }
 
 async function expectRevert(p, reason) {
@@ -24,7 +25,7 @@ async function expectRevert(p, reason) {
 (async () => {
   const C = compile();
   const provider = new ethers.BrowserProvider(ganache.provider({ logging: { quiet: true }, wallet: { totalAccounts: 6 }, chain: { hardfork: "merge" } }));
-  const [owner, alice, bob, carol] = await Promise.all([0, 1, 2, 3].map(i => provider.getSigner(i)));
+  const [owner, alice, bob, carol, dave] = await Promise.all([0, 1, 2, 3, 4].map(i => provider.getSigner(i)));
   const mock = await (await new ethers.ContractFactory(C.mock.abi, C.mock.evm.bytecode.object, owner).deploy()).waitForDeployment();
   const up = await (await new ethers.ContractFactory(C.up.abi, C.up.evm.bytecode.object, owner).deploy(await mock.getAddress(), "ipfs://c15/", await owner.getAddress(), 1000)).waitForDeployment();
 
@@ -138,5 +139,34 @@ async function expectRevert(p, reason) {
   await (await ub.mintUpgrade(staked, 0, 0, GATE, bn2, bs2, bp2)).wait();
   console.log("ok  staker upgraded #" + staked, "while it sat in the vault");
   console.log(gold >= 0 ? "ok  Golden Clay made #" + common2 + " Legendary; Common-only masks no longer fit it" : "--  no Golden Clay in the boxes right now, skipped that check");
+  // Sealed boxes: mint a box as an NFT, move it, reveal it later onto a Clayson the holder picks.
+  const cw = (await carol.getAddress()).toLowerCase(), dw = await dave.getAddress();
+  const A3 = { [await carol.getAddress()]: 13, [dw]: 6 };       // carol: 2 Nightmare + 1 Special
+  const sd3 = (() => { for (let t = 0; ; t++) { const x = ethers.id("box " + t); if (R.slot[U.roll(SR, x, cw, "n", 0, GATE)] === 0 && R.slot[U.roll(SR, x, cw, "n", 1, GATE)] === 255) return x; } })();
+  const r3 = U.buildRound(A3, sd3), [cn, cs, cp] = r3.wallets[cw];
+  await (await up.setRound(r3.root, sd3)).wait();
+  await expectRevert(uc.mintBox.staticCall(0, 0, cn, cs, cp), "no boxes contract");
+  const bx = await (await new ethers.ContractFactory(C.boxes.abi, C.boxes.evm.bytecode.object, owner).deploy("ipfs://boxes/", await owner.getAddress(), 1000)).waitForDeployment();
+  await (await bx.setMinter(await up.getAddress())).wait(); await (await up.setBoxes(await bx.getAddress())).wait();
+  await expectRevert(bx.connect(carol).mint.staticCall(cw, cw, 0, 0), "not the minter");
+  await (await uc.mintBox(0, 0, cn, cs, cp)).wait();
+  await (await uc.mintBox(0, 1, cn, cs, cp)).wait();
+  assert.deepEqual((await bx.boxesOf(cw)).map(Number), [1, 2]); assert.equal(await bx.tokenURI(1), "ipfs://boxes/nightmare.json");
+  await expectRevert(uc.mintBox.staticCall(0, 0, cn, cs, cp), "gift already used");
+  await expectRevert(uc.mintUpgrade.staticCall(commons[3], 0, 0, GATE, cn, cs, cp), "gift already used");
+  await expectRevert(up.connect(dave).revealBox.staticCall(1, commons[3], GATE), "reveals closed");
+  await (await up.setRevealOpen(true)).wait();
+  await (await bx.connect(carol).transferFrom(cw, dw, 1)).wait();             // boxes can be sold before reveal
+  await (await mock.set(commons[3], dw)).wait();
+  await expectRevert(uc.revealBox.staticCall(1, commons[3], GATE), "not your box");
+  await expectRevert(up.connect(dave).revealBox.staticCall(1, commons[0], GATE), "not your Clayson");
+  const supply = Number(await up.totalSupply());
+  await (await up.connect(dave).revealBox(1, commons[3], GATE)).wait();
+  const cid = supply + 1, c3 = await up.c15(cid);
+  assert.equal(await up.ownerOf(cid), dw); assert.equal(Number(c3.clayson), commons[3]); assert.equal(Number(c3.gift), U.roll(SR, sd3, cw, "n", 0, GATE));
+  assert.equal(Number(await bx.balanceOf(dw)), 0);
+  await (await uc.revealBox(2, 0, GATE)).wait();                                 // cat parts: the box burns, nothing mints
+  assert.equal(Number(await up.totalSupply()), cid); assert.equal(Number(await bx.totalSupply()), 0);
+  console.log("ok  sealed boxes: minted, sold, revealed onto the buyer's Clayson as C1.5 #" + cid + "; a cat-parts box burns and mints nothing");
   console.log("\nall contract tests passed");
 })().catch(e => { console.error(e); process.exit(1); });

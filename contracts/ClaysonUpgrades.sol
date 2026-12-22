@@ -32,6 +32,13 @@ interface IClaysons {
     function ownerOf(uint256 tokenId) external view returns (address);
 }
 
+interface IClaysonBoxes {
+    function mint(address to, address wallet, uint8 kind, uint8 index) external returns (uint256);
+    function burn(uint256 id) external;
+    function ownerOf(uint256 id) external view returns (address);
+    function boxOf(uint256 id) external view returns (address wallet, uint8 kind, uint8 index);
+}
+
 interface IClaysonVault {
     function stakerOf(uint256 tokenId) external view returns (address);   // address(0) when not staked
 }
@@ -62,6 +69,8 @@ contract ClaysonUpgrades is ERC721, ERC2981, Ownable {
     bool public open;                            // upgrades can be minted
     bool public tableLocked;                     // gifts and odds can no longer change
     address public vault;                        // hard-staking vault: its stakers can upgrade the Claysons they staked
+    IClaysonBoxes public boxes;                  // sealed gift boxes minted as NFTs (ClaysonBoxes)
+    bool public revealOpen;                      // sealed boxes can be revealed
 
     mapping(bytes32 => bool) public used;                        // keccak(wallet, kind, index) => minted
     mapping(uint256 => mapping(uint8 => uint8)) internal fitted; // tokenId => slot => gift id + 1
@@ -75,6 +84,8 @@ contract ClaysonUpgrades is ERC721, ERC2981, Ownable {
 
     event Upgraded(uint256 indexed tokenId, uint8 indexed gift, uint8 slot, address indexed wallet, uint8 kind, uint8 index, uint256 c15Id);
     event Round(bytes32 root, bytes32 seed);
+    event BoxMinted(uint256 indexed boxId, address indexed wallet, uint8 kind, uint8 index);
+    event BoxRevealed(uint256 indexed boxId, uint8 indexed gift, uint256 tokenId, uint256 c15Id);   // tokenId and c15Id are 0 for cat parts
 
     constructor(address claysons_, string memory baseURI_, address royaltyReceiver, uint96 royaltyBps)
         ERC721("Claysons C1.5", "CLAY15") Ownable(msg.sender)
@@ -91,28 +102,60 @@ contract ClaysonUpgrades is ERC721, ERC2981, Ownable {
     /// Mint the gift in box `index` of `kind` (0 Nightmare, 1 Special) onto Clayson `tokenId`.
     /// `nightmare`, `special` and `proof` come from upgrades.json on claysons.xyz.
     function mintUpgrade(uint256 tokenId, uint8 kind, uint8 index, uint8 gate, uint8 nightmare, uint8 special, bytes32[] calldata proof) external {
+        bytes32 key = _claim(kind, index, nightmare, special, proof);
+        require(gate < 3, "bad story gate");
+        require(holderOf(tokenId) == msg.sender, "not your Clayson");
+        uint8 id = rollGift(seed, msg.sender, kind, index, gate);
+        require(gifts[id].slot != BOOBY_TRAP, "cat parts can't upgrade");
+        used[key] = true;
+        uint256 c15Id = _fit(tokenId, id);
+        emit Upgraded(tokenId, id, gifts[id].slot, msg.sender, kind, index, c15Id);
+    }
+
+    /// Mint box `index` of `kind` as a sealed box NFT instead of opening it. It can be revealed later onto a Clayson (revealBox).
+    function mintBox(uint8 kind, uint8 index, uint8 nightmare, uint8 special, bytes32[] calldata proof) external returns (uint256 boxId) {
+        require(address(boxes) != address(0), "no boxes contract");
+        bytes32 key = _claim(kind, index, nightmare, special, proof);
+        used[key] = true;
+        boxId = boxes.mint(msg.sender, msg.sender, kind, index);
+        emit BoxMinted(boxId, msg.sender, kind, index);
+    }
+
+    /// Reveal a sealed box you hold. Its gift was fixed by the wallet that earned it; a mask becomes a C1.5 of Clayson `tokenId`.
+    /// Cat parts just burn the box and mint nothing (tokenId is ignored then).
+    function revealBox(uint256 boxId, uint256 tokenId, uint8 gate) external {
+        require(revealOpen && tableLocked, "reveals closed");
+        require(gate < 3, "bad story gate");
+        require(boxes.ownerOf(boxId) == msg.sender, "not your box");
+        (address w, uint8 kind, uint8 index) = boxes.boxOf(boxId);
+        uint8 id = rollGift(seed, w, kind, index, gate);
+        boxes.burn(boxId);
+        if (gifts[id].slot == BOOBY_TRAP) { emit BoxRevealed(boxId, id, 0, 0); return; }
+        require(holderOf(tokenId) == msg.sender, "not your Clayson");
+        uint256 c15Id = _fit(tokenId, id);
+        emit Upgraded(tokenId, id, gifts[id].slot, msg.sender, kind, index, c15Id);
+        emit BoxRevealed(boxId, id, tokenId, c15Id);
+    }
+
+    // Checks shared by minting a gift and minting a sealed box; returns the box's key in `used`.
+    function _claim(uint8 kind, uint8 index, uint8 nightmare, uint8 special, bytes32[] calldata proof) internal view returns (bytes32 key) {
         require(open && tableLocked, "upgrades closed");
         require(kind < 2, "bad box kind");
-        require(gate < 3, "bad story gate");
         require(index < (kind == 0 ? nightmare : special), "no such box");
         require(MerkleProof.verifyCalldata(proof, root, leaf(msg.sender, nightmare, special)), "not in snapshot");
-        require(holderOf(tokenId) == msg.sender, "not your Clayson");
-
-        bytes32 key = keccak256(abi.encodePacked(msg.sender, kind, index));
+        key = keccak256(abi.encodePacked(msg.sender, kind, index));
         require(!used[key], "gift already used");
+    }
 
-        uint8 id = rollGift(seed, msg.sender, kind, index, gate);
+    // Fit gift `id` onto Clayson `tokenId` and mint the C1.5 token for the caller.
+    function _fit(uint256 tokenId, uint8 id) internal returns (uint256 c15Id) {
         Gift memory g = gifts[id];
-        require(g.slot != BOOBY_TRAP, "cat parts can't upgrade");
         require(fitted[tokenId][g.slot] == 0, "slot already upgraded");
         if (g.commonOnly) require(isCommon(tokenId), "Common Claysons only");
-
-        used[key] = true;
         fitted[tokenId][g.slot] = id + 1;
-        uint256 c15Id = ++totalSupply;
+        c15Id = ++totalSupply;
         c15[c15Id] = C15(uint16(tokenId), id);
         _safeMint(msg.sender, c15Id);
-        emit Upgraded(tokenId, id, g.slot, msg.sender, kind, index, c15Id);
     }
 
     // ---- views ----
@@ -182,6 +225,9 @@ contract ClaysonUpgrades is ERC721, ERC2981, Ownable {
     function setRound(bytes32 root_, bytes32 seed_) external onlyOwner { root = root_; seed = seed_; emit Round(root_, seed_); }
     function setOpen(bool o) external onlyOwner { open = o; }
     function setVault(address v) external onlyOwner { vault = v; }
+    function setBoxes(address b) external onlyOwner { boxes = IClaysonBoxes(b); }
+    /// Sealed boxes can be revealed only while this is on (George: unopened gifts wait for Friday the 13th, Aug 2027).
+    function setRevealOpen(bool o) external onlyOwner { revealOpen = o; }
     /// C1.5 metadata: each token's JSON (image = the fitted render, name "Claysons C1.5 #<id>", Clayson and mask traits) lives at baseURI<id>.json.
     function setBaseURI(string calldata u) external onlyOwner { baseURI = u; emit BatchMetadataUpdate(1, type(uint256).max); }
     function setContractURI(string calldata u) external onlyOwner { contractMeta = u; }

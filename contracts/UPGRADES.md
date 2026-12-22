@@ -19,6 +19,17 @@ means 6+ Claysons. The holder pays the gas, which is a fraction of a cent. The l
 - **Known limit:** story progress only exists in the player's browser, so the chain can't check it. Someone who edits their browser, or
   calls the contract directly, can claim the top gate. They still only get what their own boxes roll, and each box mints only once.
 
+## Sealed boxes: mint now, reveal later
+
+A holder can mint an unopened box as a **Claysons Gift Box** NFT (`ClaysonBoxes.sol`) instead of opening it. The box can be kept, sold or
+moved. Whoever holds it can reveal it later. If it holds a mask, they pick one of their Claysons and get a C1.5 of it wearing the mask.
+Cat parts just burn the box. A box can be minted as a sealed box or opened and minted as a C1.5, never both.
+
+- What's inside is fixed by the wallet that earned the box, the box type and the box number. The odds come from the revealer's story gate.
+- Because the seed is public, anyone who knows how can work out what's inside a sealed box before it's revealed. Robinhood Chain
+  has no secure on-chain randomness to hide it.
+- Reveals only work while `setRevealOpen(true)` is on, for example on Friday the 13th, Aug 2027.
+
 ## Setup (once)
 
 ```bash
@@ -29,7 +40,9 @@ node tools/upgrades.js table                                           # prints 
 
 1. In Remix, deploy `ClaysonUpgrades` on Robinhood Chain (chain ID 4663) with: the Claysons address `0xebeea5e9b5483d53df59da10dd753ee5a33baa19`, the C1.5 metadata base (for example `https://claysons.xyz/c15/`, or `ipfs://<CID>/` later), your royalty wallet, and `1000` (10%).
 2. Call `setCommons`, `setGifts`, `setOdds` (kind 0 = Nightmare, kind 1 = Special) and `setGates` with the printed values. Once the hard-staking vault is deployed, call `setVault(vault)` so stakers can still upgrade the Claysons they staked.
-3. Paste the contract address into `UPGRADES_CA` in `site/world/page.html` (and regenerate `index.html`).
+3. Deploy `ClaysonBoxes` with the box metadata base (it serves `nightmare.json` and `special.json`), your royalty wallet and `1000`. Call
+   `setMinter(<ClaysonUpgrades address>)` on it and `setBoxes(<ClaysonBoxes address>)` on ClaysonUpgrades.
+4. Paste the addresses into `UPGRADES_CA` and `BOXES_CA` (and `VAULT_CA` once staking is live) in `site/world/page.html`, then regenerate `index.html`.
 
 If a new gift is added to the boxes (like the Queen mask), run `table` again and call `setGifts` again. This must happen before `lockTable`.
 

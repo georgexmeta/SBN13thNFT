@@ -49,7 +49,7 @@ function site() {
     grab(/function alloc\(H\)\{[\s\S]*?allocSrc=H; allocCache=A; return A \}/, "alloc()"),
     grab(/var GIFTS13=\[[\s\S]*?\n  \];/, "GIFTS13"),
     grab(/var ODDS=[^;]*;/, "ODDS"),
-    grab(/var GATE=[^;]*;/, "GATE"),
+    grab(/var GATE=\[\[[^;]*;/, "GATE (the gift story gates, not the lake gates)"),
   ].join("\n");
   const ctx = {};
   vm.runInNewContext(code + "\nthis.alloc=alloc; this.GIFTS13=GIFTS13; this.ODDS=ODDS; this.GATE=GATE;", ctx);
