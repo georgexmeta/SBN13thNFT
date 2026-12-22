@@ -668,6 +668,23 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 @keyframes advno{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
 @media (max-height:520px) and (orientation:landscape){.adv{display:grid;grid-template-columns:auto minmax(0,320px);grid-template-rows:auto auto;justify-content:center;align-content:center;gap:12px 28px}.advcal{--w:min(52vw,calc((100dvh - 28px)/1.12));grid-column:1;grid-row:1/3}.advtxt{align-self:end}.advtxt p{min-height:0}.advbar{align-self:start}}
 @media (prefers-reduced-motion:reduce){.adoor .leaf{transition:none}.adoor img{animation:none!important}}
+/* phones (George 2026-12-22): Back stays on screen, and the calendar is easy to find, tap and play */
+@supports not (height:1dvh){.advcal{--w:min(92vw,500px,calc((100vh - 300px)/1.12))}}
+.adv{overscroll-behavior:contain}
+.advst{display:flex;gap:14px}
+#s-parlour .advhot{width:10.8%;height:24%;aspect-ratio:auto;border-radius:10px;cursor:pointer}
+#s-parlour .advhot::before{border-radius:10px}
+.advhot .advtag{position:absolute;left:50%;top:100%;translate:-50% 4px;padding:4px 10px 6px;border-radius:999px;white-space:nowrap;font-family:var(--clay);font-weight:600;font-size:11.5px;letter-spacing:.04em;color:var(--bone);background:linear-gradient(180deg,#5a3e33,#2a1a15);box-shadow:inset 0 1px 1px rgba(255,236,214,.18),0 2px 0 #170d0a,0 4px 8px rgba(0,0,0,.45);opacity:.8}
+.advhot:hover .advtag,.advhot:focus-visible .advtag{opacity:1}
+@media (max-width:560px){
+  .bar{gap:8px}.bar img{height:auto;width:104px;flex:none}.bar .crumb{display:none}
+  .bar .wbtn{padding:9px 11px;font-size:11px;letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis}
+  #back{flex:none;padding:10px 14px 12px!important}
+  .hint{white-space:nowrap;bottom:calc(58px + env(safe-area-inset-bottom,0px))}
+  .advtag{font-size:13px!important}
+  .advbar{gap:10px}.advst{width:100%;justify-content:center}.advbar .btn{min-height:44px;min-width:110px}
+}
+@media (pointer:coarse){#s-parlour .schooser button{min-height:44px;padding:8px 14px 10px;font-size:14px}}
 .gfilm{position:fixed;inset:0;z-index:9999;background:#000;display:flex;align-items:center;justify-content:center}.gfilm video{width:100%;height:100%;object-fit:contain}.gfilm button{position:absolute;right:16px;bottom:16px;padding:8px 16px;border-radius:20px;border:1px solid #fff6;background:#0008;color:#fff;font:inherit;cursor:pointer}
 </style>
 
@@ -901,7 +918,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
     <g stroke="#1c3118" stroke-width="2"><path d="M196 58Q176 34 150 44Q160 52 156 62Q172 60 176 70Q188 70 196 58Z" fill="#4d7a3c"/><path d="M204 58Q224 34 250 44Q240 52 244 62Q228 60 224 70Q212 70 204 58Z" fill="#426c34"/><path d="M198 62Q180 72 182 98Q190 92 196 96Q204 80 198 62Z" fill="#3c6430"/><path d="M202 62Q220 72 218 98Q210 92 204 96Q196 80 202 62Z" fill="#477338"/></g>
     <g fill="#c22a22" stroke="#5e0f0c" stroke-width="1.5"><circle cx="192" cy="54" r="8"/><circle cx="208" cy="54" r="8"/><circle cx="200" cy="66" r="8"/></g></svg>
     <div class="advgrid" id="advgrid"></div></div>
-  <div class="advbar"><span>Pairs <b id="advn">0/6</b></span><span>Turns <b id="advt">0</b></span><span id="advbw" hidden>Best <b id="advb"></b></span><button class="btn green" type="button" id="advagain" hidden>Play again</button><button class="btn" type="button" id="advx">Close</button></div>
+  <div class="advbar"><div class="advst"><span>Pairs <b id="advn">0/6</b></span><span>Turns <b id="advt">0</b></span><span id="advbw" hidden>Best <b id="advb"></b></span></div><button class="btn green" type="button" id="advagain" hidden>Play again</button><button class="btn" type="button" id="advx">Close</button></div>
 </div>
 <div class="overlay" id="death" hidden role="dialog" aria-labelledby="deathh"><span class="deathrun" id="deathrun"></span><img src="img/krampus.png?v=1" alt="Krampus, a gaunt clay goat-demon with curled horns"><h2 id="deathh">Krampus found you.</h2><p id="deathp"></p><button class="btn red tryagain" type="button" id="restart">Try again</button><p class="deathtip" id="deathtip"></p><p id="restartIn" style="font-size:12px;opacity:.6"></p></div>
 <div class="overlay gold" id="milestone" hidden role="dialog" aria-labelledby="mileh"><img id="mileimg" src="img/key.png?v=1" alt=""><h2 id="mileh"></h2><p id="milep"></p><div class="row" style="justify-content:center;gap:10px"><button class="btn green" type="button" id="mileok">Keep going</button><button class="btn" type="button" id="mileno" hidden>Not now</button></div></div>
@@ -2308,11 +2325,12 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
         if(e.key==='Tab'){ var f=[].filter.call(ov.querySelectorAll('button'),function(b){ return b.offsetParent }), i=f.indexOf(document.activeElement); if(e.shiftKey?i<=0:i===f.length-1){ e.preventDefault(); f[e.shiftKey?f.length-1:0].focus() } return }
         var mv={ArrowLeft:-1,ArrowRight:1,ArrowUp:-4,ArrowDown:4}[e.key], at=doors.map(function(d){ return d.b }).indexOf(document.activeElement);
         if(mv){ e.preventDefault(); e.stopImmediatePropagation(); var to=at<0?0:at+mv; if(to>=0&&to<12&&!(Math.abs(mv)===1&&at>=0&&(at>>2)!==(to>>2))) doors[to].b.focus() } },true);
-      return {open:function(b,msg){ from=b; if(!doors.length||pairs===6) deal(); say(msg+'Open two doors at a time and find the <b>6 matching pairs</b>.'); ov.hidden=false; ov.scrollTop=0; doors[0].b.focus({preventScroll:true}) }} })();
-    spot('parlour',89,27,'The advent calendar',function(b){ var d=new Date(), key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(), msg=''; b.classList.add('done');
+      return {open:function(b,msg){ from=b; if(!doors.length||pairs===6) deal(); say(msg+'Open two doors at a time. Find <b>6 pairs</b>.'); ov.hidden=false; ov.scrollTop=0; doors[0].b.focus({preventScroll:true}) }} })();
+    var advB=spot('parlour',89.6,28.5,'The advent calendar',function(b){ var d=new Date(), key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(), msg=''; b.classList.add('done');
       if(!P.adv[key]){ var rough=__G.mode==='rough'; P.adv[key]=1; var n=Object.keys(P.adv).length; if(!rough) K.add(1,0); K.save();
         msg='<b>Today’s find:</b> '+ADV[(n-1)%ADV.length]+' '+(rough?'You tore it open, so no karma.':'+1 good karma.')+'<br>' }
       ADVG.open(b,msg) },(function(d){ return P.adv[d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()] })(new Date()));
+    advB.classList.add('advhot'); advB.dataset.chy='0'; advB.insertAdjacentHTML('beforeend','<span class="advtag">Match the ornaments</span>');
 
     // ===== Roulette (George 2026-12-02): red +1 good, black +1 bad, single green nothing. 13 spins a day =====
     (function(){ var wh=$('rwheel'); if(!wh) return; var N=37, segs=[], rot=0, spinning=false;
@@ -2697,7 +2715,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
       var sc=h.closest('.scene'); ch=document.createElement('div'); ch.className='schooser'; ch.style.left=h.style.left; ch.style.top=h.style.top;
       ch.innerHTML='<button type="button" class="c">Search carefully</button><button type="button" class="r">Tear it apart</button>'; sc.appendChild(ch);
       var y=parseFloat(h.style.top); if(y<18) ch.style.translate='-50% 40%';
-      var x=parseFloat(h.style.left); if(x<14) ch.style.translate=(y<18?'-10% 40%':'-10% -130%'); if(x>86) ch.style.translate=(y<18?'-90% 40%':'-90% -130%');
+      var x=parseFloat(h.style.left); if(x<14) ch.style.translate=(y<18?'-10% 40%':'-10% -130%'); if(x>86) ch.style.translate=(y<18?'-90% 40%':'-90% -130%'); if(h.dataset.chy) ch.style.translate=(innerHeight<500?'-112% ':'-82% ')+h.dataset.chy;
       function go(mode){ closeChooser(); G.mode=mode; h.__go=true; h.click(); h.__go=false; setTimeout(function(){ G.mode='careful' },1400) }
       ch.querySelector('.c').addEventListener('click',function(ev){ ev.stopPropagation(); closeChooser(); squish(.7); h.classList.add('search'); setTimeout(function(){ go('careful') },900) });
       ch.querySelector('.r').addEventListener('click',function(ev){ ev.stopPropagation(); go('rough'); crack(.8); stutter(sc); dentAt(h); K.add(0,1); st.rough=(st.rough||0)+1; K.save(); hermitWatch() });
