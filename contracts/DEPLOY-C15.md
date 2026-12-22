@@ -1,0 +1,65 @@
+# C1.5 deploy sheet: every value to paste, in order
+
+You need Remix (remix.ethereum.org), your **personal wallet** (0xe7d8…7041) on Robinhood Chain (chain ID 4663) with a little ETH for gas, and
+the two contract files from this folder: `ClaysonUpgrades.sol` and `ClaysonBoxes.sol`. In Remix, compile with Solidity 0.8.24 and the optimizer on (200 runs).
+Every number below already matches the site. If a mask or the odds change before you lock, rerun `node tools/upgrades.js table` for fresh values.
+
+Royalty wallet used below: the team wallet **0xc3d6a3f1e0a8b875287de4da44fe3af37a95dc58** at 10%. Swap in another address if you prefer.
+
+## A. Test pair (do this first)
+
+**1. Deploy ClaysonUpgrades** with constructor arguments:
+
+| claysons_ | baseURI_ | royaltyReceiver | royaltyBps |
+|---|---|---|---|
+| 0xebeea5e9b5483d53df59da10dd753ee5a33baa19 | https://claysons.xyz/c15/ | 0xc3d6a3f1e0a8b875287de4da44fe3af37a95dc58 | 1000 |
+
+**2. Deploy ClaysonBoxes** with: baseURI_ `https://claysons.xyz/boxes/`, royaltyReceiver `0xc3d6a3f1e0a8b875287de4da44fe3af37a95dc58`, royaltyBps `1000`.
+
+**3. On ClaysonBoxes:** `setMinter` = the ClaysonUpgrades address from step 1. `setContractURI` = `https://claysons.xyz/boxes/collection.json`
+
+**4. On ClaysonUpgrades,** call these in order:
+
+- `setContractURI`: `https://claysons.xyz/c15/collection.json`
+- `setBoxes`: the ClaysonBoxes address from step 2
+- `setGifts`, four lists:
+  - tier `[0,0,0,0,0,3,3,3,3,3,3,3,3,3,3,3,3,3,2,2,2,2,2,2,2,2,2,2,2,2,2]`
+  - box `[0,0,0,0,1,2,2,2,2,2,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1]`
+  - slot `[255,255,255,255,255,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]`
+  - commonOnly `[false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false]`
+- `setOdds`: kind `0`, w `[58,0,42,0,0]`
+- `setOdds`: kind `1`, w `[20,0,0,80,0]`
+- `setGates`: tiers `[5,5,13]`, catX `[3,1,1]`
+- `setAlwaysMask`: w `["0xc3d6a3f1e0a8b875287de4da44fe3af37a95dc58","0xe7d8a2c008a24c9877447df0876af436ab217041"]`, on `true`
+- `setCommons` (optional: no gift is Common-only right now): `[73353392007637323116090844646497128928043165391683160407425635059392566951936,81430392361776169484936351998306126986823237481820248928893384616507014746208,78278316030713209163107117588019398926629200168153187504738943276840399188048,89558063291321741319518504185178853535000632407224061441091136923624153467061,57927494151761559212406357934552023374957397257147517754647237978119179619488,33413]`
+- `setRound`: root `0x074724a43feab94e1e601bc0e347cc9899d68b132a1fe15c610e47272a186d00`, seed `0xd0dd45c064c6a547c245862040e6b36ae5aead0a550f7de894568e9ad40f478c`
+- `lockTable`
+- `setOpen`: `true`
+- `setRevealOpen`: `true`
+
+**5. Send me both test addresses.** I'll put them into `TEST_UPGRADES_CA` and `TEST_BOXES_CA` and publish. Then open **claysons.xyz/world/?c15test**
+with your personal wallet. You'll have 8 Nightmare and 7 Special test boxes, all masks. Open a couple, mint a C1.5, mint a sealed box, and reveal it.
+
+## B. Real pair (Wednesday evening)
+
+Repeat steps 1 to 4 on a fresh pair, with these changes:
+
+- **Skip** `setRound`, `lockTable` and `setRevealOpen`. They come later.
+- **Add** `setWindow`: from `1798186500`, until `1798271999` (Christmas Day, 12:15 AM to 11:59:59 PM Pacific).
+- Call `setOpen` `true`. With the window set, nothing can mint before 12:15 AM.
+
+Send me both addresses. I'll put them into `UPGRADES_CA` and `BOXES_CA` and publish.
+
+## C. Christmas Eve, after the 11:55 PM snapshot (about 12:05 AM)
+
+I run `node tools/upgrades.js round site/world/boxes-frozen.json`, publish `upgrades.json`, and send you the two values. You call, on the real ClaysonUpgrades:
+
+- `setRound`: root, seed (from my message)
+- `lockTable`
+
+That's everything. Minting opens by itself at 12:15 AM and closes at 11:59 PM.
+
+## Later
+
+- When sealed boxes may be opened (for example Friday the 13th, Aug 2027): `setRevealOpen` `true`.
+- Once the staking vault is live: `setVault` = vault address.

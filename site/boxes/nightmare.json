@@ -1,0 +1,16 @@
+{
+ "name": "Sealed Nightmare Box",
+ "description": "A sealed Claysons Nightmare Box (black and white), from Christmas 2026. Reveal it on claysons.xyz with the Nightmare Box key: it holds cat parts or a Gold mask, depending on how far you get in the story. A mask becomes a Claysons C1.5 of the Clayson you choose.",
+ "image": "https://claysons.xyz/boxes/nightmare.jpg",
+ "external_url": "https://claysons.xyz/world/#peddler",
+ "attributes": [
+  {
+   "trait_type": "Box",
+   "value": "Nightmare"
+  },
+  {
+   "trait_type": "State",
+   "value": "Sealed"
+  }
+ ]
+}
