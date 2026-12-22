@@ -1997,7 +1997,10 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
   // 92% and up (or Krampus beaten): cat parts, gold or platinum. Tiers: 0 cat parts, 2 gold mask, 3 platinum mask. Odds are the box's ODDS, kept only for the allowed tiers.
   var GATE=[[0,70,[0,2],3],[70,92,[0,2],1],[92,101,[0,2,3],1]], GATE_DONE=[0,2,3];
   function storyNow(){ return window.__G&&__G.storyPct?__G.storyPct():0 }
-  function gateOf(pct){ if(K.st.krampusDefeated) return [0,0,GATE_DONE,1]; for(var i=0;i<GATE.length;i++) if(pct>=GATE[i][0]&&pct<GATE[i][1]) return GATE[i]; return GATE[0] }
+  // George 2026-12-21: his team and personal wallets always get a mask (no cat parts), whatever the story %. They mint first to test everything.
+  var TEAM_WALLETS=['0xc3d6a3f1e0a8b875287de4da44fe3af37a95dc58','0xe7d8a2c008a24c9877447df0876af436ab217041'], GATE_TEAM=[0,0,[2,3],1];
+  function isTeam(){ return TEAM_WALLETS.indexOf(String(K.st.wallet||'').toLowerCase())>=0 }
+  function gateOf(pct){ if(isTeam()) return GATE_TEAM; if(K.st.krampusDefeated) return [0,0,GATE_DONE,1]; for(var i=0;i<GATE.length;i++) if(pct>=GATE[i][0]&&pct<GATE[i][1]) return GATE[i]; return GATE[0] }
   function giftTiers(pct){ return gateOf(pct)[2] }
   window.__giftTiers=giftTiers;
   function rollGift(kind,tiers,catX){ tiers=tiers||giftTiers(storyNow()); catX=catX||1;
