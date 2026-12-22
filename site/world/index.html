@@ -1007,6 +1007,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
   </form>
   <div class="result" id="presult" aria-live="polite"></div>
   <div class="result" id="pgold" hidden></div>
+  <div class="result" id="pbox" hidden></div>
   <div class="demo">Rule: earn 13 good karma by playing the games and searching the cabin, then check in. 1 Nightmare Box for every 6 Claysons, plus 1 Special Box for every 7 (13 held = 2 + 1). No more than 130 boxes are given in all. Counts follow your wallet live until they lock to an on-chain snapshot at 11:55 PM Pacific on Dec 24 (Christmas Eve). After that, buying or moving Claysons changes nothing. Checking in records your wallet address and karma so the team can see who is testing.</div>
 </div>
 
@@ -2008,7 +2009,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
   // cat parts are booby traps and never mint. Each box's gift comes from sha256(seed, wallet, box kind, box number), the same maths the contract
   // runs, so reopening a box always gives the same gift and the shelf matches what the chain will mint. upgrades.json (built by tools/upgrades.js
   // from the Dec 24 snapshot) holds the seed and each wallet's Merkle proof. Paste the deployed contract address into UPGRADES_CA to switch minting on.
-  var UPGRADES_CA='', VAULT_CA='', UPG=null, COMMONS=null, UPG_RPC='https://rpc.mainnet.chain.robinhood.com', MINT_SEL='0xf76dbb55';
+  var UPGRADES_CA='', VAULT_CA='', BOXES_CA='', UPG=null, COMMONS=null, UPG_RPC='https://rpc.mainnet.chain.robinhood.com', MINT_SEL='0xf76dbb55';
   fetch('upgrades.json',{cache:'no-cache'}).then(function(r){ if(!r.ok) throw r.status; return r.json() }).then(function(j){ if(j&&j.seed){ UPG=j; if(typeof goldOffer==='function') goldOffer() } }).catch(function(){});
   fetch('commons.json').then(function(r){ if(!r.ok) throw r.status; return r.json() }).then(function(j){ COMMONS={}; j.forEach(function(id){ COMMONS[id]=1 }) }).catch(function(){});
   function hexb(h){ h=String(h).replace(/^0x/,''); var b=new Uint8Array(h.length/2); for(var i=0;i<b.length;i++) b[i]=parseInt(h.substr(i*2,2),16); return b }
@@ -2099,7 +2100,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
       var mint=left.some(canMint), done=g.filter(function(x){return x.traded&&x.token}).map(function(x){return '#'+x.token});
       html+=left.length?'<div style="margin-bottom:10px"><b>You found '+T[1]+(left.length>1?' &times;'+left.length:'')+'</b>'+(mint?'Mint it as a C1.5 and '+T[2].replace(/one of your( Common)? Claysons/,function(m,c){ return 'the'+(c||'')+' Clayson you pick' }):'Trade it to the Peddler and '+T[2])+'.<div class="row" style="margin-top:8px"><button class="btn green" type="button" data-trade="'+T[0]+'">'+(mint?'Mint a C1.5 with '+T[1]:'Trade '+T[1])+'</button></div></div>'
         :'<div style="margin-bottom:10px"><b>'+T[1]+': '+(done.length?'minted as a C1.5 of '+done.join(', '):'traded')+'</b>'+(done.length?'Your C1.5 is in your wallet. Its masked art is on the way.':'The Peddler has it. '+T[5])+'</div>' });
-    el.hidden=!html; el.innerHTML=html;
+    el.hidden=!html; el.innerHTML=html; if(typeof sealedUI==='function') sealedUI();
     Array.prototype.forEach.call(el.querySelectorAll('[data-trade]'),function(btn){ btn.addEventListener('click',function(){
       var T=TRADES.filter(function(t){return t[0]===btn.getAttribute('data-trade')})[0], w=K.st.wallet;
       if(xmasState()!=='open'){ $('psay').innerHTML='Not today. I only trade on the nights the boxes open. '+xmasMsg(); return }
@@ -2115,14 +2116,14 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     return upgRpc('eth_call',[{to:VAULT_CA,data:'0x5f56a31a'+w32(w)},'latest']).then(function(r){ var d=(r&&r.result||'0x').slice(2), out=[];
       if(d.length<128) return out; var n=parseInt(d.slice(64,128),16); for(var i=0;i<n;i++) out.push(parseInt(d.slice(128+i*64,192+i*64),16)); return out }).catch(function(){ return [] }) }
   function picker(T,it){ $('pgold').innerHTML='<b>Laying out your Claysons\u2026</b>'; stakedOf(K.st.verified).then(function(st){ pickerShow(T,it,st) }) }
-  function pickerShow(T,it,staked){ var el=$('pgold'), w=K.st.verified, mine=((owners||{})[w]||[]).concat(staked.filter(function(id){ return ((owners||{})[w]||[]).indexOf(id)<0 })).sort(function(a,b){return a-b}), only=commonOnly(T[0]);
+  function pickerShow(T,it,staked,go){ var el=$('pgold'), w=K.st.verified, mine=((owners||{})[w]||[]).concat(staked.filter(function(id){ return ((owners||{})[w]||[]).indexOf(id)<0 })).sort(function(a,b){return a-b}), only=commonOnly(T[0]);
     var ok=mine.filter(function(id){ return !only||!COMMONS||COMMONS[id] });
     el.innerHTML='<b>Which Clayson gets '+T[1]+'?</b>Your original stays in your wallet. You get a new C1.5 of it wearing the mask. '+(only?'It only fits a Common Clayson. ':'')+(ok.length?'Tap one. Your wallet will ask you to confirm the mint.':'You don\u2019t hold a Clayson it fits.')
       +'<div class="upick">'+ok.map(function(id){ return '<button type="button" data-tok="'+id+'" aria-label="Clayson #'+id+'"><i></i><em>#'+id+'</em></button>' }).join('')+'</div>'
       +'<div class="row" style="margin-top:8px"><button class="btn" type="button" id="upback">Not now</button></div>';
-    Array.prototype.forEach.call(el.querySelectorAll('[data-tok]'),function(b){ sprite(b.querySelector('i'),+b.getAttribute('data-tok')); b.addEventListener('click',function(){ mintOnto(T,it,+b.getAttribute('data-tok'),b) }) });
+    Array.prototype.forEach.call(el.querySelectorAll('[data-tok]'),function(b){ sprite(b.querySelector('i'),+b.getAttribute('data-tok')); b.addEventListener('click',function(){ (go||mintOnto)(T,it,+b.getAttribute('data-tok'),b) }) });
     $('upback').addEventListener('click',goldOffer) }
-  function mintOnto(T,it,token,btn){ var w=K.st.verified, A=UPG.wallets[w], data=mintData(token,it.box,it.i,it.gate||0,A), bs=$('pgold').querySelectorAll('button');
+  function mintOnto(T,it,token,btn,data0){ var w=K.st.verified, A=UPG.wallets[w]||[0,0,[]], data=data0||mintData(token,it.box,it.i,it.gate||0,A), bs=$('pgold').querySelectorAll('button');
     Array.prototype.forEach.call(bs,function(b){ b.disabled=true }); btn.classList.add('on'); $('psay').textContent='Hold still. Let me see how it sits on #'+token+'\u2026';
     function fail(t){ $('psay').textContent=t; Array.prototype.forEach.call(bs,function(b){ b.disabled=false }); btn.classList.remove('on') }
     upgRpc('eth_call',[{from:w,to:UPGRADES_CA,data:data},'latest']).then(function(r){ if(r.error){ var m=revertMsg(r.error); if(m==='gift already used'){ it.traded=Date.now(); K.save() } throw {say:MINT_SAY[m]||('The Peddler shakes his head: '+(m||'it won\u2019t go on.'))} }
@@ -2132,8 +2133,41 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
         if(r&&r.result) return r.result; if(n>45) return null; return wait(n+1) }) })(0).then(function(rc){
         if(rc&&rc.status!=='0x1') throw {say:'The mint failed on the chain. Nothing was used up. Try again.'};
         it.traded=Date.now(); it.token=token; it.tx=tx; K.save(); if(window.CHECKIN) CHECKIN(w,'mint '+T[3],0,T[1]+' on #'+token);
-        $('psay').textContent=T[4].replace(/One of yours|One of your( Commons| Claysons)?/,'#'+token); goldOffer() }) })
+        $('psay').textContent=T[4].replace(/One of yours|One of your( Commons| Claysons)?/,'#'+token); goldOffer(); sealedUI() }) })
     .catch(function(e){ if(e&&e.code===4001) fail('Cold feet? Keep it, then. Come back when you\u2019re sure.'); else if(e==='chain') fail('Switch your wallet to Robinhood Chain, then try again.'); else if(e==='connect') fail('Connect your wallet first.'); else fail((e&&e.say)||'Something slipped. Try again.') }) }
+  // George 2026-12-22: "mint the box, reveal later". An unopened box can be minted as a sealed Claysons Gift Box NFT (BOXES_CA), which can be
+  // sold or kept, and revealed later onto a Clayson its holder picks: a mask becomes a C1.5 of that Clayson, cat parts just crumble.
+  // The gift inside was fixed by the wallet that earned the box; the revealer's story gate sets the odds, as when opening a box here.
+  var MINTBOX_SEL='0x03350a91', REVEAL_SEL='0x279578d5', BOXESOF_SEL='0xcb524594', BOXOF_SEL='0x6ab33a3c', BOXNAME=['Nightmare Box','Special Box'];
+  function catGift(id){ return /^cat|^schrodinger/.test(id) }
+  function sendTx(data,say,done){ var w=K.st.verified; $('psay').textContent='Let me check the chains\u2026';
+    return upgRpc('eth_call',[{from:w,to:UPGRADES_CA,data:data},'latest']).then(function(r){ if(r.error){ var m=revertMsg(r.error); throw {say:MINT_SAY[m]||('The Peddler shakes his head: '+(m||'not tonight.'))} }
+      $('psay').textContent='Confirm it in your wallet.'; return WALLET.send({to:UPGRADES_CA,data:data}) })
+    .then(function(tx){ $('psay').textContent=say;
+      return (function wait(n){ return new Promise(function(res){ setTimeout(res,2000) }).then(function(){ return upgRpc('eth_getTransactionReceipt',[tx]) }).then(function(r){ if(r&&r.result) return r.result; if(n>45) return null; return wait(n+1) }) })(0)
+        .then(function(rc){ if(rc&&rc.status!=='0x1') throw {say:'It failed on the chain. Nothing was used up. Try again.'}; done(tx) }) })
+    .catch(function(e){ $('psay').textContent=(e&&e.code===4001)?'Changed your mind? It keeps.':e==='chain'?'Switch your wallet to Robinhood Chain, then try again.':e==='connect'?'Connect your wallet first.':((e&&e.say)||'Something slipped. Try again.'); sealedUI() }) }
+  function sealedUI(){ var el=$('pbox'), w=K.st.verified; if(!el) return;
+    if(!UPGRADES_CA||!BOXES_CA||!UPG||!w){ el.hidden=true; return }
+    var A=UPG.wallets&&UPG.wallets[w], o=opened(), left=A?[Math.max(0,A[0]-o.n),Math.max(0,A[1]-o.s)]:[0,0];
+    upgRpc('eth_call',[{to:BOXES_CA,data:BOXESOF_SEL+w32(w)},'latest']).then(function(r){ var d=(r&&r.result||'0x').slice(2), ids=[];
+      if(d.length>=128){ var n=parseInt(d.slice(64,128),16); for(var i=0;i<n;i++) ids.push(parseInt(d.slice(128+i*64,192+i*64),16)) }
+      return Promise.all(ids.map(function(id){ return upgRpc('eth_call',[{to:BOXES_CA,data:BOXOF_SEL+w32(id)},'latest']).then(function(q){ var x=(q&&q.result||'').slice(2);
+        return {id:id,w:'0x'+x.slice(24,64),kind:parseInt(x.slice(64,128),16),index:parseInt(x.slice(128,192),16)} }) })) }).catch(function(){ return [] }).then(function(held){
+      var html='';
+      [0,1].forEach(function(k){ if(left[k]) html+='<div style="margin-bottom:10px"><b>'+left[k]+' unopened '+BOXNAME[k]+(left[k]>1?'es':'')+'</b>Mint one as a sealed box NFT. Keep it, sell it, or reveal it later onto one of your Claysons.<div class="row" style="margin-top:8px"><button class="btn" type="button" data-mintbox="'+k+'">Mint a sealed '+BOXNAME[k]+'</button></div></div>' });
+      held.forEach(function(b){ html+='<div style="margin-bottom:10px"><b>Sealed '+BOXNAME[b.kind]+' #'+b.id+'</b>Reveal it: if it holds a mask, you pick the Clayson that wears it and get a C1.5.<div class="row" style="margin-top:8px"><button class="btn green" type="button" data-reveal="'+b.id+'">Reveal box #'+b.id+'</button></div></div>' });
+      el.hidden=!html; el.innerHTML=html;
+      Array.prototype.forEach.call(el.querySelectorAll('[data-mintbox]'),function(btn){ btn.addEventListener('click',function(){ var k=+btn.getAttribute('data-mintbox'), kind=k?'s':'n', idx=o[kind];
+        btn.disabled=true; sendTx(MINTBOX_SEL+w32(k)+w32(idx)+w32(A[0])+w32(A[1])+w32(160)+w32(A[2].length)+A[2].map(function(x){ return x.replace(/^0x/,'') }).join(''),'Sealing it\u2026 the chains tighten.',function(){
+          o[kind]=Math.max(o[kind],idx+1); K.save(); if(window.CHECKIN) CHECKIN(w,'mint sealed '+BOXNAME[k],0); $('psay').textContent='Sealed. It\u2019s in your wallet now. Open it whenever you dare.'; boxBtns(); sealedUI() }) }) });
+      Array.prototype.forEach.call(el.querySelectorAll('[data-reveal]'),function(btn){ btn.addEventListener('click',function(){ var b=held.filter(function(x){ return x.id===+btn.getAttribute('data-reveal') })[0], gi=gateIdx(storyNow());
+        btn.disabled=true; rollGiftFor(b.w,b.kind?'s':'n',b.index,gi).then(function(R){ var g=R[0];
+          if(catGift(g[0])) return sendTx(REVEAL_SEL+w32(b.id)+w32(0)+w32(gi),'Prying the lid\u2026',function(){ $('psay').innerHTML='<b>'+g[1]+'.</b> '+g[3]+' The box crumbles to clay.'; sealedUI() });
+          var T=TRADES.filter(function(t){ return t[0]===g[0] })[0]||[g[0],g[1],'',g[1],'It fits.',''];
+          $('psay').innerHTML='Inside: <b>'+g[1]+'</b>. Pick the Clayson that wears it.';
+          stakedOf(w).then(function(st){ pickerShow(T,{box:b.kind?'s':'n',i:b.index},st,function(T2,it,token,bb){ mintOnto(T,{},token,bb,REVEAL_SEL+w32(b.id)+w32(token)+w32(gi)) }) }) }) }) }) }) }
+  setTimeout(sealedUI,0);
   function tryOpen(special){
     var gi=gift.querySelector('img'); gi.src=special?'img/box-special.png':'img/box-still.png?v=2'; $('reveal').hidden=true; gift.hidden=false;
     gift.classList.remove('open'); gift.classList.add('shake');
