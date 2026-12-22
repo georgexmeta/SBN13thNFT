@@ -1085,6 +1085,9 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 </div>
 
 <script>
+// George 2026-12-22: claysons.xyz/world/?c15test runs the C1.5 mint against the test contracts (TEST_UPGRADES_CA below) with its own save.
+window.C15TEST=/[?&]c15test\b/.test(location.search); window.SAVE_KEY=window.C15TEST?'cabin:karma:c15test':'cabin:karma';
+
 // George 2026-12-19: every key unlock plays a clay padlock film (media/unlock3d.js). then() always runs, even if 3D can't load.
 // George 2026-12-19: the film matches where it happens: that scene's art behind it (time of day and snow included), its light, and its props.
 window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ then(); return } UNLOCKFX.on=1;
@@ -1115,8 +1118,8 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
   ];
   var K=(function(){
     var st={good:0,bad:0,done:{},dock:{},tapes:[],owned:0,rolls:{d:'',n:0}};
-    try{ var j=JSON.parse(localStorage.getItem('cabin:karma')); if(j) for(var k in j) st[k]=j[k] }catch(e){}
-    function save(){ if(window.__noSave) return; try{ localStorage.setItem('cabin:karma',JSON.stringify(st)) }catch(e){} if(window.__G) __G.sync() }
+    try{ var j=JSON.parse(localStorage.getItem(window.SAVE_KEY)); if(j) for(var k in j) st[k]=j[k] }catch(e){}
+    function save(){ if(window.__noSave) return; try{ localStorage.setItem(window.SAVE_KEY,JSON.stringify(st)) }catch(e){} if(window.__G) __G.sync() }
     var tt;
     function toast(msg,bad){ var t=$('toast'); t.innerHTML=msg; t.classList.toggle('bad',!!bad); t.classList.add('on'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('on')},4200) }
     function count(){ return OBJ.filter(function(o){return st.done[o[0]]}).length }
@@ -2012,8 +2015,11 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
   // cat parts are booby traps and never mint. Each box's gift comes from sha256(seed, wallet, box kind, box number), the same maths the contract
   // runs, so reopening a box always gives the same gift and the shelf matches what the chain will mint. upgrades.json (built by tools/upgrades.js
   // from the Dec 24 snapshot) holds the seed and each wallet's Merkle proof. Paste the deployed contract address into UPGRADES_CA to switch minting on.
-  var UPGRADES_CA='', VAULT_CA='', BOXES_CA='', UPG=null, COMMONS=null, UPG_RPC='https://rpc.mainnet.chain.robinhood.com', MINT_SEL='0xf76dbb55';
-  fetch('upgrades.json',{cache:'no-cache'}).then(function(r){ if(!r.ok) throw r.status; return r.json() }).then(function(j){ if(j&&j.seed){ UPG=j; if(typeof goldOffer==='function') goldOffer() } }).catch(function(){});
+  // George 2026-12-22: boxes from his team and personal wallets always hold a mask (Gold in Nightmare, Platinum in Special), whatever the story %.
+  var CREATOR_WALLETS=TEAM_WALLETS; // the box's own wallet decides, so a box George gives away still holds a mask
+  var UPGRADES_CA='', VAULT_CA='', BOXES_CA='', TEST_UPGRADES_CA='', TEST_BOXES_CA='', UPG=null, COMMONS=null, UPG_RPC='https://rpc.mainnet.chain.robinhood.com', MINT_SEL='0xf76dbb55';
+  if(C15TEST){ UPGRADES_CA=TEST_UPGRADES_CA; BOXES_CA=TEST_BOXES_CA; setTimeout(function(){ K.toast('<b>C1.5 test mode.</b> Minting goes to the test contracts, and this game has its own save.') },1500) }
+  fetch(C15TEST?'upgrades-test.json':'upgrades.json',{cache:'no-cache'}).then(function(r){ if(!r.ok) throw r.status; return r.json() }).then(function(j){ if(j&&j.seed){ UPG=j; if(typeof goldOffer==='function') goldOffer() } }).catch(function(){});
   fetch('commons.json').then(function(r){ if(!r.ok) throw r.status; return r.json() }).then(function(j){ COMMONS={}; j.forEach(function(id){ COMMONS[id]=1 }) }).catch(function(){});
   function hexb(h){ h=String(h).replace(/^0x/,''); var b=new Uint8Array(h.length/2); for(var i=0;i<b.length;i++) b[i]=parseInt(h.substr(i*2,2),16); return b }
   function u32(b,o){ return b[o]*16777216+b[o+1]*65536+b[o+2]*256+b[o+3] }
@@ -2025,7 +2031,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
   // Resolves [gift, minted?]: minted is true when the gift came from the on-chain seed and can be minted.
   // Which story gate (0, 1, 2 in GATE) a player is in; Krampus beaten counts as the top gate. The contract takes this number when minting.
   function gateIdx(pct){ if(K.st.krampusDefeated) return GATE.length-1; for(var i=0;i<GATE.length;i++) if(pct>=GATE[i][0]&&pct<GATE[i][1]) return i; return 0 }
-  function rollGiftFor(wallet,kind,index,gi){ var G=GATE[gi]; if(!UPG||!wallet||!(window.crypto&&crypto.subtle)) return Promise.resolve([rollGift(kind,G[2],G[3]),false]);
+  function rollGiftFor(wallet,kind,index,gi,team){ var G=GATE[gi]; if(team==null) team=!!wallet&&CREATOR_WALLETS.indexOf(String(wallet).toLowerCase())>=0; if(team) G=[0,0,GATE[GATE.length-1][2].filter(function(t){ return t>0 }),1]; if(!UPG||!wallet||!(window.crypto&&crypto.subtle)) return Promise.resolve([rollGift(kind,G[2],G[3]),false]);
     var buf=new Uint8Array(55); buf.set(hexb(UPG.seed),0); buf.set(hexb(wallet),32); buf[52]=kind==='s'?1:0; buf[53]=(index>>8)&255; buf[54]=index&255;
     return crypto.subtle.digest('SHA-256',buf).then(function(d){ return [pickGift(kind,new Uint8Array(d),G),true] },function(){ return [rollGift(kind,G[2],G[3]),false] }) }
   window.__rollGiftFor=function(w,kind,i,seed,gi){ var keep=UPG; if(seed) UPG={seed:seed}; var p=rollGiftFor(w,kind,i,gi||0).then(function(r){ return r[0][0] }); UPG=keep; return p };
@@ -2106,7 +2112,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     el.hidden=!html; el.innerHTML=html; if(typeof sealedUI==='function') sealedUI();
     Array.prototype.forEach.call(el.querySelectorAll('[data-trade]'),function(btn){ btn.addEventListener('click',function(){
       var T=TRADES.filter(function(t){return t[0]===btn.getAttribute('data-trade')})[0], w=K.st.wallet;
-      if(xmasState()!=='open'){ $('psay').innerHTML='Not today. I only trade on the nights the boxes open. '+xmasMsg(); return }
+      if(xmasState()!=='open'&&!C15TEST){ $('psay').innerHTML='Not today. I only trade on the nights the boxes open. '+xmasMsg(); return }
       if(!w){ $('psay').textContent='Whose is this? Show me your wallet first.'; $('wallet').focus(); return }
       var it=(K.st.gifts||[]).filter(function(x){return x.id===T[0]&&!x.traded&&canMint(x)})[0]; if(it){ picker(T,it); return }
       it=(K.st.gifts||[]).filter(function(x){return x.id===T[0]&&!x.traded})[0]; if(!it) return;
@@ -2165,7 +2171,9 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
         btn.disabled=true; sendTx(MINTBOX_SEL+w32(k)+w32(idx)+w32(A[0])+w32(A[1])+w32(160)+w32(A[2].length)+A[2].map(function(x){ return x.replace(/^0x/,'') }).join(''),'Sealing it\u2026 the chains tighten.',function(){
           o[kind]=Math.max(o[kind],idx+1); K.save(); if(window.CHECKIN) CHECKIN(w,'mint sealed '+BOXNAME[k],0); $('psay').textContent='Sealed. It\u2019s in your wallet now. Open it whenever you dare.'; boxBtns(); sealedUI() }) }) });
       Array.prototype.forEach.call(el.querySelectorAll('[data-reveal]'),function(btn){ btn.addEventListener('click',function(){ var b=held.filter(function(x){ return x.id===+btn.getAttribute('data-reveal') })[0], gi=gateIdx(storyNow());
-        btn.disabled=true; rollGiftFor(b.w,b.kind?'s':'n',b.index,gi).then(function(R){ var g=R[0];
+        // George 2026-12-22: same game rules for a box you were given or bought: you need that box's key from the game to open it.
+        if(!(b.kind?K.st.spKey:K.st.boxKey)){ $('psay').innerHTML=b.kind?'That lavender padlock needs <b>the Special Box key</b>. The detective gives it to whoever solves the murder in the art studio.':'That padlock needs <b>the Nightmare Box key</b>. It\u2019s buried out front, under the porch steps.'; return }
+        btn.disabled=true; rollGiftFor(b.w,b.kind?'s':'n',b.index,gi,CREATOR_WALLETS.indexOf(w)>=0).then(function(R){ var g=R[0];
           if(catGift(g[0])) return sendTx(REVEAL_SEL+w32(b.id)+w32(0)+w32(gi),'Prying the lid\u2026',function(){ $('psay').innerHTML='<b>'+g[1]+'.</b> '+g[3]+' The box crumbles to clay.'; sealedUI() });
           var T=TRADES.filter(function(t){ return t[0]===g[0] })[0]||[g[0],g[1],'',g[1],'It fits.',''];
           $('psay').innerHTML='Inside: <b>'+g[1]+'</b>. Pick the Clayson that wears it.';
@@ -2176,7 +2184,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     gift.classList.remove('open'); gift.classList.add('shake');
     var has=special?K.st.spKey:K.st.boxKey;
     // George 2026-12-21: the lavender key is easy to find but won't turn until Christmas Day
-    if(xmasState()!=='open'){ $('tsay').innerHTML=(special&&has?'The lavender key slides into the padlock, then stops dead. <b>It won’t turn until Christmas Day.</b> ':'')+xmasMsg(); setTimeout(function(){ gift.classList.remove('shake') },1000); return }
+    if(xmasState()!=='open'&&!C15TEST){ $('tsay').innerHTML=(special&&has?'The lavender key slides into the padlock, then stops dead. <b>It won’t turn until Christmas Day.</b> ':'')+xmasMsg(); setTimeout(function(){ gift.classList.remove('shake') },1000); return }
     if(!WALLET.ok()){ $('tsay').innerHTML='The chains won’t answer to a typed address. <b>Connect your wallet</b> (top of the screen) to open your boxes.'; setTimeout(function(){ gift.classList.remove('shake') },1000); return }
     if(!has){ $('tsay').innerHTML=special?'The lavender padlock won’t budge. You need <b>the Special Box key</b>. It’s in a drawer in the <b>Xmas parlour</b>, under the portrait.':'The padlock won’t budge. You need <b>the Nightmare Box key</b>. It’s buried out front. Try <b>under the porch steps</b>.'; setTimeout(function(){ gift.classList.remove('shake') },1000); return }
     var o=opened(), kind=special?'s':'n'; if(o[kind]>=(special?K.st.boxS:K.st.boxN)){ gift.classList.remove('shake'); boxBtns(); return }
@@ -2943,7 +2951,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
       // George 2026-12-19: a reset must not hand back opened boxes or wipe gifts, the lake stake or the connected wallet
       ['gifts','opened','boxN','boxS','stake','wallet','verified','wkind'].forEach(function(k){ if(st[k]!=null) keep[k]=st[k] });
       window.__noSave=1;
-      try{ localStorage.setItem('cabin:karma',JSON.stringify(keep)); localStorage.removeItem('claysons:gameState') }catch(e){} location.replace(location.pathname+location.search+'#exterior'); location.reload() }
+      try{ localStorage.setItem(window.SAVE_KEY,JSON.stringify(keep)); localStorage.removeItem('claysons:gameState') }catch(e){} location.replace(location.pathname+location.search+'#exterior'); location.reload() }
     $('restart').addEventListener('click',function(e){ e.stopPropagation(); if(Date.now()<readyAt) return; startOver() });
     document.addEventListener('keydown',function(e){ if($('death').hidden||Date.now()<readyAt) return; if(e.key==='Enter'||e.key===' '){ e.preventDefault(); startOver() } },true);
 

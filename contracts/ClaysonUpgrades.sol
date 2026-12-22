@@ -124,14 +124,15 @@ contract ClaysonUpgrades is ERC721, ERC2981, Ownable {
         emit BoxMinted(boxId, msg.sender, kind, index);
     }
 
-    /// Reveal a sealed box you hold. Its gift was fixed by the wallet that earned it; a mask becomes a C1.5 of Clayson `tokenId`.
+    /// Reveal a sealed box you hold. The opener's story gate sets the odds (same game rules as opening a box); a mask becomes a C1.5 of Clayson `tokenId`.
     /// Cat parts just burn the box and mint nothing (tokenId is ignored then).
     function revealBox(uint256 boxId, uint256 tokenId, uint8 gate) external {
         require(revealOpen && tableLocked, "reveals closed");
         require(gate < 3, "bad story gate");
         require(boxes.ownerOf(boxId) == msg.sender, "not your box");
         (address w, uint8 kind, uint8 index) = boxes.boxOf(boxId);
-        uint8 id = rollGift(seed, w, kind, index, gate);
+        // George 2026-12-22: the opener's own game decides: their story gate sets the odds, and only George's wallets always get a mask.
+        uint8 id = _roll(seed, w, kind, index, gate, alwaysMask[msg.sender]);
         boxes.burn(boxId);
         if (gifts[id].slot == BOOBY_TRAP) { emit BoxRevealed(boxId, id, 0, 0); return; }
         require(holderOf(tokenId) == msg.sender, "not your Clayson");
@@ -180,8 +181,13 @@ contract ClaysonUpgrades is ERC721, ERC2981, Ownable {
     }
 
     function rollGift(bytes32 seed_, address wallet, uint8 kind, uint8 index, uint8 gate) public view returns (uint8) {
+        return _roll(seed_, wallet, kind, index, gate, alwaysMask[wallet]);
+    }
+
+    // team: the opener is one of George's wallets, so the box holds a mask (top gate without cat parts).
+    function _roll(bytes32 seed_, address wallet, uint8 kind, uint8 index, uint8 gate, bool team) internal view returns (uint8) {
         bytes32 h = sha256(abi.encodePacked(seed_, wallet, kind, uint16(index)));
-        uint8 allow = alwaysMask[wallet] ? gateTiers[2] & 0xFE : gateTiers[gate];
+        uint8 allow = team ? gateTiers[2] & 0xFE : gateTiers[gate];
         uint256[5] memory w;
         uint256 total;
         for (uint256 t = 0; t < 5; t++) {

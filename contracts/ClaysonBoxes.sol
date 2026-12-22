@@ -3,8 +3,8 @@ pragma solidity ^0.8.24;
 
 // Claysons Gift Boxes: a sealed Xmas box minted as its own NFT (George 2026-12-22: "mint the box, reveal later").
 // Only ClaysonUpgrades can mint a box (from a holder's snapshot allocation) or burn one (when its owner reveals it onto a Clayson).
-// A box can be sold or moved before it's revealed; whoever holds it reveals it. What's inside was fixed when the box was minted:
-// it comes from the wallet that earned it, the box type and the box number, rolled with the snapshot seed at the revealer's story gate.
+// A box can be sold or moved before it's revealed; whoever holds it reveals it, under the same game rules: they need the box's key in
+// the game, and their own story % sets the odds (George 2026-12-22). The roll uses the earning wallet, box type and number with the snapshot seed.
 // Deploy from Remix on Robinhood Chain, then call setMinter(<ClaysonUpgrades address>) here and setBoxes(<this address>) there.
 
 import "@openzeppelin/contracts@5.0.2/token/ERC721/extensions/ERC721Enumerable.sol";

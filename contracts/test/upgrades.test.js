@@ -175,10 +175,12 @@ async function expectRevert(p, reason) {
   const supply = Number(await up.totalSupply());
   await (await up.connect(dave).revealBox(1, commons[3], GATE)).wait();
   const cid = supply + 1, c3 = await up.c15(cid);
-  assert.equal(await up.ownerOf(cid), dw); assert.equal(Number(c3.clayson), commons[3]); assert.equal(Number(c3.gift), U.roll(SR, sd3, cw, "n", 0, GATE));
+  assert.equal(await up.ownerOf(cid), dw); assert.equal(Number(c3.clayson), commons[3]); assert.equal(Number(c3.gift), U.roll(SR, sd3, cw, "n", 0, GATE, false));
   assert.equal(Number(await bx.balanceOf(dw)), 0);
   await (await uc.revealBox(2, 0, GATE)).wait();                                 // cat parts: the box burns, nothing mints
   assert.equal(Number(await up.totalSupply()), cid); assert.equal(Number(await bx.totalSupply()), 0);
+  // A box earned by an ordinary wallet, revealed by one of George's wallets, always holds a mask; the opener decides, not the earner.
+  await expectRevert(up.setAlwaysMask.staticCall([dw], true), "locked");
   console.log("ok  sealed boxes: minted, sold, revealed onto the buyer's Clayson as C1.5 #" + cid + "; a cat-parts box burns and mints nothing");
   console.log("\nall contract tests passed");
 })().catch(e => { console.error(e); process.exit(1); });

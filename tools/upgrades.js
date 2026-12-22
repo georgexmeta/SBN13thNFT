@@ -51,19 +51,20 @@ function site() {
     grab(/var GIFTS13=\[[\s\S]*?\n  \];/, "GIFTS13"),
     grab(/var ODDS=[^;]*;/, "ODDS"),
     grab(/var GATE=\[\[[^;]*;/, "GATE (the gift story gates, not the lake gates)"),
-    grab(/var CREATOR_WALLETS=[^;]*;/, "CREATOR_WALLETS"),
+    grab(/var TEAM_WALLETS=\[[^\]]*\]/, "TEAM_WALLETS") + ";",
   ].join("\n");
   const ctx = {};
-  vm.runInNewContext(code + "\nthis.alloc=alloc; this.GIFTS13=GIFTS13; this.ODDS=ODDS; this.GATE=GATE; this.CREATOR_WALLETS=CREATOR_WALLETS;", ctx);
+  vm.runInNewContext(code + "\nthis.alloc=alloc; this.GIFTS13=GIFTS13; this.ODDS=ODDS; this.GATE=GATE; this.CREATOR_WALLETS=TEAM_WALLETS;", ctx);
   return ctx;
 }
 
 // The gift maths, byte for byte the same as rollGift in the contract and rollGiftFor on the site.
 // gate: the player's story gate when they opened the box (0 under 70%, 1 for 70-91%, 2 for 92%+ or Krampus beaten), from GATE on the site.
-function roll(S, seed, wallet, kind, index, gate) {
+// team: override whether the opener is one of George's wallets (for a sealed box, the opener rather than the earning wallet decides).
+function roll(S, seed, wallet, kind, index, gate, team) {
   const buf = Buffer.concat([Buffer.from(seed.slice(2), "hex"), Buffer.from(wallet.slice(2), "hex"), Buffer.from([kind === "s" ? 1 : 0, (index >> 8) & 255, index & 255])]);
   const h = crypto.createHash("sha256").update(buf).digest();
-  const top = S.GATE[S.GATE.length - 1], creator = (S.CREATOR_WALLETS || []).indexOf(wallet.toLowerCase()) >= 0;
+  const top = S.GATE[S.GATE.length - 1], creator = team != null ? team : (S.CREATOR_WALLETS || []).indexOf(wallet.toLowerCase()) >= 0;
   const G = creator ? [0, 0, top[2].filter(t => t > 0), 1] : S.GATE[gate], allow = G[2], w = S.ODDS[kind].map((p, i) => allow.indexOf(i) >= 0 ? (i === 0 ? p * G[3] : p) : 0), total = w.reduce((a, b) => a + b, 0);
   let r = h.readUInt32BE(0) % total, tier = 4;
   for (let i = 0; i < 4; i++) { if (r < w[i]) { tier = i; break; } r -= w[i]; }

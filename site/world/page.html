@@ -2011,7 +2011,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
   // runs, so reopening a box always gives the same gift and the shelf matches what the chain will mint. upgrades.json (built by tools/upgrades.js
   // from the Dec 24 snapshot) holds the seed and each wallet's Merkle proof. Paste the deployed contract address into UPGRADES_CA to switch minting on.
   // George 2026-12-22: boxes from his team and personal wallets always hold a mask (Gold in Nightmare, Platinum in Special), whatever the story %.
-  var CREATOR_WALLETS=['0xc3d6a3f1e0a8b875287de4da44fe3af37a95dc58','0xe7d8a2c008a24c9877447df0876af436ab217041'];
+  var CREATOR_WALLETS=TEAM_WALLETS; // the box's own wallet decides, so a box George gives away still holds a mask
   var UPGRADES_CA='', VAULT_CA='', BOXES_CA='', TEST_UPGRADES_CA='', TEST_BOXES_CA='', UPG=null, COMMONS=null, UPG_RPC='https://rpc.mainnet.chain.robinhood.com', MINT_SEL='0xf76dbb55';
   if(C15TEST){ UPGRADES_CA=TEST_UPGRADES_CA; BOXES_CA=TEST_BOXES_CA; setTimeout(function(){ K.toast('<b>C1.5 test mode.</b> Minting goes to the test contracts, and this game has its own save.') },1500) }
   fetch(C15TEST?'upgrades-test.json':'upgrades.json',{cache:'no-cache'}).then(function(r){ if(!r.ok) throw r.status; return r.json() }).then(function(j){ if(j&&j.seed){ UPG=j; if(typeof goldOffer==='function') goldOffer() } }).catch(function(){});
@@ -2026,7 +2026,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
   // Resolves [gift, minted?]: minted is true when the gift came from the on-chain seed and can be minted.
   // Which story gate (0, 1, 2 in GATE) a player is in; Krampus beaten counts as the top gate. The contract takes this number when minting.
   function gateIdx(pct){ if(K.st.krampusDefeated) return GATE.length-1; for(var i=0;i<GATE.length;i++) if(pct>=GATE[i][0]&&pct<GATE[i][1]) return i; return 0 }
-  function rollGiftFor(wallet,kind,index,gi){ var G=GATE[gi]; if(wallet&&CREATOR_WALLETS.indexOf(String(wallet).toLowerCase())>=0) G=[0,0,GATE[GATE.length-1][2].filter(function(t){ return t>0 }),1]; if(!UPG||!wallet||!(window.crypto&&crypto.subtle)) return Promise.resolve([rollGift(kind,G[2],G[3]),false]);
+  function rollGiftFor(wallet,kind,index,gi,team){ var G=GATE[gi]; if(team==null) team=!!wallet&&CREATOR_WALLETS.indexOf(String(wallet).toLowerCase())>=0; if(team) G=[0,0,GATE[GATE.length-1][2].filter(function(t){ return t>0 }),1]; if(!UPG||!wallet||!(window.crypto&&crypto.subtle)) return Promise.resolve([rollGift(kind,G[2],G[3]),false]);
     var buf=new Uint8Array(55); buf.set(hexb(UPG.seed),0); buf.set(hexb(wallet),32); buf[52]=kind==='s'?1:0; buf[53]=(index>>8)&255; buf[54]=index&255;
     return crypto.subtle.digest('SHA-256',buf).then(function(d){ return [pickGift(kind,new Uint8Array(d),G),true] },function(){ return [rollGift(kind,G[2],G[3]),false] }) }
   window.__rollGiftFor=function(w,kind,i,seed,gi){ var keep=UPG; if(seed) UPG={seed:seed}; var p=rollGiftFor(w,kind,i,gi||0).then(function(r){ return r[0][0] }); UPG=keep; return p };
@@ -2166,7 +2166,9 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
         btn.disabled=true; sendTx(MINTBOX_SEL+w32(k)+w32(idx)+w32(A[0])+w32(A[1])+w32(160)+w32(A[2].length)+A[2].map(function(x){ return x.replace(/^0x/,'') }).join(''),'Sealing it\u2026 the chains tighten.',function(){
           o[kind]=Math.max(o[kind],idx+1); K.save(); if(window.CHECKIN) CHECKIN(w,'mint sealed '+BOXNAME[k],0); $('psay').textContent='Sealed. It\u2019s in your wallet now. Open it whenever you dare.'; boxBtns(); sealedUI() }) }) });
       Array.prototype.forEach.call(el.querySelectorAll('[data-reveal]'),function(btn){ btn.addEventListener('click',function(){ var b=held.filter(function(x){ return x.id===+btn.getAttribute('data-reveal') })[0], gi=gateIdx(storyNow());
-        btn.disabled=true; rollGiftFor(b.w,b.kind?'s':'n',b.index,gi).then(function(R){ var g=R[0];
+        // George 2026-12-22: same game rules for a box you were given or bought: you need that box's key from the game to open it.
+        if(!(b.kind?K.st.spKey:K.st.boxKey)){ $('psay').innerHTML=b.kind?'That lavender padlock needs <b>the Special Box key</b>. The detective gives it to whoever solves the murder in the art studio.':'That padlock needs <b>the Nightmare Box key</b>. It\u2019s buried out front, under the porch steps.'; return }
+        btn.disabled=true; rollGiftFor(b.w,b.kind?'s':'n',b.index,gi,CREATOR_WALLETS.indexOf(w)>=0).then(function(R){ var g=R[0];
           if(catGift(g[0])) return sendTx(REVEAL_SEL+w32(b.id)+w32(0)+w32(gi),'Prying the lid\u2026',function(){ $('psay').innerHTML='<b>'+g[1]+'.</b> '+g[3]+' The box crumbles to clay.'; sealedUI() });
           var T=TRADES.filter(function(t){ return t[0]===g[0] })[0]||[g[0],g[1],'',g[1],'It fits.',''];
           $('psay').innerHTML='Inside: <b>'+g[1]+'</b>. Pick the Clayson that wears it.';

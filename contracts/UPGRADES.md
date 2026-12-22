@@ -46,6 +46,18 @@ node tools/upgrades.js table                                           # prints 
 
 If a new gift is added to the boxes (like the Queen mask), run `table` again and call `setGifts` again. This must happen before `lockTable`.
 
+## Test run before holders (George's personal wallet)
+
+1. Deploy a second, throwaway pair of contracts the same way: `ClaysonUpgrades` (name it whatever you like in your notes; on chain it's still
+   "Claysons C1.5") and `ClaysonBoxes`. Load the same table, odds, gates, Commons and `setAlwaysMask`. Then call
+   `setRound(0x074724a43feab94e1e601bc0e347cc9899d68b132a1fe15c610e47272a186d00, 0xd0dd45c064c6a547c245862040e6b36ae5aead0a550f7de894568e9ad40f478c)`,
+   `lockTable()`, `setOpen(true)` and `setRevealOpen(true)`, with no `setWindow`. That root is `site/world/upgrades-test.json`: your personal
+   wallet with 8 Nightmare and 7 Special boxes, all masks.
+2. Paste the test addresses into `TEST_UPGRADES_CA` and `TEST_BOXES_CA` in `page.html`, publish, and open `claysons.xyz/world/?c15test`.
+   Test mode skips the Christmas Day wait, sends mints to the test contracts and keeps its own save, so your real boxes aren't touched.
+3. What it leaves behind: the test C1.5 and Gift Box tokens stay on chain in two separate test collections. They don't touch the 1,300
+   Claysons or the live contracts. You can hide those collections on OpenSea. The real launch uses the fresh pair deployed Wednesday.
+
 ## Wednesday evening: deploy
 
 Do the setup above, then call `setWindow(1798186500, 1798271999)` (Christmas Day, 12:15 AM to 11:59:59 PM Pacific) and `setOpen(true)`.
