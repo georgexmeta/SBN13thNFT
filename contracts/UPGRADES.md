@@ -46,15 +46,22 @@ node tools/upgrades.js table                                           # prints 
 
 If a new gift is added to the boxes (like the Queen mask), run `table` again and call `setGifts` again. This must happen before `lockTable`.
 
-## Christmas Eve, right after the 11:55 PM snapshot
+## Wednesday evening: deploy
+
+Do the setup above, then call `setWindow(1798186500, 1798271999)` (Christmas Day, 12:15 AM to 11:59:59 PM Pacific) and `setOpen(true)`.
+Minting then opens and closes by itself. Leave `setRevealOpen` off until the night sealed boxes may be opened.
+
+## Christmas Eve: between the 11:55 PM snapshot and 12:15 AM
+
+The snapshot task publishes `site/world/boxes-frozen.json` at about 12:00 to 12:05 AM. Then:
 
 ```bash
-node tools/upgrades.js round site/world/boxes-frozen.json   # writes site/world/upgrades.json, prints root and seed
+node tools/upgrades.js round site/world/boxes-frozen.json   # writes site/world/upgrades.json, prints root and seed (under a minute)
 ```
 
-1. Publish the site with `upgrades.json`. From then on every box opens to its fixed gift.
-2. Call `setRound(root, seed)`, then `lockTable()`. After that, nobody's gift can change.
-3. Call `setOpen(true)` when trading opens (12:01 AM Dec 25), and `setOpen(false)` when it closes.
+1. Publish the site with `upgrades.json`. From then on, every box opens to its fixed gift.
+2. Call `setRound(root, seed)`, then `lockTable()`. That's two transactions from the owner wallet, a few seconds each.
+3. Nothing else is needed. The mint window opens at 12:15 AM.
 
 ## Afterwards: the new art (C1.5)
 

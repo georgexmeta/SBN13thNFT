@@ -66,7 +66,9 @@ contract ClaysonUpgrades is ERC721, ERC2981, Ownable {
     uint8[3] public gateCatX;                    // per story gate: multiplier on the cat-parts (tier 0) odds
     bytes32 public root;                         // Merkle root of (wallet, nightmare, special)
     bytes32 public seed;                         // block hash of the snapshot block
-    bool public open;                            // upgrades can be minted
+    bool public open;                            // upgrades can be minted (also only inside the mint window, if one is set)
+    uint64 public mintFrom;                      // George 2026-12-22: Christmas Day 12:15 AM to 11:59 PM Pacific (setWindow; 0 = no limit)
+    uint64 public mintUntil;
     bool public tableLocked;                     // gifts and odds can no longer change
     address public vault;                        // hard-staking vault: its stakers can upgrade the Claysons they staked
     IClaysonBoxes public boxes;                  // sealed gift boxes minted as NFTs (ClaysonBoxes)
@@ -140,6 +142,7 @@ contract ClaysonUpgrades is ERC721, ERC2981, Ownable {
     // Checks shared by minting a gift and minting a sealed box; returns the box's key in `used`.
     function _claim(uint8 kind, uint8 index, uint8 nightmare, uint8 special, bytes32[] calldata proof) internal view returns (bytes32 key) {
         require(open && tableLocked, "upgrades closed");
+        require(block.timestamp >= mintFrom && (mintUntil == 0 || block.timestamp <= mintUntil), "outside the mint window");
         require(kind < 2, "bad box kind");
         require(index < (kind == 0 ? nightmare : special), "no such box");
         require(MerkleProof.verifyCalldata(proof, root, leaf(msg.sender, nightmare, special)), "not in snapshot");
@@ -224,6 +227,8 @@ contract ClaysonUpgrades is ERC721, ERC2981, Ownable {
 
     function setRound(bytes32 root_, bytes32 seed_) external onlyOwner { root = root_; seed = seed_; emit Round(root_, seed_); }
     function setOpen(bool o) external onlyOwner { open = o; }
+    /// Minting gifts and sealed boxes only works between these times (unix seconds). Christmas Day 2026: 1798186500, 1798271999.
+    function setWindow(uint64 from, uint64 until) external onlyOwner { mintFrom = from; mintUntil = until; }
     function setVault(address v) external onlyOwner { vault = v; }
     function setBoxes(address b) external onlyOwner { boxes = IClaysonBoxes(b); }
     /// Sealed boxes can be revealed only while this is on (George: unopened gifts wait for Friday the 13th, Aug 2027).

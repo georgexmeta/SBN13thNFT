@@ -89,6 +89,10 @@ async function expectRevert(p, reason) {
   await expectRevert(ua.mintUpgrade.staticCall(common, K(mask[0]), mask[1], GATE, n, s, proof), "upgrades closed"); // table not locked yet
   await (await up.lockTable()).wait();
   await expectRevert(up.setOdds.staticCall(0, [1, 1, 1, 1, 1]), "locked");
+  const now = (await provider.getBlock("latest")).timestamp;
+  await (await up.setWindow(now + 3600, now + 7200)).wait();
+  await expectRevert(ua.mintUpgrade.staticCall(common, K(mask[0]), mask[1], GATE, n, s, proof), "outside the mint window");
+  await (await up.setWindow(now - 60, now + 86400)).wait();
   await expectRevert(ua.mintUpgrade.staticCall(common, K(mask[0]), mask[1], 3, n, s, proof), "bad story gate");
   await expectRevert(uc.setOpen.staticCall(false), "OwnableUnauthorizedAccount");
 
