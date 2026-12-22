@@ -636,28 +636,29 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 .overlay h2{font-family:var(--clay);font-size:clamp(26px,5vw,44px);margin:0;color:#ff6b5e}
 .overlay p{max-width:520px;margin:0;font-size:15px;line-height:1.5}
 .overlay.gold{background:radial-gradient(ellipse at 50% 45%,rgba(70,50,6,.92),rgba(5,3,0,.97))}.overlay.gold h2{color:#ffe08a}
-/* ---------- The advent calendar (George 2026-12-22): 12 doors, 6 pairs of ornaments ---------- */
+/* ---------- The advent calendar (George 2026-12-22): 30 doors, 15 pairs of ornaments. 5x6 on phones held upright, 6x5 on wide screens ---------- */
 .adv{position:fixed;inset:0;z-index:58;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px));overflow-y:auto;color:var(--bone);background:radial-gradient(ellipse at 50% 42%,rgba(52,30,18,.94),rgba(6,3,3,.98))}
 .adv[hidden]{display:none}
 .advtxt{text-align:center;max-width:520px}
 .advtxt h2{margin:0 0 4px;font-family:var(--clay);font-weight:700;font-size:clamp(21px,3.4vw,30px);line-height:1.1;color:#f3e6d4;text-shadow:0 2px 0 #806b53,0 5px 6px rgba(0,0,0,.5)}
-.advtxt p{margin:0;min-height:4.2em;font-size:14px;line-height:1.4;color:#cdbfb2}
+.advtxt p{margin:0;min-height:2.8em;font-size:14px;line-height:1.4;color:#cdbfb2}
 .advtxt p b{color:#f3e6d4}
 .advbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;font-family:var(--clay);font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
 .advbar span b{color:#e9c46a}
-.advcal{--w:min(92vw,500px,calc((100dvh - 235px)/1.12));position:relative;flex:none;width:var(--w);aspect-ratio:400/448;filter:drop-shadow(0 16px 20px rgba(0,0,0,.65))}
+.advcal{--h:400;--g:92;--cols:6;--dh:100dvh;--w:min(92vw,680px,calc((var(--dh) - 205px)*400/var(--h)));position:relative;flex:none;width:var(--w);aspect-ratio:400/var(--h);filter:drop-shadow(0 16px 20px rgba(0,0,0,.65))}
 .advcal>svg{position:absolute;inset:0;width:100%;height:100%}
-.advgrid{position:absolute;left:6.5%;right:6.5%;top:25.5%;bottom:5%;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:3.6% 4.6%}
+.advgrid{position:absolute;left:5%;right:5%;top:calc((var(--g) + 6)/var(--h)*100%);bottom:calc(22/var(--h)*100%);display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:calc(var(--w)*.022) calc(var(--w)*.026)}
 .adoor{appearance:none;border:0;padding:0;position:relative;cursor:pointer;border-radius:5px;background:#1a0d08;perspective:600px;box-shadow:inset 0 5px 10px #000,0 0 0 2px #5d2f1d,0 2px 0 2px rgba(255,190,140,.16);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.adoor img{position:absolute;left:50%;top:51%;width:82%;max-height:94%;object-fit:contain;translate:-50% -50%;transform-origin:50% 4%;filter:drop-shadow(0 5px 4px rgba(0,0,0,.7));visibility:hidden}
+.adoor img{position:absolute;left:50%;top:51%;width:92%;max-height:96%;object-fit:contain;translate:-50% -50%;transform-origin:50% 4%;filter:drop-shadow(0 5px 4px rgba(0,0,0,.7));visibility:hidden}
 .adoor.open img{visibility:visible}
 .adoor .leaf{position:absolute;inset:0;border-radius:5px;transform-origin:0 50%;transition:transform .32s cubic-bezier(.3,.7,.3,1);background:linear-gradient(160deg,#a87c5a,#87603f 55%,#6d4a30);box-shadow:inset 0 2px 1px rgba(255,226,190,.42),inset 2px 0 1px rgba(255,226,190,.15),inset 0 -4px 3px rgba(40,18,8,.5),0 3px 4px rgba(0,0,0,.55);pointer-events:none}
 .adoor:nth-child(3n) .leaf{background:linear-gradient(150deg,#a1744f,#825a3b 60%,#674429)}
 .adoor.open .leaf{transform:rotateY(-101deg)}
 .adoor .leaf::before{content:"";position:absolute;left:50%;top:13%;width:13%;aspect-ratio:1;translate:-50% 0;border-radius:50%;background:#2a140b;box-shadow:inset 0 2px 2px #000,0 1px 0 rgba(255,226,190,.3)}
 .adoor .leaf::after{content:"";position:absolute;right:9%;top:52%;width:15%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d98d63,#8c4426 70%);box-shadow:0 2px 3px rgba(0,0,0,.6)}
-.adoor .leaf b{position:absolute;left:0;right:12%;top:51%;translate:0 -30%;text-align:center;font-family:var(--clay);font-weight:700;font-size:calc(var(--w)*.062);line-height:1;color:#efe0c8;text-shadow:0 2px 1px rgba(50,22,10,.8)}
-@media (max-width:480px) and (orientation:portrait){.advtxt p{min-height:5.6em}}
+.adoor .leaf b{position:absolute;left:0;right:12%;top:51%;translate:0 -30%;text-align:center;font-family:var(--clay);font-weight:700;font-size:calc(var(--w)*.044);line-height:1;color:#efe0c8;text-shadow:0 2px 1px rgba(50,22,10,.8)}
+@media (orientation:portrait){.advcal{--h:570;--g:92;--cols:5}}
+@media (max-width:480px) and (orientation:portrait){.advtxt p{min-height:4.2em;font-size:13px}.advtxt h2{font-size:20px}}
 .adoor.open .leaf::after,.adoor.open .leaf b{opacity:0;transition:opacity .1s .18s}
 @media (hover:hover){.adoor:not(.open):hover .leaf{transform:rotateY(-14deg)}}
 .adoor:focus-visible{outline:3px solid #ffe08a;outline-offset:3px}
@@ -666,12 +667,12 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 .adoor.no img{animation:advno .4s linear}
 @keyframes advsway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
 @keyframes advno{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
-@media (max-height:520px) and (orientation:landscape){.adv{display:grid;grid-template-columns:auto minmax(0,320px);grid-template-rows:auto auto;justify-content:center;align-content:center;gap:12px 28px}.advcal{--w:min(52vw,calc((100dvh - 28px)/1.12));grid-column:1;grid-row:1/3}.advtxt{align-self:end}.advtxt p{min-height:0}.advbar{align-self:start}}
+@media (max-height:520px) and (orientation:landscape){.adv{display:grid;grid-template-columns:auto minmax(0,300px);grid-template-rows:auto auto;justify-content:center;align-content:center;gap:12px 24px}.advcal{--h:350;--g:50;--w:min(56vw,calc((var(--dh) - 30px)*400/var(--h)));grid-column:1;grid-row:1/3}.advtxt{align-self:end}.advtxt p{min-height:0}.advbar{align-self:start}}
 @media (prefers-reduced-motion:reduce){.adoor .leaf{transition:none}.adoor img{animation:none!important}}
 /* phones (George 2026-12-22): Back stays on screen, and the calendar is easy to find, tap and play */
-@supports not (height:1dvh){.advcal{--w:min(92vw,500px,calc((100vh - 300px)/1.12))}}
+@supports not (height:1dvh){.advcal{--dh:calc(100vh - 80px)}}
 .adv{overscroll-behavior:contain}
-.advst{display:flex;gap:14px}
+.advst{display:flex;gap:14px;white-space:nowrap}
 #s-parlour .advhot{width:10.8%;height:24%;aspect-ratio:auto;border-radius:10px;cursor:pointer}
 #s-parlour .advhot::before{border-radius:10px}
 .advhot .advtag{position:absolute;left:50%;top:100%;translate:-50% 4px;padding:4px 10px 6px;border-radius:999px;white-space:nowrap;font-family:var(--clay);font-weight:600;font-size:11.5px;letter-spacing:.04em;color:var(--bone);background:linear-gradient(180deg,#5a3e33,#2a1a15);box-shadow:inset 0 1px 1px rgba(255,236,214,.18),0 2px 0 #170d0a,0 4px 8px rgba(0,0,0,.45);opacity:.8}
@@ -682,8 +683,9 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
   #back{flex:none;padding:10px 14px 12px!important}
   .hint{white-space:nowrap;bottom:calc(58px + env(safe-area-inset-bottom,0px))}
   .advtag{font-size:13px!important}
-  .advbar{gap:10px}.advst{width:100%;justify-content:center}.advbar .btn{min-height:44px;min-width:110px}
+  .advcal{--w:min(94vw,calc((var(--dh) - 188px)*400/var(--h)))}.adv{gap:10px}.advst{gap:10px;font-size:13px}.adv.over .advst .mid{display:none}.advbar{gap:10px;flex-wrap:nowrap;min-height:46px}.advbar .btn{min-height:44px;padding:9px 13px 11px!important;font-size:12px!important;white-space:nowrap}
 }
+@media (max-width:350px){.advbar .btn{padding:9px 10px 11px!important;letter-spacing:0!important}.advst{gap:8px;font-size:12px}}
 @media (pointer:coarse){#s-parlour .schooser button{min-height:44px;padding:8px 14px 10px;font-size:14px}}
 .gfilm{position:fixed;inset:0;z-index:9999;background:#000;display:flex;align-items:center;justify-content:center}.gfilm video{width:100%;height:100%;object-fit:contain}.gfilm button{position:absolute;right:16px;bottom:16px;padding:8px 16px;border-radius:20px;border:1px solid #fff6;background:#0008;color:#fff;font:inherit;cursor:pointer}
 </style>
@@ -911,14 +913,12 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 
 <div class="adv" id="adv" hidden role="dialog" aria-modal="true" aria-labelledby="advh">
   <div class="advtxt"><h2 id="advh">The advent calendar</h2><p id="advp" aria-live="polite"></p></div>
-  <div class="advcal"><svg viewBox="0 0 400 448" aria-hidden="true"><defs><linearGradient id="advw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a65c3b"/><stop offset=".55" stop-color="#85452b"/><stop offset="1" stop-color="#64301d"/></linearGradient></defs>
-    <path d="M8 104Q8 94 18 91C98 76 140 44 178 14Q200 -2 222 14C260 44 302 76 382 91Q392 94 392 104V432Q392 444 380 444H20Q8 444 8 432Z" fill="#3b1a0e"/>
-    <path d="M8 101Q8 91 18 88C98 73 140 41 178 11Q200 -5 222 11C260 41 302 73 382 88Q392 91 392 101V425Q392 437 380 437H20Q8 437 8 425Z" fill="url(#advw)"/>
-    <path d="M14 100Q14 94 22 92C102 76 144 45 182 15Q200 2 218 15C256 45 298 76 378 92" fill="none" stroke="#e0a07a" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/>
-    <g stroke="#1c3118" stroke-width="2"><path d="M196 58Q176 34 150 44Q160 52 156 62Q172 60 176 70Q188 70 196 58Z" fill="#4d7a3c"/><path d="M204 58Q224 34 250 44Q240 52 244 62Q228 60 224 70Q212 70 204 58Z" fill="#426c34"/><path d="M198 62Q180 72 182 98Q190 92 196 96Q204 80 198 62Z" fill="#3c6430"/><path d="M202 62Q220 72 218 98Q210 92 204 96Q196 80 202 62Z" fill="#477338"/></g>
-    <g fill="#c22a22" stroke="#5e0f0c" stroke-width="1.5"><circle cx="192" cy="54" r="8"/><circle cx="208" cy="54" r="8"/><circle cx="200" cy="66" r="8"/></g></svg>
+  <div class="advcal"><svg id="advsvg" aria-hidden="true"><defs><linearGradient id="advw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a65c3b"/><stop offset=".55" stop-color="#85452b"/><stop offset="1" stop-color="#64301d"/></linearGradient></defs>
+    <path id="advs" fill="#3b1a0e"/><path id="advf" fill="url(#advw)"/><path id="advl" fill="none" stroke="#e0a07a" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/>
+    <g id="advholly"><g stroke="#1c3118" stroke-width="2"><path d="M196 58Q176 34 150 44Q160 52 156 62Q172 60 176 70Q188 70 196 58Z" fill="#4d7a3c"/><path d="M204 58Q224 34 250 44Q240 52 244 62Q228 60 224 70Q212 70 204 58Z" fill="#426c34"/><path d="M198 62Q180 72 182 98Q190 92 196 96Q204 80 198 62Z" fill="#3c6430"/><path d="M202 62Q220 72 218 98Q210 92 204 96Q196 80 202 62Z" fill="#477338"/></g>
+    <g fill="#c22a22" stroke="#5e0f0c" stroke-width="1.5"><circle cx="192" cy="54" r="8"/><circle cx="208" cy="54" r="8"/><circle cx="200" cy="66" r="8"/></g></g></svg>
     <div class="advgrid" id="advgrid"></div></div>
-  <div class="advbar"><div class="advst"><span>Pairs <b id="advn">0/6</b></span><span>Turns <b id="advt">0</b></span><span id="advbw" hidden>Best <b id="advb"></b></span></div><button class="btn green" type="button" id="advagain" hidden>Play again</button><button class="btn" type="button" id="advx">Close</button></div>
+  <div class="advbar"><div class="advst"><span class="mid">Pairs <b id="advn">0/15</b></span><span class="mid">Turns <b id="advt">0</b></span><span id="advbw" hidden>Best <b id="advb"></b></span><span title="13 wins = +1 good karma">Wins <b id="advw13">0/13</b></span></div><button class="btn green" type="button" id="advagain" hidden>Play again</button><button class="btn" type="button" id="advx">Close</button></div>
 </div>
 <div class="overlay" id="death" hidden role="dialog" aria-labelledby="deathh"><span class="deathrun" id="deathrun"></span><img src="img/krampus.png?v=1" alt="Krampus, a gaunt clay goat-demon with curled horns"><h2 id="deathh">Krampus found you.</h2><p id="deathp"></p><button class="btn red tryagain" type="button" id="restart">Try again</button><p class="deathtip" id="deathtip"></p><p id="restartIn" style="font-size:12px;opacity:.6"></p></div>
 <div class="overlay gold" id="milestone" hidden role="dialog" aria-labelledby="mileh"><img id="mileimg" src="img/key.png?v=1" alt=""><h2 id="mileh"></h2><p id="milep"></p><div class="row" style="justify-content:center;gap:10px"><button class="btn green" type="button" id="mileok">Keep going</button><button class="btn" type="button" id="mileno" hidden>Not now</button></div></div>
@@ -2400,39 +2400,53 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
         st.spKey=1; K.save(); K.toast('<b>'+d[3]+'.</b> It sticks, then slides open. Inside, wrapped in tissue paper: a lavender clay key, with a tag in the artist’s hand: <b>“Not before Christmas Day.”</b>'); setTimeout(function(){ __G.gotKey('special') },600) },P.seen[d[0]]) });
     PAR.forEach(function(w){ spot('parlour',w[1],w[2],w[3],function(b){ var first=!P.seen[w[0]]; P.seen[w[0]]=1; b.classList.add('done'); var msg=w[4](first); if(first&&__G.mode!=='rough') K.add(1,0); K.save(); K.toast('<b>'+w[3]+'.</b> '+msg+(first?'<br><small>'+(__G.mode==='rough'?'Rough search':'+1 good karma, careful search')+'</small>':'')) },P.seen[w[0]]) });
     var ADV=['A tiny clay mouse, frozen mid-scream.','A tooth. A child’s tooth. Fresh.','A bell from Krampus’s chain. It rings by itself.','A birch twig, tied with red string.','A note: “He is closer than yesterday.”','A sugar mouse with real whiskers.','A lump of coal, still warm.','A miniature padlock with no keyhole.','A pine needle and a drop of red wax.','A key-shaped cookie. It is not a key.','A Christmas card signed by thirteen names, all crossed out.','A wet footprint, inside the door.','Nothing. The door was already open. Something took today’s gift first.'];
-    // George 2026-12-22: the 12 doors are a matching game, 6 pairs of the tree's ornaments. The first look each day still gives the daily find and +1 good karma; the game itself pays no karma.
-    var ADVG=(function(){ var ov=$('adv'), grid=$('advgrid'), ON=['bleeding','eyeball','skull','spider','stitched','pumpkin','toothy','padlocked'];
-      var doors=[], up=[], pairs=0, turns=0, t=0, from=null, M=P.match||(P.match={best:0});
+    // George 2026-12-22: the calendar is a matching game, 30 doors and 15 pairs. The first look each day still gives the daily find and +1 good karma.
+    // Every 13 wins pay +1 good karma, at most 3 a day (39 wins). Wins past the cap don't count until tomorrow.
+    var ADVG=(function(){ var ov=$('adv'), grid=$('advgrid'), ON=['bleeding','eyeball','skull','spider','stitched','pumpkin','toothy','padlocked','Krampus','peppermint','bat','heart','hooked','tentacle','coffin','mummy'];
+      var PAIRS=15, DARE=31, PER=13, CAP=3;
+      var doors=[], up=[], pairs=0, turns=0, t=0, from=null, M=K.st.advm||(K.st.advm={best:0,wins:0}), D=P.advk||(P.advk={d:'',k:0});
+      function today(){ var d=new Date(), k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); if(D.d!==k){ D.d=k; D.k=0 } return D }
       function mix(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)), x=a[i]; a[i]=a[j]; a[j]=x } return a }
       function sfx(k,v){ try{ __G.sfx[k](v) }catch(e){} }
       function say(h){ $('advp').innerHTML=h }
-      function bar(){ $('advn').textContent=pairs+'/6'; $('advt').textContent=turns; $('advbw').hidden=!M.best; $('advb').textContent=M.best||''; $('advagain').hidden=pairs<6 }
+      function cols(){ return +getComputedStyle(grid).getPropertyValue('--cols')||5 }
+      function shape(){ var c=getComputedStyle(grid), H=+c.getPropertyValue('--h'), g=+c.getPropertyValue('--g'), k=g/100; if(!H) return;
+        function y(n){ return (n*k).toFixed(1) }
+        function body(o,b){ return 'M8 '+y(101+o)+'Q8 '+y(91+o)+' 18 '+y(88+o)+'C98 '+y(73+o)+' 140 '+y(41+o)+' 178 '+y(11+o)+'Q200 '+y(-5+o)+' 222 '+y(11+o)+'C260 '+y(41+o)+' 302 '+y(73+o)+' 382 '+y(88+o)+'Q392 '+y(91+o)+' 392 '+y(101+o)+'V'+(b-12)+'Q392 '+b+' 380 '+b+'H20Q8 '+b+' 8 '+(b-12)+'Z' }
+        $('advsvg').setAttribute('viewBox','0 0 400 '+H); $('advs').setAttribute('d',body(3,H-4)); $('advf').setAttribute('d',body(0,H-11));
+        $('advl').setAttribute('d','M14 '+y(100)+'Q14 '+y(94)+' 22 '+y(92)+'C102 '+y(76)+' 144 '+y(45)+' 182 '+y(15)+'Q200 '+y(2)+' 218 '+y(15)+'C256 '+y(45)+' 298 '+y(76)+' 378 '+y(92));
+        $('advholly').setAttribute('transform','translate('+(200-200*k*.95)+' '+(-4*k)+') scale('+(k*.95)+')') }
+      function bar(){ $('advn').textContent=pairs+'/'+PAIRS; $('advt').textContent=turns; $('advbw').hidden=!M.best; $('advb').textContent=M.best||''; $('advw13').textContent=M.wins+'/'+PER; $('advagain').hidden=pairs<PAIRS; ov.classList.toggle('over',pairs===PAIRS) }
       function name(d){ d.b.setAttribute('aria-label','Door '+d.n+', '+(d.hit?ON[d.k]+' ornament, matched':up.indexOf(d)>=0?ON[d.k]+' ornament':'closed')) }
       function deal(){ clearTimeout(t); t=0; up=[]; pairs=turns=0; grid.innerHTML='';
-        var ks=mix([0,1,2,3,4,5,6,7]).slice(0,6);
+        var ks=mix(ON.map(function(_,i){ return i })).slice(0,PAIRS);
         doors=mix(ks.concat(ks)).map(function(k,i){ var b=document.createElement('button'), d={k:k,n:i+1,b:b,hit:false}; b.type='button'; b.className='adoor';
           b.innerHTML='<img src="img/orn-'+(k+1)+'.webp?v=1" alt="" draggable="false"><span class="leaf"><b>'+(i+1)+'</b></span>';
           b.addEventListener('click',function(){ flip(d) }); grid.appendChild(b); name(d); return d }); bar() }
       function shut(){ clearTimeout(t); t=0; var u=up; up=[]; u.forEach(function(d){ d.b.classList.remove('open','no'); name(d) }) }
+      function won(){ var nb=!M.best||turns<M.best, had=M.best, T=today(), k; if(nb) M.best=turns;
+        if(T.k>=CAP) k='That’s all '+CAP+' good karma for today. Wins count again tomorrow.';
+        else { M.wins++; if(M.wins>=PER){ M.wins=0; T.k++; K.add(1,0); k='<b>13 wins: +1 good karma</b> ('+T.k+' of '+CAP+' today).' } else { var l=PER-M.wins; k=l+' more win'+(l===1?'':'s')+' for +1 good karma.' } }
+        K.save(); sfx('thud');
+        say('<b>All '+PAIRS+' pairs in '+turns+' turns.</b> '+(nb&&had?'A new best. ':turns<=DARE?'Krampus is impressed. ':'Can you do it in '+DARE+'? ')+k) }
       function flip(d){ if(d.hit) return; if(up.length===2) shut(); if(up.indexOf(d)>=0) return;
-        up.push(d); d.b.classList.add('open'); name(d); sfx('squish',.35); if(up.length<2){ say('A <b>'+ON[d.k]+'</b> ornament. Find the other one.'); return }
+        var nm=ON[d.k]; up.push(d); d.b.classList.add('open'); name(d); sfx('squish',.35); if(up.length<2){ say('Door '+d.n+': <b>'+nm+'</b>. Find the other one.'); return }
         turns++; var a=up[0];
-        if(a.k!==d.k){ say('<b>'+ON[a.k].charAt(0).toUpperCase()+ON[a.k].slice(1)+'</b> and <b>'+ON[d.k]+'</b>. No match.'); a.b.classList.add('no'); d.b.classList.add('no'); t=setTimeout(shut,1100); bar(); return }
+        if(a.k!==d.k){ say('<b>'+ON[a.k].charAt(0).toUpperCase()+ON[a.k].slice(1)+'</b> and <b>'+nm+'</b>. No match.'); a.b.classList.add('no'); d.b.classList.add('no'); t=setTimeout(shut,1100); bar(); return }
         up=[]; pairs++; [a,d].forEach(function(x){ x.hit=true; x.b.classList.add('hit'); name(x) }); sfx('crack',.4);
-        if(pairs<6) say('A pair of <b>'+ON[d.k]+'</b> ornaments. '+(6-pairs)+' to go.');
-        else { var nb=!M.best||turns<M.best, had=M.best; if(nb){ M.best=turns; K.save() } sfx('thud');
-          say('<b>All six pairs in '+turns+' turns.</b> '+(nb&&had?'A new best. ':'')+(turns<=13?'Krampus would have needed more than 13.':'Can you do it in 13 or fewer?')) }
-        bar(); if(pairs===6) setTimeout(function(){ if(!ov.hidden) $('advagain').focus() },60) }
+        if(pairs<PAIRS) say('A pair of <b>'+nm+'</b> ornaments. '+(PAIRS-pairs)+' to go.'); else won();
+        bar(); if(pairs===PAIRS) setTimeout(function(){ if(!ov.hidden) $('advagain').focus() },60) }
       function close(){ ov.hidden=true; shut(); if(from) from.focus({preventScroll:true}) }
       $('advagain').addEventListener('click',function(){ deal(); say('The doors shut and everything inside changes places.'); doors[0].b.focus() });
       $('advx').addEventListener('click',close);
+      window.addEventListener('resize',function(){ if(!ov.hidden) shape() });
       ov.addEventListener('click',function(e){ e.stopPropagation() });
       document.addEventListener('keydown',function(e){ if(ov.hidden) return;
         if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); close(); return }
         if(e.key==='Tab'){ var f=[].filter.call(ov.querySelectorAll('button'),function(b){ return b.offsetParent }), i=f.indexOf(document.activeElement); if(e.shiftKey?i<=0:i===f.length-1){ e.preventDefault(); f[e.shiftKey?f.length-1:0].focus() } return }
-        var mv={ArrowLeft:-1,ArrowRight:1,ArrowUp:-4,ArrowDown:4}[e.key], at=doors.map(function(d){ return d.b }).indexOf(document.activeElement);
-        if(mv){ e.preventDefault(); e.stopImmediatePropagation(); var to=at<0?0:at+mv; if(to>=0&&to<12&&!(Math.abs(mv)===1&&at>=0&&(at>>2)!==(to>>2))) doors[to].b.focus() } },true);
-      return {open:function(b,msg){ from=b; if(!doors.length||pairs===6) deal(); say(msg+'Open two doors at a time. Find <b>6 pairs</b>.'); ov.hidden=false; ov.scrollTop=0; doors[0].b.focus({preventScroll:true}) }} })();
+        var c=cols(), mv={ArrowLeft:-1,ArrowRight:1,ArrowUp:-c,ArrowDown:c}[e.key], at=doors.map(function(d){ return d.b }).indexOf(document.activeElement);
+        if(mv){ e.preventDefault(); e.stopImmediatePropagation(); var to=at<0?0:at+mv; if(to>=0&&to<doors.length&&!(Math.abs(mv)===1&&at>=0&&Math.floor(at/c)!==Math.floor(to/c))) doors[to].b.focus() } },true);
+      return {open:function(b,msg){ from=b; if(!doors.length||pairs===PAIRS) deal(); bar(); say(msg+(msg?'Match <b>'+PAIRS+' pairs</b>. 13 wins = +1 good karma.':'Open two doors at a time to match <b>'+PAIRS+' pairs</b>. Every 13 wins is +1 good karma, up to '+CAP+' a day.')); ov.hidden=false; shape(); ov.scrollTop=0; doors[0].b.focus({preventScroll:true}) }} })();
     var advB=spot('parlour',89.6,28.5,'The advent calendar',function(b){ var d=new Date(), key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(), msg=''; b.classList.add('done');
       if(!P.adv[key]){ var rough=__G.mode==='rough'; P.adv[key]=1; var n=Object.keys(P.adv).length; if(!rough) K.add(1,0); K.save();
         msg='<b>Today’s find:</b> '+ADV[(n-1)%ADV.length]+' '+(rough?'You tore it open, so no karma.':'+1 good karma.')+'<br>' }
@@ -2944,7 +2958,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     function startOver(){ var keep={cseed:st.cseed,rolls:st.rolls,owned:st.owned,gv:1,runs:(st.runs||0)+1};
       // George 2026-12-21 (playtest): block every later save, so a late save (scene change, sync) can't write old search flags back
       // George 2026-12-19: a reset must not hand back opened boxes or wipe gifts, the lake stake or the connected wallet
-      ['gifts','opened','boxN','boxS','stake','wallet','verified','wkind'].forEach(function(k){ if(st[k]!=null) keep[k]=st[k] });
+      ['gifts','opened','boxN','boxS','stake','wallet','verified','wkind','advm'].forEach(function(k){ if(st[k]!=null) keep[k]=st[k] });
       window.__noSave=1;
       try{ localStorage.setItem(window.SAVE_KEY,JSON.stringify(keep)); localStorage.removeItem('claysons:gameState') }catch(e){} location.replace(location.pathname+location.search+'#exterior'); location.reload() }
     $('restart').addEventListener('click',function(e){ e.stopPropagation(); if(Date.now()<readyAt) return; startOver() });
