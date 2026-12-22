@@ -17,6 +17,8 @@ is in the "Claysons hard staking flywheel" doc.
 
 ## Wednesday deploy (Dec 23), from Remix on Robinhood Chain (chain ID 4663)
 
+Deploy everything from the team wallet `0xc3D6A3f1e0A8B875287De4Da44FE3AF37a95dC58`. The deployer becomes the owner of both contracts, and the same wallet owns ClaysonUpgrades, so it can call `setVault`. The royalties already arrive there as WETH, so it also funds `setRoot` each month. It is excluded from the staker royalty share, which doesn't affect being the owner.
+
 1. Deploy `ClaysonVault` with `claysons_ = 0xebeea5e9b5483d53df59da10dd753ee5a33baa19`, `start_ = 1798790400` (Jan 1 2027, 00:00 PST),
    `end_ = 1818140400` (Aug 13 2027, 00:00 PDT). Nobody can stake before the start time.
 2. Deploy `ClaysonRewards` with `weth_ = 0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73` (Robinhood Chain L2 WETH, per docs.robinhood.com/chain/contracts) and `withdrawAfter_ = 1825916400` (Nov 10 2027, 11 PM Pacific, about 90 days after the finale).
