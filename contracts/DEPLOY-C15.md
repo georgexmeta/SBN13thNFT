@@ -1,12 +1,13 @@
 # C1.5 deploy sheet: every value to paste, in order
 
-You need Remix (remix.ethereum.org), your **personal wallet** (0xe7d8…7041) on Robinhood Chain (chain ID 4663) with a little ETH for gas, and
+You need Remix (remix.ethereum.org), the **team wallet** (0xc3D6…dC58) on Robinhood Chain (chain ID 4663) with a little ETH for gas, and
 the two contract files from this folder: `ClaysonUpgrades.sol` and `ClaysonBoxes.sol`. In Remix, compile with Solidity 0.8.24 and the optimizer on (200 runs).
+**Wallets:** the team wallet deploys both pairs and makes every setup call (sections A1–A4, B and C), because it owns the contracts. Only the test mints in A5 come from your personal wallet (0xe7d8…7041).
 Every number below already matches the site. If a mask or the odds change before you lock, rerun `node tools/upgrades.js table` for fresh values.
 
 Royalty wallet used below: the team wallet **0xc3d6a3f1e0a8b875287de4da44fe3af37a95dc58** at 10%. Swap in another address if you prefer.
 
-## A. Test pair (do this first)
+## A. Test pair (do this first). Team wallet, except step 5
 
 **1. Deploy ClaysonUpgrades** with constructor arguments:
 
@@ -37,10 +38,10 @@ Royalty wallet used below: the team wallet **0xc3d6a3f1e0a8b875287de4da44fe3af37
 - `setOpen`: `true`
 - `setRevealOpen`: `true`
 
-**5. Send me both test addresses.** I'll put them into `TEST_UPGRADES_CA` and `TEST_BOXES_CA` and publish. Then open **claysons.xyz/world/?c15test**
-with your personal wallet. You'll have 8 Nightmare and 7 Special test boxes, all masks. Open a couple, mint a C1.5, mint a sealed box, and reveal it.
+**5. Personal wallet:** first, send me both test addresses. I'll put them into `TEST_UPGRADES_CA` and `TEST_BOXES_CA` and publish. Then open **claysons.xyz/world/?c15test**
+with your **personal wallet** connected. You'll have 8 Nightmare and 7 Special test boxes, all masks. Open a couple, mint a C1.5, mint a sealed box, and reveal it.
 
-## B. Real pair (Wednesday evening)
+## B. Real pair (Wednesday evening). Team wallet
 
 Repeat steps 1 to 4 on a fresh pair, with these changes:
 
@@ -52,14 +53,14 @@ Send me both addresses. I'll put them into `UPGRADES_CA` and `BOXES_CA` and publ
 
 ## C. Christmas Eve, after the 11:55 PM snapshot (about 12:05 AM)
 
-I run `node tools/upgrades.js round site/world/boxes-frozen.json`, publish `upgrades.json`, and send you the two values. You call, on the real ClaysonUpgrades:
+I run `node tools/upgrades.js round site/world/boxes-frozen.json`, publish `upgrades.json`, and send you the two values. From the **team wallet**, you call on the real ClaysonUpgrades:
 
 - `setRound`: root, seed (from my message)
 - `lockTable`
 
 That's everything. Minting opens by itself at 12:15 AM and closes at 11:59 PM.
 
-## Later
+## Later (team wallet)
 
 - When sealed boxes may be opened (for example Friday the 13th, Aug 2027): `setRevealOpen` `true`.
 - Once the staking vault is live: `setVault` = vault address.
