@@ -2230,7 +2230,8 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
   function showGift(special,g,pct,kind){
     K.done('openbox'); if(window.CHECKIN&&K.st.wallet) CHECKIN(K.st.wallet,(special?'open special box':'open box')+' @'+pct+'%',0,g[1]); $('tsay').textContent='The key turns. The chains rattle…';
     setTimeout(function(){ gift.classList.remove('shake'); gift.classList.add('open'); $('tsay').textContent=special?'The lavender lid lifts. Something hums inside, low and sweet…':'The lid lifts an inch. Two yellow eyes. Then a clay hand pushes something out…' },1000);
-    setTimeout(function(){ giftFilm(g,kind,showRev) },1600);
+    // George 2026-12-23: the films are shot on the dock, so they play at the dock (after a C1.5 mint or a sealed reveal), not under the tree.
+    setTimeout(showRev,1600);
     function showRev(){ gift.hidden=true; gift.classList.remove('open');
       var R=$('reveal'); R.innerHTML=gimg(g,1)+'<div class="rar" style="color:var(--rc)" >'+RAR[g[2]]+'</div><b>'+g[1]+'</b><p>'+g[3]+'</p>'; R.firstChild.nextSibling.className='rar r-'+RAR[g[2]]; R.hidden=false;
       $('tsay').innerHTML=(special?'From a Special Box. It’s on your shelf now.':'It’s on your shelf now.')+(/^mask-/.test(g[0])&&UPGRADES_CA?' <button class="btn green" type="button" data-godock="1" style="margin-top:8px">Fit it at the dock &rarr;</button>':'');
