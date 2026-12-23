@@ -798,6 +798,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
         <div class="fog"></div>
       </div>
       <img class="boards" src="img/boards.webp?v=6" alt="" aria-hidden="true">
+      <button class="hot" id="dockMint" style="left:50%;top:58%;z-index:6;--glow:#e9c46a" data-card="dock" hidden aria-label="Mask up at the dock: mint your C1.5"><span class="ring"></span><span class="tag">Mask up</span></button>
       <div class="clock" id="dockClock" aria-live="polite"></div>
       <div class="arena" id="arena" aria-label="Step along the dock and slash Krampus with the Blue Flame Machete"><div class="hud" id="hud"></div><img class="gun mach" id="gun" src="img/machete.png?v=1" alt=""></div>
     </section>
@@ -1001,7 +1002,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
     <button class="btn red" type="submit">Ask him</button>
   </form>
   <div class="result" id="presult" aria-live="polite"></div>
-  <div class="result" id="pgold" hidden></div>
+  <div class="result" id="ptodock" hidden></div>
   <div class="result" id="pbox" hidden></div>
   <div class="demo">Rule: earn 13 good karma by playing the games and searching the cabin, then check in. 1 Nightmare Box for every 6 Claysons, plus 1 Special Box for every 7 (13 held = 2 + 1). No more than 130 boxes are given in all. Counts follow your wallet live until they lock to an on-chain snapshot at 11:55 PM Pacific on Dec 24 (Christmas Eve). After that, buying or moving Claysons changes nothing. Checking in records your wallet address and karma so the team can see who is testing.</div>
 </div>
@@ -1054,6 +1055,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
   <h2 id="th">Open it, or leave it chained?</h2>
   <div class="giftwrap" id="gift"><img src="img/box-still.png?v=2" alt="Your Nightmare Box: black-and-white striped, wrapped in rusty chains and a padlock, yellow eyes peeking out under the lid" style="animation:jiggle 3.2s ease-in-out infinite"><div class="burst"></div><div class="eyes"><i></i><i></i></div></div>
   <div class="reveal" id="reveal" hidden aria-live="polite"></div>
+  <div class="result" id="tbox" hidden></div>
   <p id="tsay">Something under the lid is breathing. The padlock is already loose.</p>
   <div class="row" id="trow">
     <button class="btn green" type="button" id="open">Open a Nightmare Box</button>
@@ -1072,6 +1074,9 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
   <p id="dockP"></p>
   <p id="dockLore" style="margin-top:.6em">The lake is closed. The Clayson is out for the holidays, and the chain keeps him from slipping back to his rest. After the holidays he sinks to the bottom, and he won&rsquo;t surface again until Friday, August 13, 2027.</p>
   <p id="dockCount" class="eyebrow" style="margin-top:.6em"></p>
+  <p class="say" id="dsay" hidden aria-live="polite"></p>
+  <div class="result" id="pgold" hidden></div>
+  <div class="result" id="dbox" hidden></div>
   <div class="result" id="stakeBox" hidden></div>
   <div class="row">
     <a class="btn red" href="https://opensea.io/collection/claysons" target="_blank" rel="noopener" style="text-decoration:none">See the Claysons</a>
@@ -1956,32 +1961,32 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     ['cathead-calico','A severed calico cat head',0,'Three colours, zero lives.'],
     ['schrodinger','Schr\u00f6dinger\u2019s Cat',0,'You opened the box. That settled it.','n'],
     // George 2026-12-20: platinum clay masks (Epic, the top prize) and gold clay masks (Rare) from both boxes; cat parts are the booby prizes.
-    ['mask-platinum-jester','The Platinum Jester, a platinum clay mask',3,'Take it to the Peddler. He will fit a platinum mask on one of your Claysons.','s'],
-    ['mask-platinum-wailer','The Platinum Wailer, a platinum clay mask',3,'Take it to the Peddler. He will fit a platinum mask on one of your Claysons.','s'],
-    ['mask-platinum-goalie','The Platinum Goalie, a platinum clay mask',3,'Take it to the Peddler. He will fit a platinum mask on one of your Claysons.','s'],
-    ['mask-platinum-sun','The Platinum Sun, a platinum clay mask',3,'Take it to the Peddler. He will fit a platinum mask on one of your Claysons.','s'],
-    ['mask-platinum-moon','The Platinum Crescent Moon, a platinum clay mask',3,'Take it to the Peddler. He will fit a platinum mask on one of your Claysons.','s'],
-    ['mask-platinum-pig','The Platinum Pig, a platinum clay mask',3,'Take it to the Peddler. He will fit a platinum mask on one of your Claysons.','s'],
-    ['mask-platinum-rabbit','The Platinum Rabbit, a platinum clay mask',3,'Take it to the Peddler. He will fit a platinum mask on one of your Claysons.','s'],
-    ['mask-platinum-deer','The Platinum Deer, a platinum clay mask',3,'Take it to the Peddler. He will fit a platinum mask on one of your Claysons.','s'],
-    ['mask-platinum-lion','The Platinum Lion, a platinum clay mask',3,'Take it to the Peddler. He will fit a platinum mask on one of your Claysons.','s'],
-    ['mask-platinum-queen','The Platinum Queen, a platinum clay mask',3,'Take it to the Peddler. He will fit a platinum mask on one of your Claysons.','s'],
-    ['mask-platinum-gas','The Platinum Gas Mask, a platinum clay mask',3,'Take it to the Peddler. He will fit a platinum mask on one of your Claysons.','s'],
-    ['mask-platinum-plague','The Platinum Plague Doctor, a platinum clay mask',3,'Take it to the Peddler. He will fit a platinum mask on one of your Claysons.','s'],
-    ['mask-platinum-owl','The Platinum Owl, a platinum clay mask',3,'Take it to the Peddler. He will fit a platinum mask on one of your Claysons.','s'],
-    ['mask-gold-jester','The Golden Jester, a gold clay mask',2,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.','n'],
-    ['mask-gold-wailer','The Golden Wailer, a gold clay mask',2,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.','n'],
-    ['mask-gold-plague','The Golden Plague Doctor, a gold clay mask',2,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.','n'],
-    ['mask-gold-owl','The Golden Owl, a gold clay mask',2,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.','n'],
-    ['mask-gold-goalie','The Golden Goalie, a gold clay mask',2,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.','n'],
-    ['mask-gold-sun','The Golden Sun, a gold clay mask',2,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.','n'],
-    ['mask-gold-moon','The Golden Crescent Moon, a gold clay mask',2,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.','n'],
-    ['mask-gold-pig','The Golden Pig, a gold clay mask',2,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.','n'],
-    ['mask-gold-rabbit','The Golden Rabbit, a gold clay mask',2,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.','n'],
-    ['mask-gold-deer','The Golden Deer, a gold clay mask',2,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.','n'],
-    ['mask-gold-lion','The Golden Lion, a gold clay mask',2,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.','n'],
-    ['mask-gold-queen','The Golden Queen, a gold clay mask',2,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.','n'],
-    ['mask-gold-gas','The Golden Gas Mask, a gold clay mask',2,'Take it to the Peddler. He will fit a gold mask on one of your Claysons.','n'],
+    ['mask-platinum-jester','The Platinum Jester, a platinum clay mask',3,'Take it to the dock behind the cabin. It goes on the Clayson you pick, as a C1.5.','s'],
+    ['mask-platinum-wailer','The Platinum Wailer, a platinum clay mask',3,'Take it to the dock behind the cabin. It goes on the Clayson you pick, as a C1.5.','s'],
+    ['mask-platinum-goalie','The Platinum Goalie, a platinum clay mask',3,'Take it to the dock behind the cabin. It goes on the Clayson you pick, as a C1.5.','s'],
+    ['mask-platinum-sun','The Platinum Sun, a platinum clay mask',3,'Take it to the dock behind the cabin. It goes on the Clayson you pick, as a C1.5.','s'],
+    ['mask-platinum-moon','The Platinum Crescent Moon, a platinum clay mask',3,'Take it to the dock behind the cabin. It goes on the Clayson you pick, as a C1.5.','s'],
+    ['mask-platinum-pig','The Platinum Pig, a platinum clay mask',3,'Take it to the dock behind the cabin. It goes on the Clayson you pick, as a C1.5.','s'],
+    ['mask-platinum-rabbit','The Platinum Rabbit, a platinum clay mask',3,'Take it to the dock behind the cabin. It goes on the Clayson you pick, as a C1.5.','s'],
+    ['mask-platinum-deer','The Platinum Deer, a platinum clay mask',3,'Take it to the dock behind the cabin. It goes on the Clayson you pick, as a C1.5.','s'],
+    ['mask-platinum-lion','The Platinum Lion, a platinum clay mask',3,'Take it to the dock behind the cabin. It goes on the Clayson you pick, as a C1.5.','s'],
+    ['mask-platinum-queen','The Platinum Queen, a platinum clay mask',3,'Take it to the dock behind the cabin. It goes on the Clayson you pick, as a C1.5.','s'],
+    ['mask-platinum-gas','The Platinum Gas Mask, a platinum clay mask',3,'Take it to the dock behind the cabin. It goes on the Clayson you pick, as a C1.5.','s'],
+    ['mask-platinum-plague','The Platinum Plague Doctor, a platinum clay mask',3,'Take it to the dock behind the cabin. It goes on the Clayson you pick, as a C1.5.','s'],
+    ['mask-platinum-owl','The Platinum Owl, a platinum clay mask',3,'Take it to the dock behind the cabin. It goes on the Clayson you pick, as a C1.5.','s'],
+    ['mask-gold-jester','The Golden Jester, a gold clay mask',2,'Take it to the dock behind the cabin. It goes on the Clayson you pick, as a C1.5.','n'],
+    ['mask-gold-wailer','The Golden Wailer, a gold clay mask',2,'Take it to the dock behind the cabin. It goes on the Clayson you pick, as a C1.5.','n'],
+    ['mask-gold-plague','The Golden Plague Doctor, a gold clay mask',2,'Take it to the dock behind the cabin. It goes on the Clayson you pick, as a C1.5.','n'],
+    ['mask-gold-owl','The Golden Owl, a gold clay mask',2,'Take it to the dock behind the cabin. It goes on the Clayson you pick, as a C1.5.','n'],
+    ['mask-gold-goalie','The Golden Goalie, a gold clay mask',2,'Take it to the dock behind the cabin. It goes on the Clayson you pick, as a C1.5.','n'],
+    ['mask-gold-sun','The Golden Sun, a gold clay mask',2,'Take it to the dock behind the cabin. It goes on the Clayson you pick, as a C1.5.','n'],
+    ['mask-gold-moon','The Golden Crescent Moon, a gold clay mask',2,'Take it to the dock behind the cabin. It goes on the Clayson you pick, as a C1.5.','n'],
+    ['mask-gold-pig','The Golden Pig, a gold clay mask',2,'Take it to the dock behind the cabin. It goes on the Clayson you pick, as a C1.5.','n'],
+    ['mask-gold-rabbit','The Golden Rabbit, a gold clay mask',2,'Take it to the dock behind the cabin. It goes on the Clayson you pick, as a C1.5.','n'],
+    ['mask-gold-deer','The Golden Deer, a gold clay mask',2,'Take it to the dock behind the cabin. It goes on the Clayson you pick, as a C1.5.','n'],
+    ['mask-gold-lion','The Golden Lion, a gold clay mask',2,'Take it to the dock behind the cabin. It goes on the Clayson you pick, as a C1.5.','n'],
+    ['mask-gold-queen','The Golden Queen, a gold clay mask',2,'Take it to the dock behind the cabin. It goes on the Clayson you pick, as a C1.5.','n'],
+    ['mask-gold-gas','The Golden Gas Mask, a gold clay mask',2,'Take it to the dock behind the cabin. It goes on the Clayson you pick, as a C1.5.','n'],
   ];
   // Ideas not drawn yet: lump of clay coal, cracked candy cane, rusty jingle bell, bitten gingerbread man, bloody mitten, skull bauble,
   // Krampus's birch switch, snow globe of the cabin, eyeball ornament, the Peddler's loaded die, broken Krampus horn, blue flame machete ornament, beating clay heart.
@@ -2098,29 +2103,38 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     ['silverclay','The Silver Clay','he’ll cast a custom silver mask for one of your Claysons','silver clay mask','Cold and bright. I know just the face for it. One of yours is getting a new mask.','George will reach out to design your silver mask.']
   ];
   function canMint(it){ return !!(UPGRADES_CA&&UPG&&it&&it.i!=null&&UPG.wallets&&K.st.verified&&UPG.wallets[K.st.verified]) }
+  // George 2026-12-23: gifts and sealed boxes are minted at the Peddler or the tree; a Clayson puts its mask on at the dock.
+  var SAYAT='dsay', GIFTS_TO_FIT=false, HELD_SEALED=0;
+  function SAY(){ var e=$(SAYAT)||$('psay'); if(SAYAT==='dsay') e.hidden=false; return e }
+  function dockOpenToday(){ return C15TEST||xmasState()==='open' }
+  function goDock(){ closeCard(); show('dock','49% 61%'); setTimeout(function(){ closeCard(); openCard=$('c-dock'); openCard.classList.remove('off'); if(typeof stakeUI==='function') stakeUI() },1500) }
+  function toDock(){ var on=(GIFTS_TO_FIT||HELD_SEALED>0)&&!!UPGRADES_CA, msg='<b>Masks go on at the dock.</b>'+(GIFTS_TO_FIT?'Your mask is ready to fit. ':'')+(HELD_SEALED?'Sealed boxes are revealed there too. ':'')+'Out the back door of the cabin, onto the dock.<div class="row" style="margin-top:8px"><button class="btn green" type="button" data-godock="1">Go to the dock &rarr;</button></div>';
+    ['ptodock'].forEach(function(id){ var e=$(id); if(e){ e.hidden=!on; e.innerHTML=on?msg:'' } });
+    var dm=$('dockMint'); if(dm) dm.hidden=!dockOpenToday() }
+  document.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('[data-godock]')){ e.preventDefault(); goDock() } });
   function goldOffer(){ var el=$('pgold'), html='';
     TRADES.forEach(function(T){ var g=(K.st.gifts||[]).filter(function(x){return x.id===T[0]}), left=g.filter(function(x){return !x.traded});
       if(!g.length) return;
       var mint=left.some(canMint), done=g.filter(function(x){return x.traded&&x.token}).map(function(x){return '#'+x.token});
-      html+=left.length?'<div style="margin-bottom:10px"><b>You found '+T[1]+(left.length>1?' &times;'+left.length:'')+'</b>'+(mint?'Mint it as a C1.5 and '+T[2].replace(/one of your( Common)? Claysons/,function(m,c){ return 'the'+(c||'')+' Clayson you pick' }):'Trade it to the Peddler and '+T[2])+'.<div class="row" style="margin-top:8px"><button class="btn green" type="button" data-trade="'+T[0]+'">'+(mint?'Mint a C1.5 with '+T[1]:'Trade '+T[1])+'</button></div></div>'
+      html+=left.length?'<div style="margin-bottom:10px"><b>You found '+T[1]+(left.length>1?' &times;'+left.length:'')+'</b>'+(mint?'Mint it as a C1.5: '+T[1].replace(/^The /,'the ')+' goes on the Clayson you pick':'Trade it to the Peddler and '+T[2])+'.<div class="row" style="margin-top:8px"><button class="btn green" type="button" data-trade="'+T[0]+'">'+(mint?'Mint a C1.5 with '+T[1]:'Trade '+T[1])+'</button></div></div>'
         :'<div style="margin-bottom:10px"><b>'+T[1]+': '+(done.length?'minted as a C1.5 of '+done.join(', '):'traded')+'</b>'+(done.length?'Your C1.5 is in your wallet. Its masked art is on the way.':'The Peddler has it. '+T[5])+'</div>' });
-    el.hidden=!html; el.innerHTML=html; if(typeof sealedUI==='function') sealedUI();
+    el.hidden=!html; el.innerHTML=html; GIFTS_TO_FIT=!!html; toDock(); if(typeof sealedUI==='function') sealedUI();
     Array.prototype.forEach.call(el.querySelectorAll('[data-trade]'),function(btn){ btn.addEventListener('click',function(){
       var T=TRADES.filter(function(t){return t[0]===btn.getAttribute('data-trade')})[0], w=K.st.wallet;
-      if(xmasState()!=='open'&&!C15TEST){ $('psay').innerHTML='Not today. I only trade on the nights the boxes open. '+xmasMsg(); return }
-      if(!w){ $('psay').textContent='Whose is this? Show me your wallet first.'; $('wallet').focus(); return }
+      if(xmasState()!=='open'&&!C15TEST){ SAY().innerHTML='Not today. I only trade on the nights the boxes open. '+xmasMsg(); return }
+      if(!w){ SAY().textContent='Whose is this? Show me your wallet first.'; $('wallet').focus(); return }
       var it=(K.st.gifts||[]).filter(function(x){return x.id===T[0]&&!x.traded&&canMint(x)})[0]; if(it){ picker(T,it); return }
       it=(K.st.gifts||[]).filter(function(x){return x.id===T[0]&&!x.traded})[0]; if(!it) return;
-      WALLET.sign(T[3],T[1]).then(function(S){ if(S.w!==w){ $('psay').textContent='That is not the wallet you showed me.'; return }
+      WALLET.sign(T[3],T[1]).then(function(S){ if(S.w!==w){ SAY().textContent='That is not the wallet you showed me.'; return }
         it.traded=Date.now(); K.save(); if(window.CHECKIN) CHECKIN(w,T[3],0,T[1],S);
-        $('psay').textContent=T[4]; goldOffer() }).catch(function(){ $('psay').textContent='No signature, no trade. Sign with your wallet so I know it’s really you.' }) }) }) }
+        SAY().textContent=T[4]; goldOffer() }).catch(function(){ SAY().textContent='No signature, no trade. Sign with your wallet so I know it’s really you.' }) }) }) }
   // Pick which of your Claysons gets the gift, then mint it (the holder pays the gas, a fraction of a cent on Robinhood Chain).
   // Claysons hard-staked in the vault (VAULT_CA, set at deploy) can still be upgraded by whoever staked them: stakedBy(wallet) lists them.
   function stakedOf(w){ if(!VAULT_CA) return Promise.resolve([]);
     return upgRpc('eth_call',[{to:VAULT_CA,data:'0x5f56a31a'+w32(w)},'latest']).then(function(r){ var d=(r&&r.result||'0x').slice(2), out=[];
       if(d.length<128) return out; var n=parseInt(d.slice(64,128),16); for(var i=0;i<n;i++) out.push(parseInt(d.slice(128+i*64,192+i*64),16)); return out }).catch(function(){ return [] }) }
   function picker(T,it){ $('pgold').innerHTML='<b>Laying out your Claysons\u2026</b>'; stakedOf(K.st.verified).then(function(st){ pickerShow(T,it,st) }) }
-  function pickerShow(T,it,staked,go){ var el=$('pgold'), w=K.st.verified, mine=((owners||{})[w]||[]).concat(staked.filter(function(id){ return ((owners||{})[w]||[]).indexOf(id)<0 })).sort(function(a,b){return a-b}), only=commonOnly(T[0]);
+  function pickerShow(T,it,staked,go){ SAYAT='dsay'; var el=$('pgold'), w=K.st.verified, mine=((owners||{})[w]||[]).concat(staked.filter(function(id){ return ((owners||{})[w]||[]).indexOf(id)<0 })).sort(function(a,b){return a-b}), only=commonOnly(T[0]);
     var ok=mine.filter(function(id){ return !only||!COMMONS||COMMONS[id] });
     el.innerHTML='<b>Which Clayson gets '+T[1]+'?</b>Your original stays in your wallet. You get a new C1.5 of it wearing the mask. '+(only?'It only fits a Common Clayson. ':'')+(ok.length?'Tap one. Your wallet will ask you to confirm the mint.':'You don\u2019t hold a Clayson it fits.')
       +'<div class="upick">'+ok.map(function(id){ return '<button type="button" data-tok="'+id+'" aria-label="Clayson #'+id+'"><i></i><em>#'+id+'</em></button>' }).join('')+'</div>'
@@ -2129,31 +2143,39 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     Array.prototype.forEach.call(el.querySelectorAll('[data-tok]'),function(b){ sprite(b.querySelector('i'),+b.getAttribute('data-tok')); b.addEventListener('click',function(){ (go||mintOnto)(T,it,+b.getAttribute('data-tok'),b) }) });
     $('upback').addEventListener('click',goldOffer) }
   function mintOnto(T,it,token,btn,data0){ var w=K.st.verified, A=UPG.wallets[w]||[0,0,[]], data=data0||mintData(token,it.box,it.i,it.gate||0,A), bs=$('pgold').querySelectorAll('button');
-    Array.prototype.forEach.call(bs,function(b){ b.disabled=true }); btn.classList.add('on'); $('psay').textContent='Hold still. Let me see how it sits on #'+token+'\u2026';
-    function fail(t){ $('psay').textContent=t; Array.prototype.forEach.call(bs,function(b){ b.disabled=false }); btn.classList.remove('on') }
+    Array.prototype.forEach.call(bs,function(b){ b.disabled=true }); btn.classList.add('on'); SAY().textContent='Hold still. Let me see how it sits on #'+token+'\u2026';
+    function fail(t){ SAY().textContent=t; Array.prototype.forEach.call(bs,function(b){ b.disabled=false }); btn.classList.remove('on') }
     upgRpc('eth_call',[{from:w,to:UPGRADES_CA,data:data},'latest']).then(function(r){ if(r.error){ var m=revertMsg(r.error); if(m==='gift already used'){ it.traded=Date.now(); K.save() } throw {say:MINT_SAY[m]||('The Peddler shakes his head: '+(m||'it won\u2019t go on.'))} }
-      $('psay').textContent='It fits. Confirm the mint in your wallet.'; return WALLET.send({to:UPGRADES_CA,data:data}) })
-    .then(function(tx){ $('psay').textContent='Minting onto #'+token+'\u2026 the clay is setting.';
+      SAY().textContent='It fits. Confirm the mint in your wallet.'; return WALLET.send({to:UPGRADES_CA,data:data}) })
+    .then(function(tx){ SAY().textContent='Minting onto #'+token+'\u2026 the clay is setting.';
       return (function wait(n){ return new Promise(function(res){ setTimeout(res,2000) }).then(function(){ return upgRpc('eth_getTransactionReceipt',[tx]) }).then(function(r){
         if(r&&r.result) return r.result; if(n>45) return null; return wait(n+1) }) })(0).then(function(rc){
         if(rc&&rc.status!=='0x1') throw {say:'The mint failed on the chain. Nothing was used up. Try again.'};
         it.traded=Date.now(); it.token=token; it.tx=tx; K.save(); if(window.CHECKIN) CHECKIN(w,'mint '+T[3],0,T[1]+' on #'+token);
-        $('psay').textContent=T[4].replace(/One of yours|One of your( Commons| Claysons)?/,'#'+token); goldOffer(); sealedUI() }) })
+        // George 2026-12-23: once the mint is signed and confirmed, the film of the mask going on plays, then the result shows.
+        var G=giftById(T[0]), kind=it.box||'n';
+        function showMinted(){ SAY().innerHTML=escH(T[4].replace(/One of yours|One of your( Commons| Claysons)?/,'#'+token))+replayBtn(G,kind); goldOffer(); sealedUI() }
+        if(G) giftFilm(G,kind,showMinted); else showMinted() }) })
     .catch(function(e){ if(e&&e.code===4001) fail('Cold feet? Keep it, then. Come back when you\u2019re sure.'); else if(e==='chain') fail('Switch your wallet to Robinhood Chain, then try again.'); else if(e==='connect') fail('Connect your wallet first.'); else fail((e&&e.say)||'Something slipped. Try again.') }) }
   // George 2026-12-22: "mint the box, reveal later". An unopened box can be minted as a sealed Claysons Gift Box NFT (BOXES_CA), which can be
   // sold or kept, and revealed later onto a Clayson its holder picks: a mask becomes a C1.5 of that Clayson, cat parts just crumble.
   // The gift inside was fixed by the wallet that earned the box; the revealer's story gate sets the odds, as when opening a box here.
   var MINTBOX_SEL='0x03350a91', REVEAL_SEL='0x279578d5', BOXESOF_SEL='0xcb524594', BOXOF_SEL='0x6ab33a3c', BOXNAME=['Nightmare Box','Special Box'];
   function catGift(id){ return /^cat|^schrodinger/.test(id) }
-  function sendTx(data,say,done){ var w=K.st.verified; $('psay').textContent='Let me check the chains\u2026';
+  function giftById(id){ return GIFTS13.filter(function(x){ return x[0]===id })[0] }
+  function escH(t){ return String(t).replace(/[&<>]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c] }) }
+  // "Watch it again": replays the gift's film from the Peddler's message.
+  function replayBtn(g,kind){ return g&&filmOf(g,kind)?' <button class="btn" type="button" data-film="'+g[0]+'" data-kind="'+kind+'" style="margin-top:8px">Watch it again</button>':'' }
+  document.addEventListener('click',function(e){ var t=e.target.closest&&e.target.closest('[data-film]'); if(!t) return; var g=giftById(t.getAttribute('data-film')); if(g) giftFilm(g,t.getAttribute('data-kind'),function(){}) });
+  function sendTx(data,say,done){ var w=K.st.verified; SAY().textContent='Let me check the chains\u2026';
     return upgRpc('eth_call',[{from:w,to:UPGRADES_CA,data:data},'latest']).then(function(r){ if(r.error){ var m=revertMsg(r.error); throw {say:MINT_SAY[m]||('The Peddler shakes his head: '+(m||'not tonight.'))} }
-      $('psay').textContent='Confirm it in your wallet.'; return WALLET.send({to:UPGRADES_CA,data:data}) })
-    .then(function(tx){ $('psay').textContent=say;
+      SAY().textContent='Confirm it in your wallet.'; return WALLET.send({to:UPGRADES_CA,data:data}) })
+    .then(function(tx){ SAY().textContent=say;
       return (function wait(n){ return new Promise(function(res){ setTimeout(res,2000) }).then(function(){ return upgRpc('eth_getTransactionReceipt',[tx]) }).then(function(r){ if(r&&r.result) return r.result; if(n>45) return null; return wait(n+1) }) })(0)
         .then(function(rc){ if(rc&&rc.status!=='0x1') throw {say:'It failed on the chain. Nothing was used up. Try again.'}; done(tx) }) })
-    .catch(function(e){ $('psay').textContent=(e&&e.code===4001)?'Changed your mind? It keeps.':e==='chain'?'Switch your wallet to Robinhood Chain, then try again.':e==='connect'?'Connect your wallet first.':((e&&e.say)||'Something slipped. Try again.'); sealedUI() }) }
+    .catch(function(e){ SAY().textContent=(e&&e.code===4001)?'Changed your mind? It keeps.':e==='chain'?'Switch your wallet to Robinhood Chain, then try again.':e==='connect'?'Connect your wallet first.':((e&&e.say)||'Something slipped. Try again.'); sealedUI() }) }
   function sealedUI(){ var el=$('pbox'), w=K.st.verified; if(!el) return;
-    if(!UPGRADES_CA||!BOXES_CA||!UPG||!w){ el.hidden=true; return }
+    if(!UPGRADES_CA||!BOXES_CA||!UPG||!w){ el.hidden=$('tbox').hidden=$('dbox').hidden=true; return }
     var A=UPG.wallets&&UPG.wallets[w], o=opened(), left=A?[Math.max(0,A[0]-o.n),Math.max(0,A[1]-o.s)]:[0,0];
     upgRpc('eth_call',[{to:BOXES_CA,data:BOXESOF_SEL+w32(w)},'latest']).then(function(r){ var d=(r&&r.result||'0x').slice(2), ids=[];
       if(d.length>=128){ var n=parseInt(d.slice(64,128),16); for(var i=0;i<n;i++) ids.push(parseInt(d.slice(128+i*64,192+i*64),16)) }
@@ -2161,20 +2183,21 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
         return {id:id,w:'0x'+x.slice(24,64),kind:parseInt(x.slice(64,128),16),index:parseInt(x.slice(128,192),16)} }) })) }).catch(function(){ return [] }).then(function(held){
       var html='';
       [0,1].forEach(function(k){ if(left[k]) html+='<div style="margin-bottom:10px"><b>'+left[k]+' unopened '+BOXNAME[k]+(left[k]>1?'es':'')+'</b>Mint one as a sealed box NFT. Keep it, sell it, or reveal it later onto one of your Claysons.<div class="row" style="margin-top:8px"><button class="btn" type="button" data-mintbox="'+k+'">Mint a sealed '+BOXNAME[k]+'</button></div></div>' });
-      held.forEach(function(b){ html+='<div style="margin-bottom:10px"><b>Sealed '+BOXNAME[b.kind]+' #'+b.id+'</b>Reveal it: if it holds a mask, you pick the Clayson that wears it and get a C1.5.<div class="row" style="margin-top:8px"><button class="btn green" type="button" data-reveal="'+b.id+'">Reveal box #'+b.id+'</button></div></div>' });
-      el.hidden=!html; el.innerHTML=html;
-      Array.prototype.forEach.call(el.querySelectorAll('[data-mintbox]'),function(btn){ btn.addEventListener('click',function(){ var k=+btn.getAttribute('data-mintbox'), kind=k?'s':'n', idx=o[kind];
+      var rh=''; held.forEach(function(b){ rh+='<div style="margin-bottom:10px"><b>Sealed '+BOXNAME[b.kind]+' #'+b.id+'</b>Reveal it here: if it holds a mask, you pick the Clayson that wears it and get a C1.5.<div class="row" style="margin-top:8px"><button class="btn green" type="button" data-reveal="'+b.id+'">Reveal box #'+b.id+'</button></div></div>' });
+      el.hidden=!html; el.innerHTML=html; var tb=$('tbox'); tb.hidden=!html; tb.innerHTML=html; var db=$('dbox'); db.hidden=!rh; db.innerHTML=rh;
+      HELD_SEALED=held.length; toDock();
+      Array.prototype.forEach.call(document.querySelectorAll('#pbox [data-mintbox], #tbox [data-mintbox]'),function(btn){ btn.addEventListener('click',function(){ SAYAT=btn.closest('#tbox')?'tsay':'psay'; var k=+btn.getAttribute('data-mintbox'), kind=k?'s':'n', idx=o[kind];
         btn.disabled=true; sendTx(MINTBOX_SEL+w32(k)+w32(idx)+w32(A[0])+w32(A[1])+w32(160)+w32(A[2].length)+A[2].map(function(x){ return x.replace(/^0x/,'') }).join(''),'Sealing it\u2026 the chains tighten.',function(){
-          o[kind]=Math.max(o[kind],idx+1); K.save(); if(window.CHECKIN) CHECKIN(w,'mint sealed '+BOXNAME[k],0); $('psay').textContent='Sealed. It\u2019s in your wallet now. Open it whenever you dare.'; boxBtns(); sealedUI() }) }) });
-      Array.prototype.forEach.call(el.querySelectorAll('[data-reveal]'),function(btn){ btn.addEventListener('click',function(){ var b=held.filter(function(x){ return x.id===+btn.getAttribute('data-reveal') })[0], gi=gateIdx(storyNow());
+          o[kind]=Math.max(o[kind],idx+1); K.save(); if(window.CHECKIN) CHECKIN(w,'mint sealed '+BOXNAME[k],0); SAY().textContent='Sealed. It\u2019s in your wallet now. Reveal it at the dock whenever you dare.'; boxBtns(); sealedUI() }) }) });
+      Array.prototype.forEach.call(db.querySelectorAll('[data-reveal]'),function(btn){ btn.addEventListener('click',function(){ SAYAT='dsay'; var b=held.filter(function(x){ return x.id===+btn.getAttribute('data-reveal') })[0], gi=gateIdx(storyNow());
         // George 2026-12-22: same game rules for a box you were given or bought: you need that box's key from the game to open it.
-        if(!(b.kind?K.st.spKey:K.st.boxKey)){ $('psay').innerHTML=b.kind?'That lavender padlock needs <b>the Special Box key</b>. The detective gives it to whoever solves the murder in the art studio.':'That padlock needs <b>the Nightmare Box key</b>. It\u2019s buried out front, under the porch steps.'; return }
+        if(!(b.kind?K.st.spKey:K.st.boxKey)){ SAY().innerHTML=b.kind?'That lavender padlock needs <b>the Special Box key</b>. It\u2019s in a drawer in the <b>Xmas parlour</b>, under the portrait.':'That padlock needs <b>the Nightmare Box key</b>. It\u2019s buried out front, under the porch steps.'; return }
         btn.disabled=true; rollGiftFor(b.w,b.kind?'s':'n',b.index,gi,CREATOR_WALLETS.indexOf(w)>=0).then(function(R){ var g=R[0];
-          if(catGift(g[0])) return sendTx(REVEAL_SEL+w32(b.id)+w32(0)+w32(gi),'Prying the lid\u2026',function(){ $('psay').innerHTML='<b>'+g[1]+'.</b> '+g[3]+' The box crumbles to clay.'; sealedUI() });
+          if(catGift(g[0])) return sendTx(REVEAL_SEL+w32(b.id)+w32(0)+w32(gi),'Prying the lid\u2026',function(){ var kind=b.kind?'s':'n'; giftFilm(g,kind,function(){ SAY().innerHTML='<b>'+g[1]+'.</b> '+g[3]+' The box crumbles to clay.'+replayBtn(g,kind); sealedUI() }) });
           var T=TRADES.filter(function(t){ return t[0]===g[0] })[0]||[g[0],g[1],'',g[1],'It fits.',''];
-          $('psay').innerHTML='Inside: <b>'+g[1]+'</b>. Pick the Clayson that wears it.';
-          stakedOf(w).then(function(st){ btn.disabled=false; pickerShow(T,{box:b.kind?'s':'n',i:b.index},st,function(T2,it,token,bb){ mintOnto(T,{},token,bb,REVEAL_SEL+w32(b.id)+w32(token)+w32(gi)) }) }) })
-          .catch(function(){ btn.disabled=false; $('psay').textContent='The lid sticks. Try again in a moment.' }) }) }) }) }
+          SAY().innerHTML='Inside: <b>'+g[1]+'</b>. Pick the Clayson that wears it.';
+          stakedOf(w).then(function(st){ btn.disabled=false; pickerShow(T,{box:b.kind?'s':'n',i:b.index},st,function(T2,it,token,bb){ mintOnto(T,{box:b.kind?'s':'n'},token,bb,REVEAL_SEL+w32(b.id)+w32(token)+w32(gi)) }) }) })
+          .catch(function(){ btn.disabled=false; SAY().textContent='The lid sticks. Try again in a moment.' }) }) }) }) }
   setTimeout(sealedUI,0);
   function tryOpen(special){
     var gi=gift.querySelector('img'); gi.src=special?'img/box-special.png':'img/box-still.png?v=2'; $('reveal').hidden=true; gift.hidden=false;
@@ -2210,7 +2233,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     setTimeout(function(){ giftFilm(g,kind,showRev) },1600);
     function showRev(){ gift.hidden=true; gift.classList.remove('open');
       var R=$('reveal'); R.innerHTML=gimg(g,1)+'<div class="rar" style="color:var(--rc)" >'+RAR[g[2]]+'</div><b>'+g[1]+'</b><p>'+g[3]+'</p>'; R.firstChild.nextSibling.className='rar r-'+RAR[g[2]]; R.hidden=false;
-      $('tsay').textContent=special?'From a Special Box. It’s on your shelf now.':'It’s on your shelf now.';
+      $('tsay').innerHTML=(special?'From a Special Box. It’s on your shelf now.':'It’s on your shelf now.')+(/^mask-/.test(g[0])&&UPGRADES_CA?' <button class="btn green" type="button" data-godock="1" style="margin-top:8px">Fit it at the dock &rarr;</button>':'');
       $('open').disabled=$('openSp').disabled=false; boxBtns(); goldOffer() }
   }
   $('open').addEventListener('click',function(){ tryOpen(false) });

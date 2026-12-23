@@ -45,7 +45,8 @@ with your **personal wallet** connected. You'll have 8 Nightmare and 7 Special t
 
 Repeat steps 1 to 4 on a fresh pair, with these changes:
 
-- **Skip** `setRound`, `lockTable` and `setRevealOpen`. They come later.
+- **Skip** `setRound` and `lockTable`. They come later.
+- **Keep** `setRevealOpen` `true` (George 2026-12-23: sealed boxes can be revealed at the dock on Christmas Day). It's safe to call in the evening: a reveal needs a minted box, boxes can only be minted inside the window, and reveals also need `lockTable`.
 - **Add** `setWindow`: from `1798186500`, until `1798271999` (Christmas Day, 12:15 AM to 11:59:59 PM Pacific).
 - Call `setOpen` `true`. With the window set, nothing can mint before 12:15 AM.
 
@@ -62,7 +63,7 @@ That's everything. Minting opens by itself at 12:15 AM and closes at 11:59 PM.
 
 ## Later (team wallet)
 
-- When sealed boxes may be opened (for example Friday the 13th, Aug 2027): `setRevealOpen` `true`.
+- Reveals have no end time in the contract: sealed boxes stay revealable after Christmas Day until you call `setRevealOpen` `false`.
 - Once the staking vault is live: `setVault` = vault address.
 
 ## C1.5 pictures
