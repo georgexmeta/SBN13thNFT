@@ -1080,6 +1080,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
   <p id="dockLore" style="margin-top:.6em">The lake is closed. The Clayson is out for the holidays, and the chain keeps him from slipping back to his rest. After the holidays he sinks to the bottom, and he won&rsquo;t surface again until Friday, August 13, 2027.</p>
   <p id="dockCount" class="eyebrow" style="margin-top:.6em"></p>
   <p class="say" id="dsay" hidden aria-live="polite"></p>
+  <div class="result" id="dopen" hidden></div>
   <div class="result" id="pgold" hidden></div>
   <div class="result" id="dbox" hidden></div>
   <div class="result" id="stakeBox" hidden></div>
@@ -2039,7 +2040,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
   function rollGiftFor(wallet,kind,index,gi,team){ var G=GATE[gi]; if(team==null) team=!!wallet&&CREATOR_WALLETS.indexOf(String(wallet).toLowerCase())>=0; if(team) G=[0,0,GATE[GATE.length-1][2].filter(function(t){ return t>0 }),1]; if(!UPG||!wallet||!(window.crypto&&crypto.subtle)) return Promise.resolve([rollGift(kind,G[2],G[3]),false]);
     var buf=new Uint8Array(55); buf.set(hexb(UPG.seed),0); buf.set(hexb(wallet),32); buf[52]=kind==='s'?1:0; buf[53]=(index>>8)&255; buf[54]=index&255;
     return crypto.subtle.digest('SHA-256',buf).then(function(d){ return [pickGift(kind,new Uint8Array(d),G),true] },function(){ return [rollGift(kind,G[2],G[3]),false] }) }
-  window.__rollGiftFor=function(w,kind,i,seed,gi){ var keep=UPG; if(seed) UPG={seed:seed}; var p=rollGiftFor(w,kind,i,gi||0).then(function(r){ return r[0][0] }); UPG=keep; return p };
+  window.__rollGiftFor=function(w,kind,i,seed,gi,team){ var keep=UPG; if(seed) UPG={seed:seed}; var p=rollGiftFor(w,kind,i,gi||0,team).then(function(r){ return r[0][0] }); UPG=keep; return p };
   function commonOnly(id){ return id==='goldclay' }
   function w32(n){ return ('0'.repeat(64)+BigInt(n).toString(16)).slice(-64) }
   function mintData(token,kind,index,gate,A){ var pr=A[2]||[]; return MINT_SEL+w32(token)+w32(kind==='s'?1:0)+w32(index)+w32(gate)+w32(A[0])+w32(A[1])+w32(224)+w32(pr.length)+pr.map(function(x){ return x.replace(/^0x/,'') }).join('') }
@@ -2203,6 +2204,34 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
           SAY().innerHTML='Inside: <b>'+g[1]+'</b>. Pick the Clayson that wears it.';
           stakedOf(w).then(function(st){ btn.disabled=false; pickerShow(T,{box:b.kind?'s':'n',i:b.index},st,function(T2,it,token,bb){ mintOnto(T,{box:b.kind?'s':'n'},token,bb,REVEAL_SEL+w32(b.id)+w32(token)+w32(gi)) }) }) })
           .catch(function(){ btn.disabled=false; SAY().textContent='The lid sticks. Try again in a moment.' }) }) }) }) }
+
+  // George 2026-12-23: on Christmas Day the dock is open. "If the probability says that revealing the box would reveal a cat, nudge the player
+  // to the dock on Xmas day, diabolically." A box that would give cat parts won't open under the tree: it lures you to the dock, where it opens
+  // and its cat trap film plays (the films are shot on the dock). DOCK_MASK_SHARE (0-100) sends that share of mask boxes too (George: about 1 in 3), so the lure
+  // doesn't give the cat away. Which mask boxes go is fixed per wallet and box, so a refresh doesn't change it. The gift is rolled again when the box really opens, with the story % you have then: the same rule the contract uses.
+  // ?c15test&cats: test only, rolls George's boxes like anyone else's (his wallets never get cats otherwise), so the lure can be seen.
+  var DOCK_MASK_SHARE=33, C15CATS=C15TEST&&/[?&]cats\b/.test(location.search);
+  var DOCK_LURE=[
+    'The key turns halfway and stops. Something under the lid presses up against it, patient. A wet whisper through the keyhole: <b>\u201cNot here. Take me to the water.\u201d</b>',
+    'The padlock goes cold in your hand. The lid breathes once, and every bauble on the tree turns to face the back door. <b>This one wants to be opened on the dock.</b>',
+    'The chains tighten on their own. Out back, the lake laps at the dock posts. <b>It won\u2019t open under the tree. It wants the dock.</b>'];
+  function rollTeam(){ return C15CATS?false:undefined }
+  function toDockBox(g,kind,idx){ if(!g) return false; if(catGift(g[0])) return true;
+    if(!DOCK_MASK_SHARE) return false; var k=String(K.st.verified||'').toLowerCase()+kind+idx, h=2166136261; for(var i=0;i<k.length;i++){ h^=k.charCodeAt(i); h=Math.imul(h,16777619)>>>0 } return h%100<DOCK_MASK_SHARE }
+  function dockBoxes(){ var el=$('dopen'); if(!el) return; var o=opened(), ln=Math.max(0,(K.st.boxN||0)-o.n), ls=Math.max(0,(K.st.boxS||0)-o.s), on=dockOpenToday()&&WALLET.ok()&&(ln||ls);
+    el.hidden=!on; if(!on){ el.innerHTML=''; return }
+    el.innerHTML='<b>Open a box on the dock</b>The water is right there. Whatever is inside will come out here.<div class="row" style="margin-top:8px">'+(ln?'<button class="btn green" type="button" data-dockopen="n">Open a Nightmare Box here ('+ln+')</button>':'')+(ls?'<button class="btn green" type="button" data-dockopen="s">Open a Special Box here ('+ls+')</button>':'')+'</div>' }
+  function dockOpen(kind,btn){ var special=kind==='s', has=special?K.st.spKey:K.st.boxKey; SAYAT='dsay';
+    if(!WALLET.ok()){ SAY().innerHTML='The chains won\u2019t answer to a typed address. <b>Connect your wallet</b> (top of the screen) to open your boxes.'; return }
+    if(!has){ SAY().innerHTML=special?'The lavender padlock won\u2019t budge. You need <b>the Special Box key</b>. It\u2019s in a drawer in the <b>Xmas parlour</b>, under the portrait.':'The padlock won\u2019t budge. You need <b>the Nightmare Box key</b>. It\u2019s buried out front. Try <b>under the porch steps</b>.'; return }
+    var o=opened(); if(o[kind]>=(special?K.st.boxS:K.st.boxN)){ dockBoxes(); return }
+    var pct=storyNow(), gi=gateIdx(pct), idx=o[kind]; o[kind]++; K.save(); btn.disabled=true; SAY().textContent='You set it down on the wet boards and turn the key\u2026';
+    rollGiftFor(K.st.verified,kind,idx,gi,rollTeam()).then(function(R){ var g=R[0], rec={id:g[0],box:kind,at:Date.now(),pct:pct,gate:gi,dock:1}; if(R[1]) rec.i=idx;
+      (K.st.gifts=K.st.gifts||[]).push(rec); K.save(); K.done('openbox'); if(window.CHECKIN&&K.st.wallet) CHECKIN(K.st.wallet,(special?'open special box':'open box')+' @dock @'+pct+'%',0,g[1]);
+      function done(){ SAY().innerHTML=gimg(g,1)+'<b>'+g[1]+'</b> '+g[3]+(catGift(g[0])?replayBtn(g,kind):''); shelf(); boxBtns(); goldOffer(); dockBoxes() }
+      if(catGift(g[0])) giftFilm(g,kind,done); else done() }) }
+  document.addEventListener('click',function(e){ var t=e.target.closest&&e.target.closest('[data-dockopen]'); if(t) dockOpen(t.getAttribute('data-dockopen'),t) });
+  document.addEventListener('click',function(e){ var h=e.target.closest&&e.target.closest('[data-card="dock"],[data-godock]'); if(h) setTimeout(dockBoxes,1600) });
   setTimeout(sealedUI,0);
   function tryOpen(special){
     var gi=gift.querySelector('img'); gi.src=special?'img/box-special.png':'img/box-still.png?v=2'; $('reveal').hidden=true; gift.hidden=false;
@@ -2214,6 +2243,9 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     if(!has){ $('tsay').innerHTML=special?'The lavender padlock won’t budge. You need <b>the Special Box key</b>. It’s in a drawer in the <b>Xmas parlour</b>, under the portrait.':'The padlock won’t budge. You need <b>the Nightmare Box key</b>. It’s buried out front. Try <b>under the porch steps</b>.'; setTimeout(function(){ gift.classList.remove('shake') },1000); return }
     var o=opened(), kind=special?'s':'n'; if(o[kind]>=(special?K.st.boxS:K.st.boxN)){ gift.classList.remove('shake'); boxBtns(); return }
     $('open').disabled=$('openSp').disabled=true;
+    if(dockOpenToday()){ var pct0=storyNow(); rollGiftFor(K.st.verified,kind,o[kind],gateIdx(pct0),rollTeam()).then(function(R){
+        if(toDockBox(R[0],kind,o[kind])){ gift.classList.remove('shake'); $('open').disabled=$('openSp').disabled=false; $('tsay').innerHTML=DOCK_LURE[(o[kind]+(special?1:0))%DOCK_LURE.length]+'<div class="row" style="margin-top:8px"><button class="btn green" type="button" data-godock="1">Carry it to the dock &rarr;</button></div>'; return }
+        UNLOCKFX(special?{place:'tree',keys:['lavender'],lock:'special',title:'The Special Box key',done:'The lavender padlock springs open.'}:{place:'tree',keys:['blackwhite'],lock:'nightmare',title:'The Nightmare Box key',done:'The chains fall away.'},function(){ openGift(special,o,kind) }) }); return }
     UNLOCKFX(special?{place:'tree',keys:['lavender'],lock:'special',title:'The Special Box key',done:'The lavender padlock springs open.'}:{place:'tree',keys:['blackwhite'],lock:'nightmare',title:'The Nightmare Box key',done:'The chains fall away.'},function(){ openGift(special,o,kind) }) }
   // George 2026-12-21: each gift has a reveal film (media/gifts). Masks: mask-<gold|platinum>-<name>.mp4. Cat parts: cat-trap-<spiral|lavender>-<cat>.mp4
   // (spiral = Black & White box, lavender = Lavender box). Lavender Schrodinger isn't filmed yet, so it uses the spiral one.
@@ -2230,7 +2262,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
   window.__giftFilm=function(id,kind,cb){ var g=GIFTS13.filter(function(x){return x[0]===id})[0]; return g&&giftFilm(g,kind,cb||function(){}),g&&filmOf(g,kind) };
   function openGift(special,o,kind){
     var pct=storyNow(), gi=gateIdx(pct), idx=o[kind]; o[kind]++; K.save(); $('open').disabled=$('openSp').disabled=true;
-    rollGiftFor(K.st.verified,kind,idx,gi).then(function(R){ var g=R[0], rec={id:g[0],box:kind,at:Date.now(),pct:pct,gate:gi}; if(R[1]) rec.i=idx;
+    rollGiftFor(K.st.verified,kind,idx,gi,rollTeam()).then(function(R){ var g=R[0], rec={id:g[0],box:kind,at:Date.now(),pct:pct,gate:gi}; if(R[1]) rec.i=idx;
       (K.st.gifts=K.st.gifts||[]).push(rec); K.save(); showGift(special,g,pct,kind) }) }
   function showGift(special,g,pct,kind){
     K.done('openbox'); if(window.CHECKIN&&K.st.wallet) CHECKIN(K.st.wallet,(special?'open special box':'open box')+' @'+pct+'%',0,g[1]); $('tsay').textContent='The key turns. The chains rattle…';
