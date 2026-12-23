@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# C1.5 art: for every C1.5 minted on <contract>, write its metadata to <dir>/<id>.json and render <dir>/<id>.png
+# (the minted mask fitted onto that Clayson's art with tools/fit_mask.py). Renders that already exist are kept.
+#   GEMINI_API_KEY=... tools/c15_art.sh <contract> <dir under docs, e.g. c15> 
+# If a render fails, the Clayson's own art is used for now and the next run tries again.
+set -euo pipefail
+CA="$1"; SUB="$2"; DIR="docs/$SUB"; mkdir -p "$DIR"
+node tools/upgrades.js pending "$CA" --json "$DIR" --images "https://claysons.xyz/$SUB/" > /tmp/c15-pending.csv
+tail -n +2 /tmp/c15-pending.csv | while IFS=, read -r c15 clayson rest; do
+  gift="${rest##*,}"; finish=gold; [[ "$gift" == *platinum* ]] && finish=platinum
+  [[ -s "$DIR/$c15.png" && ! -e "$DIR/$c15.fallback" ]] && continue
+  echo "C1.5 #$c15: Clayson #$clayson + $gift"
+  if python3 tools/fit_mask.py "docs/art/$clayson.jpg" "docs/img/gifts/$gift.webp" "$finish" "$DIR/$c15.png" --seed "$c15"; then
+    rm -f "$DIR/$c15.fallback"
+  else
+    python3 -c "from PIL import Image; Image.open('docs/art/$clayson.jpg').save('$DIR/$c15.png')"; touch "$DIR/$c15.fallback"
+  fi
+done

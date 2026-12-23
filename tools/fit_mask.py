@@ -26,7 +26,8 @@ METAL = {"platinum": "bright silvery platinum", "gold": "warm polished gold"}
 
 
 def part(path):
-    mime = "image/png" if path.lower().endswith(".png") else "image/jpeg"
+    ext = path.lower().rsplit(".", 1)[-1]
+    mime = {"png": "image/png", "webp": "image/webp"}.get(ext, "image/jpeg")
     return {"inline_data": {"mime_type": mime, "data": base64.b64encode(open(path, "rb").read()).decode()}}
 
 

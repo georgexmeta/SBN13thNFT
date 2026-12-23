@@ -64,3 +64,9 @@ That's everything. Minting opens by itself at 12:15 AM and closes at 11:59 PM.
 
 - When sealed boxes may be opened (for example Friday the 13th, Aug 2027): `setRevealOpen` `true`.
 - Once the staking vault is live: `setVault` = vault address.
+
+## C1.5 pictures
+
+- The test C1.5 contract must use its own folder, so its tokens don't share files with the real C1.5 contract's tokens. From the team wallet, on the test ClaysonUpgrades (0x18e3…4558), call `setBaseURI` with `https://claysons.xyz/c15test/`. Do this before the first test reveal. The real contract keeps `https://claysons.xyz/c15/`.
+- `.github/workflows/c15-art.yml` runs every 10 minutes. For each new C1.5 it writes `<id>.json` and renders `<id>.png` with `tools/c15_art.sh`, which fits the minted mask onto that Clayson's art with Gemini. Then it pushes the files to the live site's `docs/c15/` (real) or `docs/c15test/` (test). It needs the repository secret `GEMINI_API_KEY`, and the workflow file must be on the default branch, because GitHub only runs scheduled jobs from there.
+- To render by hand: `GEMINI_API_KEY=… tools/c15_art.sh <contract> c15`.
