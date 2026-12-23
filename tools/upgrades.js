@@ -9,7 +9,7 @@
 //
 //   node tools/upgrades.js round site/world/boxes-frozen.json [--seed 0x...]
 //       Run right after the Dec 24 snapshot is published. Uses the same box rule as the site (read from site/world/page.html),
-//       takes the snapshot block's hash as the gift seed, and writes site/world/upgrades.json (seed, root, every wallet's boxes and proof).
+//       takes the snapshot block's hash as the gift seed, and writes upgrades.json to site/world/ and docs/ (the live site) (seed, root, every wallet's boxes and proof).
 //       Publish the site, then call setRound(root, seed) and lockTable() on the contract, and setOpen(true) when trading opens.
 //       For the test contracts: round <holders.json> --seed 0x... --out upgrades-test.json
 //
@@ -22,6 +22,8 @@ const { keccak256, solidityPacked, getAddress, concat, JsonRpcProvider, Interfac
 const RPC = "https://rpc.mainnet.chain.robinhood.com";
 const PAGE = path.join(__dirname, "..", "site", "world", "page.html");
 const OUT = path.join(__dirname, "..", "site", "world");
+const LIVE = path.join(__dirname, "..", "docs"); // the live site (GitHub Pages serves docs/ on the live branch)
+const writeBoth = (name, text) => { for (const d of [OUT, LIVE]) fs.writeFileSync(path.join(d, name), text); };
 const SLOTS = ["mask", "weapon", "hand", "legendary"], BOOBY_TRAP = 255;
 // Which slot each gift fills on a Clayson. Cat parts are booby traps for not finishing the game: they never upgrade anything.
 function slotOf(id) {
@@ -123,7 +125,7 @@ async function main() {
     const head = rows.shift().split(","), ti = head.indexOf("attributes[Tier]");
     const ids = rows.map(r => r.match(/("([^"]|"")*"|[^,]*)(,|$)/g).map(c => c.replace(/,$/, "")))
       .filter(c => c[ti] === "Common").map(c => +c[0]).sort((a, b) => a - b);
-    fs.writeFileSync(path.join(OUT, "commons.json"), JSON.stringify(ids) + "\n");
+    writeBoth("commons.json", JSON.stringify(ids) + "\n");
     const words = Array(6).fill(0n);
     ids.forEach(id => { words[id >> 8] |= 1n << BigInt(id & 255); });
     console.log(ids.length + " Commons written to site/world/commons.json");
@@ -150,7 +152,7 @@ async function main() {
     }
     const { root, wallets } = buildRound(frozen.holders, seed);
     let n = 0, s = 0; for (const w in wallets) { n += wallets[w][0]; s += wallets[w][1]; }
-    fs.writeFileSync(path.join(OUT, outName), JSON.stringify({ block: frozen.block || null, seed, root, wallets }) + "\n");
+    writeBoth(outName, JSON.stringify({ block: frozen.block || null, seed, root, wallets }) + "\n");
     console.log(`${Object.keys(wallets).length} wallets, ${n} Nightmare + ${s} Special boxes. Wrote site/world/${outName}`);
     console.log("setRound:\n  root " + root + "\n  seed " + seed);
     return;
