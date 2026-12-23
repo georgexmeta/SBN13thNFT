@@ -286,6 +286,7 @@ button{font:inherit;color:inherit}
 .stakeIds{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .stakeIds button{font:700 12px var(--mono);padding:5px 8px;border-radius:6px;border:1px solid var(--rule);background:#0e0a0a;color:var(--ash);cursor:pointer}
 .stakeIds button[aria-pressed=true]{background:#1d3550;border-color:#9fc6ff;color:#dff0ff}
+.stakeIds button:disabled{opacity:.6;cursor:default}.lakeTabs{margin-top:12px}.lakeTabs button{font-size:13px;padding:8px 12px}#stakeBox .row{margin-bottom:16px}.lakeSay{margin:8px 0;font-size:13px;line-height:1.45}#stakeBox>b:not(:first-of-type),#stakeBox div b{display:inline;font:inherit;font-weight:700;letter-spacing:0}
 
 /* ---------- haunted TV ---------- */
 .tents{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
@@ -938,7 +939,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 <div class="card off" id="c-wallet" role="dialog" aria-labelledby="wh" style="--glow:#3cff5a">
   <div class="eyebrow">Your wallet</div>
   <h2 id="wh">Connect a wallet</h2>
-  <p id="wsay">Pick your wallet. Connecting is free and never moves anything. You’ll only be asked to sign (no gas) when you open boxes, trade with the Peddler or sink Claysons.</p>
+  <p id="wsay">Pick your wallet. Connecting is free and never moves anything. You’ll only be asked to sign (no gas) when you open boxes, trade with the Peddler, or sink and net Claysons.</p>
   <div class="wlist" id="wlist"></div>
   <div id="wconn" hidden>
     <p style="margin:6px 0"><b id="waddr"></b><br><small id="wchain"></small></p>
@@ -2330,13 +2331,78 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
   function stakeOpen(){ var n=Date.now(); return n<WINDOWS[1][1]&&(!STAKE_CLOSE||n<STAKE_CLOSE) }
   function keptThroughXmas(){ var tot=(K.st.boxN||0)+(K.st.boxS||0), before=(K.st.gifts||[]).filter(function(g){return g.at<WINDOWS[0][2]}).length; return tot>before }
   function openedInAug(){ return (K.st.gifts||[]).some(function(g){return g.at>=WINDOWS[1][1]&&g.at<WINDOWS[1][2]}) }
-  var stakePick={};
-  function stakeUI(){ var el=$('stakeBox'); if(!el) return; var st=K.st, w=st.wallet;
+  // George 2026-12-23: each Clayson is a VHS cassette. Sinking is a throw off the dock and the fishing net reels it back out (media/lake-game.js).
+  // A cassette rests NET_WAIT after it is sunk before it can be netted, and every cassette reeled out costs NET_KARMA bad karma. One reel per cassette: the net has no
+  // all-at-once option. One signature covers everything caught, and the karma is charged only once it's signed.
+  // K.st.stake is always the latest record: {w, ids still sunk, held, at, t:{id: when it was sunk}}. No t (sunk before the game) means S.at.
+  // In George's sheet, a cassette's latest row decides: 'lake stake' lists everything sunk at that moment, 'lake net' lists what came out and what stayed.
+  var NET_WAIT=13*60000, NET_KARMA=1;
+  // The August reward, in one place: it counts what is still sunk, against what the wallet held at the last signature.
+  function lakePrize(n,held){ var pct=Math.round(n/Math.max(1,held)*100), big=pct>=STAKE_MIN_PCT; return {pct:pct,big:big,name:big?'custom Legendary':'Epic Clayson'} }
+  function netWait(S,id){ return Math.max(0,Math.min(NET_WAIT,(S.t&&S.t[id]||S.at)+NET_WAIT-Date.now())) }
+  function mmss(ms){ var s=Math.ceil(ms/1000); return Math.floor(s/60)+':'+('0'+s%60).slice(-2) }
+  var stakePick={}, lakeTab='toss', lakeDone={toss:[],net:[]};
+  // What the record would be after throwing in, or netting out, these ids
+  function lakeAfter(mode,ids){ var S=K.st.stake, now=Date.now(), w=S?S.w:K.st.wallet, own=owners&&owners[w], t={}, was=S?S.ids:[];
+    was.forEach(function(id){ t[id]=S.t&&S.t[id]||S.at });
+    var next=mode==='toss'?was.concat(ids.filter(function(id){ return was.indexOf(id)<0 })):was.filter(function(id){ return ids.indexOf(id)<0 });
+    if(mode==='toss') ids.forEach(function(id){ t[id]=now }); else ids.forEach(function(id){ delete t[id] });
+    return {w:w,ids:next.sort(function(a,b){ return a-b }),held:own?own.length:S?S.held:0,at:now,t:t} }
+  function lakeSay(mode,ids){ var A=lakeAfter(mode,ids), P=lakePrize(A.ids.length,A.held), S=K.st.stake, was=S&&lakePrize(S.ids.length,S.held), n=ids.length;
+    var h=mode==='toss'?'<b>'+A.ids.length+' of your '+A.held+'</b> will be sunk ('+P.pct+'%).':'Netting '+(n===1?'#'+ids[0]:n+' cassettes')+' costs <b style="color:var(--blood)">'+n*NET_KARMA+' bad karma</b>. '+(A.ids.length?'<b>'+A.ids.length+' of your '+A.held+'</b> stay sunk ('+P.pct+'%).':'<b>Nothing stays sunk.</b>');
+    h+=!A.ids.length?' That means no lake reward on Friday, August 13, 2027, unless you sink some again.':' Reward on Friday, August 13, 2027: <b>'+P.name+'</b>'+(was&&was.big&&!P.big?', down from the custom Legendary':was&&!was.big&&P.big?', up from the Epic Clayson':'')+'.';
+    return h+(mode==='toss'?' '+(n===1?'It':'They')+' can’t be netted for 13 minutes.':'') }
+  // The only place the record changes: after the holder signs. A cancelled signature leaves everything as it was.
+  function lakeSign(mode,ids){ var S=K.st.stake, w=S?S.w:K.st.wallet, own=owners&&owners[w]||[], bad=ids.filter(function(id){ return own.indexOf(id)<0||(mode==='net'&&(!S||S.ids.indexOf(id)<0||netWait(S,id)>0)) });
+    if(!stakeOpen()) return Promise.reject({say:'The lake has frozen over. It’s too late for this year.'});
+    if(bad.length) return Promise.reject({say:'#'+bad.join(', #')+(mode==='net'?' can’t be netted right now.':' isn’t in your wallet any more.')+' Leave and pick again.'});
+    var A=lakeAfter(mode,ids), act=mode==='toss'?'lake stake':'lake net', list=function(a){ return a.length?'#'+a.join(' #'):'none' },
+        detail=mode==='toss'?list(A.ids):'netted '+list(ids)+' | still sunk '+list(A.ids);
+    return WALLET.sign(act,detail).then(function(R){ if(R.w!==w) throw {say:'That’s a different wallet. Connect '+w.slice(0,6)+'…'+w.slice(-4)+' and sign again.'};
+      A.at=Date.now(); if(mode==='toss') ids.forEach(function(id){ A.t[id]=A.at });
+      if(A.ids.length) K.st.stake=A; else delete K.st.stake; stakePick={}; K.save();
+      if(mode==='net') K.add(0,ids.length*NET_KARMA);
+      if(window.CHECKIN) CHECKIN(w,act,A.held,detail,R);
+      var n=ids.length, c=n+' Clayson'+(n===1?'':'s');
+      K.toast(mode==='toss'?'<b>'+c+' sunk.</b><br>See you on Friday the 13th.':'<b>'+c+' back on the dock.</b><br>'+(A.ids.length?A.ids.length+' still sunk. ':'')+'<small>+'+n*NET_KARMA+' bad karma</small>'); stakeUI() }) }
+  function lakePlay(mode,ids,bulk){ if(!ids.length) return; if(!WALLET.ok()){ WALLET.open(); K.toast('Connect your wallet first, then come back to the dock.'); return }
+    if(!window.LAKEGAME){ lakeSign(mode,ids).catch(function(e){ if(e!=='connect') K.toast(e&&e.say||'Not signed, so nothing changed.',true) }); return } // game file didn't load: just sign
+    var done=lakeDone[mode].filter(function(id){ return ids.indexOf(id)>=0 }); lakeDone[mode]=[];
+    LAKEGAME.open({mode:mode,ids:ids,done:done,bulk:bulk,bg:$('dockImg').currentSrc||$('dockImg').src,
+      thumb:function(id){ var k=id-1; return {src:'img/thumbs/s'+Math.floor(k/100)+'.jpg',col:k%10,row:Math.floor((k%100)/10)} },
+      say:function(g){ return lakeSay(mode,g) }, sign:function(g){ return lakeSign(mode,g) },
+      kept:function(g){ lakeDone[mode]=g; stakeUI() }, // thrown or netted but not signed yet: kept until this page closes, so nobody has to play it twice
+      sfx:function(n){ try{ var X=__G.sfx; if(n==='splash'){ X.thud(); X.squish(1) } else X.squish(n==='throw'?.5:.25) }catch(e){} }}) }
+  // The picker under the dock: throw some in, or net some out
+  function lakePicker(){ var S=K.st.stake, w=S?S.w:K.st.wallet, own=owners&&owners[w]; if(!own) return {html:'',on:function(){}};
+    if(S&&K.st.wallet!==w) return {html:'<br><small>Connect '+w.slice(0,6)+'…'+w.slice(-4)+' to sink more or use the fishing net.</small>',on:function(){}};
+    var dry=own.filter(function(id){ return !S||S.ids.indexOf(id)<0 }), wet=S?S.ids.filter(function(id){ return own.indexOf(id)>=0 }):[];
+    var mode=!wet.length?'toss':!dry.length?'net':lakeTab, all=mode==='toss'?dry:wet, can=mode==='toss'?dry:wet.filter(function(id){ return !netWait(S,id) }), pick=can.filter(function(id){ return stakePick[id] }), n=pick.length;
+    if(!all.length) return {html:'',on:function(){}};
+    var h=wet.length&&dry.length?'<div class="stakeIds lakeTabs"><button type="button" data-tab="toss" aria-pressed="'+(mode==='toss')+'">Throw more in</button><button type="button" data-tab="net" aria-pressed="'+(mode==='net')+'">Fishing net</button></div>':wet.length?'<div style="margin-top:10px"><b>The fishing net</b></div>':'';
+    if(mode==='net') h+='<div><small>Pick the cassettes to reel back out. One reel per cassette, and each one costs '+NET_KARMA+' bad karma once you sign. A cassette can be netted 13 minutes after it’s sunk.</small></div>';
+    h+='<div class="stakeIds">'+all.map(function(id){ var ms=mode==='net'?netWait(S,id):0; return '<button type="button" data-id="'+id+'" aria-pressed="'+(!ms&&!!stakePick[id])+'"'+(ms?' disabled':'')+'>#'+id+(ms?' &middot; <span data-wait="'+id+'">'+mmss(ms)+'</span>':'')+'</button>' }).join('')+'</div>';
+    if(n) h+='<div class="lakeSay">'+lakeSay(mode,pick)+'</div>';
+    h+='<div class="row"><button class="btn" type="button" id="stakeAll"'+(can.length?'':' disabled')+'>'+(n&&n===can.length?'Clear':'Pick all '+can.length)+'</button>'
+      +'<button class="btn green" type="button" id="stakeGo"'+(n?'':' disabled')+'>'+(mode==='toss'?(n>1?'Throw '+n+' one by one':'Throw it in'):(n>1?'Net '+n+' cassettes':'Use the net'))+'</button>'
+      +(mode==='toss'&&n>1?'<button class="btn green" type="button" id="stakeBulk">Throw all '+n+' at once</button>':'')+'</div>';
+    return {html:h,on:function(el){
+      Array.prototype.forEach.call(el.querySelectorAll('[data-id]'),function(b){ b.addEventListener('click',function(){ var id=+b.getAttribute('data-id'); stakePick[id]=!stakePick[id]; stakeUI() }) });
+      Array.prototype.forEach.call(el.querySelectorAll('[data-tab]'),function(b){ b.addEventListener('click',function(){ lakeTab=b.getAttribute('data-tab'); stakePick={}; stakeUI() }) });
+      $('stakeAll').addEventListener('click',function(){ var on=n!==can.length; stakePick={}; if(on) can.forEach(function(id){ stakePick[id]=1 }); stakeUI() });
+      $('stakeGo').addEventListener('click',function(){ lakePlay(mode,pick,false) });
+      var b=$('stakeBulk'); if(b) b.addEventListener('click',function(){ lakePlay(mode,pick,true) }) }} }
+  // Countdown on resting cassettes. When one is ready the picker is drawn again.
+  setInterval(function(){ var S=K.st.stake, L=$('stakeBox')&&$('stakeBox').querySelectorAll('[data-wait]'); if(!S||!L||!L.length) return;
+    for(var i=0;i<L.length;i++){ var ms=netWait(S,+L[i].getAttribute('data-wait')); if(!ms){ stakeUI(); return } L[i].textContent=mmss(ms) } },1000);
+  // stakeUI redraws on every chain update, so keep keyboard focus where it was
+  function stakeUI(){ var a=document.activeElement, box=$('stakeBox'), q=a&&box&&box.contains(a)&&(a.id?'#'+a.id:a.dataset.id?'[data-id="'+a.dataset.id+'"]':a.dataset.tab?'[data-tab="'+a.dataset.tab+'"]':''); stakeDraw(); if(q){ var f=box.querySelector(q); if(f) f.focus({preventScroll:true}) } }
+  function stakeDraw(){ var el=$('stakeBox'); if(!el) return; var st=K.st, w=st.wallet;
     if(!st.krampusDefeated){ el.hidden=true; return } el.hidden=false;
-    if(st.stake){ var S=st.stake, mine=owners&&owners[S.w]||null, pct=Math.round(S.ids.length/Math.max(1,S.held)*100),
+    if(st.stake){ var S=st.stake, mine=owners&&owners[S.w]||null, P=lakePrize(S.ids.length,S.held), pct=P.pct,
         lost=mine?S.ids.filter(function(id){return mine.indexOf(id)<0}):[], aug=Date.now()>=WINDOWS[1][1];
       var html='<b>'+S.ids.length+' Clayson'+(S.ids.length===1?'':'s')+' sunk in the lake</b>#'+S.ids.join(', #')+'<br>'+pct+'% of the '+S.held+' you held on '+new Date(S.at).toLocaleDateString()+'.';
-      var big=pct>=STAKE_MIN_PCT, prize=big?'custom Legendary':'Epic Clayson, gifted from George’s wallet';
+      var big=P.big, prize=big?'custom Legendary':'Epic Clayson, gifted from George’s wallet';
       if(!big) html+='<br><small>Under '+STAKE_MIN_PCT+'%: the lake’s reward is an Epic Clayson from George’s wallet. Sink '+STAKE_MIN_PCT+'% or more for a custom Legendary.</small>';
       if(lost.length) html+='<br><b style="color:var(--blood)">The stake is broken.</b> #'+lost.join(', #')+' left the wallet. The lake gave them up.';
       else if(!aug) html+='<br>They rest at the bottom until <b>'+xmasWhen(WINDOWS[1][1])+'</b>. Keep them in your wallet. Sell or move one and the stake breaks.';
@@ -2346,7 +2412,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
         if(S.claimed) html+='<br><b>'+(big?'100% complete.':'Complete.')+'</b> Your claim is in. George will reach out about your '+prize+'.';
         else if(full) html+='<br><b>'+(big?'100% complete.':'Complete.')+'</b><div class="row" style="margin-top:10px"><button class="btn green" type="button" id="stakeClaim">Claim your '+(big?'custom Legendary':'Epic Clayson')+'</button></div>';
         else html+='<br><small>To claim: keep a box chained through Christmas, then open it here on Friday the 13th.'+(Date.now()<WINDOWS[1][2]?'':' The window has closed.')+'</small>' }
-      el.innerHTML=html;
+      var pk=stakeOpen()?lakePicker():null; el.innerHTML=html+(pk?pk.html:''); if(pk) pk.on(el);
       var cb=$('stakeClaim'); if(cb) cb.addEventListener('click',function(){ if(xmasState()!=='open') return; var act=big?'custom legendary claim':'epic gift claim';
         WALLET.sign(act,'#'+S.ids.join(' #')).then(function(R){ if(R.w!==S.w){ K.toast('Connect the wallet that sank these Claysons.',true); return }
           S.claimed=Date.now(); K.save(); if(window.CHECKIN) CHECKIN(S.w,act,S.held,'#'+S.ids.join(' #'),R); stakeUI() }).catch(function(){ K.toast('Sign with your wallet to claim.',true) }) });
@@ -2355,16 +2421,9 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     if(!w){ el.innerHTML='<b>Sink your Claysons</b>Camp Diamond-Hand Lake will hold them until Friday the 13th. Show the Peddler your wallet first.'; return }
     var ids=owners&&owners[w]; if(!ids){ el.innerHTML='<b>Sink your Claysons</b>The lake is reading your wallet…'; return }
     if(!ids.length){ el.innerHTML='<b>Sink your Claysons</b>No Claysons in that wallet. Nothing to sink.'; return }
-    var n=ids.filter(function(id){return stakePick[id]}).length, pct=Math.round(n/ids.length*100);
-    el.innerHTML='<b>Sink your Claysons</b>Krampus is gone and the ice is thin. Pick the Claysons to sink. They never leave your wallet, but they must still be there on <b>'+xmasWhen(WINDOWS[1][1])+'</b>. Sink '+STAKE_MIN_PCT+'% or more for a custom Legendary, or fewer for an Epic Clayson from George’s wallet.'
-      +'<div class="stakeIds">'+ids.map(function(id){return '<button type="button" data-id="'+id+'" aria-pressed="'+(!!stakePick[id])+'">#'+id+'</button>'}).join('')+'</div>'
-      +'<div class="row"><button class="btn" type="button" id="stakeAll">'+(n===ids.length?'Clear':'Pick all '+ids.length)+'</button><button class="btn green" type="button" id="stakeGo"'+(n?'':' disabled')+'>Sink '+n+' ('+pct+'%)</button></div>';
-    Array.prototype.forEach.call(el.querySelectorAll('[data-id]'),function(b){ b.addEventListener('click',function(){ var id=+b.getAttribute('data-id'); stakePick[id]=!stakePick[id]; stakeUI() }) });
-    $('stakeAll').addEventListener('click',function(){ var all=n!==ids.length; stakePick={}; if(all) ids.forEach(function(id){stakePick[id]=1}); stakeUI() });
-    $('stakeGo').addEventListener('click',function(){ var pick=ids.filter(function(id){return stakePick[id]}); if(!pick.length) return;
-      WALLET.sign('lake stake','#'+pick.join(' #')).then(function(R){ if(R.w!==w){ K.toast('Connect the wallet that holds these Claysons.',true); return }
-        K.st.stake={w:w,ids:pick,held:ids.length,at:Date.now()}; K.save(); if(window.CHECKIN) CHECKIN(w,'lake stake',ids.length,'#'+pick.join(' #'),R);
-        K.toast('<b>'+pick.length+' Clayson'+(pick.length===1?'':'s')+' sunk.</b><br>See you on Friday the 13th.'); stakeUI() }).catch(function(){ K.toast('Sign with your wallet to sink them.',true) }) }) }
+    var pk=lakePicker();
+    el.innerHTML='<b>Sink your Claysons</b>Krampus is gone and the ice is thin. Each Clayson is a cassette: pick some and toss them off the dock. They never leave your wallet, but they must still be there on <b>'+xmasWhen(WINDOWS[1][1])+'</b>. Sink '+STAKE_MIN_PCT+'% or more for a custom Legendary, or fewer for an Epic Clayson from George’s wallet. Change your mind and you can net them back out until then.'+pk.html;
+    pk.on(el) }
   CHAIN.on(function(){ stakeUI() });
   document.addEventListener('click',function(e){ var h=e.target.closest&&e.target.closest('[data-card="dock"]'); if(h) setTimeout(stakeUI,0) });
   setTimeout(stakeUI,0);
@@ -3643,5 +3702,6 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
 })();
 </script>
 <script type="module">import * as R3 from "./media/roulette3d.js?v=1"; window.ROUL3D=R3; document.addEventListener("click",function(e){ var b=e.target.closest&&e.target.closest("[data-card=roulette]"); if(b) R3.load(document.querySelector("#c-roulette .rwrap")).catch(function(){}) },true); if(location.hash==="#peddler") R3.load(document.querySelector("#c-roulette .rwrap")).catch(function(){});</script>
+<script src="media/lake-game.js?v=1"></script>
 <script type="module">import * as U3 from "./media/unlock3d.js?v=4"; window.UNLOCK3D=U3; try{ var s=JSON.parse(localStorage.getItem("cabin:karma")||"{}"); if(s.axe||(s.keys&&s.keys.length)) setTimeout(U3.preload,4000) }catch(e){}</script>
 <script type="module">import * as D from "./media/dice3d.js?v=5"; window.DICE3D=D; if(location.hash==="#peddler") D.load(document.getElementById("dz")).catch(function(){});</script>
