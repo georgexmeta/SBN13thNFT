@@ -2137,7 +2137,9 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
   function picker(T,it){ $('pgold').innerHTML='<b>Laying out your Claysons\u2026</b>'; stakedOf(K.st.verified).then(function(st){ pickerShow(T,it,st) }) }
   function pickerShow(T,it,staked,go){ SAYAT='dsay'; var el=$('pgold'), w=K.st.verified, mine=((owners||{})[w]||[]).concat(staked.filter(function(id){ return ((owners||{})[w]||[]).indexOf(id)<0 })).sort(function(a,b){return a-b}), only=commonOnly(T[0]);
     var ok=mine.filter(function(id){ return !only||!COMMONS||COMMONS[id] });
-    el.innerHTML='<b>Which Clayson gets '+T[1]+'?</b>Your original stays in your wallet. You get a new C1.5 of it wearing the mask. '+(only?'It only fits a Common Clayson. ':'')+(ok.length?'Tap one. Your wallet will ask you to confirm the mint.':'You don\u2019t hold a Clayson it fits.')
+    var sealed=T[0]==='sealed';
+    el.innerHTML=(sealed?'<b>Which Clayson opens this box?</b>Your original stays in your wallet. If a mask comes out, you get a new C1.5 of this Clayson wearing it. '+(ok.length?'Tap one. Your wallet will ask you to confirm the reveal.':'You need a Clayson in your wallet to open a sealed box.')
+      :'<b>Which Clayson gets '+T[1]+'?</b>Your original stays in your wallet. You get a new C1.5 of it wearing the mask. '+(only?'It only fits a Common Clayson. ':'')+(ok.length?'Tap one. Your wallet will ask you to confirm the mint.':'You don\u2019t hold a Clayson it fits.'))
       +'<div class="upick">'+ok.map(function(id){ return '<button type="button" data-tok="'+id+'" aria-label="Clayson #'+id+'"><i></i><em>#'+id+'</em></button>' }).join('')+'</div>'
       +'<div class="row" style="margin-top:8px"><button class="btn" type="button" id="upback">Not now</button></div>';
     el.hidden=false; try{ el.scrollIntoView({behavior:'smooth',block:'nearest'}) }catch(e){}
@@ -2193,12 +2195,33 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
       Array.prototype.forEach.call(db.querySelectorAll('[data-reveal]'),function(btn){ btn.addEventListener('click',function(){ SAYAT='dsay'; var b=held.filter(function(x){ return x.id===+btn.getAttribute('data-reveal') })[0], gi=gateIdx(storyNow());
         // George 2026-12-22: same game rules for a box you were given or bought: you need that box's key from the game to open it.
         if(!(b.kind?K.st.spKey:K.st.boxKey)){ SAY().innerHTML=b.kind?'That lavender padlock needs <b>the Special Box key</b>. It\u2019s in a drawer in the <b>Xmas parlour</b>, under the portrait.':'That padlock needs <b>the Nightmare Box key</b>. It\u2019s buried out front, under the porch steps.'; return }
-        btn.disabled=true; rollGiftFor(b.w,b.kind?'s':'n',b.index,gi,CREATOR_WALLETS.indexOf(w)>=0).then(function(R){ var g=R[0];
-          if(catGift(g[0])) return sendTx(REVEAL_SEL+w32(b.id)+w32(0)+w32(gi),'Prying the lid\u2026',function(){ var kind=b.kind?'s':'n'; giftFilm(g,kind,function(){ SAY().innerHTML='<b>'+g[1]+'.</b> '+g[3]+' The box crumbles to clay.'+replayBtn(g,kind); sealedUI() }) });
-          var T=TRADES.filter(function(t){ return t[0]===g[0] })[0]||[g[0],g[1],'',g[1],'It fits.',''];
-          SAY().innerHTML='Inside: <b>'+g[1]+'</b>. Pick the Clayson that wears it.';
-          stakedOf(w).then(function(st){ btn.disabled=false; pickerShow(T,{box:b.kind?'s':'n',i:b.index},st,function(T2,it,token,bb){ mintOnto(T,{box:b.kind?'s':'n'},token,bb,REVEAL_SEL+w32(b.id)+w32(token)+w32(gi)) }) }) })
-          .catch(function(){ btn.disabled=false; SAY().textContent='The lid sticks. Try again in a moment.' }) }) }) }) }
+        // George 2026-12-23: sealed boxes can be traded or sold, so nothing on screen hints at what's inside until the reveal is confirmed on chain.
+        // Every box asks for a Clayson first (the contract ignores it for cat parts), the checks before the wallet prompt don't depend on the box,
+        // and any other failure gets the same message.
+        var kind=b.kind?'s':'n', T0=['sealed','whatever is inside','','sealed box','',''];
+        SAY().innerHTML='Pick the Clayson for this box. If a mask comes out, this one wears it.';
+        stakedOf(w).then(function(st){ btn.disabled=false; pickerShow(T0,{box:kind,i:b.index},st,function(T2,it,token,bb){ revealOnto(b,kind,gi,token,bb) }) }) }) }) }) }
+  function revealOnto(b,kind,gi,token,btn){ var w=K.st.verified, data=REVEAL_SEL+w32(b.id)+w32(token)+w32(gi), bs=$('pgold').querySelectorAll('button');
+    Array.prototype.forEach.call(bs,function(x){ x.disabled=true }); btn.classList.add('on'); SAY().textContent='Checking #'+token+'\u2026';
+    function fail(t){ SAY().textContent=t; Array.prototype.forEach.call(bs,function(x){ x.disabled=false }); btn.classList.remove('on') }
+    Promise.all([upgRpc('eth_call',[{to:UPGRADES_CA,data:'0xdbacc237'+w32(token)},'latest']),upgRpc('eth_call',[{to:UPGRADES_CA,data:'0x4a7fc7ad'+w32(token)},'latest'])]).then(function(r){
+      var holder=(r[0]&&r[0].result||'').slice(-40).toLowerCase(), mask=(r[1]&&r[1].result||'').slice(2,66);
+      if(holder&&holder!==w.slice(2).toLowerCase()) throw {say:'#'+token+' isn\u2019t in your wallet any more. Pick another.'};
+      if(mask&&!/^f{64}$/i.test(mask)) throw {say:'#'+token+' already wears a mask. Pick another.'};
+      return upgRpc('eth_call',[{from:w,to:UPGRADES_CA,data:data},'latest']) })
+    .then(function(r){ if(r.error){ var m=revertMsg(r.error); throw {say:m==='reveals closed'?MINT_SAY[m]||'Reveals are closed right now.':m==='not your box'?'That box isn\u2019t in your wallet any more.':'It won\u2019t open right now. Nothing was used up. Try again in a moment.'} }
+      SAY().textContent='Confirm the reveal in your wallet.'; return WALLET.send({to:UPGRADES_CA,data:data}) })
+    .then(function(tx){ SAY().textContent='Prying the lid\u2026';
+      return (function wait(n){ return new Promise(function(res){ setTimeout(res,2000) }).then(function(){ return upgRpc('eth_getTransactionReceipt',[tx]) }).then(function(q){ if(q&&q.result) return q.result; if(n>45) return null; return wait(n+1) }) })(0).then(function(rc){
+        if(rc&&rc.status!=='0x1') throw {say:'It failed on the chain. Nothing was used up. Try again.'};
+        // only now work out what was inside, the same way the contract did (George's wallets always get a mask)
+        return rollGiftFor(b.w,kind,b.index,gi,CREATOR_WALLETS.indexOf(w)>=0).then(function(R){ var g=R[0];
+          if(window.CHECKIN) CHECKIN(w,'reveal sealed '+BOXNAME[b.kind],0,g[1]+(catGift(g[0])?'':' on #'+token));
+          giftFilm(g,kind,function(){
+            if(catGift(g[0])) SAY().innerHTML='<b>'+g[1]+'.</b> '+g[3]+' The box crumbles to clay. #'+token+' keeps its face.'+replayBtn(g,kind);
+            else { var T=TRADES.filter(function(t){ return t[0]===g[0] })[0]; SAY().innerHTML='<b>'+g[1]+'.</b> '+escH(T?T[4].replace(/One of yours|One of your( Commons| Claysons)?/,'#'+token):'#'+token+' wears it now.')+' Your C1.5 is in your wallet.'+replayBtn(g,kind) }
+            goldOffer(); sealedUI() }) }) }) })
+    .catch(function(e){ if(e&&e.code===4001) fail('Changed your mind? It stays sealed.'); else if(e==='chain') fail('Switch your wallet to Robinhood Chain, then try again.'); else if(e==='connect') fail('Connect your wallet first.'); else fail((e&&e.say)||'Something slipped. Try again.') }) }
 
   // George 2026-12-23: on Christmas Day the dock is open. "If the probability says that revealing the box would reveal a cat, nudge the player
   // to the dock on Xmas day, diabolically." A box that would give cat parts won't open under the tree: it lures you to the dock, where it opens
