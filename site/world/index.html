@@ -2130,6 +2130,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     el.innerHTML='<b>Which Clayson gets '+T[1]+'?</b>Your original stays in your wallet. You get a new C1.5 of it wearing the mask. '+(only?'It only fits a Common Clayson. ':'')+(ok.length?'Tap one. Your wallet will ask you to confirm the mint.':'You don\u2019t hold a Clayson it fits.')
       +'<div class="upick">'+ok.map(function(id){ return '<button type="button" data-tok="'+id+'" aria-label="Clayson #'+id+'"><i></i><em>#'+id+'</em></button>' }).join('')+'</div>'
       +'<div class="row" style="margin-top:8px"><button class="btn" type="button" id="upback">Not now</button></div>';
+    el.hidden=false; try{ el.scrollIntoView({behavior:'smooth',block:'nearest'}) }catch(e){}
     Array.prototype.forEach.call(el.querySelectorAll('[data-tok]'),function(b){ sprite(b.querySelector('i'),+b.getAttribute('data-tok')); b.addEventListener('click',function(){ (go||mintOnto)(T,it,+b.getAttribute('data-tok'),b) }) });
     $('upback').addEventListener('click',goldOffer) }
   function mintOnto(T,it,token,btn,data0){ var w=K.st.verified, A=UPG.wallets[w]||[0,0,[]], data=data0||mintData(token,it.box,it.i,it.gate||0,A), bs=$('pgold').querySelectorAll('button');
@@ -2177,7 +2178,8 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
           if(catGift(g[0])) return sendTx(REVEAL_SEL+w32(b.id)+w32(0)+w32(gi),'Prying the lid\u2026',function(){ $('psay').innerHTML='<b>'+g[1]+'.</b> '+g[3]+' The box crumbles to clay.'; sealedUI() });
           var T=TRADES.filter(function(t){ return t[0]===g[0] })[0]||[g[0],g[1],'',g[1],'It fits.',''];
           $('psay').innerHTML='Inside: <b>'+g[1]+'</b>. Pick the Clayson that wears it.';
-          stakedOf(w).then(function(st){ pickerShow(T,{box:b.kind?'s':'n',i:b.index},st,function(T2,it,token,bb){ mintOnto(T,{},token,bb,REVEAL_SEL+w32(b.id)+w32(token)+w32(gi)) }) }) }) }) }) }) }
+          stakedOf(w).then(function(st){ btn.disabled=false; pickerShow(T,{box:b.kind?'s':'n',i:b.index},st,function(T2,it,token,bb){ mintOnto(T,{},token,bb,REVEAL_SEL+w32(b.id)+w32(token)+w32(gi)) }) }) })
+          .catch(function(){ btn.disabled=false; $('psay').textContent='The lid sticks. Try again in a moment.' }) }) }) }) }
   setTimeout(sealedUI,0);
   function tryOpen(special){
     var gi=gift.querySelector('img'); gi.src=special?'img/box-special.png':'img/box-still.png?v=2'; $('reveal').hidden=true; gift.hidden=false;
