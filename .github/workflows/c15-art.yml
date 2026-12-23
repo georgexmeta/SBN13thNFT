@@ -1,0 +1,39 @@
+# C1.5 art: every 10 minutes, find newly minted C1.5 tokens and publish their metadata and masked picture to the live site.
+# Runs from the default branch (GitHub only schedules workflows there) and publishes to the live site branch's docs/ folder.
+# Needs the repository secret GEMINI_API_KEY.
+name: C1.5 art
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: c15-art
+  cancel-in-progress: false
+jobs:
+  art:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/project-thread-ii3b5r
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm i --no-save ethers@6 && pip install pillow
+      - name: Render new C1.5s
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          real=$(grep -o "var UPGRADES_CA='0x[0-9a-fA-F]*'" docs/index.html | grep -o '0x[0-9a-fA-F]*' || true)
+          test=$(grep -o "TEST_UPGRADES_CA='0x[0-9a-fA-F]*'" docs/index.html | grep -o '0x[0-9a-fA-F]*' || true)
+          [ -n "$real" ] && tools/c15_art.sh "$real" c15
+          [ -n "$test" ] && tools/c15_art.sh "$test" c15test
+          true
+      - name: Publish
+        run: |
+          git add docs/c15 docs/c15test 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git -c user.name="C1.5 art" -c user.email="actions@users.noreply.github.com" commit -m "C1.5 art: new minted C1.5 metadata and pictures"
+          git push origin HEAD:claude/project-thread-ii3b5r
