@@ -1,16 +1,6 @@
 {
- "name": "Sealed Nightmare Box",
- "description": "A sealed Claysons Nightmare Box (black and white), from Christmas 2026. Its mask is gold. Every box holds either a mask or cat parts. A mask becomes a Claysons C1.5 of a Clayson you choose. Cat parts mint nothing and the box is gone. To open it you need that box's key from the game and a Clayson of your own, and your own story progress sets the odds.",
- "image": "https://claysons.xyz/boxes/nightmare-box.jpg",
- "external_url": "https://claysons.xyz/",
- "attributes": [
-  {
-   "trait_type": "Box",
-   "value": "Nightmare"
-  },
-  {
-   "trait_type": "State",
-   "value": "Sealed"
-  }
- ]
+ "name": "Claysons Gift Box",
+ "description": "Revealed on Christmas Day at claysons.xyz.",
+ "image": "https://claysons.xyz/drop/soon.jpg",
+ "external_url": "https://claysons.xyz/"
 }
