@@ -393,6 +393,15 @@ button{font:inherit;color:inherit}
 .kinv b{margin-left:4px}
 .kinv.bump{animation:bump .5s}
 body.infight .kinv{display:none}
+/* George 2026-12-24: story progress bar, always on screen under the music button. It steps aside for the fight and for open cards, whose headings sit in the same corner */
+.kprog{position:fixed;z-index:31;left:max(16px,env(safe-area-inset-left,0px));top:calc(100px + env(safe-area-inset-top,0px));appearance:none;cursor:pointer;display:flex;gap:8px;align-items:center;min-height:32px;border:0;border-radius:999px;padding:7px 12px 9px;background:linear-gradient(180deg,#3d2a23,#24170f);box-shadow:inset 0 2px 1px rgba(255,236,214,.2),inset 0 -3px 3px rgba(0,0,0,.45),0 4px 14px rgba(0,0,0,.5);color:#8fd3ff;font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:.04em;transition:opacity .2s}
+.kprog i{display:block;width:clamp(56px,9vw,120px);height:10px;border-radius:999px;overflow:hidden;background:#120a07;box-shadow:inset 0 2px 3px rgba(0,0,0,.8),0 1px 0 rgba(255,236,214,.14)}
+.kprog u{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(180deg,#c9ebff 0%,#6fbdf0 45%,#3a7fb5 100%);transition:width .8s ease}
+.kprog b{min-width:3ch;text-align:right}
+.kprog.bump{animation:bump .5s}
+body.infight .kprog{display:none}
+body:has(.card:not(.off)) .kprog{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.kprog u{transition:none}.kprog.bump{animation:none}}
 .invgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:6px 0 10px}
 @media (max-width:460px){.invgrid{grid-template-columns:repeat(2,1fr)}}
 .islot{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 6px 9px;border-radius:16px;background:linear-gradient(180deg,#1c120d,#120b08);box-shadow:inset 0 3px 6px rgba(0,0,0,.6),inset 0 -1px 0 rgba(255,236,214,.08);border:2px solid transparent}
@@ -707,6 +716,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 <button class="casepill" id="casepill" type="button" hidden aria-label="Open the case file">&#128269; Case file</button>
 <button class="kpill" id="kpill" type="button" aria-label="Your karma and haunted objectives"><span class="g" id="kg">&#9650; 0</span><span class="b" id="kb">&#9660; 0</span><span class="n" id="kn">0/13</span></button>
 <button class="kinv" id="kinv" type="button" aria-label="Your keys: which you hold and which are still missing"><span id="kinvs" style="display:flex;gap:2px"></span><b id="kinvn">0/4</b></button>
+<button class="kprog" id="kprog" type="button" aria-label="Story progress">Story<i><u id="kprogf"></u></i><b id="kprogn">0%</b></button>
 <div class="pview off" id="pview" role="dialog" aria-modal="true" aria-label="The artist's portrait" aria-hidden="true">
   <div class="pflip" id="pflip">
     <div class="pface pfront"><img class="pimg" src="img/artist.webp?v=2" alt="Portrait of the artist: a green clay creature in a mustard hoodie dripping with slime, one riveted metal eye and one crystal eye, gold grills and a purple tongue, holding a green paint roller and a spray can"><img class="pfr" src="img/frame-front.webp?v=1" alt=""></div>
@@ -3264,6 +3274,13 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     G.storyMissing=storyMissing;
     G.storyPct=storyPct;
     var ks=$('kstory'); var oldSync=sync; sync=function(){ var g=oldSync(); g.storyPercent=storyPct(); g.pathTaken=st.route.p; g.pathEnding=st.route.end; g.rightTurns=rightTurns(st.route.p); g.wrongTurns=st.wrongTurns||0; if(ks) ks.textContent=g.storyPercent+'%'; var km=$('kmissing'); if(km){ var m=storyMissing(); km.innerHTML=st.krampusDefeated||!m.length?'':'<b>Still to explore for 99%:</b> '+m.join('; ')+'.' } return g }; G.sync=sync;
+    // ---------- George 2026-12-24: story progress bar. Shows storyPct() and nothing else, so it always matches the karma card; tap it for what's still missing ----------
+    (function(){
+      var last=-1, s0=sync, p=$('kprog');
+      sync=function(){ var g=s0(), n=g.storyPercent; if(n===last) return g;
+        $('kprogn').textContent=n+'%'; $('kprogf').style.width=n+'%'; p.setAttribute('aria-label','Story progress: '+n+'%. See what is still missing');
+        if(last>=0&&n>last){ p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump') } last=n; return g }; G.sync=sync;
+      p.addEventListener('click',function(e){ e.stopPropagation(); $('kpill').click() }) })();
     // ---------- George 2026-12-21: key inventory grid. The 4 keys in story order: which you hold, which are used, and where the missing ones are ----------
     (function(){
       var INV=[
