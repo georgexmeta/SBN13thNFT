@@ -1682,8 +1682,9 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
   // George 2026-12-20: box counts freeze to an on-chain snapshot on Dec 24 at 11:55 PM PT (boxes-frozen.json, {block, at, holders}). Once that file is
   // published the live chain no longer changes anyone's boxes. Before it exists, counts follow live holdings.
   var frozen=null;
-  fetch('boxes-frozen.json',{cache:'no-cache'}).then(function(r){ if(!r.ok) throw r.status; return r.json() }).then(function(j){ if(j&&j.holders){ frozen=j; holders=j.holders; allocCache=null;
-    var m=0, A=alloc(holders); for(var k in A){ var b=A[k][0]+A[k][1]; if(b>m) m=b } if(m) MAX_BOXES=m } }).catch(function(){});
+  function loadFrozen(){ if(frozen) return; fetch('boxes-frozen.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw r.status; return r.json() }).then(function(j){ if(j&&j.holders){ frozen=j; holders=j.holders; allocCache=null;
+    var m=0, A=alloc(holders); for(var k in A){ var b=A[k][0]+A[k][1]; if(b>m) m=b } if(m) MAX_BOXES=m } }).catch(function(){}) }
+  loadFrozen(); setInterval(function(){ if(Date.now()>=Date.parse('2026-12-24T23:55:00-08:00')) loadFrozen() },60000);
   fetch('holders.json').then(function(r){return r.json()}).then(function(j){ if(frozen) return; holders=j; var m=0; var A=alloc(j); for(var k in A){ var b=A[k][0]+A[k][1]; if(b>m) m=b } if(m) MAX_BOXES=m; }).catch(function(){});
   var Q=["Careful. It's still warm.","That one screamed when I found it. Good sign.","Everything has a price. Yours is… interesting.","Mind the drip. It's not water.","I trade in what the fog leaves behind."];
   // George 2026-12-02: log every wallet that checks in (peddler or VCR) to George's own Google Sheet. Paste the Apps Script /exec URL here.
@@ -2024,7 +2025,15 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
   var CREATOR_WALLETS=TEAM_WALLETS; // the box's own wallet decides, so a box George gives away still holds a mask
   var UPGRADES_CA='', VAULT_CA='', BOXES_CA='', TEST_UPGRADES_CA='0x18e30c120040a15c7b2014c8a21c9aefa1a14558', TEST_BOXES_CA='0xc4ff8290f19311f24ed4e3b80886342d61bbef31', UPG=null, COMMONS=null, UPG_RPC='https://rpc.mainnet.chain.robinhood.com', MINT_SEL='0xf76dbb55';
   if(C15TEST){ UPGRADES_CA=TEST_UPGRADES_CA; BOXES_CA=TEST_BOXES_CA; setTimeout(function(){ K.toast('<b>C1.5 test mode.</b> Minting goes to the test contracts, and this game has its own save.') },1500) }
-  fetch(C15TEST?'upgrades-test.json':'upgrades.json',{cache:'no-cache'}).then(function(r){ if(!r.ok) throw r.status; return r.json() }).then(function(j){ if(j&&j.seed){ UPG=j; if(typeof goldOffer==='function') goldOffer() } }).catch(function(){});
+  // George 2026-12-23: upgrades.json lands a few minutes after the 11:55 PM snapshot, after boxes start opening at 12:01 AM. Until it has loaded,
+  // with the real seed and this wallet's boxes, nothing opens, mints or counts as opened; the page keeps checking for it.
+  function loadUPG(){ if(UPG) return; fetch((C15TEST?'upgrades-test.json':'upgrades.json')+'?t='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw r.status; return r.json() })
+    .then(function(j){ if(j&&j.seed&&j.wallets){ UPG=j; syncBoxes(); if(typeof goldOffer==='function') goldOffer(); if(typeof boxBtns==='function') boxBtns() } }).catch(function(){}) }
+  // the snapshot decides how many boxes a wallet has, whatever the browser saved at an earlier check-in
+  function syncBoxes(){ var w=K.st.verified&&String(K.st.verified).toLowerCase(), A=UPG&&UPG.wallets&&w&&UPG.wallets[w]; if(!A||C15TEST&&!A) return; if(K.st.boxN!==A[0]||K.st.boxS!==A[1]){ K.st.boxN=A[0]; K.st.boxS=A[1]; K.save() } }
+  function upgReady(){ var w=K.st.verified&&String(K.st.verified).toLowerCase(); return !!(UPG&&UPG.seed&&UPG.wallets&&w&&UPG.wallets[w]) }
+  function notReady(){ if(!UPG) return 'The Peddler is still counting the snapshot. <b>Your boxes will be ready in a few minutes.</b> Keep this page open; it checks by itself.'; return 'The snapshot shows <b>no boxes for this wallet</b>. Boxes went to wallets holding 6 or more Claysons at 11:55 PM Pacific on Christmas Eve.' }
+  loadUPG(); setInterval(loadUPG,30000);
   fetch('commons.json').then(function(r){ if(!r.ok) throw r.status; return r.json() }).then(function(j){ COMMONS={}; j.forEach(function(id){ COMMONS[id]=1 }) }).catch(function(){});
   function hexb(h){ h=String(h).replace(/^0x/,''); var b=new Uint8Array(h.length/2); for(var i=0;i<b.length;i++) b[i]=parseInt(h.substr(i*2,2),16); return b }
   function u32(b,o){ return b[o]*16777216+b[o+1]*65536+b[o+2]*256+b[o+3] }
@@ -2261,9 +2270,11 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
   function dockOpen(kind,btn){ var special=kind==='s', has=special?K.st.spKey:K.st.boxKey; SAYAT='dsay';
     if(!WALLET.ok()){ SAY().innerHTML='The chains won\u2019t answer to a typed address. <b>Connect your wallet</b> (top of the screen) to open your boxes.'; return }
     if(!has){ SAY().innerHTML=special?'The lavender padlock won\u2019t budge. You need <b>the Special Box key</b>. It\u2019s in a drawer in the <b>Xmas parlour</b>, under the portrait.':'The padlock won\u2019t budge. You need <b>the Nightmare Box key</b>. It\u2019s buried out front. Try <b>under the porch steps</b>.'; return }
-    var o=opened(); if(o[kind]>=(special?K.st.boxS:K.st.boxN)){ dockBoxes(); return }
+    if(!upgReady()){ SAY().innerHTML=notReady(); loadUPG(); return }
+    syncBoxes(); var o=opened(); if(o[kind]>=(special?K.st.boxS:K.st.boxN)){ dockBoxes(); return }
     var pct=storyNow(), gi=gateIdx(pct), idx=o[kind]; o[kind]++; K.save(); btn.disabled=true; SAY().textContent='You set it down on the wet boards and turn the key\u2026';
-    rollGiftFor(K.st.verified,kind,idx,gi,rollTeam()).then(function(R){ var g=R[0], rec={id:g[0],box:kind,at:Date.now(),pct:pct,gate:gi,dock:1}; if(R[1]) rec.i=idx;
+    rollGiftFor(K.st.verified,kind,idx,gi,rollTeam()).then(function(R){ var g=R[0], rec={id:g[0],box:kind,at:Date.now(),pct:pct,gate:gi,dock:1};
+      if(!R[1]){ o[kind]=idx; K.save(); btn.disabled=false; SAY().innerHTML='The chains slip back. <b>Try again in a moment.</b>'; return } rec.i=idx;
       (K.st.gifts=K.st.gifts||[]).push(rec); K.save(); K.done('openbox'); if(window.CHECKIN&&K.st.wallet) CHECKIN(K.st.wallet,(special?'open special box':'open box')+' @dock @'+pct+'%',0,g[1]);
       function done(){ SAY().innerHTML=gimg(g,1)+'<b>'+g[1]+'</b> '+g[3]+(catGift(g[0])?replayBtn(g,kind):''); shelf(); boxBtns(); goldOffer(); dockBoxes() }
       if(catGift(g[0])) giftFilm(g,kind,done); else done() }) }
@@ -2278,7 +2289,8 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     if(xmasState()!=='open'&&!C15TEST){ $('tsay').innerHTML=(special&&has?'The lavender key slides into the padlock, then stops dead. <b>It won’t turn until Christmas Day.</b> ':'')+xmasMsg(); setTimeout(function(){ gift.classList.remove('shake') },1000); return }
     if(!WALLET.ok()){ $('tsay').innerHTML='The chains won’t answer to a typed address. <b>Connect your wallet</b> (top of the screen) to open your boxes.'; setTimeout(function(){ gift.classList.remove('shake') },1000); return }
     if(!has){ $('tsay').innerHTML=special?'The lavender padlock won’t budge. You need <b>the Special Box key</b>. It’s in a drawer in the <b>Xmas parlour</b>, under the portrait.':'The padlock won’t budge. You need <b>the Nightmare Box key</b>. It’s buried out front. Try <b>under the porch steps</b>.'; setTimeout(function(){ gift.classList.remove('shake') },1000); return }
-    var o=opened(), kind=special?'s':'n'; if(o[kind]>=(special?K.st.boxS:K.st.boxN)){ gift.classList.remove('shake'); boxBtns(); return }
+    if(!upgReady()){ $('tsay').innerHTML=notReady(); setTimeout(function(){ gift.classList.remove('shake') },1000); loadUPG(); return }
+    syncBoxes(); var o=opened(), kind=special?'s':'n'; if(o[kind]>=(special?K.st.boxS:K.st.boxN)){ gift.classList.remove('shake'); boxBtns(); return }
     $('open').disabled=$('openSp').disabled=true;
     if(dockOpenToday()){ var pct0=storyNow(); rollGiftFor(K.st.verified,kind,o[kind],gateIdx(pct0),rollTeam()).then(function(R){
         if(toDockBox(R[0],kind,o[kind])){ gift.classList.remove('shake'); $('open').disabled=$('openSp').disabled=false; $('tsay').innerHTML=DOCK_LURE[(o[kind]+(special?1:0))%DOCK_LURE.length]+'<div class="row" style="margin-top:8px"><button class="btn green" type="button" data-godock="1">Carry it to the dock &rarr;</button></div>'; return }
@@ -2299,8 +2311,9 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
   window.__giftFilm=function(id,kind,cb){ var g=GIFTS13.filter(function(x){return x[0]===id})[0]; return g&&giftFilm(g,kind,cb||function(){}),g&&filmOf(g,kind) };
   function openGift(special,o,kind){
     var pct=storyNow(), gi=gateIdx(pct), idx=o[kind]; o[kind]++; K.save(); $('open').disabled=$('openSp').disabled=true;
-    rollGiftFor(K.st.verified,kind,idx,gi,rollTeam()).then(function(R){ var g=R[0], rec={id:g[0],box:kind,at:Date.now(),pct:pct,gate:gi}; if(R[1]) rec.i=idx;
-      (K.st.gifts=K.st.gifts||[]).push(rec); K.save(); showGift(special,g,pct,kind) }) }
+    rollGiftFor(K.st.verified,kind,idx,gi,rollTeam()).then(function(R){ var g=R[0], rec={id:g[0],box:kind,at:Date.now(),pct:pct,gate:gi};
+      if(!R[1]){ o[kind]=idx; K.save(); gift.classList.remove('shake'); $('open').disabled=$('openSp').disabled=false; $('tsay').innerHTML='The chains slip back. <b>Try again in a moment.</b>'; return }
+      rec.i=idx; (K.st.gifts=K.st.gifts||[]).push(rec); K.save(); showGift(special,g,pct,kind) }) }
   function showGift(special,g,pct,kind){
     K.done('openbox'); if(window.CHECKIN&&K.st.wallet) CHECKIN(K.st.wallet,(special?'open special box':'open box')+' @'+pct+'%',0,g[1]); $('tsay').textContent='The key turns. The chains rattle…';
     setTimeout(function(){ gift.classList.remove('shake'); gift.classList.add('open'); $('tsay').textContent=special?'The lavender lid lifts. Something hums inside, low and sweet…':'The lid lifts an inch. Two yellow eyes. Then a clay hand pushes something out…' },1000);

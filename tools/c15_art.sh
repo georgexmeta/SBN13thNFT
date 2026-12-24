@@ -4,7 +4,10 @@
 #   GEMINI_API_KEY=... tools/c15_art.sh <contract> <dir under docs, e.g. c15> 
 # If a render fails, the Clayson's own art is used for now and the next run tries again.
 set -euo pipefail
-CA="$1"; SUB="$2"; DIR="docs/$SUB"; mkdir -p "$DIR"
+CA="$1"; SUB="$2"; DIR="docs/$SUB"
+# George 2026-12-23 ("NO LEAKS ANYWHERE"): test C1.5 pictures stay unpublished until the Christmas Day mint opens (12:15 AM Pacific).
+if [[ "$SUB" == c15test && $(date -u +%s) -lt 1798186500 ]]; then echo "holding test C1.5 pictures until Christmas Day"; exit 0; fi
+mkdir -p "$DIR"
 node tools/upgrades.js pending "$CA" --json "$DIR" --images "https://claysons.xyz/$SUB/" > /tmp/c15-pending.csv
 tail -n +2 /tmp/c15-pending.csv | while IFS=, read -r c15 clayson rest; do
   gift="${rest##*,}"; finish=gold; [[ "$gift" == *platinum* ]] && finish=platinum
