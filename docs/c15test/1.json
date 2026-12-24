@@ -1,0 +1,24 @@
+{
+ "name": "Claysons C1.5 #1",
+ "description": "Claysons #81 wearing The Platinum Sun, minted from a Christmas 2026 gift box. C1.5: the mask updates.",
+ "image": "https://claysons.xyz/c15test/1.png",
+ "external_url": "https://claysons.xyz/",
+ "attributes": [
+  {
+   "trait_type": "Clayson",
+   "value": "#81"
+  },
+  {
+   "trait_type": "Mask",
+   "value": "The Platinum Sun"
+  },
+  {
+   "trait_type": "Finish",
+   "value": "Platinum"
+  },
+  {
+   "trait_type": "Box",
+   "value": "Lavender"
+  }
+ ]
+}
