@@ -1,3 +1,4 @@
+/** @OnlyCurrentDoc Limits the script to its own sheet. */
 // Claysons cloud saves (George 2026-12-24): free, wallet-tied game saves for claysons.xyz. No gas, no contract.
 // Runs as a Google Apps Script web app attached to its own Google Sheet, separate from the check-in sheet.
 // Setup: new Google Sheet > Extensions > Apps Script > paste this whole file > Deploy > New deployment > Web app,
@@ -68,13 +69,15 @@ function allowed(w, msg, sig) {
 function utf8(s) { var u = unescape(encodeURIComponent(s)), a = []; for (var i = 0; i < u.length; i++) a.push(u.charCodeAt(i)); return a }
 function hex(a) { return a.map(function (b) { return ('0' + b.toString(16)).slice(-2) }).join('') }
 
+// Apps Script's editor can't parse BigInt literals such as 1n, so the numbers are made here.
+var B0 = BigInt(0), B1 = BigInt(1), B2 = BigInt(2), B3 = BigInt(3), B4 = BigInt(4), B7 = BigInt(7), B8 = BigInt(8), B32 = BigInt(32), B64 = BigInt(64), B255 = BigInt(255), B256 = BigInt(256), B977 = BigInt(977);
 function keccak(bytes) {
-  var M = (1n << 64n) - 1n, S = [], i, j, x, y, r, t, off, C = [], RATE = 136;
-  for (i = 0; i < 25; i++) S.push(0n);
+  var M = (B1 << B64) - B1, S = [], i, j, x, y, r, t, off, C = [], RATE = 136;
+  for (i = 0; i < 25; i++) S.push(B0);
   var p = bytes.slice(); p.push(1); while (p.length % RATE) p.push(0); p[p.length - 1] |= 128;
-  function rol(v, n) { n = BigInt(n); return n ? ((v << n) | (v >> (64n - n))) & M : v }
+  function rol(v, n) { n = BigInt(n); return n ? ((v << n) | (v >> (B64 - n))) & M : v }
   for (off = 0; off < p.length; off += RATE) {
-    for (i = 0; i < RATE / 8; i++) { t = 0n; for (j = 7; j >= 0; j--) t = (t << 8n) | BigInt(p[off + i * 8 + j]); S[i] ^= t }
+    for (i = 0; i < RATE / 8; i++) { t = B0; for (j = 7; j >= 0; j--) t = (t << B8) | BigInt(p[off + i * 8 + j]); S[i] ^= t }
     var R = 1;
     for (r = 0; r < 24; r++) {
       for (x = 0; x < 5; x++) C[x] = S[x] ^ S[x + 5] ^ S[x + 10] ^ S[x + 15] ^ S[x + 20];
@@ -82,35 +85,35 @@ function keccak(bytes) {
       x = 1; y = 0; t = S[1];
       for (i = 0; i < 24; i++) { var Y = (2 * x + 3 * y) % 5; x = y; y = Y; var k = S[x + 5 * y]; S[x + 5 * y] = rol(t, ((i + 1) * (i + 2) / 2) % 64); t = k }
       for (y = 0; y < 25; y += 5) { var a = S.slice(y, y + 5); for (x = 0; x < 5; x++) S[x + y] = a[x] ^ (~a[(x + 1) % 5] & M & a[(x + 2) % 5]) }
-      for (j = 0; j < 7; j++) { if (R & 1) S[0] ^= 1n << BigInt((1 << j) - 1); R = (R << 1) ^ ((R >> 7) * 0x171) }
+      for (j = 0; j < 7; j++) { if (R & 1) S[0] ^= B1 << BigInt((1 << j) - 1); R = (R << 1) ^ ((R >> 7) * 0x171) }
     }
   }
-  var o = []; for (i = 0; i < 4; i++) for (j = 0; j < 8; j++) o.push(Number((S[i] >> BigInt(8 * j)) & 255n));
+  var o = []; for (i = 0; i < 4; i++) for (j = 0; j < 8; j++) o.push(Number((S[i] >> BigInt(8 * j)) & B255));
   return o;
 }
 
 // secp256k1 public key recovery (personal_sign, 65-byte signatures from ordinary wallets)
 function signer(msg, sig) {
-  var P = (1n << 256n) - (1n << 32n) - 977n, N = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n;
-  var G = [0x79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798n, 0x483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8n, 1n];
-  function mod(a, m) { a %= m; return a < 0n ? a + m : a }
-  function inv(a, m) { var x = 0n, y = 1n, b = m; a = mod(a, m); while (a) { var q = b / a, t = b - q * a; b = a; a = t; t = x - q * y; x = y; y = t } return mod(x, m) }
-  function pow(a, e) { var r = 1n; while (e) { if (e & 1n) r = r * a % P; a = a * a % P; e >>= 1n } return r }
-  function dbl(p) { if (!p[2] || !p[1]) return [0n, 1n, 0n]; var X = p[0], Y = p[1], a = Y * Y % P, s = 4n * X * a % P, m = 3n * X * X % P, x = mod(m * m - 2n * s, P); return [x, mod(m * (s - x) - 8n * a * a, P), 2n * Y * p[2] % P] }
+  var P = (B1 << B256) - (B1 << B32) - B977, N = BigInt('0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141');
+  var G = [BigInt('0x79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798'), BigInt('0x483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8'), B1];
+  function mod(a, m) { a %= m; return a < B0 ? a + m : a }
+  function inv(a, m) { var x = B0, y = B1, b = m; a = mod(a, m); while (a) { var q = b / a, t = b - q * a; b = a; a = t; t = x - q * y; x = y; y = t } return mod(x, m) }
+  function pow(a, e) { var r = B1; while (e) { if (e & B1) r = r * a % P; a = a * a % P; e >>= B1 } return r }
+  function dbl(p) { if (!p[2] || !p[1]) return [B0, B1, B0]; var X = p[0], Y = p[1], a = Y * Y % P, s = B4 * X * a % P, m = B3 * X * X % P, x = mod(m * m - B2 * s, P); return [x, mod(m * (s - x) - B8 * a * a, P), B2 * Y * p[2] % P] }
   function add(p, q) {
     if (!p[2]) return q; if (!q[2]) return p;
     var a = p[2] * p[2] % P, b = q[2] * q[2] % P, u = p[0] * b % P, v = q[0] * a % P, s = p[1] * b % P * q[2] % P, t = q[1] * a % P * p[2] % P;
-    if (u === v) return s === t ? dbl(p) : [0n, 1n, 0n];
-    var h = mod(v - u, P), r = mod(t - s, P), hh = h * h % P, hhh = h * hh % P, c = u * hh % P, x = mod(r * r - hhh - 2n * c, P);
+    if (u === v) return s === t ? dbl(p) : [B0, B1, B0];
+    var h = mod(v - u, P), r = mod(t - s, P), hh = h * h % P, hhh = h * hh % P, c = u * hh % P, x = mod(r * r - hhh - B2 * c, P);
     return [x, mod(r * (c - x) - s * hhh, P), h * p[2] % P * q[2] % P];
   }
-  function mul(p, k) { var r = [0n, 1n, 0n]; while (k) { if (k & 1n) r = add(r, p); p = dbl(p); k >>= 1n } return r }
+  function mul(p, k) { var r = [B0, B1, B0]; while (k) { if (k & B1) r = add(r, p); p = dbl(p); k >>= B1 } return r }
   var h = sig.slice(2), r = BigInt('0x' + h.slice(0, 64)), s = BigInt('0x' + h.slice(64, 128)), v = parseInt(h.slice(128), 16);
   if (v >= 27) v -= 27; if (v > 1 || !r || !s || r >= N || s >= N) return '';
-  var y2 = (r * r % P * r + 7n) % P, y = pow(y2, (P + 1n) / 4n); if (y * y % P !== y2) return '';
-  if (Number(y & 1n) !== v) y = P - y;
+  var y2 = (r * r % P * r + B7) % P, y = pow(y2, (P + B1) / B4); if (y * y % P !== y2) return '';
+  if (Number(y & B1) !== v) y = P - y;
   var m = utf8(msg), z = BigInt('0x' + hex(keccak(utf8('\x19Ethereum Signed Message:\n' + m.length).concat(m)))), ri = inv(r, N);
-  var Q = add(mul(G, mod(-z * ri, N)), mul([r, y, 1n], s * ri % N)); if (!Q[2]) return '';
+  var Q = add(mul(G, mod(-z * ri, N)), mul([r, y, B1], s * ri % N)); if (!Q[2]) return '';
   var zi = inv(Q[2], P), z2 = zi * zi % P, b = (Q[0] * z2 % P).toString(16).padStart(64, '0') + (Q[1] * z2 % P * zi % P).toString(16).padStart(64, '0'), k = [];
   for (var i = 0; i < 128; i += 2) k.push(parseInt(b.slice(i, i + 2), 16));
   return '0x' + hex(keccak(k)).slice(24);
