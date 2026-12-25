@@ -1799,7 +1799,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   // One free signature turns saving on. After that the page saves by itself to George's own Google Sheet (site/tools/saves.gs, which checks
   // the signature on every request) and a holder who connects the same wallet anywhere gets their game back. Nothing goes on-chain and nothing costs gas.
   // If this browser and the wallet hold different games, the player picks; neither is overwritten until they do.
-  var SAVE_URL=''; // George: paste the /exec URL of the saves script here to turn wallet saves on
+  var SAVE_URL='https://script.google.com/macros/s/AKfycbx3z1pOV3PY4V31yrJe6X9VcqaRw3tBpMMlDbjNA_mfcE4X0ivWmLg7JmXHObK8gGVU/exec'; // the "Claysons saves" sheet's web app; empty turns wallet saves off
   var SAVES=window.SAVES=(function(){
     var KEY='cabin:save', ON=!!SAVE_URL&&!window.C15TEST, c={}, busy=false, lastPush=0, pick=null, state='', ready=false;
     var LOCAL=['lastAction','wallet','verified','wkind','boxN','boxS','owned'];
@@ -3771,7 +3771,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   show(location.hash.slice(1)||'exterior');
   setTimeout(SAVES.start,900);
   // 2026-12-03: players with an old tab open kept playing an old build (the harpoon ending). Check for a newer build and offer a reload.
-  (function(){ var BUILD='2026-12-24-saves'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
+  (function(){ var BUILD='2026-12-24-saves-on'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
     function check(){ if(told) return; fetch(location.pathname+'?build='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():'' }).then(function(t){ var m=/var BUILD='([^']+)'/.exec(t||''); if(m&&m[1]!==BUILD){ told=true;
       var d=document.createElement('div'); d.setAttribute('role','status'); d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#2a1a12;color:#f4e6c8;border-radius:18px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;font-size:14px;max-width:calc(100vw - 32px)';
       d.innerHTML='<span><b>The cabin has been updated.</b> Your karma and keys are kept.</span>'; var b=document.createElement('button'); b.type='button'; b.className='btn green'; b.textContent='Reload'; b.onclick=function(){ location.reload() }; d.appendChild(b); document.body.appendChild(d) } }).catch(function(){}) }
