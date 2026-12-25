@@ -44,12 +44,12 @@ jobs:
               echo "OpenSea refresh C1.5 #$id: $code"; done; : > /tmp/refresh-next; }
           for i in $(seq 1 "$ROUNDS"); do
             if [ $(( $(date +%s) - START )) -gt 20100 ]; then echo "time cap reached"; break; fi
-            git fetch -q origin claude/project-thread-ii3b5r && git reset -q --hard FETCH_HEAD
+            timeout 60 git fetch -q origin claude/project-thread-ii3b5r && git reset -q --hard FETCH_HEAD
             real=$(grep -o "var UPGRADES_CA='0x[0-9a-fA-F]*'" docs/index.html | grep -o '0x[0-9a-fA-F]*' || true)
             test=$(grep -o "TEST_UPGRADES_CA='0x[0-9a-fA-F]*'" docs/index.html | grep -o '0x[0-9a-fA-F]*' || true)
             [ -n "$real" ] && refresh
-            [ -n "$real" ] && { tools/c15_art.sh "$real" c15 || echo "render failed for c15"; }
-            [ -n "$test" ] && { tools/c15_art.sh "$test" c15test || echo "render failed for c15test"; }
+            [ -n "$real" ] && { timeout 420 tools/c15_art.sh "$real" c15 || echo "render failed for c15"; }
+            [ -n "$test" ] && { timeout 420 tools/c15_art.sh "$test" c15test || echo "render failed for c15test"; }
             git add docs/c15 docs/c15test 2>/dev/null || true
             if ! git diff --cached --quiet; then
               git diff --cached --name-only -- docs/c15 | grep -oE '/[0-9]+\.(json|png)$' | grep -oE '[0-9]+' > /tmp/refresh-new || true
