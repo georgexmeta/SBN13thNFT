@@ -1,0 +1,24 @@
+{
+ "name": "Claysons C1.5 #6",
+ "description": "Claysons #863 wearing The Platinum Plague Doctor, minted from a Christmas 2026 gift box. C1.5: the mask updates.",
+ "image": "https://claysons.xyz/c15/6.png",
+ "external_url": "https://claysons.xyz/",
+ "attributes": [
+  {
+   "trait_type": "Clayson",
+   "value": "#863"
+  },
+  {
+   "trait_type": "Mask",
+   "value": "The Platinum Plague Doctor"
+  },
+  {
+   "trait_type": "Finish",
+   "value": "Platinum"
+  },
+  {
+   "trait_type": "Box",
+   "value": "Lavender"
+  }
+ ]
+}
