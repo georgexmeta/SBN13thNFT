@@ -1,0 +1,24 @@
+{
+ "name": "Claysons C1.5 #10",
+ "description": "Claysons #10 wearing The Golden Sun, minted from a Christmas 2026 gift box. C1.5: the mask updates.",
+ "image": "https://claysons.xyz/c15/10.png",
+ "external_url": "https://claysons.xyz/",
+ "attributes": [
+  {
+   "trait_type": "Clayson",
+   "value": "#10"
+  },
+  {
+   "trait_type": "Mask",
+   "value": "The Golden Sun"
+  },
+  {
+   "trait_type": "Finish",
+   "value": "Gold"
+  },
+  {
+   "trait_type": "Box",
+   "value": "Nightmare"
+  }
+ ]
+}
