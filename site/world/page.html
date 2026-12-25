@@ -454,6 +454,7 @@ body:has(.card:not(.off)) .kprog{opacity:0;pointer-events:none}
 .dz .dice3d{position:absolute;inset:0;width:100%;height:100%}
 .hand{position:absolute;z-index:5;width:52%;height:auto;left:80%;top:110%;pointer-events:none;will-change:transform,left,top;filter:drop-shadow(-10px 22px 22px rgba(0,0,0,.7)) brightness(.7) sepia(.2);transform-origin:96% 86%}
 .hide{position:absolute;z-index:5;width:5.2%;aspect-ratio:1;translate:-50% -50%;border:0;padding:0;background:none;border-radius:50%;cursor:zoom-in;-webkit-tap-highlight-color:transparent}
+.hide.drawer{width:7.4%;aspect-ratio:auto;height:4.3%;border-radius:4px}.hide.drawer::before{border-radius:4px}
 .hide::before{content:'';position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(233,196,106,0);transition:border-color .25s,background .25s}
 .hide:hover::before,.hide:focus-visible::before{border-color:rgba(233,196,106,.75);background:radial-gradient(closest-side,rgba(233,196,106,.16),transparent)}
 .hide.vis::before{border-color:rgba(233,196,106,.5);animation:vispulse 2.6s ease-in-out infinite}.hide.vis.done::before{border-color:rgba(200,200,200,.25);animation:none}
@@ -827,7 +828,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
       <div class="bubble" id="bub-woods" aria-live="polite"></div>
       <button class="hot ahead" type="button" id="toWoodshed" style="left:64%;top:33%" aria-label="Go to the old woodshed"><span class="ring"></span><span class="tag">The woodshed</span></button>
       <button class="hot left" style="left:6%;top:54%" data-go="cove" aria-label="Follow the grassy shore round the lake to the north cove"><span class="ring"></span><span class="tag">Along the shore</span></button>
-      <button class="hot left" type="button" id="cobL" style="left:31%;top:80%" aria-label="Take the left cobblestone path"><span class="ring"></span><span class="tag">Left path</span></button>
+      <button class="hot left" type="button" id="cobL" style="left:35%;top:83%" aria-label="Take the left cobblestone path"><span class="ring"></span><span class="tag">Left path</span></button>
       <button class="hot right" type="button" id="cobR" style="left:86%;top:74%" aria-label="Take the right cobblestone path"><span class="ring"></span><span class="tag">Right path</span></button>
     </section>
 
@@ -855,7 +856,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 
     <section class="scene" id="s-shed" data-crumb="The art studio" data-back="exterior">
       <img class="bg" src="img/shed.jpg?v=6" alt="The artist's art studio turned crime scene: the artist, a green clay creature in a slime-dripping mustard hoodie, lies dead inside a chalk outline with a hatchet buried in his head, bleeding black Xs over both dead eyes, his purple tongue flopped out the side of his mouth, and red clay blood everywhere, his green paint roller and a spray can dropped beside him, an easel with a green splatter painting, canvases, shelves of spray cans and paint tins, the splitting axe, a cracked window, a lantern, yellow tape across the posts and muddy prints leading away" width="1344" height="768">
-      <button class="hot left" type="button" id="toTrail" style="left:30%;top:88%" aria-label="Follow the trail out the back to the woods paths"><span class="ring"></span><span class="tag">The trail to the woods</span></button>
+      <button class="hot left" type="button" id="toTrail" style="left:38%;top:90%" aria-label="Follow the trail out the back to the woods paths"><span class="ring"></span><span class="tag">The trail to the woods</span></button>
       <button class="hot right" style="left:93%;top:38%" data-go="camp" aria-label="Follow the boot prints to the campsite"><span class="ring"></span><span class="tag">The campsite</span></button>
       <button class="npc narr" type="button" data-npc="shed" aria-label="Talk to the old hermit"><img src="img/narrator.png?v=1" alt="" width="390" height="520"></button>
       <button class="npc det" type="button" data-case="1" aria-label="Talk to the detective"><img src="img/detective.png?v=1" alt="" width="434" height="520"></button>
@@ -2501,7 +2502,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   };
   if(LAKE_OPEN) openLake();
   function openLake(){
-    $('insideImg').src='img/inside-open.jpg?v=9';
+    $('insideImg').src=SN('img/inside-open.jpg?v=9');
     $('dockImg').alt='Layered clay lake view from the dock: stacked mountains, puffy clay clouds, calm empty water past the bare dock posts';
     var ss=$('signSpot'); ss.style.left='30%'; ss.style.top='60%'; ss.style.width='30%'; ss.style.height='15%'; ss.setAttribute('aria-label','Look out over the lake');
     $('dockLore').textContent='The sign is down and the chain is gone. The holidays are over, and the Clayson has sunk back to the bottom of the lake to rest. He won\u2019t surface again until Friday, August 13, 2027.';
@@ -2513,7 +2514,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   }
   // George 2026-12-01: snowy haunted Christmas for December (to Jan 6); ?snow=0|1 forces it
   var SNOW=(function(){ var q=/[?&]snow=(0|1)/.exec(location.search); if(q) return q[1]==='1'; var d=new Date(), m=d.getMonth(); return m===11||(m===0&&d.getDate()<=6) })();
-  function SN(u){ if(!SNOW) return u; var m=/^img\/((?:exterior|inside|dock|woods(?!hed)|door|shed|camp|boathouse|reeds)[a-z0-9-]*)\.jpg/.exec(u); return m&&!/-open$/.test(m[1])?'img/snow/'+m[1]+'.jpg?v='+(/^shed/.test(m[1])?3:/^woods/.test(m[1])?3:/^reeds/.test(m[1])?2:1):u }
+  function SN(u){ if(!SNOW) return u; var m=/^img\/((?:exterior|inside|dock|woods(?!hed)|door|shed|camp|boathouse|reeds)[a-z0-9-]*)\.jpg/.exec(u); if(m&&m[1]==='inside-open') return 'img/snow/inside.jpg?v=1'; return m?'img/snow/'+m[1]+'.jpg?v='+(/^shed/.test(m[1])?3:/^woods/.test(m[1])?3:/^reeds/.test(m[1])?2:1):u }
   window.SNOW=SNOW;
   if(SNOW){ document.body.classList.add('snow'); var ii=document.querySelector('#s-inside img.bg'); if(ii) ii.setAttribute('src',SN(ii.getAttribute('src')));
     ['exterior','dock','woods','path','door','shed','camp','boathouse','reeds','shack','cove'].forEach(function(n){ var sc=document.getElementById('s-'+n); if(sc){ var f=document.createElement('div'); f.className='snowfall'; f.setAttribute('aria-hidden','true'); sc.appendChild(f) } }) }
@@ -2532,7 +2533,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     esrc=SN(esrc); if(ex.getAttribute('src')!==esrc) ex.setAttribute('src',esrc);
     // George 2026-12-01: every location around the lake follows the visitor's time of day too
     ['woods','door','shed','camp','boathouse','reeds','woodshed','shack','cove'].forEach(function(n){ var im=document.querySelector('#s-'+n+' img.bg'); if(!im) return; if(!im.dataset.night) im.dataset.night=im.getAttribute('src');
-      var want=eph==='night'?im.dataset.night:'img/'+n+'-'+eph+'.jpg?v='+(n==='shed'?4:n==='woods'?3:n==='reeds'?2:1); want=SN(want); if(im.getAttribute('src')!==want) im.setAttribute('src',want) });
+      var want=eph==='night'?im.dataset.night:'img/'+n+'-'+eph+'.jpg?v='+(n==='shed'?4:n==='woods'?3:n==='reeds'?2:n==='woodshed'&&eph==='dusk'?2:1); want=SN(want); if(im.getAttribute('src')!==want) im.setAttribute('src',want) });
     window.__eph=eph; document.querySelectorAll('.pumpkin img').forEach(function(i){ var w='img/pumpkin-'+eph+'.png?v=1'; if(i.getAttribute('src')!==w) i.setAttribute('src',w) });
     var after=now>=t.set, before=now<t.rise;
     $('dockClock').innerHTML=fmt(now)+'<small>'+(before?'Sunrise at '+fmt(t.rise):after?'Sun set at '+fmt(t.set):'Sunset at '+fmt(t.set))+'</small>';
@@ -2604,11 +2605,11 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       ['train',22,86,'The toy train',function(){ window.__evid&&__evid('k_mud'); return 'The detective crouches by the track. “Last carriage. A tiny clay hand, and a smear of <b>lake mud</b> on the wheels. Something walked in here wet.”' }]
     ];
     // George 2026-12-21: three drawers in the chest under the portrait. The lavender Special Box key is in the middle one.
-    [['d1',50,45.5,'The top drawer','Christmas cards, all addressed to the artist, all unopened. The first is postmarked <b>November 14th</b>, the day after he vanished.'],['d2',50,50,'The middle drawer',null],['d3',50,54.5,'The bottom drawer','Spare buttons. Dozens of them, sorted by size. The teddy’s originals would have fit right in.']].forEach(function(d){
+    [['d1',51.8,46.1,'The top drawer','Christmas cards, all addressed to the artist, all unopened. The first is postmarked <b>November 14th</b>, the day after he vanished.'],['d2',51.8,50.6,'The middle drawer',null],['d3',51.8,55,'The bottom drawer','Spare buttons. Dozens of them, sorted by size. The teddy’s originals would have fit right in.']].forEach(function(d){
       spot('parlour',d[1],d[2],d[3],function(b){ var st=K.st, first=!P.seen[d[0]]; P.seen[d[0]]=1; b.classList.add('done'); if(first&&__G.mode!=='rough') K.add(1,0); K.save();
         if(d[4]){ K.toast('<b>'+d[3]+'.</b> '+d[4]); return }
         if(st.spKey||(st.keys||[]).indexOf('special')>=0){ K.toast('<b>'+d[3]+'.</b> Empty now, just a lavender smudge where the key lay.'); return }
-        st.spKey=1; K.save(); K.toast('<b>'+d[3]+'.</b> It sticks, then slides open. Inside, wrapped in tissue paper: a lavender clay key, with a tag in the artist’s hand: <b>“Not before Christmas Day.”</b>'); setTimeout(function(){ __G.gotKey('special') },600) },P.seen[d[0]]) });
+        st.spKey=1; K.save(); K.toast('<b>'+d[3]+'.</b> It sticks, then slides open. Inside, wrapped in tissue paper: a lavender clay key, with a tag in the artist’s hand: <b>“Not before Christmas Day.”</b>'); setTimeout(function(){ __G.gotKey('special') },600) },P.seen[d[0]]).classList.add('drawer') });
     PAR.forEach(function(w){ spot('parlour',w[1],w[2],w[3],function(b){ var first=!P.seen[w[0]]; P.seen[w[0]]=1; b.classList.add('done'); var msg=w[4](first); if(first&&__G.mode!=='rough') K.add(1,0); K.save(); K.toast('<b>'+w[3]+'.</b> '+msg+(first?'<br><small>'+(__G.mode==='rough'?'Rough search':'+1 good karma, careful search')+'</small>':'')) },P.seen[w[0]]) });
     var ADV=['A tiny clay mouse, frozen mid-scream.','A tooth. A child’s tooth. Fresh.','A bell from Krampus’s chain. It rings by itself.','A birch twig, tied with red string.','A note: “He is closer than yesterday.”','A sugar mouse with real whiskers.','A lump of coal, still warm.','A miniature padlock with no keyhole.','A pine needle and a drop of red wax.','A key-shaped cookie. It is not a key.','A Christmas card signed by thirteen names, all crossed out.','A wet footprint, inside the door.','Nothing. The door was already open. Something took today’s gift first.'];
     // George 2026-12-22: the calendar is a matching game, 30 doors and 15 pairs. The first look each day still gives the daily find and +1 good karma.
@@ -2713,7 +2714,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       ['shed','prints',74,86,'The boot prints',function(){ return 'Muddy prints head out the door and along the shore, toward the campsite.' }],
       ['camp','poker',47,74,'The fire poker',function(){ return 'An iron fire poker with a sharp pointed tip, black with soot. Light enough to swing with one hand.'+(V[0]==='poker'?' <b>Wiped clean</b>, and nothing else here has been.':' Cold ash on the tip. Nobody has touched it since the fire went out.') }],
       ['camp','flannel',87,43,'The torn scrap',function(){ return clue(V[2]) }],
-      ['camp','tent',30,60,'The tent',function(){ return 'Inside the tent: a sleeping bag that smells of the hermit, a patched green sweater sleeve, a jar of pickled eggs, and a sketch of the artist with the eyes scratched out, drawn on the back of one of the <b>Peddler’s price lists</b>.' }],
+      ['camp','tent',38,50,'The tent',function(){ return 'Inside the tent: a sleeping bag that smells of the hermit, a patched green sweater sleeve, a jar of pickled eggs, and a sketch of the artist with the eyes scratched out, drawn on the back of one of the <b>Peddler’s price lists</b>.' }],
       ['camp','cooler',86,77,'The cooler',function(){ return 'Kicked over in a hurry. Hot dogs everywhere. The artist would never.' }],
       ['boathouse','paddles',21,46,'The paddle rack',function(){ return 'A canoe paddle: flat, wooden, blunt at the end, still dripping lake water. Light as anything.'+(V[0]==='paddle'?' <b>Hung back in the wrong slot.</b>':' Hung neatly in its slot with the others.') }],
       ['boathouse','gaff',50,40,'The fishing gaff',function(){ return 'A long pole with a pointed iron hook, wet and smelling of the lake. Light enough to swing.'+(V[0]==='gaff'?' <b>Hung back up a little crooked.</b>':' Hung straight on its nails, cobwebs undisturbed.') }],
