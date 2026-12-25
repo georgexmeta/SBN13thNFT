@@ -10,6 +10,9 @@ on:
       rounds:
         description: "How many checks to run, 2 minutes apart, stopping after ~5.5 hours (GitHub's schedule can lag by hours)"
         default: "1"
+      refresh_all:
+        description: "Also ask OpenSea to re-read every C1.5 already published (once, at the start)"
+        default: "no"
 permissions:
   contents: write
 concurrency:
@@ -33,9 +36,12 @@ jobs:
           OPENSEA_API_KEY: ${{ secrets.OPENSEA_API_KEY }}
           OPENSEA_CHAIN: ${{ vars.OPENSEA_CHAIN || 'robinhood' }}
           ROUNDS: ${{ github.event.inputs.rounds || '1' }}
+          REFRESH_ALL: ${{ github.event.inputs.refresh_all || 'no' }}
         run: |
           git config user.name "C1.5 art"; git config user.email "actions@users.noreply.github.com"
           START=$(date +%s); : > /tmp/refresh-next
+          if [ -n "$OPENSEA_API_KEY" ]; then echo "OpenSea key: present"; else echo "OpenSea key: missing"; fi
+          if [ "$REFRESH_ALL" = yes ]; then ls docs/c15/ 2>/dev/null | grep -oE '^[0-9]+\.json$' | grep -oE '^[0-9]+' > /tmp/refresh-next || true; fi
           # Ask OpenSea to re-read C1.5s published in the previous round (by now GitHub Pages has deployed them), so holders
           # don't see "Content not available yet". Needs the OPENSEA_API_KEY secret; without it this does nothing.
           refresh(){ [ -n "$OPENSEA_API_KEY" ] && [ -n "$real" ] || return 0
