@@ -1,0 +1,24 @@
+{
+ "name": "Claysons C1.5 #18",
+ "description": "Claysons #121 wearing The Platinum Goalie, minted from a Christmas 2026 gift box. C1.5: the mask updates.",
+ "image": "https://claysons.xyz/c15/18.png",
+ "external_url": "https://claysons.xyz/",
+ "attributes": [
+  {
+   "trait_type": "Clayson",
+   "value": "#121"
+  },
+  {
+   "trait_type": "Mask",
+   "value": "The Platinum Goalie"
+  },
+  {
+   "trait_type": "Finish",
+   "value": "Platinum"
+  },
+  {
+   "trait_type": "Box",
+   "value": "Lavender"
+  }
+ ]
+}
