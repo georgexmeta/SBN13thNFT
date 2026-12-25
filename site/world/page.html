@@ -380,6 +380,8 @@ button{font:inherit;color:inherit}
 .wlist{display:grid;gap:8px;margin:10px 0}
 .wlist button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;appearance:none;cursor:pointer;background:#120c0a;border:1px solid var(--rule);border-radius:12px;padding:10px 12px;color:var(--bone);font:700 14px var(--mono)}
 .wlist button:hover{border-color:#3cff5a}.wlist button[disabled]{opacity:.45;cursor:not-allowed}
+.wlist a{display:flex;align-items:center;gap:10px;background:#120c0a;border:1px solid var(--rule);border-radius:12px;padding:10px 12px;color:var(--bone);font:700 14px var(--mono);text-decoration:none}.wlist a:hover{border-color:#3cff5a}
+#wsave{margin:10px 0;padding:10px 12px;border:1px solid #3cff5a;border-radius:12px;background:#120c0a}#wsave[hidden]{display:none}#wsave .row{margin-top:8px}
 .wlist img{width:26px;height:26px;border-radius:6px}
 .wnet{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .wnet button{appearance:none;cursor:pointer;font:700 12px var(--mono);padding:6px 10px;border-radius:999px;border:1px solid var(--rule);background:#0e0a0a;color:var(--ash)}
@@ -934,7 +936,9 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
   <div class="eyebrow">Your wallet</div>
   <h2 id="wh">Connect a wallet</h2>
   <p id="wsay">Pick your wallet. Connecting is free and never moves anything. You’ll only be asked to sign (no gas) when you open boxes, trade with the Peddler or sink Claysons.</p>
+  <div id="wsave" role="status" hidden></div>
   <div class="wlist" id="wlist"></div>
+  <div class="row" id="wskip" hidden><button class="btn" type="button" id="wskipB">Play without a wallet</button></div>
   <div id="wconn" hidden>
     <p style="margin:6px 0"><b id="waddr"></b><br><small id="wchain"></small></p>
     <div class="crumb">Network</div>
@@ -952,7 +956,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
   <p id="kmissing" style="font-size:12px;line-height:1.45;margin:8px 0 0;color:#cfe8ff"></p>
   <div class="badge13" id="badge13">All 13 done. The cabin knows your name.</div>
   <ul class="objs" id="objs"></ul>
-  <div class="demo">Exploring may count toward future surprises from the artist. Karma is saved in this browser for now.</div>
+  <div class="demo">Exploring may count toward future surprises from the artist. <span id="ksaved">Karma is saved in this browser for now.</span></div>
 </div>
 
 <div class="card off" id="c-inv" role="dialog" aria-labelledby="invh" style="--glow:#e9c46a">
@@ -1707,7 +1711,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     {id:137,name:'Polygon',rpc:'https://polygon-rpc.com',cur:'POL',x:'https://polygonscan.com'}
   ];
   var WALLET=window.WALLET=(function(){
-    var found=[], P=null, chain=null;
+    var found=[], P=null, chain=null, START=false;
     window.addEventListener('eip6963:announceProvider',function(e){ var d=e.detail; if(!d||!d.provider||!d.info) return;
       if(!found.some(function(f){return f.info.uuid===d.info.uuid})){ found.push(d); if(openCard===$('c-wallet')) list() } });
     try{ window.dispatchEvent(new Event('eip6963:requestProvider')) }catch(e){}
@@ -1719,13 +1723,20 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
       if(!out.length&&window.ethereum) out.push({name:'Browser wallet',icon:'',rdns:'injected',p:window.ethereum}); return out }
     function esc(t){ return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}) }
     function list(){ var L=$('wlist'), ps=providers(), v=K.st.verified;
-      $('wconn').hidden=!v; $('wh').textContent=v?'Wallet connected':'Connect a wallet';
+      $('wconn').hidden=!v; $('wh').textContent=v?'Wallet connected':START?'Connect first':'Connect a wallet';
+      document.querySelector('#c-wallet .eyebrow').textContent=START?'Start here':'Your wallet'; $('wskip').hidden=!START; $('wskipB').textContent=v?'Play without saving':'Play without a wallet';
+var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=START;
+      $('wsay').textContent=(SV?'Your keys, karma and story save to your wallet, so you can pick up on any device. Free: one signature, no gas. The Claysons team can see saved progress.':START?'Connect now and your wallet is ready for the boxes inside. It\u2019s free and never moves anything.':'Connecting is free and never moves anything.')+(START?'':' You\u2019ll only be asked to sign (no gas) when you '+(SV?'turn on saving, ':'')+'open boxes, trade with the Peddler or sink Claysons.');
+      if(window.SAVES) SAVES.ui();
       if(v){ $('waddr').textContent=short(v); chainLabel() }
       L.innerHTML=ps.map(function(x,i){ return '<button type="button" data-w="'+i+'">'+(x.icon&&/^data:image\//.test(x.icon)?'<img src="'+esc(x.icon)+'" alt="">':'<span style="width:26px;text-align:center">\u25A3</span>')+esc(x.name)+'</button>' }).join('')
-        +'<button type="button" data-w="wc"'+(WC_PROJECT_ID?'':' disabled')+'><span style="width:26px;text-align:center">\u25A6</span>Phone wallet (WalletConnect QR)'+(WC_PROJECT_ID?'':' \u00B7 coming soon')+'</button>';
-      if(!ps.length) $('wsay').innerHTML='No browser wallet found here. On a phone, open claysons.xyz inside your wallet app\u2019s browser (MetaMask, Coinbase Wallet, Rainbow, Phantom)'+(WC_PROJECT_ID?', or use the QR option below.':'.');
+        +(START&&!WC_PROJECT_ID?'':'<button type="button" data-w="wc"'+(WC_PROJECT_ID?'':' disabled')+'><span style="width:26px;text-align:center">\u25A6</span>Phone wallet (WalletConnect QR)'+(WC_PROJECT_ID?'':' \u00B7 coming soon')+'</button>');
+      if(!ps.length&&!v&&/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){ var u=location.origin+'/', e=encodeURIComponent(u);
+        L.innerHTML=[['MetaMask','https://link.metamask.io/dapp/'+location.host],['Coinbase Wallet','https://go.cb-w.com/dapp?cb_url='+e],['Phantom','https://phantom.com/ul/browse/'+e+'?ref='+e]].map(function(x){ return '<a href="'+x[1]+'"><span style="width:26px;text-align:center">\u25A3</span>Open in '+x[0]+'</a>' }).join('')+(WC_PROJECT_ID?L.innerHTML:'');
+        $('wsay').textContent='On a phone, play inside your wallet app\u2019s own browser so it can connect. Tap yours to open the cabin there. A game already started in this browser stays in this browser.' }
+      else if(!ps.length&&!v) $('wsay').innerHTML='No browser wallet found here. On a phone, open claysons.xyz inside your wallet app\u2019s browser (MetaMask, Coinbase Wallet, Rainbow, Phantom)'+(WC_PROJECT_ID?', or use the QR option below.':'.');
       Array.prototype.forEach.call(L.querySelectorAll('[data-w]'),function(btn){ btn.addEventListener('click',function(){ var k=btn.getAttribute('data-w');
-        (k==='wc'?wc():Promise.resolve(ps[+k])).then(function(x){ return connect(x) }).catch(function(e){ if(e&&e.code===4001) K.toast('Connection cancelled.',true) }) }) });
+        (k==='wc'?wc():Promise.resolve(ps[+k])).then(function(x){ return connect(x) }).then(function(){ if(window.SAVES) return SAVES.enable() }).catch(function(e){ if(e&&e.code===4001) K.toast('Connection cancelled.',true) }) }) });
       nets() }
     function nets(){ var N=$('wnet'); if(!N) return; N.innerHTML=CHAINS.map(function(c){ return '<button type="button" data-c="'+c.id+'" aria-pressed="'+(chain===c.id)+'">'+c.name+'</button>' }).join('');
       Array.prototype.forEach.call(N.querySelectorAll('[data-c]'),function(btn){ btn.addEventListener('click',function(){ switchTo(+btn.getAttribute('data-c')) }) }) }
@@ -1740,7 +1751,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     function connect(x){ if(!x) return Promise.reject('nowallet'); P=x.p; watch(P);
       return P.request({method:'eth_requestAccounts'}).then(function(a){ var w=(a&&a[0]||'').toLowerCase(); if(!w) throw 'noaccount';
         var fresh=K.st.verified!==w; K.st.wallet=w; K.st.verified=w; K.st.wkind=x.rdns; K.save(); if($('wallet')) $('wallet').value=w; label();
-        if(fresh){ if(window.CHECKIN) CHECKIN(w,'wallet connect',0,x.name); K.toast('<b>Wallet connected.</b> The chains under the tree will answer to you now.') }
+        if(fresh){ if(window.CHECKIN) CHECKIN(w,'wallet connect',0,x.name); START=false; K.toast('<b>Wallet connected.</b> The chains under the tree will answer to you now.') }
         return P.request({method:'eth_chainId'}).then(function(c){ chain=parseInt(c,16) },function(){}).then(function(){ if(openCard===$('c-wallet')) list(); if(typeof stakeUI==='function') stakeUI(); return w }) }) }
     function switchTo(id){ if(!P){ K.toast('Connect your wallet first.',true); return Promise.resolve() } var c=CHAINS.filter(function(x){return x.id===id})[0], hx='0x'+id.toString(16);
       return P.request({method:'wallet_switchEthereumChain',params:[{chainId:hx}]}).catch(function(e){
@@ -1748,11 +1759,11 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
           return P.request({method:'wallet_addEthereumChain',params:[{chainId:hx,chainName:c.name,rpcUrls:[c.rpc],nativeCurrency:{name:c.cur,symbol:c.cur,decimals:18},blockExplorerUrls:c.x?[c.x]:undefined}]});
         throw e }).then(function(){ return P.request({method:'eth_chainId'}) }).then(function(r){ chain=parseInt(r,16); chainLabel() })
         .catch(function(e){ if(!(e&&e.code===4001)) K.toast('Your wallet couldn\u2019t switch to '+c.name+'. Try switching inside the wallet.',true) }) }
-    function out(){ P=null; chain=null; delete K.st.verified; delete K.st.wkind; K.save(); label(); if(openCard===$('c-wallet')) list() }
+    function out(){ if(window.SAVES) SAVES.off(); P=null; chain=null; delete K.st.verified; delete K.st.wkind; K.save(); label(); if(openCard===$('c-wallet')) list() }
     // Find the wallet used last time without a popup, so signing works after a reload.
     function resume(){ if(P||!K.st.verified) return Promise.resolve(P); var ps=providers(), x=ps.filter(function(y){return y.rdns===K.st.wkind})[0]||ps[0]; if(!x) return Promise.resolve(null);
       return x.p.request({method:'eth_accounts'}).then(function(a){ var w=(a&&a[0]||'').toLowerCase(); if(w&&w===K.st.verified){ P=x.p; watch(P); return P.request({method:'eth_chainId'}).then(function(c){ chain=parseInt(c,16); return P },function(){ return P }) } return null },function(){ return null }) }
-    function open(){ closeCard(); openCard=$('c-wallet'); openCard.classList.remove('off'); resume().then(list) }
+    function open(start){ START=start===true; closeCard(); openCard=$('c-wallet'); openCard.classList.remove('off'); resume().then(list) }
     function hex(str){ var u=unescape(encodeURIComponent(str)), h='0x'; for(var i=0;i<u.length;i++) h+=('0'+u.charCodeAt(i).toString(16)).slice(-2); return h }
     // sign(action, detail): resolves {w,msg,sig}. With the switch off it resolves at once with no signature.
     function sign(action,detail){ if(!WALLET_ON) return Promise.resolve({w:K.st.wallet,msg:'',sig:''});
@@ -1767,7 +1778,77 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
   $('wbtn').addEventListener('click',function(e){ e.stopPropagation(); if(openCard===$('c-wallet')){ closeCard(); return } WALLET.open() });
   $('ch00w').addEventListener('click',function(e){ e.stopPropagation(); WALLET.open() });
   $('wout').addEventListener('click',function(){ WALLET.__out&&WALLET.__out() });
-  WALLET.label();
+  // ---- Saves tied to the wallet (George 2026-12-24: free, no payment) ----
+  // One free signature turns saving on. After that the page saves by itself to George's own Google Sheet (site/tools/saves.gs, which checks
+  // the signature on every request) and a holder who connects the same wallet anywhere gets their game back. Nothing goes on-chain and nothing costs gas.
+  // If this browser and the wallet hold different games, the player picks; neither is overwritten until they do.
+  var SAVE_URL=''; // George: paste the /exec URL of the saves script here to turn wallet saves on
+  var SAVES=window.SAVES=(function(){
+    var KEY='cabin:save', ON=!!SAVE_URL&&!window.C15TEST, c={}, busy=false, lastPush=0, pick=null, state='', ready=false;
+    var LOCAL=['lastAction','wallet','verified','wkind','boxN','boxS','owned'];
+    try{ c=JSON.parse(localStorage.getItem(KEY))||{} }catch(e){}
+    function keep(){ try{ localStorage.setItem(KEY,JSON.stringify(c)) }catch(e){} }
+    function active(){ return ON&&!!c.sig&&!!K.st.verified&&c.w===K.st.verified }
+    function snap(){ var o={}; for(var k in K.st) if(LOCAL.indexOf(k)<0) o[k]=K.st[k]; return o }
+    function hash(o){ var t=JSON.stringify(o), h=5381; for(var i=0;i<t.length;i++) h=(h*33^t.charCodeAt(i))>>>0; return h+':'+t.length }
+    function pct(){ return window.__G&&__G.storyPct?__G.storyPct():0 }
+    function keysN(){ return (K.st.axe?1:0)+(K.st.keys||[]).length }
+    function sum(){ return {pct:pct(),done:Object.keys(K.st.done||{}).length,good:K.st.good,bad:K.st.bad,keys:keysN(),won:!!K.st.krampusDefeated} }
+    // nothing worth asking about: a game that has barely left the front path
+    function blank(){ return pct()<=5&&!keysN()&&!(K.st.gifts||[]).length&&!K.st.runs }
+    function call(o){ o.wallet=c.w; o.msg=c.msg; o.sig=c.sig; var ac=new AbortController(), tm=setTimeout(function(){ ac.abort() },30000); return fetch(SAVE_URL,{method:'POST',body:JSON.stringify(o),keepalive:!!o.bye,signal:ac.signal}).finally(function(){ clearTimeout(tm) }).then(function(r){ if(!r.ok) throw 'http'; return r.json() }) }
+    function bad(r){ if(r.err==='sig'){ c={no:c.w}; keep(); state='nosig' } else state='err'; ui() }
+    // a save whose answer never came back (tab closed mid-save) still counts once the server shows its id
+    function settle(id){ var m=(c.pend||[]).filter(function(x){ return x.id===id })[0]; if(m){ c.id=id; c.h=m.h; delete c.pend; keep(); return true } return c.id===id }
+    function push(force,bye){
+      if(!active()||!ready||busy||window.__noSave||(pick&&!force)) return Promise.resolve();
+      var d=snap(), h=hash(d); if(h===c.h&&!force) return Promise.resolve();
+      busy=true; lastPush=Date.now(); var w=c.w, id='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,10); c.pend=(c.pend||[]).concat({id:id,h:h}).slice(-8); keep();
+      return call({op:'save',id:id,base:c.id||'',force:!!force,data:d,sum:sum(),bye:bye}).then(function(r){ busy=false; if(c.w!==w) return;
+        if(r.ok){ settle(id); c.t=r.at; keep(); state='ok'; ui() }
+        else if(r.err==='conflict'){ if(settle(r.id)){ lastPush=0; return } ask(r) }
+        else bad(r) }).catch(function(){ busy=false; if(c.w===w){ state='err'; ui() } }) }
+    function pull(){ if(!active()||busy) return Promise.resolve(); busy=true; state='load'; ui(); var w=c.w;
+      return call({op:'load'}).then(function(r){ busy=false; if(c.w!==w) return; if(!r.ok){ bad(r); return } ready=true; state='ok';
+        if(!r.data){ c.id=''; delete c.h; keep(); return push() }
+        c.t=r.at; if(settle(r.id)){ if(!c.h) c.h=hash(snap()); keep(); ui(); return push() }
+        if(blank()||(c.h&&hash(snap())===c.h)){ apply(r); return }
+        ask(r) }).catch(function(){ busy=false; if(c.w===w){ state='err'; ui() } }) }
+    function ask(r){ if(blank()){ apply(r); return } pick=r; state='ask'; WALLET.open(true) }
+    // Load the wallet's game. Opened boxes, gifts and the lake stake never go backwards, whichever game is picked.
+    function apply(r){ var st=K.st, n={}, k; for(k in r.data) if(LOCAL.indexOf(k)<0) n[k]=r.data[k]; LOCAL.forEach(function(k){ if(st[k]!=null) n[k]=st[k] });
+      merge(n,st); c.id=r.id; c.t=r.at; delete c.h; delete c.pend; keep(); window.__noSave=1;
+      try{ localStorage.setItem(window.SAVE_KEY,JSON.stringify(n)); localStorage.removeItem('claysons:gameState'); sessionStorage.setItem('cabin:loaded','1') }catch(e){}
+      location.replace(location.pathname+location.search+'#exterior'); location.reload() }
+    function merge(n,o){ var a=n.opened, b=o.opened; if(a||b) n.opened={n:Math.max(a&&a.n||0,b&&b.n||0),s:Math.max(a&&a.s||0,b&&b.s||0)};
+      var g=(n.gifts||[]).slice(); (o.gifts||[]).forEach(function(x){ var m=g.filter(function(y){ return y.id===x.id&&y.at===x.at })[0]; if(!m) g.push(x); else if(x.traded&&!m.traded) for(var k in x) m[k]=x[k] }); if(g.length) n.gifts=g;
+      if(!n.stake&&o.stake) n.stake=o.stake }
+    function keepMine(){ var r=pick; if(!r) return; merge(K.st,r.data); K.save(); push(true).then(function(){ if(state==='ok'){ pick=null; ui(); closeCard(); K.toast('<b>Saved.</b> This game is the one on your wallet now.') } }) }
+    // ask for the one signature, or just carry on if this browser already has it
+    function enable(){ if(!ON||!K.st.verified) return Promise.resolve(); if(active()) return pull();
+      return WALLET.sign('save progress','Free, no gas. Lets claysons.xyz save and load this wallet\u2019s game.').then(function(R){ c={w:R.w,msg:R.msg,sig:R.sig}; keep(); ready=false; pick=null; return pull() })
+        .then(function(){ if(state==='ok'&&!pick&&!window.__noSave){ closeCard(); K.toast('<b>Saving is on.</b> Your game follows your wallet now.') } })
+        .catch(function(e){ if(e!=='connect'){ state='nosign'; ui() } }) }
+    function off(){ push(false,true); c={}; keep(); pick=null; ready=false; state='' }
+    function ago(t){ var m=Math.floor((Date.now()-t)/60000); return m<1?'just now':m<60?m+' min ago':new Date(t).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}) }
+    function game(p,k){ return Number(p||0)+'% of the story, '+Number(k||0)+' key'+(+k===1?'':'s') }
+    function ui(){ var el=$('wsave'), v=K.st.verified, ks=$('ksaved'); if(!el) return; if(ks) ks.textContent=active()&&state!=='err'&&!pick?'Your game saves to your wallet.':ON?'Karma is saved in this browser. Connect your wallet to take it with you.':'Karma is saved in this browser for now.';
+      el.hidden=!ON||!v; if(el.hidden){ el.innerHTML=''; return }
+      if(pick&&active()){ el.innerHTML='<b>Two games found. Which one do you want?</b><br>On your wallet: '+game(pick.sum&&pick.sum.pct,pick.sum&&pick.sum.keys)+' (saved '+ago(pick.at)+')<br>In this browser: '+game(pct(),keysN())+'<br><small>The one you don\u2019t pick is replaced.</small><div class="row"><button class="btn green" type="button" data-s="load">Load my wallet\u2019s game</button><button class="btn" type="button" data-s="mine">Keep this one</button></div>' }
+      else if(active()) el.innerHTML=state==='err'?'<b>Couldn\u2019t reach your save.</b> Your game is safe in this browser and will try again by itself.':state==='load'?'Looking for your saved game\u2026':'<b>\u2713 Your game saves to this wallet.</b>'+(c.t?' Last saved '+ago(c.t)+'.':'');
+      else if(c.no===v) el.innerHTML='<b>This wallet type can\u2019t save yet.</b> Your game stays in this browser.';
+      else el.innerHTML='<b>'+(state==='nosign'?'Saving is off.':'Save your game to this wallet?')+'</b> Sign once. It\u2019s free, with no gas.<div class="row"><button class="btn green" type="button" data-s="on">Turn on saving</button></div>';
+      Array.prototype.forEach.call(el.querySelectorAll('[data-s]'),function(b){ b.addEventListener('click',function(e){ e.stopPropagation(); var k=b.getAttribute('data-s'); if(k==='on') enable(); else if(k==='load'){ if(pick) apply(pick) } else keepMine() }) }) }
+    // First thing on the front path: offer the wallet before any progress is made. Once per visit, and always skippable.
+    function start(){ var seen=null; try{ seen=sessionStorage.getItem('cabin:start'); if(sessionStorage.getItem('cabin:loaded')){ sessionStorage.removeItem('cabin:loaded'); K.toast('<b>Welcome back.</b> Your saved game is loaded.') } }catch(e){}
+      if(active()){ setTimeout(pull,1500); return }
+      if(seen||!WALLET.on()||openCard||cur!=='exterior'||(K.st.verified&&(!ON||c.no===K.st.verified))) return;
+      try{ sessionStorage.setItem('cabin:start','1') }catch(e){} WALLET.open(true) }
+    if(ON){ setInterval(function(){ if(!active()) return; if(!ready){ if(state==='err'&&Date.now()-lastPush>60000){ lastPush=Date.now(); pull() } return } if(Date.now()-lastPush>45000) push() },5000);
+      document.addEventListener('visibilitychange',function(){ if(document.hidden) push(false,true) }) }
+    return {on:ON,ui:ui,enable:enable,off:off,start:start,push:push} })();
+  $('wskipB').addEventListener('click',function(){ closeCard() });
+  WALLET.label(); SAVES.ui();
   $('pform').addEventListener('submit',function(e){
     e.preventDefault();
     var a=$('wallet').value.trim().toLowerCase(), out=$('presult');
@@ -3642,8 +3723,9 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
   })();
 
   show(location.hash.slice(1)||'exterior');
+  setTimeout(SAVES.start,900);
   // 2026-12-03: players with an old tab open kept playing an old build (the harpoon ending). Check for a newer build and offer a reload.
-  (function(){ var BUILD='2026-12-19e'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
+  (function(){ var BUILD='2026-12-24-saves'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
     function check(){ if(told) return; fetch(location.pathname+'?build='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():'' }).then(function(t){ var m=/var BUILD='([^']+)'/.exec(t||''); if(m&&m[1]!==BUILD){ told=true;
       var d=document.createElement('div'); d.setAttribute('role','status'); d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#2a1a12;color:#f4e6c8;border-radius:18px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;font-size:14px;max-width:calc(100vw - 32px)';
       d.innerHTML='<span><b>The cabin has been updated.</b> Your karma and keys are kept.</span>'; var b=document.createElement('button'); b.type='button'; b.className='btn green'; b.textContent='Reload'; b.onclick=function(){ location.reload() }; d.appendChild(b); document.body.appendChild(d) } }).catch(function(){}) }
