@@ -1,0 +1,24 @@
+{
+ "name": "Claysons C1.5 #7",
+ "description": "Claysons #522 wearing The Platinum Gas Mask, minted from a Christmas 2026 gift box. C1.5: the mask updates.",
+ "image": "https://claysons.xyz/c15/7.png",
+ "external_url": "https://claysons.xyz/",
+ "attributes": [
+  {
+   "trait_type": "Clayson",
+   "value": "#522"
+  },
+  {
+   "trait_type": "Mask",
+   "value": "The Platinum Gas Mask"
+  },
+  {
+   "trait_type": "Finish",
+   "value": "Platinum"
+  },
+  {
+   "trait_type": "Box",
+   "value": "Lavender"
+  }
+ ]
+}
