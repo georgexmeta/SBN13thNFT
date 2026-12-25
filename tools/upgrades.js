@@ -160,14 +160,15 @@ async function main() {
   if (cmd === "round2") {
     // George 2026-12-25 ("Let's prepare a FCFS"): leftover round, first come, first served, on the SAME seed so sealed boxes and
     // gifts already rolled don't change. Original box wallets drop to [0,0] (nothing more to claim; sealed-box reveals need no proof).
-    // Every other snapshot holder gets one box of --kind (n = Nightmare, s = Special). The page stops offering mints at --cap claims.
-    //   node tools/upgrades.js round2 site/world/boxes-frozen.json --kind n --cap 90 --from 2026-12-26T10:00:00-08:00 --until 2026-12-26T23:59:59-08:00
+    // Every other snapshot holder gets one box of --kind (n = Nightmare, s = Special). The page stops offering mints once C1.5s minted plus
+    // sealed boxes not yet revealed reach --cap (George: at most 130 C1.5; set it a little under 130 as a safety margin).
+    //   node tools/upgrades.js round2 site/world/boxes-frozen.json --kind n --cap 126 --from 2026-12-26T00:30:00-08:00 --until 2026-12-26T23:59:59-08:00
     const frozen = JSON.parse(fs.readFileSync(arg, "utf8")), cur = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "site", "world", "upgrades.json"), "utf8"));
     const opt = k => rest.includes(k) ? rest[rest.indexOf(k) + 1] : null, kind = opt("--kind") || "n", cap = +opt("--cap"), from = Date.parse(opt("--from")), until = Date.parse(opt("--until"));
     if (!cap || !from || !until || until <= from) throw new Error("need --cap, --from and --until");
     const leaves = {}, counts = {};
     for (const w of Object.keys(frozen.holders)) {
-      const a = w.toLowerCase(), orig = !!cur.wallets[a], c = orig ? [0, 0] : (kind === "s" ? [0, 1] : [1, 0]);
+      const a = w.toLowerCase(), cw = cur.wallets[a], orig = cur.round2 ? !!(cw && cw[0] + cw[1] === 0) : !!cw, c = orig ? [0, 0] : (kind === "s" ? [0, 1] : [1, 0]);
       if (!orig && !(frozen.holders[w] > 0)) continue;
       counts[a] = c; leaves[a] = leaf(getAddress(a), c[0], c[1]);
     }

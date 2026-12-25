@@ -2199,15 +2199,14 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   function round2(){ return UPG&&UPG.round2||null }
   function round2Open(){ var r=round2(), n=Date.now(); return !!(r&&n>=r.from&&n<r.until) }
   function r2Wallet(w){ var A=round2()&&w&&UPG.wallets[String(w).toLowerCase()]; return !!(A&&A[0]+A[1]>0) }
+  // George 2026-12-25: "We want a max of 130 C1.5". The round is full once C1.5s minted plus sealed boxes not yet revealed (any of which can
+  // still become a C1.5) reach round2.cap. Cat parts use no spot. Counted from the chain every minute.
   var R2N=null, R2AT=0;
-  function round2Count(){ var r=round2(); if(!r||!UPGRADES_CA||Date.now()-R2AT<45000) return; R2AT=Date.now(); var from='0x'+(146230000).toString(16), set={}; Object.keys(UPG.wallets).forEach(function(w){ var A=UPG.wallets[w]; if(A[0]+A[1]>0) set[w]=1 });
+  function round2Count(){ var r=round2(); if(!r||!UPGRADES_CA||Date.now()-R2AT<45000) return; R2AT=Date.now(); var from='0x'+(146230000).toString(16);
     var logs=function(t){ return upgRpc('eth_getLogs',[{address:UPGRADES_CA,fromBlock:from,toBlock:'latest',topics:t}]).then(function(x){ if(!x||!Array.isArray(x.result)) throw 0; return x.result }) };
-    Promise.all([logs([UPGRADED_T]),logs([BOXMINTED_T]),logs([BOXREVEALED_T])]).then(function(L){ var rev={}, who={}; L[2].forEach(function(x){ rev[x.transactionHash]=1 });
-      L[0].forEach(function(x){ if(!rev[x.transactionHash]){ var w='0x'+x.topics[3].slice(26); if(set[w]) who[w]=1 } });
-      L[1].forEach(function(x){ var w='0x'+x.topics[2].slice(26); if(set[w]) who[w]=1 });
-      R2N=Object.keys(who).length }).catch(function(){ R2AT=0 }) }
+    Promise.all([logs([UPGRADED_T]),logs([BOXMINTED_T]),logs([BOXREVEALED_T])]).then(function(L){ R2N=L[0].length+Math.max(0,L[1].length-L[2].length) }).catch(function(){ R2AT=0 }) }
   function round2Full(){ var r=round2(); round2Count(); return !!(r&&R2N!=null&&R2N>=r.cap) }
-  var R2FULL='All the leftover boxes have been claimed. <b>The round is full.</b>';
+  var R2FULL='All 130 Claysons C1.5 are spoken for. <b>The leftover round is full.</b>';
   function xmasMsg(){ var w=nextWin(), r2=round2();
     if(r2&&Date.now()<r2.from) return 'Not yet. <b>The leftover boxes open '+xmasWhen(r2.from)+'.</b>';
     if(r2&&Date.now()>=r2.until&&Date.now()<r2.until+86400000) return 'The leftover round has closed.';
