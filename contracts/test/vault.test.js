@@ -11,7 +11,9 @@ function compile() {
 pragma solidity ^0.8.24;
 import "@openzeppelin/contracts@5.0.2/token/ERC721/ERC721.sol";
 import "@openzeppelin/contracts@5.0.2/token/ERC20/ERC20.sol";
-contract MockClaysons is ERC721 { constructor() ERC721("Claysons", "CLAY") {} function mint(address to, uint256 id) external { _mint(to, id); } }
+// Like the live Claysons transfer validator: a contract may move a token only if it is the token's owner (holders can push, contracts can't pull).
+contract MockClaysons is ERC721 { constructor() ERC721("Claysons", "CLAY") {} function mint(address to, uint256 id) external { _mint(to, id); }
+  function _update(address to, uint256 id, address auth) internal override returns (address) { address from = _ownerOf(id); if (from != address(0) && msg.sender != from && msg.sender.code.length > 0) revert("validator: caller must be whitelisted"); return super._update(to, id, auth); } }
 contract MockWETH is ERC20 { constructor() ERC20("WETH", "WETH") {} function mint(address to, uint256 v) external { _mint(to, v); } }`;
   const sources = { "ClaysonVault.sol": read("ClaysonVault.sol"), "ClaysonRewards.sol": read("ClaysonRewards.sol"), "Mocks.sol": { content: mocks } };
   const input = { language: "Solidity", sources, settings: { optimizer: { enabled: true, runs: 200 }, evmVersion: "paris", outputSelection: { "*": { "*": ["abi", "evm.bytecode.object"] } } } };
@@ -40,19 +42,21 @@ async function expectRevert(fn, args, reason) {
   const V = await vault.getAddress();
   for (const [who, ids] of [[alice, [1, 2, 3]], [bob, [4, 5]], [carol, [6]]]) {
     for (const id of ids) await (await nft.mint(await who.getAddress(), id)).wait();
-    await (await nft.connect(who).setApprovalForAll(V, true)).wait();
   }
   const A = await alice.getAddress(), B = await bob.getAddress();
+  const coder = ethers.AbiCoder.defaultAbiCoder(), SAFE = "safeTransferFrom(address,address,uint256,bytes)";
+  // Staking = the holder sends each Clayson to the vault with the lock in the data field.
+  const stake = (who, ids, lock) => ({ staticCall: async () => { for (const id of ids) await nft.connect(who)[SAFE].staticCall(await who.getAddress(), V, id, coder.encode(["uint8"], [lock])); }, send: async () => { for (const id of ids) await (await nft.connect(who)[SAFE](await who.getAddress(), V, id, coder.encode(["uint8"], [lock]))).wait(); } });
 
   // 1. Nothing before Jan 1.
-  await expectRevert(vault.connect(alice).stake, [[1], 0], "staking opens Jan 1");
+  await expectRevert(stake(alice, [1], 0), [], "staking opens Jan 1");
   await warp(start + 1);
   console.log("ok  staking closed before the start time");
 
   // 2. Stake, owner records, lists.
-  await (await vault.connect(alice).stake([1, 2], 0)).wait();
-  await (await vault.connect(alice).stake([3], 1)).wait();
-  await (await vault.connect(bob).stake([4], 1)).wait();
+  await stake(alice, [1, 2], 0).send();
+  await stake(alice, [3], 1).send();
+  await stake(bob, [4], 1).send();
   assert.equal(await nft.ownerOf(1), V);
   assert.equal(await vault.stakerOf(1), A);
   assert.equal(await vault.holderOf(1), A);
@@ -60,9 +64,10 @@ async function expectRevert(fn, args, reason) {
   assert.equal(await vault.stakerOf(5), ethers.ZeroAddress);
   assert.deepEqual((await vault.stakedBy(A)).map(Number).sort(), [1, 2, 3]);
   assert.equal(await vault.totalStaked(), 4n);
-  await expectRevert(vault.connect(bob).stake, [[6], 0], "not your Clayson");
-  await expectRevert(vault.connect(bob).stake, [[5], 2], "bad lock");
-  console.log("ok  stake records the staker, lists and counts");
+  await expectRevert(stake(bob, [6], 0), [], "ERC721InsufficientApproval");
+  await expectRevert(stake(bob, [5], 2), [], "bad lock");
+  // A contract can't pull a Clayson (the live validator blocks it), so staking never needs an approval.
+  console.log("ok  staking by sending to the vault records the staker, lists and counts");
 
   // 3. Campfire waits 13 days; Diamond needs breakLock; nobody else can unstake.
   await expectRevert(vault.connect(alice).unstake, [[1], false], "Campfire stakes stay 13 days");
@@ -86,19 +91,20 @@ async function expectRevert(fn, args, reason) {
 
   // 5. Pause stops staking only; safeTransfer is refused; rescue can't touch staked ones.
   await (await vault.setPaused(true)).wait();
-  await expectRevert(vault.connect(bob).stake, [[5], 0], "staking paused");
+  await expectRevert(stake(bob, [5], 0), [], "staking paused");
   await (await vault.setPaused(false)).wait();
-  await expectRevert(nft.connect(bob)["safeTransferFrom(address,address,uint256)"], [B, V, 5], "use stake()");
   await expectRevert(vault.rescue, [2, await owner.getAddress()], "staked Claysons only go back");
   await (await nft.connect(carol).transferFrom(await carol.getAddress(), V, 6)).wait();
   await (await vault.rescue(6, await carol.getAddress())).wait();
   assert.equal(await nft.ownerOf(6), await carol.getAddress());
   await expectRevert(vault.connect(bob).release, [], "OwnableUnauthorizedAccount");
-  console.log("ok  pause, refused safeTransfer, rescue only for unstaked strays");
+  await expectRevert(vault.connect(bob).onERC721Received, [B, B, 5, "0x"], "Claysons only");
+  await expectRevert(nft.connect(owner).transferFrom, [B, V, 5], "ERC721InsufficientApproval");
+  console.log("ok  pause, hook only from Claysons, rescue only for unstaked strays");
 
   // 6. Season end: everything unlocks without forfeits, staking closes.
   await warp(end + 1);
-  await expectRevert(vault.connect(bob).stake, [[5], 0], "season is over");
+  await expectRevert(stake(bob, [5], 0), [], "season is over");
   const r2 = await (await vault.connect(alice).unstake([2, 3], false)).wait();
   assert(r2.logs.map(l => { try { return vault.interface.parseLog(l); } catch { return null; } }).filter(e => e && e.name === "Unstaked").every(e => !e.args.brokeLock));
   assert.equal(await vault.totalStaked(), 0n);

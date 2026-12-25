@@ -6,8 +6,10 @@ is in the "Claysons hard staking flywheel" doc.
 
 ## Contracts
 
-- **ClaysonVault** holds staked Claysons. `stake(ids, lock)` with lock 0 = Campfire (can leave after 13 days) or
-  1 = Diamond-Hand (locked to Aug 13; `unstake(ids, true)` breaks the lock and is recorded as a forfeit).
+- **ClaysonVault** holds staked Claysons. A holder stakes by sending a Clayson to the vault themselves:
+  `safeTransferFrom(holder, vault, id, abi.encode(lock))` on the Claysons contract, with lock 0 = Campfire (can leave after 13 days) or
+  1 = Diamond-Hand. No approval is needed. The Claysons transfer validator (0x721C…42e3) blocks contracts from pulling tokens
+  with `transferFrom`, but lets holders send their own, and lets the vault send a token it holds back out. Diamond-Hand is locked to Aug 13 (`unstake(ids, true)` breaks the lock and is recorded as a forfeit).
   `upgradeLock(ids)` turns Campfire into Diamond-Hand. Reads: `stakerOf`, `holderOf`, `stakedBy(wallet)`, `stakeOf`, `totalStaked`.
   The owner can pause new stakes, `release()` every lock in an emergency, and `rescue` a Clayson sent here by mistake.
   The owner can never move a staked Clayson to anyone but its staker.

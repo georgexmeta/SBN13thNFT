@@ -2266,10 +2266,9 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
   var REWARDS_CA='', VAULT_START=1798790400e3, VAULT_END=1818140400e3, CAMPFIRE_MIN=13*864e5, vaultPick={}, vaultLock=1, vaultBreak={}, VS={w:null,staked:null,info:{},approved:null,clay:null,rew:null};
   function idsData(ids){ return w32(ids.length)+ids.map(w32).join('') }
   function vaultLoad(w){ if(!VAULT_CA||!w) return Promise.resolve();
-    var nft='0xebeea5e9b5483d53df59da10dd753ee5a33baa19';
     return Promise.all([
       stakedOf(w),
-      upgRpc('eth_call',[{to:nft,data:'0xe985e9c5'+w32(w)+w32(VAULT_CA)},'latest']).then(function(r){ return !!(r&&r.result&&/1$/.test(r.result)) }),
+      Promise.resolve(true),  // no approval needed: holders send each Clayson to the vault themselves (the Claysons transfer validator blocks contracts from pulling)
       fetch('clay.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null }).catch(function(){ return null }),
       REWARDS_CA?fetch('rewards.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null }).catch(function(){ return null }):null,
       REWARDS_CA?upgRpc('eth_call',[{to:REWARDS_CA,data:'0xc884ef83'+w32(w)},'latest']).then(function(r){ return BigInt(r&&r.result||'0x0') }).catch(function(){ return 0n }):0n
@@ -2302,7 +2301,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
       html+='<div style="margin-top:10px">Pick Claysons to tie up:</div><div class="stakeIds">'+own.map(function(id){ return '<button type="button" data-id="'+id+'" aria-pressed="'+(!!vaultPick[id])+'">#'+id+'</button>' }).join('')+'</div>'
         +'<div class="stakeIds"><button type="button" data-lock="1" aria-pressed="'+(vaultLock===1)+'">\u25C6 Diamond-Hand \u00B7 2x, locked to Aug 13</button><button type="button" data-lock="0" aria-pressed="'+(vaultLock===0)+'">\u25B3 Campfire \u00B7 1x, leave after 13 days</button></div>'
         +'<div class="row"><button class="btn" type="button" id="vAll">'+(n===own.length?'Clear':'Pick all '+own.length)+'</button>'
-        +(VS.approved?'<button class="btn green" type="button" id="vGo"'+(n?'':' disabled')+'>Tie '+n+' to the dock</button>':'<button class="btn green" type="button" id="vApprove">Let the dock hold your Claysons</button>')+'</div>' }
+        +'<button class="btn green" type="button" id="vGo"'+(n?'':' disabled')+'>Tie '+n+' to the dock</button></div>'+(n>1?'<small>Your wallet asks you to confirm once for each Clayson.</small>':'') }
     el.innerHTML=html;
     Array.prototype.forEach.call(el.querySelectorAll('[data-id]'),function(b){ b.addEventListener('click',function(){ var id=+b.getAttribute('data-id'); vaultPick[id]=!vaultPick[id]; vaultUI() }) });
     Array.prototype.forEach.call(el.querySelectorAll('[data-lock]'),function(b){ b.addEventListener('click',function(){ vaultLock=+b.getAttribute('data-lock'); vaultUI() }) });
@@ -2310,9 +2309,13 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
       if(early&&!vaultBreak[id]){ vaultBreak[id]=1; vaultUI(); return }
       delete vaultBreak[id]; vaultTx('0x3228337a'+w32(64)+w32(early?1:0)+idsData([id]),'#'+id+' is untied. Confirmed in a few seconds.') }) });
     var a=$('vAll'); if(a) a.addEventListener('click',function(){ var all=own.some(function(id){ return !vaultPick[id] }); vaultPick={}; if(all) own.forEach(function(id){ vaultPick[id]=1 }); vaultUI() });
-    var ap=$('vApprove'); if(ap) ap.addEventListener('click',function(){ vaultTx('0xa22cb465'+w32(VAULT_CA)+w32(1),'The dock can hold your Claysons now.','0xebeea5e9b5483d53df59da10dd753ee5a33baa19') });
-    var go=$('vGo'); if(go) go.addEventListener('click',function(){ var pick=own.filter(function(id){ return vaultPick[id] }); if(!pick.length) return;
-      vaultTx('0xd1ca41a9'+w32(64)+w32(vaultLock)+idsData(pick),'<b>'+pick.length+' Clayson'+(pick.length===1?'':'s')+' tied to the dock.</b><br>'+(vaultLock?'Locked until Friday the 13th.':'Free to leave in 13 days.')).then(function(){ vaultPick={} }) });
+    // Each Clayson goes in with safeTransferFrom(holder, vault, id, abi.encode(lock)), one wallet confirmation each.
+    var go=$('vGo'); if(go) go.addEventListener('click',function(){ var pick=own.filter(function(id){ return vaultPick[id] }); if(!pick.length) return; go.disabled=true;
+      var lock=vaultLock, done=0, nft='0xebeea5e9b5483d53df59da10dd753ee5a33baa19';
+      pick.reduce(function(p,id){ return p.then(function(){ return WALLET.send({to:nft,data:'0xb88d4fde'+w32(w)+w32(VAULT_CA)+w32(id)+w32(128)+w32(32)+w32(lock)}).then(function(){ done++; delete vaultPick[id] }) }) },Promise.resolve())
+        .then(function(){ K.toast('<b>'+done+' Clayson'+(done===1?'':'s')+' tied to the dock.</b><br>'+(lock?'Locked until Friday the 13th.':'Free to leave in 13 days.')) },
+          function(e){ if(e==='connect') return; var m=revertMsg(e); K.toast((done?done+' tied to the dock. ':'')+(e&&e.code===4001?'Stopped there.':(m||'The dock refused that. Try again.')),true) })
+        .then(function(){ setTimeout(function(){ vaultLoad(VS.w).then(vaultUI) },6000); vaultUI() }) });
     var up=$('vUp'); if(up) up.addEventListener('click',function(){ var camp=VS.staked.filter(function(id){ return (VS.info[id]||{}).lock===0 }); vaultTx('0x6c0daecb'+w32(32)+idsData(camp),'Diamond-Hand now. Locked until Friday the 13th.') });
     var cl=$('vClaim'); if(cl) cl.addEventListener('click',function(){ var R=VS.rew; vaultTx('0x2f52ebb7'+w32(BigInt(R.cumulative))+w32(64)+w32(R.proof.length)+R.proof.map(function(x){ return x.replace(/^0x/,'') }).join(''),'Claimed '+eth(R.due)+'.',REWARDS_CA) }) }
   CHAIN.on(function(){ vaultUI() });

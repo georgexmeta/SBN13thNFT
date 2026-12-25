@@ -19,7 +19,7 @@ pragma solidity ^0.8.24;
 import "@openzeppelin/contracts@5.0.2/access/Ownable.sol";
 
 interface IClaysons {
-    function transferFrom(address from, address to, uint256 tokenId) external;
+    function transferFrom(address from, address to, uint256 tokenId) external;  // used only to send a token the vault holds back out
     function ownerOf(uint256 tokenId) external view returns (address);
 }
 
@@ -63,22 +63,23 @@ contract ClaysonVault is Ownable {
 
     // ---- holders ----
 
-    /// Stake Claysons. Approve this contract on the Claysons contract first (setApprovalForAll).
-    function stake(uint256[] calldata ids, uint8 lock) external {
+    /// Stake a Clayson by sending it here from the holder's own wallet:
+    ///   claysons.safeTransferFrom(holder, vault, tokenId, abi.encode(lock))     lock 0 = Campfire, 1 = Diamond-Hand
+    /// The Claysons transfer validator blocks contracts from pulling tokens with transferFrom, but lets a holder send
+    /// their own token, so staking goes through this hook. Empty data stakes on Campfire.
+    function onERC721Received(address, address from, uint256 tokenId, bytes calldata data) external returns (bytes4) {
+        require(msg.sender == address(claysons), "Claysons only");
         require(block.timestamp >= start, "staking opens Jan 1");
         require(block.timestamp < end, "season is over");
         require(!paused && !released, "staking paused");
+        uint8 lock = data.length >= 32 ? abi.decode(data, (uint8)) : CAMPFIRE;
         require(lock <= DIAMOND, "bad lock");
-        for (uint256 i; i < ids.length; i++) {
-            uint256 id = ids[i];
-            require(claysons.ownerOf(id) == msg.sender, "not your Clayson");
-            claysons.transferFrom(msg.sender, address(this), id);
-            stakes[id] = Stake(msg.sender, lock, uint40(block.timestamp), lock == DIAMOND ? uint40(block.timestamp) : 0);
-            slot[id] = held[msg.sender].length;
-            held[msg.sender].push(id);
-            emit Staked(msg.sender, id, lock);
-        }
-        totalStaked += ids.length;
+        stakes[tokenId] = Stake(from, lock, uint40(block.timestamp), lock == DIAMOND ? uint40(block.timestamp) : 0);
+        slot[tokenId] = held[from].length;
+        held[from].push(tokenId);
+        totalStaked += 1;
+        emit Staked(from, tokenId, lock);
+        return this.onERC721Received.selector;
     }
 
     /// Turn Campfire stakes into Diamond-Hand. There is no way back.
@@ -162,11 +163,6 @@ contract ClaysonVault is Ownable {
     function rescue(uint256 tokenId, address to) external onlyOwner {
         require(stakes[tokenId].staker == address(0), "staked Claysons only go back to their staker");
         claysons.transferFrom(address(this), to, tokenId);
-    }
-
-    /// Refuse safeTransferFrom, so nobody can send a Clayson here by mistake without staking it.
-    function onERC721Received(address, address, uint256, bytes calldata) external pure returns (bytes4) {
-        revert("use stake()");
     }
 
     function _remove(address wallet, uint256 id) internal {
