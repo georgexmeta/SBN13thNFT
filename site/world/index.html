@@ -472,7 +472,7 @@ body:has(.card:not(.off)) .kprog{opacity:0;pointer-events:none}
 .bubble{position:absolute;z-index:7;left:14.5%;bottom:24%;max-width:min(34%,340px);background:#f3e6d0;color:#2a1a0e;font-family:var(--mono);font-size:clamp(11px,1.15vw,14px);line-height:1.35;padding:10px 14px 12px;border-radius:16px 16px 16px 4px;box-shadow:0 6px 18px rgba(0,0,0,.5);opacity:0;transition:opacity .35s;pointer-events:none}
 .bubble.on{opacity:1}
 .bubble b{color:#8a0d12}
-.casepill{position:fixed;z-index:31;right:max(16px,env(safe-area-inset-right,0px));top:calc(100px + env(safe-area-inset-top,0px));appearance:none;cursor:pointer;border:0;border-radius:999px;padding:7px 14px 9px;background:linear-gradient(180deg,#3d2a23,#24170f);color:var(--bone);font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:.06em;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.casepill{position:fixed;z-index:31;right:max(16px,env(safe-area-inset-right,0px));top:calc(148px + env(safe-area-inset-top,0px));appearance:none;cursor:pointer;border:0;border-radius:999px;padding:7px 14px 9px;background:linear-gradient(180deg,#3d2a23,#24170f);color:var(--bone);font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:.06em;box-shadow:0 4px 14px rgba(0,0,0,.5)}
 .casepill[hidden]{display:none}
 .musicbtn{position:fixed;z-index:31;left:max(16px,env(safe-area-inset-left,0px));top:calc(56px + env(safe-area-inset-top,0px));appearance:none;cursor:pointer;border:0;border-radius:999px;padding:7px 14px 9px;background:linear-gradient(180deg,#3d2a23,#24170f);color:var(--bone);font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:.06em;box-shadow:0 4px 14px rgba(0,0,0,.5)}
 .musicbtn.on{color:#9be06f}
@@ -615,6 +615,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
   .bar{padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px}
   .bar img{height:22px}
   .back{padding:5px 11px;font-size:11px}
+  .casepill{top:calc(56px + env(safe-area-inset-top,0px));right:calc(max(16px,env(safe-area-inset-right,0px)) + 152px)} /* beside the karma pill: a third row would cover the way to the campsite */
   .intro{width:24%;bottom:1.5%;left:17%}.intro p{font-size:8px;letter-spacing:.14em}
   .bubble{font-size:10px;padding:7px 10px 8px;max-width:30%}
   .toast{top:calc(6px + env(safe-area-inset-top,0px));font-size:12px;max-width:52vw}
