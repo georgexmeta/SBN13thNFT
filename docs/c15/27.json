@@ -1,0 +1,24 @@
+{
+ "name": "Claysons C1.5 #27",
+ "description": "Claysons #54 wearing The Platinum Jester, minted from a Christmas 2026 gift box. C1.5: the mask updates.",
+ "image": "https://claysons.xyz/c15/27.png",
+ "external_url": "https://claysons.xyz/",
+ "attributes": [
+  {
+   "trait_type": "Clayson",
+   "value": "#54"
+  },
+  {
+   "trait_type": "Mask",
+   "value": "The Platinum Jester"
+  },
+  {
+   "trait_type": "Finish",
+   "value": "Platinum"
+  },
+  {
+   "trait_type": "Box",
+   "value": "Lavender"
+  }
+ ]
+}
