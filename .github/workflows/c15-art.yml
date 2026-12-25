@@ -30,22 +30,33 @@ jobs:
       - name: Render and publish new C1.5s
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENSEA_API_KEY: ${{ secrets.OPENSEA_API_KEY }}
+          OPENSEA_CHAIN: ${{ vars.OPENSEA_CHAIN || 'robinhood' }}
           ROUNDS: ${{ github.event.inputs.rounds || '1' }}
         run: |
           git config user.name "C1.5 art"; git config user.email "actions@users.noreply.github.com"
-          START=$(date +%s)
+          START=$(date +%s); : > /tmp/refresh-next
+          # Ask OpenSea to re-read C1.5s published in the previous round (by now GitHub Pages has deployed them), so holders
+          # don't see "Content not available yet". Needs the OPENSEA_API_KEY secret; without it this does nothing.
+          refresh(){ [ -n "$OPENSEA_API_KEY" ] && [ -n "$real" ] || return 0
+            for id in $(sort -u /tmp/refresh-next); do
+              code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "X-API-KEY: $OPENSEA_API_KEY" "https://api.opensea.io/api/v2/chain/$OPENSEA_CHAIN/contract/$real/nfts/$id/refresh" || true)
+              echo "OpenSea refresh C1.5 #$id: $code"; done; : > /tmp/refresh-next; }
           for i in $(seq 1 "$ROUNDS"); do
             if [ $(( $(date +%s) - START )) -gt 20100 ]; then echo "time cap reached"; break; fi
             git fetch -q origin claude/project-thread-ii3b5r && git reset -q --hard FETCH_HEAD
             real=$(grep -o "var UPGRADES_CA='0x[0-9a-fA-F]*'" docs/index.html | grep -o '0x[0-9a-fA-F]*' || true)
             test=$(grep -o "TEST_UPGRADES_CA='0x[0-9a-fA-F]*'" docs/index.html | grep -o '0x[0-9a-fA-F]*' || true)
+            [ -n "$real" ] && refresh
             [ -n "$real" ] && { tools/c15_art.sh "$real" c15 || echo "render failed for c15"; }
             [ -n "$test" ] && { tools/c15_art.sh "$test" c15test || echo "render failed for c15test"; }
             git add docs/c15 docs/c15test 2>/dev/null || true
             if ! git diff --cached --quiet; then
+              git diff --cached --name-only -- docs/c15 | grep -oE '/[0-9]+\.(json|png)$' | grep -oE '[0-9]+' > /tmp/refresh-new || true
               git commit -q -m "C1.5 art: new minted C1.5 metadata and pictures"
               for t in 1 2 3 4; do git push -q origin HEAD:claude/project-thread-ii3b5r && break; git pull -q --rebase origin claude/project-thread-ii3b5r || true; sleep 5; done
+              cat /tmp/refresh-new >> /tmp/refresh-next
             fi
             echo "round $i of $ROUNDS done at $(date -u +%H:%M)"
-            if [ "$i" -lt "$ROUNDS" ]; then sleep 120; fi
+            if [ "$i" -lt "$ROUNDS" ]; then sleep 120; else sleep 90; refresh; fi
           done
