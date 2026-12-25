@@ -9,7 +9,9 @@ tools/drop_switch.sh || true
 # George 2026-12-23 ("NO LEAKS ANYWHERE"): test C1.5 pictures stay unpublished until the Christmas Day mint opens (12:15 AM Pacific).
 if [[ "$SUB" == c15test && $(date -u +%s) -lt 1798186500 ]]; then echo "holding test C1.5 pictures until Christmas Day"; exit 0; fi
 mkdir -p "$DIR"
-node tools/upgrades.js pending "$CA" --json "$DIR" --images "https://claysons.xyz/$SUB/" > /tmp/c15-pending.csv
+# Scan from just before each contract was deployed: the public RPC refuses log scans that start at block 0 (Dec 25, 12:38 AM).
+FROM=146230000; [[ "$SUB" == c15test ]] && FROM=144000000
+node tools/upgrades.js pending "$CA" "$FROM" --json "$DIR" --images "https://claysons.xyz/$SUB/" > /tmp/c15-pending.csv
 tail -n +2 /tmp/c15-pending.csv | while IFS=, read -r c15 clayson rest; do
   gift="${rest##*,}"; finish=gold; [[ "$gift" == *platinum* ]] && finish=platinum
   [[ -s "$DIR/$c15.png" && ! -e "$DIR/$c15.fallback" ]] && continue
