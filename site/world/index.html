@@ -2155,7 +2155,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   function revertMsg(e){ var d=e&&(e.data&&(e.data.data||e.data)||''); if(typeof d==='string'&&d.indexOf('0x08c379a0')===0){ var b=hexb(d.slice(10)), n=u32(b,60); return new TextDecoder().decode(b.slice(64,64+n)) } return (e&&e.message)||'' }
   var MINT_SAY={'upgrades closed':'Not tonight. The minting table is shut.','outside the mint window':'Not yet. I mint on Christmas Day only, from 12:15 AM to 11:59 PM Pacific.','reveals closed':'Those chains stay shut for now. Sealed boxes open on the night I say.','not your Clayson':'That one isn\u2019t in your wallet any more.','gift already used':'You already minted that gift. One upgrade per gift.',
     'slot already upgraded':'That Clayson already wears one of those. Pick another.','Common Claysons only':'This one only fits a Common Clayson.','not in snapshot':'Your wallet wasn\u2019t in the Christmas Eve snapshot.',"cat parts can't upgrade":'Cat parts don\u2019t upgrade anything. That\u2019s the joke.','no such box':'That box isn\u2019t yours.'};
-  function gimg(g,big){ return '<div class="gimg r-'+RAR[g[2]]+'"><img src="img/gifts/'+g[0]+'.webp?v=6" alt="" onerror="this.remove()"><span>'+(big?'?':'')+'</span></div>' }
+  function gimg(g,big){ return '<div class="gimg r-'+RAR[g[2]]+'"><img src="img/gifts/'+g[0]+'.webp?v=7" alt="" onerror="this.remove()"><span>'+(big?'?':'')+'</span></div>' }
   // George 2026-12-25: opened boxes are counted per wallet (a holder can switch wallets in one browser). The count is the highest box index
   // this wallet has used, from its own gifts here and from the chain (C1.5 mints and sealed boxes), so a box index is never skipped or reused.
   // Gifts opened before this change carry no wallet; one is tagged to a wallet when it is that wallet's exact roll for that box.
@@ -2305,7 +2305,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     d.innerHTML='<div class="okin">'+html+'</div>'; d.hidden=false; return d }
   function okHide(){ var d=$('okpop'); if(d) d.hidden=true }
   function okWait(img,title,text){ okPop((img||'')+'<h3>'+title+'</h3><div class="okspin"></div><p>'+text+'</p><p style="font-size:13px;opacity:.75">Waiting for Robinhood Chain. This usually takes a few seconds.</p>') }
-  function giftImg(g){ return g?'<img class="okimg" style="max-width:200px" src="img/gifts/'+g[0]+'.webp?v=6" alt="" onerror="this.remove()">':'' }
+  function giftImg(g){ return g?'<img class="okimg" style="max-width:200px" src="img/gifts/'+g[0]+'.webp?v=7" alt="" onerror="this.remove()">':'' }
   function boxImg(kind){ return '<img class="okimg" src="boxes/'+(kind?'special':'nightmare')+'-box.jpg" alt="">' }
   function tokenFrom(rc,addr){ var l=((rc&&rc.logs)||[]).filter(function(x){ return String(x.address).toLowerCase()===String(addr).toLowerCase()&&x.topics&&x.topics.length===4 })[0]; return l?parseInt(l.topics[3],16):null }
   function giftById(id){ return GIFTS13.filter(function(x){ return x[0]===id })[0] }
