@@ -1758,10 +1758,46 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     function nets(){ var N=$('wnet'); if(!N) return; N.innerHTML=CHAINS.map(function(c){ return '<button type="button" data-c="'+c.id+'" aria-pressed="'+(chain===c.id)+'">'+c.name+'</button>' }).join('');
       Array.prototype.forEach.call(N.querySelectorAll('[data-c]'),function(btn){ btn.addEventListener('click',function(){ switchTo(+btn.getAttribute('data-c')) }) }) }
     function chainLabel(){ var c=CHAINS.filter(function(x){return x.id===chain})[0]; $('wchain').textContent=chain?('On '+(c?c.name:'chain '+chain)+(chain===4663?' \u00B7 home of the Claysons':'')):''; nets() }
-    function wc(){ return import('https://esm.sh/@walletconnect/ethereum-provider@2').then(function(m){
+    // Phone wallets. The library is our own pinned copy (site/tools/build_walletconnect.sh), loaded only when someone uses it.
+    var WCP=null;
+    function wcLoad(){ return WCP||(WCP=import('./media/walletconnect.js').then(function(m){
       return m.EthereumProvider.init({projectId:WC_PROJECT_ID,chains:[1],optionalChains:CHAINS.map(function(c){return c.id}).filter(function(i){return i!==1}),showQrModal:true,
-        rpcMap:CHAINS.reduce(function(o,c){ o[c.id]=c.rpc; return o },{}),metadata:{name:'Claysons',description:'The Claysons cabin',url:location.origin,icons:[location.origin+'/img/icon-512.png']}})
-      .then(function(p){ return p.enable().then(function(){ return {name:'WalletConnect',rdns:'walletconnect',p:p} }) }) }) }
+        rpcMap:CHAINS.reduce(function(o,c){ o[c.id]=c.rpc; return o },{}),metadata:{name:'Claysons',description:'The Claysons cabin',url:location.origin,icons:[location.origin+'/img/icon-512.png']}}) })
+      .then(phone).catch(function(e){ WCP=null; throw e })) }
+    function wc(){ K.toast('Opening the phone wallet window\u2026'); return wcLoad().then(function(p){
+      return (p.live()&&!K.st.verified?p.disconnect():Promise.resolve()).then(function(){ return p.start() }).then(function(){ return {name:'WalletConnect',rdns:'walletconnect',p:p} }) })
+      .catch(function(e){ if(!(e&&e.code===4001)) K.toast('The phone wallet didn\u2019t connect. Try again in a moment.',true); throw e }) }
+    // Makes a WalletConnect session answer like a browser wallet: hex chain ids, the same account on every chain, 4001 for "no", 4902 for "I don't know that chain".
+    // A phone only takes requests for chains it approved for this site, so switching to a new one means adding it and waiting for the phone to approve it.
+    function phone(p){ var ls={}, cur='', cid=0, U=p.signer;
+      function emit(n,v){ (ls[n]||[]).forEach(function(f){ f(v) }) }
+      function spaces(k){ var N=p.session&&p.session.namespaces||{}, o=[]; Object.keys(N).forEach(function(n){ if(n.split(':')[0]==='eip155') o=o.concat(N[n][k]||[]) }); return o }
+      function accts(){ return spaces('accounts').map(function(a){ return a.split(':')[2].toLowerCase() }).filter(function(a,i,l){ return l.indexOf(a)===i }) }
+      function has(id){ return spaces('accounts').some(function(a){ var x=a.split(':'); return +x[1]===id&&(!cur||x[2].toLowerCase()===cur) }) }
+      function sync(){ var l=accts(); if(l.indexOf(cur)<0) cur=l[0]||''; if(!has(cid)) cid=has(4663)?4663:+((spaces('accounts')[0]||'').split(':')[1]||0) }
+      function no(e){ var m=String(e&&e.message||e||''), c=e&&e.code; return c===4001||c===5000||/reject|denied|declin|cancel|connection request reset/i.test(m)?{code:4001,message:m}:e }
+      function ask(r){ if(spaces('methods').indexOf(r.method)<0) return Promise.reject({code:4200,message:'This wallet can\u2019t do '+r.method});
+        K.toast('<b>Check your phone.</b> Your wallet is asking you to confirm.'); return U.request(r,'eip155:'+cid).catch(function(e){ throw no(e) }) }
+      function use(id){ cid=id; emit('chainChanged','0x'+id.toString(16)); return null }
+      function settle(id){ return new Promise(function(res,rej){ var n=0; (function look(){ if(has(id)) return res(use(id));
+        if(++n>40) return rej({say:'Your phone wallet hasn\u2019t allowed '+((CHAINS.filter(function(x){return x.id===id})[0]||{}).name||'that chain')+' for this site. Turn that network on in the wallet app, then disconnect here and scan again.'}); setTimeout(look,250) })() }) }
+      p.on('session_event',function(t){ var e=t.params&&t.params.event||{}; if(e.name==='accountsChanged'){ var a=String([].concat(e.data)[0]||'').split(':').pop().toLowerCase(); if(a&&a!==cur&&accts().indexOf(a)>=0){ cur=a; sync(); emit('accountsChanged',[cur]) } }
+        else if(e.name==='chainChanged'){ var d=String(e.data).split(':').pop(), id=Number(d); if(id!==cid&&has(id)) use(id) } });
+      p.on('session_update',function(){ var a=cur, c=cid; sync(); if(cur!==a) emit('accountsChanged',cur?[cur]:[]); if(cid!==c) emit('chainChanged','0x'+cid.toString(16)) });
+      p.on('disconnect',function(){ cur=''; cid=0; emit('accountsChanged',[]) });
+      return {phone:true, live:function(){ return !!p.session }, on:function(n,f){ (ls[n]=ls[n]||[]).push(f) },
+        start:function(){ return p.enable().then(function(){ cur=''; cid=0; sync() },function(e){ throw no(e) }) },
+        back:function(w){ cur=w; sync() },
+        disconnect:function(){ cur=''; cid=0; return p.session?p.disconnect().catch(function(){}):Promise.resolve() },
+        request:function(r){ var q=r.params&&r.params[0], id;
+          if(r.method==='eth_chainId') return Promise.resolve('0x'+cid.toString(16));
+          if(r.method==='eth_accounts'||r.method==='eth_requestAccounts') return Promise.resolve(cur?[cur]:[]);
+          if(!p.session) return Promise.reject({code:4900,message:'The phone wallet is disconnected.'});
+          if(r.method==='wallet_switchEthereumChain'){ id=parseInt(q.chainId,16); if(has(id)) return Promise.resolve(use(id));
+            return ask(r).then(function(){ return settle(id) },function(e){ throw e&&e.code===4001?e:{code:4902,message:String(e&&e.message||e)} }) }
+          if(r.method==='wallet_addEthereumChain'){ id=parseInt(q.chainId,16); return ask(r).then(function(){ return settle(id) },function(e){ if(e&&e.code===4001) throw e; return settle(id) }) }
+          if(r.method==='eth_sendTransaction') r={method:r.method,params:[Object.assign({chainId:'0x'+cid.toString(16)},q)]};
+          return ask(r) }} }
     function watch(p){ if(!p||!p.on||p.__cw) return; p.__cw=1;
       p.on('accountsChanged',function(a){ if(p!==P) return; var w=(a&&a[0]||'').toLowerCase(); if(!w){ out(); return } K.st.wallet=w; K.st.verified=w; K.save(); label(); if(openCard===$('c-wallet')) list() });
       p.on('chainChanged',function(c){ if(p!==P) return; chain=parseInt(c,16); if(openCard===$('c-wallet')) chainLabel() }) }
@@ -1775,12 +1811,13 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
         if(e&&(e.code===4902||(e.data&&e.data.originalError&&e.data.originalError.code===4902)))
           return P.request({method:'wallet_addEthereumChain',params:[{chainId:hx,chainName:c.name,rpcUrls:[c.rpc],nativeCurrency:{name:c.cur,symbol:c.cur,decimals:18},blockExplorerUrls:c.x?[c.x]:undefined}]});
         throw e }).then(function(){ return P.request({method:'eth_chainId'}) }).then(function(r){ chain=parseInt(r,16); chainLabel() })
-        .catch(function(e){ if(!(e&&e.code===4001)) K.toast('Your wallet couldn\u2019t switch to '+c.name+'. Try switching inside the wallet.',true) }) }
-    function out(){ if(window.SAVES) SAVES.off(); P=null; chain=null; delete K.st.verified; delete K.st.wkind; K.save(); label(); if(openCard===$('c-wallet')) list() }
+        .catch(function(e){ if(!(e&&e.code===4001)) K.toast((e&&e.say)||'Your wallet couldn\u2019t switch to '+c.name+'. Try switching inside the wallet.',true) }) }
+    function out(){ if(window.SAVES) SAVES.off(); if(P&&P.phone) P.disconnect(); P=null; chain=null; delete K.st.verified; delete K.st.wkind; K.save(); label(); if(openCard===$('c-wallet')) list() }
     // Find the wallet used last time without a popup, so signing works after a reload.
-    function resume(){ if(P||!K.st.verified) return Promise.resolve(P); var ps=providers(), x=ps.filter(function(y){return y.rdns===K.st.wkind})[0]||ps[0]; if(!x) return Promise.resolve(null);
+    function resume(){ if(P||!K.st.verified) return Promise.resolve(P); if(K.st.wkind==='walletconnect'&&WC_PROJECT_ID) return wcLoad().then(function(p){ if(P||!p.live()) return P; p.back(K.st.verified); return p.request({method:'eth_accounts'}).then(function(a){ if(a[0]!==K.st.verified) return null; P=p; watch(P); return p.request({method:'eth_chainId'}).then(function(c){ chain=parseInt(c,16); return P }) }) }).catch(function(){ return null });
+      var ps=providers(), x=ps.filter(function(y){return y.rdns===K.st.wkind})[0]||ps[0]; if(!x) return Promise.resolve(null);
       return x.p.request({method:'eth_accounts'}).then(function(a){ var w=(a&&a[0]||'').toLowerCase(); if(w&&w===K.st.verified){ P=x.p; watch(P); return P.request({method:'eth_chainId'}).then(function(c){ chain=parseInt(c,16); return P },function(){ return P }) } return null },function(){ return null }) }
-    function open(start){ START=start===true; closeCard(); openCard=$('c-wallet'); openCard.classList.remove('off'); resume().then(list) }
+    function open(start){ START=start===true; closeCard(); openCard=$('c-wallet'); openCard.classList.remove('off'); if(!P&&K.st.wkind==='walletconnect') list(); resume().then(list) }
     function hex(str){ var u=unescape(encodeURIComponent(str)), h='0x'; for(var i=0;i<u.length;i++) h+=('0'+u.charCodeAt(i).toString(16)).slice(-2); return h }
     // sign(action, detail): resolves {w,msg,sig}. With the switch off it resolves at once with no signature.
     function sign(action,detail){ if(!WALLET_ON) return Promise.resolve({w:K.st.wallet,msg:'',sig:''});
