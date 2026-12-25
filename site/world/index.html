@@ -1089,7 +1089,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
   </div>
   </div>
   <div class="shelf" id="shelf" hidden><div class="crumb">Your gift shelf &middot; <span id="shelfN"></span></div><div class="grid" id="shelfG"></div></div>
-  <div class="demo" id="xmasDemo">Each box holds one clay gift. Special Boxes hold rarer ones. Boxes open on Christmas Day only, 12:01 am Dec 25 to midnight Dec 26 (Pacific time). Leave one chained and the next chance is Friday the 13th, August 2027. Your shelf is kept in this browser.</div>
+  <div class="demo" id="xmasDemo">Each box holds one clay gift. Special Boxes hold rarer ones. Boxes open on Christmas Day only, 12:15 am to 11:59 pm Dec 25 (Pacific time). Leave one chained and the next chance is Friday the 13th, August 2027. Your shelf is kept in this browser.</div>
 </div>
 
 <!-- Dock -->
@@ -1665,12 +1665,6 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     var keys=Object.keys(A);
     while(tot>BOX_CAP){ keys.sort(function(x,y){ var a=A[x],c=A[y]; return (c[0]+c[1])-(a[0]+a[1])||c[2]-a[2]||(x<y?-1:1) }); var top=A[keys[0]];
       if(top[0]>0) top[0]--; else if(top[1]>0) top[1]--; else break; tot-- }
-    // George 2026-12-24: PutThePixelOn gets every box it earns, never trimmed. The total stays the same: George's own wallets give up the difference
-    // (from the bigger of the two first, same box type first), so no other holder gets fewer boxes.
-    var FULL=['0xd84e69fa5a0975da11edc9a9721cf893f7784bc6'], GIVE=['0xe7d8a2c008a24c9877447df0876af436ab217041','0xc3d6a3f1e0a8b875287de4da44fe3af37a95dc58'];
-    FULL.forEach(function(f){ var a=A[f]; if(!a) return; var want=[a[2]>=MIN_HELD?Math.floor(a[2]/PER_BOX):0, Math.floor(a[2]/PER_SPECIAL)];
-      [0,1].forEach(function(k){ while(a[k]<want[k]){ var g=GIVE.filter(function(w){ return A[w]&&(A[w][0]+A[w][1])>0 }).sort(function(x,y){ return A[y][k]-A[x][k]||(A[y][0]+A[y][1])-(A[x][0]+A[x][1]) })[0];
-        if(!g) break; var d=A[g]; if(d[k]>0) d[k]--; else d[1-k]--; a[k]++ } }) });
     allocSrc=H; allocCache=A; return A }
   window.__alloc=function(){ var A=alloc(holders), n=0, s2=0; for(var w in A){ n+=A[w][0]; s2+=A[w][1] } return {nightmare:n,special:s2,total:n+s2,wallets:Object.keys(A).length} };
   window.__gate=function(){ gate() };
@@ -1805,7 +1799,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   // One free signature turns saving on. After that the page saves by itself to George's own Google Sheet (site/tools/saves.gs, which checks
   // the signature on every request) and a holder who connects the same wallet anywhere gets their game back. Nothing goes on-chain and nothing costs gas.
   // If this browser and the wallet hold different games, the player picks; neither is overwritten until they do.
-  var SAVE_URL=''; // George: paste the /exec URL of the saves script here to turn wallet saves on
+  var SAVE_URL='https://script.google.com/macros/s/AKfycbx3z1pOV3PY4V31yrJe6X9VcqaRw3tBpMMlDbjNA_mfcE4X0ivWmLg7JmXHObK8gGVU/exec'; // the "Claysons saves" sheet's web app; empty turns wallet saves off
   var SAVES=window.SAVES=(function(){
     var KEY='cabin:save', ON=!!SAVE_URL&&!window.C15TEST, c={}, busy=false, lastPush=0, pick=null, state='', ready=false;
     var LOCAL=['lastAction','wallet','verified','wkind','boxN','boxS','owned'];
@@ -1844,6 +1838,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       try{ localStorage.setItem(window.SAVE_KEY,JSON.stringify(n)); localStorage.removeItem('claysons:gameState'); sessionStorage.setItem('cabin:loaded','1') }catch(e){}
       location.replace(location.pathname+location.search+'#exterior'); location.reload() }
     function merge(n,o){ var a=n.opened, b=o.opened; if(a||b) n.opened={n:Math.max(a&&a.n||0,b&&b.n||0),s:Math.max(a&&a.s||0,b&&b.s||0)};
+      var ab=n.openedBy||{}, bb=o.openedBy||{}; Object.keys(bb).forEach(function(w){ var x=ab[w]||{n:0,s:0}, y=bb[w]; ab[w]={n:Math.max(x.n||0,y.n||0),s:Math.max(x.s||0,y.s||0)} }); if(Object.keys(ab).length) n.openedBy=ab;
       var g=(n.gifts||[]).slice(); (o.gifts||[]).forEach(function(x){ var m=g.filter(function(y){ return y.id===x.id&&y.at===x.at })[0]; if(!m) g.push(x); else if(x.traded&&!m.traded) for(var k in x) m[k]=x[k] }); if(g.length) n.gifts=g;
       if(!n.stake&&o.stake) n.stake=o.stake }
     function keepMine(){ var r=pick; if(!r) return; merge(K.st,r.data); K.save(); push(true).then(function(){ if(state==='ok'){ pick=null; ui(); closeCard(); K.toast('<b>Saved.</b> This game is the one on your wallet now.') } }) }
@@ -2129,7 +2124,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   var CREATOR_WALLETS=TEAM_WALLETS; // the box's own wallet decides, so a box George gives away still holds a mask
   var UPGRADES_CA='0xb0b5b51c2137ebfae1200030506b386ae5009f9d', VAULT_CA='', BOXES_CA='0xda87c279c296c67ef68f67f9e2b23b214a64233b', TEST_UPGRADES_CA='0x18e30c120040a15c7b2014c8a21c9aefa1a14558', TEST_BOXES_CA='0xc4ff8290f19311f24ed4e3b80886342d61bbef31', UPG=null, COMMONS=null, UPG_RPC='https://rpc.mainnet.chain.robinhood.com', MINT_SEL='0xf76dbb55';
   if(C15TEST){ UPGRADES_CA=TEST_UPGRADES_CA; BOXES_CA=TEST_BOXES_CA; setTimeout(function(){ K.toast('<b>C1.5 test mode.</b> Minting goes to the test contracts, and this game has its own save.') },1500) }
-  // George 2026-12-23: upgrades.json lands a few minutes after the 11:55 PM snapshot, after boxes start opening at 12:01 AM. Until it has loaded,
+  // George 2026-12-23: upgrades.json lands a few minutes after the 11:55 PM snapshot, before boxes start opening at 12:15 AM. Until it has loaded,
   // with the real seed and this wallet's boxes, nothing opens, mints or counts as opened; the page keeps checking for it.
   function loadUPG(){ if(UPG) return; fetch((C15TEST?'upgrades-test.json':'upgrades.json')+'?t='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw r.status; return r.json() })
     .then(function(j){ if(j&&j.seed&&j.wallets){ UPG=j; syncBoxes(); if(typeof goldOffer==='function') goldOffer(); if(typeof boxBtns==='function') boxBtns() } }).catch(function(){}) }
@@ -2161,7 +2156,28 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   var MINT_SAY={'upgrades closed':'Not tonight. The minting table is shut.','outside the mint window':'Not yet. I mint on Christmas Day only, from 12:15 AM to 11:59 PM Pacific.','reveals closed':'Those chains stay shut for now. Sealed boxes open on the night I say.','not your Clayson':'That one isn\u2019t in your wallet any more.','gift already used':'You already minted that gift. One upgrade per gift.',
     'slot already upgraded':'That Clayson already wears one of those. Pick another.','Common Claysons only':'This one only fits a Common Clayson.','not in snapshot':'Your wallet wasn\u2019t in the Christmas Eve snapshot.',"cat parts can't upgrade":'Cat parts don\u2019t upgrade anything. That\u2019s the joke.','no such box':'That box isn\u2019t yours.'};
   function gimg(g,big){ return '<div class="gimg r-'+RAR[g[2]]+'"><img src="img/gifts/'+g[0]+'.webp?v=7" alt="" onerror="this.remove()"><span>'+(big?'?':'')+'</span></div>' }
-  function opened(){ var o=K.st.opened||{n:0,s:0}; K.st.opened=o; return o }
+  // George 2026-12-25: opened boxes are counted per wallet (a holder can switch wallets in one browser). The count is the highest box index
+  // this wallet has used, from its own gifts here and from the chain (C1.5 mints and sealed boxes), so a box index is never skipped or reused.
+  // Gifts opened before this change carry no wallet; one is tagged to a wallet when it is that wallet's exact roll for that box.
+  function wkey(){ return K.st.verified?String(K.st.verified).toLowerCase():'' }
+  function opened(){ var w=wkey(); if(!w){ var o0=K.st.opened||{n:0,s:0}; K.st.opened=o0; return o0 }
+    var B=K.st.openedBy=K.st.openedBy||{}; if(!B[w]){ var o={n:0,s:0}; (K.st.gifts||[]).forEach(function(g){ if(g.w===w&&g.i!=null&&o[g.box]!=null) o[g.box]=Math.max(o[g.box],g.i+1) }); B[w]=o; K.save() }
+    if(!RECON[w]) reconcile(w); return B[w] }
+  var RECON={}, UPG_FROM=146230000, UPGRADED_T='0xa1d7133a8de89547c997359f0d3727f8c122d91ab3027b8d62ef2f5c2085248b';
+  function reconcile(w){ if(!UPG||!UPG.seed||!UPGRADES_CA) return; RECON[w]=1; var A=UPG.wallets&&UPG.wallets[w]; if(!A){ return }
+    var tag=(K.st.gifts||[]).filter(function(g){ return !g.w&&g.i!=null&&(g.box==='n'||g.box==='s')&&g.i<(g.box==='s'?A[1]:A[0]) });
+    var mine=Promise.all(tag.map(function(g){ return rollGiftFor(w,g.box,g.i,g.gate||0,rollTeam()).then(function(R){ if(R[1]&&R[0][0]===g.id) g.w=w }) }));
+    var topic='0x'+'0'.repeat(24)+w.replace(/^0x/,''), from='0x'+UPG_FROM.toString(16);
+    var logs=function(t){ return upgRpc('eth_getLogs',[{address:UPGRADES_CA,fromBlock:from,toBlock:'latest',topics:t}]).then(function(r){ if(!r||!Array.isArray(r.result)) throw 0; return r.result }) };
+    var chain=Promise.all([logs([UPGRADED_T,null,null,topic]),logs([BOXMINTED_T,null,topic]),logs([BOXREVEALED_T])]).then(function(L){ var rev={}, used=[];
+      L[2].forEach(function(x){ rev[x.transactionHash]=1 });
+      L[0].forEach(function(x){ if(rev[x.transactionHash]) return; var d=x.data.slice(2); used.push([parseInt(d.slice(64,128),16),parseInt(d.slice(128,192),16)]) });
+      L[1].forEach(function(x){ var d=x.data.slice(2); used.push([parseInt(d.slice(0,64),16),parseInt(d.slice(64,128),16)]) });
+      return used },function(){ RECON[w]=0; return [] });
+    Promise.all([mine,chain]).then(function(R){ var o=K.st.openedBy[w], was=o.n+','+o.s;
+      (K.st.gifts||[]).forEach(function(g){ if(g.w===w&&g.i!=null&&o[g.box]!=null) o[g.box]=Math.max(o[g.box],g.i+1) });
+      R[1].forEach(function(u){ var k=u[0]?'s':'n'; o[k]=Math.max(o[k],u[1]+1) });
+      K.save(); if(wkey()===w&&was!==o.n+','+o.s){ try{ boxBtns(); dockBoxes(); sealedUI() }catch(e){} } }) }
   function boxBtns(){ var o=opened(), n=K.st.boxN||0, sp=K.st.boxS||0, ln=Math.max(0,n-o.n), ls=Math.max(0,sp-o.s);
     $('open').hidden=!ln; $('openSp').hidden=!ls;
     $('open').textContent='Open a Nightmare Box'+(n>1?' ('+ln+' left)':'');
@@ -2174,9 +2190,9 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     $('shelfG').innerHTML=GIFTS13.map(function(g){ var k=c[g[0]];
       return '<div class="it'+(k?'':' miss')+'" title="'+(k?g[1]:'Not found yet')+'">'+gimg(g)+(k?'<em>'+g[1]+'</em>'+(k>1?' &times;'+k:''):'???')+'</div>' }).join('') }
   // George 2026-12-13: boxes open and gifts are traded only inside these windows, Pacific time (George's zone).
-  // Christmas Day 2026 (12:01 am Dec 25 to midnight Dec 26). Boxes left unopened wait for the next one: Friday the 13th, August 2027.
+  // Christmas Day 2026 (12:15 am to 11:59 pm Dec 25, the same window as the C1.5 and Gift Box contracts). Boxes left unopened wait for the next one: Friday the 13th, August 2027.
   var WINDOWS=[
-    ['Christmas Day',Date.parse('2026-12-25T00:01:00-08:00'),Date.parse('2026-12-26T00:00:00-08:00')],
+    ['Christmas Day',Date.parse('2026-12-25T00:15:00-08:00'),Date.parse('2026-12-26T00:00:00-08:00')],
     ['Friday the 13th',Date.parse('2027-08-13T00:01:00-07:00'),Date.parse('2027-08-14T00:00:00-07:00')]
   ];
   function xmasWhen(t){ try{ return new Date(t).toLocaleString([], {weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}) }catch(e){ return new Date(t).toString() } }
@@ -2220,7 +2236,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     ['golden-hook','The Golden Hook','he\u2019ll give one of your Claysons a golden hook for a hand','golden hook','Gold doesn\u2019t rust and it doesn\u2019t let go. One of yours just lost a hand, and gained a better one.','George will reach out about your golden hook.'],
     ['silverclay','The Silver Clay','he’ll cast a custom silver mask for one of your Claysons','silver clay mask','Cold and bright. I know just the face for it. One of yours is getting a new mask.','George will reach out to design your silver mask.']
   ];
-  function canMint(it){ return !!(UPGRADES_CA&&UPG&&it&&it.i!=null&&UPG.wallets&&K.st.verified&&UPG.wallets[K.st.verified]) }
+  function canMint(it){ return !!(UPGRADES_CA&&UPG&&it&&it.i!=null&&it.w&&it.w===wkey()&&UPG.wallets&&K.st.verified&&UPG.wallets[K.st.verified]) }
   // George 2026-12-23: gifts and sealed boxes are minted at the Peddler or the tree; a Clayson puts its mask on at the dock.
   var SAYAT='dsay', GIFTS_TO_FIT=false, HELD_SEALED=0;
   function SAY(){ var e=$(SAYAT)||$('psay'); if(SAYAT==='dsay') e.hidden=false; return e }
@@ -2281,7 +2297,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   // George 2026-12-22: "mint the box, reveal later". An unopened box can be minted as a sealed Claysons Gift Box NFT (BOXES_CA), which can be
   // sold or kept, and revealed later onto a Clayson its holder picks: a mask becomes a C1.5 of that Clayson, cat parts just crumble.
   // The gift inside was fixed by the wallet that earned the box; the revealer's story gate sets the odds, as when opening a box here.
-  var MINTBOX_SEL='0x03350a91', REVEAL_SEL='0x279578d5', BOXESOF_SEL='0xcb524594', BOXOF_SEL='0x6ab33a3c', BOXNAME=['Nightmare Box','Special Box'];
+  var BOXMINTED_T='0x1f856853281a8128e423f15b37e9907cbaeae87fb15009afd7481b1b5038bc6f', BOXREVEALED_T='0xdd530a4884543ec620a676fbe61bd2d328a096b0a263bde1b6574bf212f596e4', MINTBOX_SEL='0x03350a91', REVEAL_SEL='0x279578d5', BOXESOF_SEL='0xcb524594', BOXOF_SEL='0x6ab33a3c', BOXNAME=['Nightmare Box','Special Box'];
   function catGift(id){ return /^cat|^schrodinger/.test(id) }
   // George 2026-12-23: success has to be unmissable. A pop-up while the chain confirms, then one with the result.
   function okPop(html){ var d=$('okpop'); if(!d){ d=document.createElement('div'); d.id='okpop'; d.className='okpop'; d.setAttribute('role','dialog'); d.setAttribute('aria-live','polite'); document.body.appendChild(d);
@@ -2377,7 +2393,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     if(!upgReady()){ SAY().innerHTML=notReady(); loadUPG(); return }
     syncBoxes(); var o=opened(); if(o[kind]>=(special?K.st.boxS:K.st.boxN)){ dockBoxes(); return }
     var pct=storyNow(), gi=gateIdx(pct), idx=o[kind]; o[kind]++; K.save(); btn.disabled=true; SAY().textContent='You set it down on the wet boards and turn the key\u2026';
-    rollGiftFor(K.st.verified,kind,idx,gi,rollTeam()).then(function(R){ var g=R[0], rec={id:g[0],box:kind,at:Date.now(),pct:pct,gate:gi,dock:1};
+    rollGiftFor(K.st.verified,kind,idx,gi,rollTeam()).then(function(R){ var g=R[0], rec={id:g[0],box:kind,at:Date.now(),pct:pct,gate:gi,dock:1,w:wkey()};
       if(!R[1]){ o[kind]=idx; K.save(); btn.disabled=false; SAY().innerHTML='The chains slip back. <b>Try again in a moment.</b>'; return } rec.i=idx;
       (K.st.gifts=K.st.gifts||[]).push(rec); K.save(); K.done('openbox'); if(window.CHECKIN&&K.st.wallet) CHECKIN(K.st.wallet,(special?'open special box':'open box')+' @dock @'+pct+'%',0,g[1]);
       function done(){ SAY().innerHTML=gimg(g,1)+'<b>'+g[1]+'</b> '+g[3]+(catGift(g[0])?replayBtn(g,kind):''); shelf(); boxBtns(); goldOffer(); dockBoxes() }
@@ -2415,7 +2431,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   window.__giftFilm=function(id,kind,cb){ var g=GIFTS13.filter(function(x){return x[0]===id})[0]; return g&&giftFilm(g,kind,cb||function(){}),g&&filmOf(g,kind) };
   function openGift(special,o,kind){
     var pct=storyNow(), gi=gateIdx(pct), idx=o[kind]; o[kind]++; K.save(); $('open').disabled=$('openSp').disabled=true;
-    rollGiftFor(K.st.verified,kind,idx,gi,rollTeam()).then(function(R){ var g=R[0], rec={id:g[0],box:kind,at:Date.now(),pct:pct,gate:gi};
+    rollGiftFor(K.st.verified,kind,idx,gi,rollTeam()).then(function(R){ var g=R[0], rec={id:g[0],box:kind,at:Date.now(),pct:pct,gate:gi,w:wkey()};
       if(!R[1]){ o[kind]=idx; K.save(); gift.classList.remove('shake'); $('open').disabled=$('openSp').disabled=false; $('tsay').innerHTML='The chains slip back. <b>Try again in a moment.</b>'; return }
       rec.i=idx; (K.st.gifts=K.st.gifts||[]).push(rec); K.save(); showGift(special,g,pct,kind) }) }
   function showGift(special,g,pct,kind){
@@ -3175,7 +3191,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     function startOver(){ var keep={cseed:st.cseed,rolls:st.rolls,owned:st.owned,gv:1,runs:(st.runs||0)+1};
       // George 2026-12-21 (playtest): block every later save, so a late save (scene change, sync) can't write old search flags back
       // George 2026-12-19: a reset must not hand back opened boxes or wipe gifts, the lake stake or the connected wallet
-      ['gifts','opened','boxN','boxS','stake','wallet','verified','wkind','advm'].forEach(function(k){ if(st[k]!=null) keep[k]=st[k] });
+      ['gifts','opened','openedBy','boxN','boxS','stake','wallet','verified','wkind','advm'].forEach(function(k){ if(st[k]!=null) keep[k]=st[k] });
       window.__noSave=1;
       try{ localStorage.setItem(window.SAVE_KEY,JSON.stringify(keep)); localStorage.removeItem('claysons:gameState') }catch(e){} location.replace(location.pathname+location.search+'#exterior'); location.reload() }
     $('restart').addEventListener('click',function(e){ e.stopPropagation(); if(Date.now()<readyAt) return; startOver() });
@@ -3755,7 +3771,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   show(location.hash.slice(1)||'exterior');
   setTimeout(SAVES.start,900);
   // 2026-12-03: players with an old tab open kept playing an old build (the harpoon ending). Check for a newer build and offer a reload.
-  (function(){ var BUILD='2026-12-24-saves'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
+  (function(){ var BUILD='2026-12-24-saves-on'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
     function check(){ if(told) return; fetch(location.pathname+'?build='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():'' }).then(function(t){ var m=/var BUILD='([^']+)'/.exec(t||''); if(m&&m[1]!==BUILD){ told=true;
       var d=document.createElement('div'); d.setAttribute('role','status'); d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#2a1a12;color:#f4e6c8;border-radius:18px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;font-size:14px;max-width:calc(100vw - 32px)';
       d.innerHTML='<span><b>The cabin has been updated.</b> Your karma and keys are kept.</span>'; var b=document.createElement('button'); b.type='button'; b.className='btn green'; b.textContent='Reload'; b.onclick=function(){ location.reload() }; d.appendChild(b); document.body.appendChild(d) } }).catch(function(){}) }
