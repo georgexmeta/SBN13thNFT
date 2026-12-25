@@ -46,3 +46,11 @@ npm i solc@0.8.24 ethers@6 ganache@7 @openzeppelin/contracts@5.0.2
 node contracts/test/vault.test.js          # vault and rewards contracts
 node contracts/test/staking-math.test.js   # Clay, monthly shares, forfeits, Finale Chest
 ```
+
+## Burning and drowning a staked Clayson
+
+The vault can't burn or drown anything. A holder unties first, then sacrifices or drowns from their wallet. If the same
+wallet burns that Clayson, or sends it to a contract listed under `exits` in `staking/config.json`, within 24 hours of
+untying, it counts as an honorable exit: no forfeit for that month, and the Finale Chest weight earned up to that day is
+kept. A drowned Clayson earns nothing while it's under. Add the Sent to Hell and lake contract addresses to `exits`
+once they're deployed. No vault change is needed for this.
