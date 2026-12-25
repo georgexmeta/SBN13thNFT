@@ -1083,7 +1083,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
   </div>
   </div>
   <div class="shelf" id="shelf" hidden><div class="crumb">Your gift shelf &middot; <span id="shelfN"></span></div><div class="grid" id="shelfG"></div></div>
-  <div class="demo" id="xmasDemo">Each box holds one clay gift. Special Boxes hold rarer ones. Boxes open on Christmas Day only, 12:01 am Dec 25 to midnight Dec 26 (Pacific time). Leave one chained and the next chance is Friday the 13th, August 2027. Your shelf is kept in this browser.</div>
+  <div class="demo" id="xmasDemo">Each box holds one clay gift. Special Boxes hold rarer ones. Boxes open on Christmas Day only, 12:15 am to 11:59 pm Dec 25 (Pacific time). Leave one chained and the next chance is Friday the 13th, August 2027. Your shelf is kept in this browser.</div>
 </div>
 
 <!-- Dock -->
@@ -2123,7 +2123,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   var CREATOR_WALLETS=TEAM_WALLETS; // the box's own wallet decides, so a box George gives away still holds a mask
   var UPGRADES_CA='0xb0b5b51c2137ebfae1200030506b386ae5009f9d', VAULT_CA='', BOXES_CA='0xda87c279c296c67ef68f67f9e2b23b214a64233b', TEST_UPGRADES_CA='0x18e30c120040a15c7b2014c8a21c9aefa1a14558', TEST_BOXES_CA='0xc4ff8290f19311f24ed4e3b80886342d61bbef31', UPG=null, COMMONS=null, UPG_RPC='https://rpc.mainnet.chain.robinhood.com', MINT_SEL='0xf76dbb55';
   if(C15TEST){ UPGRADES_CA=TEST_UPGRADES_CA; BOXES_CA=TEST_BOXES_CA; setTimeout(function(){ K.toast('<b>C1.5 test mode.</b> Minting goes to the test contracts, and this game has its own save.') },1500) }
-  // George 2026-12-23: upgrades.json lands a few minutes after the 11:55 PM snapshot, after boxes start opening at 12:01 AM. Until it has loaded,
+  // George 2026-12-23: upgrades.json lands a few minutes after the 11:55 PM snapshot, before boxes start opening at 12:15 AM. Until it has loaded,
   // with the real seed and this wallet's boxes, nothing opens, mints or counts as opened; the page keeps checking for it.
   function loadUPG(){ if(UPG) return; fetch((C15TEST?'upgrades-test.json':'upgrades.json')+'?t='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw r.status; return r.json() })
     .then(function(j){ if(j&&j.seed&&j.wallets){ UPG=j; syncBoxes(); if(typeof goldOffer==='function') goldOffer(); if(typeof boxBtns==='function') boxBtns() } }).catch(function(){}) }
@@ -2168,9 +2168,9 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     $('shelfG').innerHTML=GIFTS13.map(function(g){ var k=c[g[0]];
       return '<div class="it'+(k?'':' miss')+'" title="'+(k?g[1]:'Not found yet')+'">'+gimg(g)+(k?'<em>'+g[1]+'</em>'+(k>1?' &times;'+k:''):'???')+'</div>' }).join('') }
   // George 2026-12-13: boxes open and gifts are traded only inside these windows, Pacific time (George's zone).
-  // Christmas Day 2026 (12:01 am Dec 25 to midnight Dec 26). Boxes left unopened wait for the next one: Friday the 13th, August 2027.
+  // Christmas Day 2026 (12:15 am to 11:59 pm Dec 25, the same window as the C1.5 and Gift Box contracts). Boxes left unopened wait for the next one: Friday the 13th, August 2027.
   var WINDOWS=[
-    ['Christmas Day',Date.parse('2026-12-25T00:01:00-08:00'),Date.parse('2026-12-26T00:00:00-08:00')],
+    ['Christmas Day',Date.parse('2026-12-25T00:15:00-08:00'),Date.parse('2026-12-26T00:00:00-08:00')],
     ['Friday the 13th',Date.parse('2027-08-13T00:01:00-07:00'),Date.parse('2027-08-14T00:00:00-07:00')]
   ];
   function xmasWhen(t){ try{ return new Date(t).toLocaleString([], {weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}) }catch(e){ return new Date(t).toString() } }
