@@ -1,0 +1,56 @@
+# Hard staking: the Diamond-Hand Dock
+
+Holders lock Claysons in `ClaysonVault.sol` from Fri Jan 1 to Fri Aug 13, 2027 (00:00 Pacific). They earn Clay points
+and a monthly share of half the creator royalties, paid in WETH on the 13th through `ClaysonRewards.sol`. The full design
+is in the "Claysons hard staking flywheel" doc.
+
+## Contracts
+
+- **ClaysonVault** holds staked Claysons. A holder stakes by sending a Clayson to the vault themselves:
+  `safeTransferFrom(holder, vault, id, abi.encode(lock))` on the Claysons contract, with lock 0 = Campfire (can leave after 13 days) or
+  1 = Diamond-Hand. No approval is needed. The Claysons transfer validator (0x721C…42e3) blocks contracts from pulling tokens
+  with `transferFrom`, but lets holders send their own, and lets the vault send a token it holds back out. Diamond-Hand is locked to Aug 13 (`unstake(ids, true)` breaks the lock and is recorded as a forfeit).
+  `upgradeLock(ids)` turns Campfire into Diamond-Hand. Reads: `stakerOf`, `holderOf`, `stakedBy(wallet)`, `stakeOf`, `totalStaked`.
+  The owner can pause new stakes, `release()` every lock in an emergency, and `rescue` a Clayson sent here by mistake.
+  The owner can never move a staked Clayson to anyone but its staker.
+- **ClaysonRewards** pays WETH from a monthly Merkle root of cumulative totals, so holders can claim monthly or once at the end.
+  Unclaimed WETH can only be taken back after `withdrawAfter`, which can only move later.
+- **ClaysonUpgrades** (gift upgrades) accepts staked Claysons through its `setVault` and `holderOf`.
+
+## Wednesday deploy (Dec 23), from Remix on Robinhood Chain (chain ID 4663)
+
+Deploy everything from the team wallet `0xc3D6A3f1e0A8B875287De4Da44FE3AF37a95dC58`. The deployer becomes the owner of both contracts, and the same wallet owns ClaysonUpgrades, so it can call `setVault`. The royalties already arrive there as WETH, so it also funds `setRoot` each month. It is excluded from the staker royalty share, which doesn't affect being the owner.
+
+1. Deploy `ClaysonVault` with `claysons_ = 0xebeea5e9b5483d53df59da10dd753ee5a33baa19`, `start_ = 1798790400` (Jan 1 2027, 00:00 PST),
+   `end_ = 1818140400` (Aug 13 2027, 00:00 PDT). Nobody can stake before the start time.
+2. Deploy `ClaysonRewards` with `weth_ = 0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73` (Robinhood Chain L2 WETH, per docs.robinhood.com/chain/contracts) and `withdrawAfter_ = 1825916400` (Nov 10 2027, 11 PM Pacific, about 90 days after the finale).
+3. On ClaysonUpgrades, call `setVault(<vault address>)`.
+4. Put the vault address and its deploy block in `staking/config.json`, `VAULT_CA` in `site/world/page.html`, and add project wallets to `exclude`.
+
+## Every month on the 13th
+
+```bash
+npm i ethers@6
+node tools/staking.js sync                 # vault events -> staking/events.json
+# add that month's Staker Pool (half the creator royalties received) to "pools" in staking/config.json
+node tools/staking.js payout 2027-02-13    # writes staking/rewards.json, prints the root and how much WETH to send
+```
+
+Then on ClaysonRewards: approve WETH, call `setRoot(root, amount)`, and publish `staking/rewards.json` with the site so holders
+can claim. `node tools/staking.js clay` writes everyone's Clay balance to `staking/clay.json` for the site (run it daily).
+
+## Tests
+
+```bash
+npm i solc@0.8.24 ethers@6 ganache@7 @openzeppelin/contracts@5.0.2
+node contracts/test/vault.test.js          # vault and rewards contracts
+node contracts/test/staking-math.test.js   # Clay, monthly shares, forfeits, Finale Chest
+```
+
+## Burning and drowning a staked Clayson
+
+The vault can't burn or drown anything. A holder unties first, then sacrifices or drowns from their wallet. If the same
+wallet burns that Clayson, or sends it to a contract listed under `exits` in `staking/config.json`, within 24 hours of
+untying, it counts as an honorable exit: no forfeit for that month, and the Finale Chest weight earned up to that day is
+kept. A drowned Clayson earns nothing while it's under. Add the Sent to Hell and lake contract addresses to `exits`
+once they're deployed. No vault change is needed for this.
