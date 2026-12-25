@@ -81,6 +81,21 @@ def alloc(H):
         elif A[w][1] > 0: A[w][1] -= 1
         else: break
         tot -= 1
+    # George 2026-12-24: PutThePixelOn gets every box it earns; George's own wallets give up the difference (bigger first, same type first)
+    FULL = ["0xd84e69fa5a0975da11edc9a9721cf893f7784bc6"]
+    GIVE = ["0xe7d8a2c008a24c9877447df0876af436ab217041", "0xc3d6a3f1e0a8b875287de4da44fe3af37a95dc58"]
+    for f in FULL:
+        a = A.get(f)
+        if not a: continue
+        want = [a[2] // PER_BOX if a[2] >= MIN_HELD else 0, a[2] // PER_SPECIAL]
+        for k in (0, 1):
+            while a[k] < want[k]:
+                g = sorted([w for w in GIVE if w in A and A[w][0] + A[w][1] > 0], key=lambda w: (-A[w][k], -(A[w][0] + A[w][1])))
+                if not g: print("WARNING: George's wallets can't cover", f); break
+                d = A[g[0]]
+                if d[k] > 0: d[k] -= 1
+                else: d[1 - k] -= 1
+                a[k] += 1
     return A
 
 

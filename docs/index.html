@@ -1664,6 +1664,12 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     var keys=Object.keys(A);
     while(tot>BOX_CAP){ keys.sort(function(x,y){ var a=A[x],c=A[y]; return (c[0]+c[1])-(a[0]+a[1])||c[2]-a[2]||(x<y?-1:1) }); var top=A[keys[0]];
       if(top[0]>0) top[0]--; else if(top[1]>0) top[1]--; else break; tot-- }
+    // George 2026-12-24: PutThePixelOn gets every box it earns, never trimmed. The total stays the same: George's own wallets give up the difference
+    // (from the bigger of the two first, same box type first), so no other holder gets fewer boxes.
+    var FULL=['0xd84e69fa5a0975da11edc9a9721cf893f7784bc6'], GIVE=['0xe7d8a2c008a24c9877447df0876af436ab217041','0xc3d6a3f1e0a8b875287de4da44fe3af37a95dc58'];
+    FULL.forEach(function(f){ var a=A[f]; if(!a) return; var want=[a[2]>=MIN_HELD?Math.floor(a[2]/PER_BOX):0, Math.floor(a[2]/PER_SPECIAL)];
+      [0,1].forEach(function(k){ while(a[k]<want[k]){ var g=GIVE.filter(function(w){ return A[w]&&(A[w][0]+A[w][1])>0 }).sort(function(x,y){ return A[y][k]-A[x][k]||(A[y][0]+A[y][1])-(A[x][0]+A[x][1]) })[0];
+        if(!g) break; var d=A[g]; if(d[k]>0) d[k]--; else d[1-k]--; a[k]++ } }) });
     allocSrc=H; allocCache=A; return A }
   window.__alloc=function(){ var A=alloc(holders), n=0, s2=0; for(var w in A){ n+=A[w][0]; s2+=A[w][1] } return {nightmare:n,special:s2,total:n+s2,wallets:Object.keys(A).length} };
   window.__gate=function(){ gate() };
