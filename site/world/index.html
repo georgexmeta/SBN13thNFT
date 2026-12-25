@@ -2120,7 +2120,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   // from the Dec 24 snapshot) holds the seed and each wallet's Merkle proof. Paste the deployed contract address into UPGRADES_CA to switch minting on.
   // George 2026-12-22: boxes from his team and personal wallets always hold a mask (Gold in Nightmare, Platinum in Special), whatever the story %.
   var CREATOR_WALLETS=TEAM_WALLETS; // the box's own wallet decides, so a box George gives away still holds a mask
-  var UPGRADES_CA='', VAULT_CA='', BOXES_CA='', TEST_UPGRADES_CA='0x18e30c120040a15c7b2014c8a21c9aefa1a14558', TEST_BOXES_CA='0xc4ff8290f19311f24ed4e3b80886342d61bbef31', UPG=null, COMMONS=null, UPG_RPC='https://rpc.mainnet.chain.robinhood.com', MINT_SEL='0xf76dbb55';
+  var UPGRADES_CA='0xb0b5b51c2137ebfae1200030506b386ae5009f9d', VAULT_CA='', BOXES_CA='0xda87c279c296c67ef68f67f9e2b23b214a64233b', TEST_UPGRADES_CA='0x18e30c120040a15c7b2014c8a21c9aefa1a14558', TEST_BOXES_CA='0xc4ff8290f19311f24ed4e3b80886342d61bbef31', UPG=null, COMMONS=null, UPG_RPC='https://rpc.mainnet.chain.robinhood.com', MINT_SEL='0xf76dbb55';
   if(C15TEST){ UPGRADES_CA=TEST_UPGRADES_CA; BOXES_CA=TEST_BOXES_CA; setTimeout(function(){ K.toast('<b>C1.5 test mode.</b> Minting goes to the test contracts, and this game has its own save.') },1500) }
   // George 2026-12-23: upgrades.json lands a few minutes after the 11:55 PM snapshot, after boxes start opening at 12:01 AM. Until it has loaded,
   // with the real seed and this wallet's boxes, nothing opens, mints or counts as opened; the page keeps checking for it.
