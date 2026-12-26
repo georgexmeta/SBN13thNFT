@@ -164,19 +164,20 @@ async function main() {
     // sealed boxes not yet revealed reach --cap (George: at most 130 C1.5; set it a little under 130 as a safety margin).
     //   node tools/upgrades.js round2 site/world/boxes-frozen.json --kind n --cap 126 --from 2026-12-26T00:30:00-08:00 --until 2026-12-26T23:59:59-08:00
     const frozen = JSON.parse(fs.readFileSync(arg, "utf8")), cur = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "site", "world", "upgrades.json"), "utf8"));
-    const opt = k => rest.includes(k) ? rest[rest.indexOf(k) + 1] : null, kind = opt("--kind") || "n", cap = +opt("--cap"), from = Date.parse(opt("--from")), until = Date.parse(opt("--until"));
+    const opt = k => rest.includes(k) ? rest[rest.indexOf(k) + 1] : null, kind = opt("--kind") || "n", cap = +opt("--cap"), from = Date.parse(opt("--from")), until = Date.parse(opt("--until")), per = +(opt("--per") || 1);
+    // George 2026-12-26 12:32 AM ("actually 2 per wallet"): --per N gives each round wallet N boxes. Boxes already minted keep their index, so a wallet that minted one can mint exactly one more.
     if (!cap || !from || !until || until <= from) throw new Error("need --cap, --from and --until");
     const leaves = {}, counts = {};
     for (const w of Object.keys(frozen.holders)) {
-      const a = w.toLowerCase(), cw = cur.wallets[a], orig = cur.round2 ? !!(cw && cw[0] + cw[1] === 0) : !!cw, c = orig ? [0, 0] : (kind === "s" ? [0, 1] : [1, 0]);
+      const a = w.toLowerCase(), cw = cur.wallets[a], orig = cur.round2 ? !!(cw && cw[0] + cw[1] === 0) : !!cw, c = orig ? [0, 0] : (kind === "s" ? [0, per] : [per, 0]);
       if (!orig && !(frozen.holders[w] > 0)) continue;
       counts[a] = c; leaves[a] = leaf(getAddress(a), c[0], c[1]);
     }
     const layers = tree(Object.values(leaves)), root = layers[layers.length - 1][0], wallets = {};
     for (const a of Object.keys(leaves)) wallets[a] = [counts[a][0], counts[a][1], proof(layers, leaves[a])];
     const n = Object.values(counts).filter(c => c[0] + c[1]).length;
-    writeBoth("upgrades.json", JSON.stringify({ block: cur.block, seed: cur.seed, root, round2: { from, until, cap, kind }, wallets }) + "\n");
-    console.log(`${n} wallets with one ${kind === "s" ? "Special" : "Nightmare"} box each, ${Object.keys(counts).length - n} original wallets set to 0, cap ${cap}.`);
+    writeBoth("upgrades.json", JSON.stringify({ block: cur.block, seed: cur.seed, root, round2: { from, until, cap, kind, per }, wallets }) + "\n");
+    console.log(`${n} wallets with ${per} ${kind === "s" ? "Special" : "Nightmare"} box(es) each, ${Object.keys(counts).length - n} original wallets set to 0, cap ${cap}.`);
     console.log("setRound:\n  root " + root + "\n  seed " + cur.seed + "  (unchanged)");
     console.log("setWindow:\n  from " + Math.floor(from / 1000) + "\n  until " + Math.floor(until / 1000));
     return;
