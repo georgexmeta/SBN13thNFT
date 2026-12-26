@@ -201,7 +201,11 @@ async function main() {
       counts[a] = c; leaves[a] = leaf(getAddress(a), c[0], c[1]);
     }
     const layers = tree(Object.values(leaves)), root = layers[layers.length - 1][0], wallets = {};
-    for (const a of Object.keys(leaves)) wallets[a] = [counts[a][0], counts[a][1], proof(layers, leaves[a])].concat(counts[a].length > 2 ? counts[a].slice(2) : []);
+    for (const a of Object.keys(leaves)) wallets[a] = (counts[a].length > 2
+      // 100% wallets: [normal, 0, proof, normal, prizes, leafCount]. The first number is the ordinary box count so a page cached from before
+      // the 100% list (it builds proofs from the first number) can't offer prize or skipped slots as boxes; its proofs simply fail.
+      ? [counts[a][2], 0, proof(layers, leaves[a]), counts[a][2], counts[a][3], counts[a][0]]
+      : [counts[a][0], counts[a][1], proof(layers, leaves[a])]);
     const n = Object.values(counts).filter(c => c[0] + c[1]).length;
     writeBoth("upgrades.json", JSON.stringify({ block: cur.block, seed: cur.seed, root, round2: { from, until, cap, kind, per }, wallets }) + "\n");
     console.log(`${n} wallets with ${per} ${kind === "s" ? "Special" : "Nightmare"} box(es) each, ${Object.keys(counts).length - n} original wallets set to 0, cap ${cap}.`);
