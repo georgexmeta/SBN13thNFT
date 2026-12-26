@@ -181,6 +181,19 @@ async function main() {
         const base = orig && u.length ? Math.max(...u) + 1 : 0, c = k ? [0, base + per] : [base + per, 0];
         counts[a] = c; leaves[a] = leaf(getAddress(a), c[0], c[1]);
       }
+      // George 2026-12-26 1:27 AM ("if they have 100% they should 100% get their prize") and 1:31 AM ("Anyone whos at 100% allow them to
+      // mint 3 more"): --prize w1,w2 (wallets George accepts as 100%) get --prize-n more Nightmare slots that hold a mask, on top of their round boxes.
+      // A slot qualifies if its roll is a mask at some story gate; the page mints it straight onto a Clayson at that gate. Slots skipped on the way
+      // hold cat parts at every gate, so minting them directly can never give an extra mask. Locked table: Nightmare 58 cat / 42 mask;
+      // gates 1 and 2 multiply cat by 1 (total 100), gate 0 by 3 (total 216).
+      const pn = +(opt("--prize-n") || 1);
+      for (const a of (opt("--prize") || "").toLowerCase().split(",").filter(Boolean)) {
+        if (!counts[a]) throw new Error("not in the round: " + a);
+        const normal = counts[a][0], u32 = j => require("crypto").createHash("sha256").update(Buffer.concat([Buffer.from(cur.seed.slice(2), "hex"), Buffer.from(a.slice(2), "hex"), Buffer.from([0, j >> 8, j & 255])])).digest().readUInt32BE(0);
+        const slots = []; let j = normal;
+        while (slots.length < pn) { const u = u32(j); if (u % 100 >= 58) slots.push([j, 2]); else if (u % 216 >= 174) slots.push([j, 0]); j++; }
+        counts[a] = [j, 0, normal, slots]; leaves[a] = leaf(getAddress(a), j, 0);
+      }
     } else
     for (const w of Object.keys(frozen.holders)) {
       const a = w.toLowerCase(), cw = cur.wallets[a], orig = cur.round2 ? !!(cw && cw[0] + cw[1] === 0) : !!cw, c = orig ? [0, 0] : (kind === "s" ? [0, per] : [per, 0]);
@@ -188,7 +201,7 @@ async function main() {
       counts[a] = c; leaves[a] = leaf(getAddress(a), c[0], c[1]);
     }
     const layers = tree(Object.values(leaves)), root = layers[layers.length - 1][0], wallets = {};
-    for (const a of Object.keys(leaves)) wallets[a] = [counts[a][0], counts[a][1], proof(layers, leaves[a])];
+    for (const a of Object.keys(leaves)) wallets[a] = [counts[a][0], counts[a][1], proof(layers, leaves[a])].concat(counts[a].length > 2 ? counts[a].slice(2) : []);
     const n = Object.values(counts).filter(c => c[0] + c[1]).length;
     writeBoth("upgrades.json", JSON.stringify({ block: cur.block, seed: cur.seed, root, round2: { from, until, cap, kind, per }, wallets }) + "\n");
     console.log(`${n} wallets with ${per} ${kind === "s" ? "Special" : "Nightmare"} box(es) each, ${Object.keys(counts).length - n} original wallets set to 0, cap ${cap}.`);
