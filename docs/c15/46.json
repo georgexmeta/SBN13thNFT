@@ -1,0 +1,24 @@
+{
+ "name": "Claysons C1.5 #46",
+ "description": "Claysons #1162 wearing The Golden Queen, minted from a Christmas 2026 gift box. C1.5: the mask updates.",
+ "image": "https://claysons.xyz/c15/46.png",
+ "external_url": "https://claysons.xyz/",
+ "attributes": [
+  {
+   "trait_type": "Clayson",
+   "value": "#1162"
+  },
+  {
+   "trait_type": "Mask",
+   "value": "The Golden Queen"
+  },
+  {
+   "trait_type": "Finish",
+   "value": "Gold"
+  },
+  {
+   "trait_type": "Box",
+   "value": "Nightmare"
+  }
+ ]
+}
