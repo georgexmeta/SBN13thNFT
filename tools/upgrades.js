@@ -168,6 +168,20 @@ async function main() {
     // George 2026-12-26 12:32 AM ("actually 2 per wallet"): --per N gives each round wallet N boxes. Boxes already minted keep their index, so a wallet that minted one can mint exactly one more.
     if (!cap || !from || !until || until <= from) throw new Error("need --cap, --from and --until");
     const leaves = {}, counts = {};
+    if (rest.includes("--all")) {
+      // George 2026-12-26 12:40 AM ("lets open it to everyone"): every wallet that held a Clayson at the snapshot (--used: original box
+      // wallets included) or holds one now (--now), gets --per boxes of --kind. Box slots are used per (wallet, kind, index), so an
+      // original wallet's count starts after the last slot it already used: exactly --per more, and old unclaimed boxes don't come back.
+      const used = JSON.parse(fs.readFileSync(opt("--used"), "utf8")), now = opt("--now") ? JSON.parse(fs.readFileSync(opt("--now"), "utf8")) : {};
+      const k = kind === "s" ? 1 : 0, all = new Set([...Object.keys(frozen.holders), ...Object.keys(now)].map(w => w.toLowerCase()));
+      all.delete("0x0000000000000000000000000000000000000000");
+      for (const a of all) {
+        if (!((frozen.holders[a] || 0) > 0 || (now[a] || 0) > 0)) continue;
+        const u = (used[a] && used[a][k]) || [], orig = !!(cur.round2 && cur.wallets[a] && cur.wallets[a][0] + cur.wallets[a][1] === 0);
+        const base = orig && u.length ? Math.max(...u) + 1 : 0, c = k ? [0, base + per] : [base + per, 0];
+        counts[a] = c; leaves[a] = leaf(getAddress(a), c[0], c[1]);
+      }
+    } else
     for (const w of Object.keys(frozen.holders)) {
       const a = w.toLowerCase(), cw = cur.wallets[a], orig = cur.round2 ? !!(cw && cw[0] + cw[1] === 0) : !!cw, c = orig ? [0, 0] : (kind === "s" ? [0, per] : [per, 0]);
       if (!orig && !(frozen.holders[w] > 0)) continue;
