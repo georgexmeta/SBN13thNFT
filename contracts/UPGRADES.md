@@ -96,7 +96,7 @@ npm i solc@0.8.24 ethers@6 ganache@7 @openzeppelin/contracts@5.0.2
 node contracts/test/upgrades.test.js
 ```
 
-## Lemonade stand: boxes for the public (Dec 27)
+## Unwanted Gifts Stand: boxes for the public (Dec 27)
 
 `ClaysonStand.sol` gives any wallet one sealed Nightmare Box: free with a Clayson that hasn't had its free box yet, otherwise for `price` in ETH,
 paid straight to the team wallet. It becomes the minter of `ClaysonBoxes` and passes `ClaysonUpgrades`' own mints, burns and reads through, so
