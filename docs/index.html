@@ -2129,7 +2129,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   function loadUPG(){ if(UPG) return; fetch((C15TEST?'upgrades-test.json':'upgrades.json')+'?t='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw r.status; return r.json() })
     .then(function(j){ if(j&&j.seed&&j.wallets){ UPG=j; if(j.round2){ round2Count(); setInterval(round2Count,60000) } syncBoxes(); if(typeof goldOffer==='function') goldOffer(); if(typeof boxBtns==='function') boxBtns() } }).catch(function(){}) }
   // the snapshot decides how many boxes a wallet has, whatever the browser saved at an earlier check-in
-  function syncBoxes(){ var w=K.st.verified&&String(K.st.verified).toLowerCase(), A=UPG&&UPG.wallets&&w&&UPG.wallets[w]; if(!A||C15TEST&&!A) return; if(K.st.boxN!==A[0]||K.st.boxS!==A[1]){ K.st.boxN=A[0]; K.st.boxS=A[1]; K.save() } }
+  function syncBoxes(){ var w=K.st.verified&&String(K.st.verified).toLowerCase(), A=UPG&&UPG.wallets&&w&&UPG.wallets[w]; if(!A||C15TEST&&!A) return; var N=A[3]!=null?A[3]:A[0]; if(K.st.boxN!==N||K.st.boxS!==A[1]){ K.st.boxN=N; K.st.boxS=A[1]; K.save() } }
   function upgReady(){ var w=K.st.verified&&String(K.st.verified).toLowerCase(); return !!(UPG&&UPG.seed&&UPG.wallets&&w&&UPG.wallets[w]) }
   function notReady(){ if(round2()&&UPG.wallets) return 'This wallet has <b>no box in this round</b>. Leftover boxes went to every wallet holding Claysons at 11:55 PM Pacific on Christmas Eve, '+((UPG.round2.per||1)===1?'one':'two')+' each, first come, first served.'; if(!UPG) return 'The Peddler is still counting the snapshot. <b>Your boxes will be ready in a few minutes.</b> Keep this page open; it checks by itself.'; return 'The snapshot shows <b>no boxes for this wallet</b>. Boxes went to wallets holding 6 or more Claysons at 11:55 PM Pacific on Christmas Eve.' }
   loadUPG(); setInterval(loadUPG,30000);
@@ -2175,8 +2175,16 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       L[1].forEach(function(x){ var d=x.data.slice(2); used.push([parseInt(d.slice(0,64),16),parseInt(d.slice(64,128),16)]) });
       return used },function(){ RECON[w]=0; return [] });
     Promise.all([mine,chain]).then(function(R){ var o=K.st.openedBy[w], was=o.n+','+o.s;
-      (K.st.gifts||[]).forEach(function(g){ if(g.w===w&&g.i!=null&&o[g.box]!=null) o[g.box]=Math.max(o[g.box],g.i+1) });
-      R[1].forEach(function(u){ var k=u[0]?'s':'n'; o[k]=Math.max(o[k],u[1]+1) });
+      // George 2026-12-26 1:27 AM ("if they have 100% they should 100% get their prize"): a 100% wallet's list entry is
+      // [count, 0, proof, normal, prize]. Its ordinary boxes are slots below `normal`; `prize` lists [slot, gate] pairs that hold a mask at that gate.
+      // Each prize is offered as a gift to mint straight onto a Clayson at its gate (never as a box to open), and slots from `normal` up don't count as opened boxes.
+      var cut=A[3]!=null?A[3]:1e9;
+      (K.st.gifts||[]).forEach(function(g){ if(g.w===w&&g.i!=null&&!g.prize&&o[g.box]!=null&&!(g.box==='n'&&g.i>=cut)) o[g.box]=Math.max(o[g.box],g.i+1) });
+      R[1].forEach(function(u){ var k=u[0]?'s':'n'; if(k==='n'&&u[1]>=cut) return; o[k]=Math.max(o[k],u[1]+1) });
+      (A[4]||[]).forEach(function(P){ var pz=(K.st.gifts||[]).filter(function(g){ return g.prize&&g.w===w&&g.i===P[0] })[0], took=R[1].some(function(u){ return !u[0]&&u[1]===P[0] });
+        if(pz&&took&&!pz.traded){ pz.traded=Date.now(); K.save() }
+        if(!pz&&!took) rollGiftFor(w,'n',P[0],P[1],false).then(function(r){ if(!r[1]||(K.st.gifts||[]).some(function(g){ return g.prize&&g.w===w&&g.i===P[0] })) return;
+          K.st.gifts=K.st.gifts||[]; K.st.gifts.push({id:r[0][0],box:'n',i:P[0],gate:P[1],w:w,at:Date.now(),prize:1}); K.save(); try{ goldOffer(); shelf() }catch(e){} }) })
       K.save(); if(wkey()===w&&was!==o.n+','+o.s){ try{ boxBtns(); dockBoxes(); sealedUI() }catch(e){} } }) }
   function boxBtns(){ var o=opened(), n=K.st.boxN||0, sp=K.st.boxS||0, ln=Math.max(0,n-o.n), ls=Math.max(0,sp-o.s);
     $('open').hidden=!ln; $('openSp').hidden=!ls;
@@ -2266,7 +2274,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     TRADES.forEach(function(T){ var g=(K.st.gifts||[]).filter(function(x){return x.id===T[0]}), left=g.filter(function(x){return !x.traded});
       if(!g.length) return;
       var mint=left.some(canMint), done=g.filter(function(x){return x.traded&&x.token}).map(function(x){return '#'+x.token});
-      html+=left.length?'<div style="margin-bottom:10px"><b>You found '+T[1]+(left.length>1?' &times;'+left.length:'')+'</b>'+(mint?'Mint it as a C1.5: '+T[1].replace(/^The /,'the ')+' goes on the Clayson you pick':'Trade it to the Peddler and '+T[2])+'.<div class="row" style="margin-top:8px"><button class="btn green" type="button" data-trade="'+T[0]+'">'+(mint?'Mint a C1.5 with '+T[1]:'Trade '+T[1])+'</button></div></div>'
+      html+=left.length?'<div style="margin-bottom:10px"><b>'+(left.some(function(x){return x.prize})?'Your 100% prize: ':'You found ')+T[1]+(left.length>1?' &times;'+left.length:'')+'</b>'+(mint?'Mint it as a C1.5: '+T[1].replace(/^The /,'the ')+' goes on the Clayson you pick':'Trade it to the Peddler and '+T[2])+'.<div class="row" style="margin-top:8px"><button class="btn green" type="button" data-trade="'+T[0]+'">'+(mint?'Mint a C1.5 with '+T[1]:'Trade '+T[1])+'</button></div></div>'
         :'<div style="margin-bottom:10px"><b>'+T[1]+': '+(done.length?'minted as a C1.5 of '+done.join(', '):'traded')+'</b>'+(done.length?'Your C1.5 is in your wallet. Its masked art is on the way.':'The Peddler has it. '+T[5])+'</div>' });
     el.hidden=!html; el.innerHTML=html; GIFTS_TO_FIT=!!html; toDock(); if(typeof sealedUI==='function') sealedUI();
     Array.prototype.forEach.call(el.querySelectorAll('[data-trade]'),function(btn){ btn.addEventListener('click',function(){
