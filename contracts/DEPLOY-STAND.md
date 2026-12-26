@@ -1,4 +1,4 @@
-# Lemonade stand (second version): what to paste, in order
+# Unwanted Gifts Stand (second version): what to paste, in order
 
 This replaces the first stand (0x07023f12723670411baa4da73d207c6444edb509), which was never connected. Leave that one alone: never use its address below.
 

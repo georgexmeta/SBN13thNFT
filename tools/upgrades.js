@@ -159,7 +159,7 @@ async function main() {
   }
   if (cmd === "prizes") {
     // George 2026-12-26 1:50 PM ("Keep them claimable"): a round after the leftover round for the 100% players with guaranteed masks still
-    // unclaimed, and nobody else, so nothing but those can be minted outside the lemonade stand's 130 limit. Written into upgrades.json as
+    // unclaimed, and nobody else, so nothing but those can be minted outside the gift stand's 130 limit. Written into upgrades.json as
     // `next`; the page switches to it by itself at --from. George calls setRound and setWindow after the leftover round has ended.
     //   node tools/upgrades.js prizes 0xabc…,0xdef… --from 2026-12-27T00:00:00-08:00 --until 2026-12-27T23:59:59-08:00
     const cur = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "site", "world", "upgrades.json"), "utf8"));
