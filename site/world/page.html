@@ -2122,11 +2122,11 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   // George 2026-12-23: upgrades.json lands a few minutes after the 11:55 PM snapshot, before boxes start opening at 12:15 AM. Until it has loaded,
   // with the real seed and this wallet's boxes, nothing opens, mints or counts as opened; the page keeps checking for it.
   function loadUPG(){ if(UPG) return; fetch((C15TEST?'upgrades-test.json':'upgrades.json')+'?t='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw r.status; return r.json() })
-    .then(function(j){ if(j&&j.seed&&j.wallets){ UPG=j; syncBoxes(); if(typeof goldOffer==='function') goldOffer(); if(typeof boxBtns==='function') boxBtns() } }).catch(function(){}) }
+    .then(function(j){ if(j&&j.seed&&j.wallets){ UPG=j; if(j.round2){ round2Count(); setInterval(round2Count,60000) } syncBoxes(); if(typeof goldOffer==='function') goldOffer(); if(typeof boxBtns==='function') boxBtns() } }).catch(function(){}) }
   // the snapshot decides how many boxes a wallet has, whatever the browser saved at an earlier check-in
   function syncBoxes(){ var w=K.st.verified&&String(K.st.verified).toLowerCase(), A=UPG&&UPG.wallets&&w&&UPG.wallets[w]; if(!A||C15TEST&&!A) return; if(K.st.boxN!==A[0]||K.st.boxS!==A[1]){ K.st.boxN=A[0]; K.st.boxS=A[1]; K.save() } }
   function upgReady(){ var w=K.st.verified&&String(K.st.verified).toLowerCase(); return !!(UPG&&UPG.seed&&UPG.wallets&&w&&UPG.wallets[w]) }
-  function notReady(){ if(!UPG) return 'The Peddler is still counting the snapshot. <b>Your boxes will be ready in a few minutes.</b> Keep this page open; it checks by itself.'; return 'The snapshot shows <b>no boxes for this wallet</b>. Boxes went to wallets holding 6 or more Claysons at 11:55 PM Pacific on Christmas Eve.' }
+  function notReady(){ if(round2()&&UPG.wallets) return 'This wallet has <b>no box in this round</b>. Leftover boxes went to wallets holding 1 to 5 Claysons at 11:55 PM Pacific on Christmas Eve, one each, first come, first served.'; if(!UPG) return 'The Peddler is still counting the snapshot. <b>Your boxes will be ready in a few minutes.</b> Keep this page open; it checks by itself.'; return 'The snapshot shows <b>no boxes for this wallet</b>. Boxes went to wallets holding 6 or more Claysons at 11:55 PM Pacific on Christmas Eve.' }
   loadUPG(); setInterval(loadUPG,30000);
   fetch('commons.json').then(function(r){ if(!r.ok) throw r.status; return r.json() }).then(function(j){ COMMONS={}; j.forEach(function(id){ COMMONS[id]=1 }) }).catch(function(){});
   function hexb(h){ h=String(h).replace(/^0x/,''); var b=new Uint8Array(h.length/2); for(var i=0;i<b.length;i++) b[i]=parseInt(h.substr(i*2,2),16); return b }
@@ -2192,8 +2192,24 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   ];
   function xmasWhen(t){ try{ return new Date(t).toLocaleString([], {weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}) }catch(e){ return new Date(t).toString() } }
   function nextWin(){ var n=Date.now(); for(var i=0;i<WINDOWS.length;i++) if(n<WINDOWS[i][2]) return WINDOWS[i]; return null }
-  function xmasState(){ var w=nextWin(), n=Date.now(); return !w?'after':n>=w[1]?'open':'before' }
-  function xmasMsg(){ var w=nextWin();
+  function xmasState(){ if(round2Open()) return 'open'; var w=nextWin(), n=Date.now(); return !w?'after':n>=w[1]?'open':'before' }
+  // George 2026-12-25 ("Let's prepare a FCFS"): a leftover round, first come, first served. upgrades.json carries round2 {from, until, cap}
+  // (times in ms). Wallets in that round have one box each; the round is full once `cap` of them have claimed on chain (a C1.5 or a
+  // sealed box), and then the page stops offering mints and new boxes to them. George closes it on chain with setOpen(false).
+  function round2(){ return UPG&&UPG.round2||null }
+  function round2Open(){ var r=round2(), n=Date.now(); return !!(r&&n>=r.from&&n<r.until) }
+  function r2Wallet(w){ var A=round2()&&w&&UPG.wallets[String(w).toLowerCase()]; return !!(A&&A[0]+A[1]>0) }
+  // George 2026-12-25: "We want a max of 130 C1.5". The round is full once C1.5s minted plus sealed boxes not yet revealed (any of which can
+  // still become a C1.5) reach round2.cap. Cat parts use no spot. Counted from the chain every minute.
+  var R2N=null, R2AT=0;
+  function round2Count(){ var r=round2(); if(!r||!UPGRADES_CA||Date.now()-R2AT<45000) return; R2AT=Date.now(); var from='0x'+(146230000).toString(16);
+    var logs=function(t){ return upgRpc('eth_getLogs',[{address:UPGRADES_CA,fromBlock:from,toBlock:'latest',topics:t}]).then(function(x){ if(!x||!Array.isArray(x.result)) throw 0; return x.result }) };
+    Promise.all([logs([UPGRADED_T]),logs([BOXMINTED_T]),logs([BOXREVEALED_T])]).then(function(L){ R2N=L[0].length+Math.max(0,L[1].length-L[2].length) }).catch(function(){ R2AT=0 }) }
+  function round2Full(){ var r=round2(); round2Count(); return !!(r&&R2N!=null&&R2N>=r.cap) }
+  var R2FULL='All 130 Claysons C1.5 are spoken for. <b>The leftover round is full.</b>';
+  function xmasMsg(){ var w=nextWin(), r2=round2();
+    if(r2&&Date.now()<r2.from) return 'Not yet. <b>The leftover boxes open '+xmasWhen(r2.from)+'.</b>';
+    if(r2&&Date.now()>=r2.until&&Date.now()<r2.until+86400000) return 'The leftover round has closed.';
     if(!w) return 'Too late. The last chance to open these boxes has passed. The chains have rusted shut for good.';
     var missed=w!==WINDOWS[0]?'You left it chained through Christmas. Now it waits. ':'';
     return missed+'Not yet. The chains only loosen on <b>'+w[0]+'</b>: <b>'+xmasWhen(w[1])+'</b> to <b>'+xmasWhen(w[2])+'</b> (your time).'+(missed?'':' Finish the cabin before then.') }
@@ -2308,7 +2324,9 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   // "Watch it again": replays the gift's film from the Peddler's message.
   function replayBtn(g,kind){ return g&&filmOf(g,kind)?' <button class="btn" type="button" data-film="'+g[0]+'" data-kind="'+kind+'" style="margin-top:8px">Watch it again</button>':'' }
   document.addEventListener('click',function(e){ var t=e.target.closest&&e.target.closest('[data-film]'); if(!t) return; var g=giftById(t.getAttribute('data-film')); if(g) giftFilm(g,t.getAttribute('data-kind'),function(){}) });
-  function sendTx(data,say,done){ var w=K.st.verified; SAY().textContent='Let me check the chains\u2026';
+  function sendTx(data,say,done){ var w=K.st.verified;
+    if((data.indexOf(MINT_SEL)===0||data.indexOf(MINTBOX_SEL)===0)&&r2Wallet(w)&&round2Full()){ SAY().innerHTML=R2FULL; return Promise.resolve() }
+    SAY().textContent='Let me check the chains\u2026';
     return upgRpc('eth_call',[{from:w,to:UPGRADES_CA,data:data},'latest']).then(function(r){ if(r.error){ var m=revertMsg(r.error); throw {say:MINT_SAY[m]||('The Peddler shakes his head: '+(m||'not tonight.'))} }
       SAY().textContent='Confirm it in your wallet.'; return WALLET.send({to:UPGRADES_CA,data:data}) })
     .then(function(tx){ SAY().textContent=say; if(sendTx.wait) sendTx.wait();
@@ -2386,6 +2404,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     if(!WALLET.ok()){ SAY().innerHTML='The chains won\u2019t answer to a typed address. <b>Connect your wallet</b> (top of the screen) to open your boxes.'; return }
     if(!has){ SAY().innerHTML=special?'The lavender padlock won\u2019t budge. You need <b>the Special Box key</b>. It\u2019s in a drawer in the <b>Xmas parlour</b>, under the portrait.':'The padlock won\u2019t budge. You need <b>the Nightmare Box key</b>. It\u2019s buried out front. Try <b>under the porch steps</b>.'; return }
     if(!upgReady()){ SAY().innerHTML=notReady(); loadUPG(); return }
+    if(r2Wallet(K.st.verified)&&round2Full()){ SAY().innerHTML=R2FULL; return }
     syncBoxes(); var o=opened(); if(o[kind]>=(special?K.st.boxS:K.st.boxN)){ dockBoxes(); return }
     var pct=storyNow(), gi=gateIdx(pct), idx=o[kind]; o[kind]++; K.save(); btn.disabled=true; SAY().textContent='You set it down on the wet boards and turn the key\u2026';
     rollGiftFor(K.st.verified,kind,idx,gi,rollTeam()).then(function(R){ var g=R[0], rec={id:g[0],box:kind,at:Date.now(),pct:pct,gate:gi,dock:1,w:wkey()};
@@ -2405,6 +2424,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     if(!WALLET.ok()){ $('tsay').innerHTML='The chains won’t answer to a typed address. <b>Connect your wallet</b> (top of the screen) to open your boxes.'; setTimeout(function(){ gift.classList.remove('shake') },1000); return }
     if(!has){ $('tsay').innerHTML=special?'The lavender padlock won’t budge. You need <b>the Special Box key</b>. It’s in a drawer in the <b>Xmas parlour</b>, under the portrait.':'The padlock won’t budge. You need <b>the Nightmare Box key</b>. It’s buried out front. Try <b>under the porch steps</b>.'; setTimeout(function(){ gift.classList.remove('shake') },1000); return }
     if(!upgReady()){ $('tsay').innerHTML=notReady(); setTimeout(function(){ gift.classList.remove('shake') },1000); loadUPG(); return }
+    if(r2Wallet(K.st.verified)&&round2Full()){ $('tsay').innerHTML=R2FULL; setTimeout(function(){ gift.classList.remove('shake') },1000); return }
     syncBoxes(); var o=opened(), kind=special?'s':'n'; if(o[kind]>=(special?K.st.boxS:K.st.boxN)){ gift.classList.remove('shake'); boxBtns(); return }
     $('open').disabled=$('openSp').disabled=true;
     if(dockOpenToday()){ var pct0=storyNow(); rollGiftFor(K.st.verified,kind,o[kind],gateIdx(pct0),rollTeam()).then(function(R){
