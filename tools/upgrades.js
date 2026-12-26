@@ -157,6 +157,23 @@ async function main() {
     console.log("setRound:\n  root " + root + "\n  seed " + seed);
     return;
   }
+  if (cmd === "prizes") {
+    // George 2026-12-26 1:50 PM ("Keep them claimable"): a round after the leftover round for the 100% players with guaranteed masks still
+    // unclaimed, and nobody else, so nothing but those can be minted outside the lemonade stand's 130 limit. Written into upgrades.json as
+    // `next`; the page switches to it by itself at --from. George calls setRound and setWindow after the leftover round has ended.
+    //   node tools/upgrades.js prizes 0xabc…,0xdef… --from 2026-12-27T00:00:00-08:00 --until 2026-12-27T23:59:59-08:00
+    const cur = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "site", "world", "upgrades.json"), "utf8"));
+    const opt = k => rest[rest.indexOf(k) + 1], from = Date.parse(opt("--from")), until = Date.parse(opt("--until"));
+    if (!from || !until || until <= from) throw new Error("need --from and --until");
+    const ws = arg.toLowerCase().split(","), leaves = {}, wallets = {};
+    for (const w of ws) { const A = cur.wallets[w]; if (!A || !A[4]) throw new Error(w + " has no prizes"); leaves[w] = leaf(getAddress(w), A[5] != null ? A[5] : A[0], A[1]); }
+    const layers = tree(Object.values(leaves)), root = layers[layers.length - 1][0];
+    for (const w of ws) { const A = cur.wallets[w].slice(); A[2] = proof(layers, leaves[w]); wallets[w] = A; }
+    cur.next = { root, round2: Object.assign({}, cur.round2, { from, until }), wallets };
+    writeBoth("upgrades.json", JSON.stringify(cur) + "\n");
+    console.log("setRound:\n  root " + root + "\n  seed " + cur.seed + "\nsetWindow:\n  " + from / 1000 + ", " + until / 1000);
+    return;
+  }
   if (cmd === "round2") {
     // George 2026-12-25 ("Let's prepare a FCFS"): leftover round, first come, first served, on the SAME seed so sealed boxes and
     // gifts already rolled don't change. Original box wallets drop to [0,0] (nothing more to claim; sealed-box reveals need no proof).
