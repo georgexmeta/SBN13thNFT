@@ -2650,7 +2650,8 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   }
   // George 2026-12-01: snowy haunted Christmas for December (to Jan 6); ?snow=0|1 forces it
   var SNOW=(function(){ var q=/[?&]snow=(0|1)/.exec(location.search); if(q) return q[1]==='1'; var d=new Date(), m=d.getMonth(); return m===11||(m===0&&d.getDate()<=6) })();
-  function SN(u){ if(!SNOW) return u; var m=/^img\/((?:exterior|inside|dock|woods(?!hed)|door|shed|camp|boathouse|reeds)[a-z0-9-]*)\.jpg/.exec(u); if(m&&m[1]==='inside-open') return 'img/snow/inside.jpg?v=1'; return m?'img/snow/'+m[1]+'.jpg?v='+(/^shed/.test(m[1])?3:/^woods/.test(m[1])?3:/^reeds/.test(m[1])?2:1):u }
+  // George 2026-12-26: first decorations down. The living room is back to its everyday picture (no garland or stockings); the snow pictures lost the cabin and studio string lights, the boathouse wreath and the scarecrow's Santa hat
+  function SN(u){ if(!SNOW) return u; var m=/^img\/((?:exterior|dock|woods(?!hed)|door|shed|camp|boathouse|reeds)[a-z0-9-]*)\.jpg/.exec(u); return m?'img/snow/'+m[1]+'.jpg?v='+(/^(shed|woods)/.test(m[1])?4:/^(reeds|exterior|boathouse)/.test(m[1])?2:1):u }
   window.SNOW=SNOW;
   if(SNOW){ document.body.classList.add('snow'); var ii=document.querySelector('#s-inside img.bg'); if(ii) ii.setAttribute('src',SN(ii.getAttribute('src')));
     ['exterior','dock','woods','path','door','shed','camp','boathouse','reeds','shack','cove'].forEach(function(n){ var sc=document.getElementById('s-'+n); if(sc){ var f=document.createElement('div'); f.className='snowfall'; f.setAttribute('aria-hidden','true'); sc.appendChild(f) } }) }
