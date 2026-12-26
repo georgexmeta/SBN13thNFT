@@ -95,3 +95,10 @@ front-facing or too big), and save it as `<C1.5 id>.png`. Fit tests on four refe
 npm i solc@0.8.24 ethers@6 ganache@7 @openzeppelin/contracts@5.0.2
 node contracts/test/upgrades.test.js
 ```
+
+## Lemonade stand: free boxes for the public (Dec 26)
+
+`ClaysonStand.sol` lets any wallet mint one sealed Nightmare Box for free. It becomes the minter of `ClaysonBoxes` and passes
+`ClaysonUpgrades`' own mints, burns and reads through, so neither live contract changes. It stops at the round's cap, holding back the
+promised prizes nobody has claimed yet. Values and calls are in `DEPLOY-STAND.md`; the page reads the address from `STAND_CA`.
+The stand is hidden while `STAND_CA` is empty. Share link: `claysons.xyz/#stand`.

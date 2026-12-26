@@ -189,6 +189,19 @@ button{font:inherit;color:inherit}
 .hot[hidden]{display:none}
 .hot.left .tag::before{content:"\2190  "}.hot.right .tag::after{content:"  \2192"}.hot.ahead .tag::before{content:"\2191  "}
 
+/* George 2026-12-26: the lemonade stand on the front path, a free sealed box for anyone */
+.hot.stand{left:61.5%;top:81%;width:14%;transform:translate(-50%,-100%);display:block;container-type:inline-size;transition:transform .2s;transform-origin:50% 100%}
+.hot.stand[hidden]{display:none}
+.hot.stand img{display:block;width:100%;height:auto;filter:brightness(.88) drop-shadow(0 10px 8px rgba(20,8,40,.55));-webkit-mask-image:linear-gradient(#000 88%,transparent 99%);mask-image:linear-gradient(#000 88%,transparent 99%)}
+.hot.stand b{position:absolute;left:35%;top:62%;width:44%;height:14%;display:grid;place-items:center;align-content:center;transform:rotate(-13deg) skewX(-10deg);font-family:"Permanent Marker",cursive;font-weight:400;color:#f6e7c4;font-size:6.2cqw;line-height:1.02;text-align:center;text-shadow:0 1px 1px rgba(0,0,0,.6);pointer-events:none}
+.hot.stand b i{font-style:normal;color:#ffd94a;font-size:9.5cqw}
+.hot.stand .tag{position:absolute;left:50%;top:100%;transform:translate(-50%,-6px)}
+.hot.stand:hover,.hot.stand:focus-visible{transform:translate(-50%,-100%) scale(1.04)}
+@media (prefers-reduced-motion:reduce){.hot.stand{transition:none}}
+@media (max-aspect-ratio:4/5){.hot.stand{left:56.8%;top:78%;width:11.5%}.hot.stand .tag{top:0;transform:translate(-50%,-108%)}}
+.standrules{margin:0 0 12px;padding-left:18px;color:var(--ash);line-height:1.5}.standrules li{margin:0 0 5px}
+.standleft{font-family:var(--mono);font-size:13px;font-weight:700;color:#ffd94a;margin:0 0 12px}
+
 /* ---------- intro title ---------- */
 .intro{position:absolute;z-index:6;left:21%;bottom:3%;transform:translateX(-50%);width:min(36%,480px);text-align:center;pointer-events:none}
 .intro img{width:100%;height:auto;display:block}.intro p{margin-left:-25%;margin-right:-25%}
@@ -752,6 +765,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
       <a class="sign" id="signX" href="https://x.com/Clayson13th" target="_blank" rel="noopener" aria-label="Claysons on X (opens in a new tab)"><img src="img/sign-right.webp?v=1" alt="" width="333" height="360"><b>Follow on X</b></a>
       <button class="hot left" id="trailL" style="left:9%;top:72%" aria-label="Take the left trail into the dead trees"><span class="ring"></span><span class="tag">The dead trees</span></button>
       <button class="hot right" id="trailR" style="left:91%;top:72%" aria-label="Take the right trail into the woods"><span class="ring"></span><span class="tag">Into the woods</span></button>
+      <button class="hot stand" type="button" id="standHot" data-card="stand" style="--glow:#ffd94a" hidden aria-label="The lemonade stand: take a free unwanted gift box"><img src="img/lemonade-stand.webp?v=1" alt="" width="560" height="689"><b id="standSign">Unwanted gifts<i>FREE</i></b><span class="tag" id="standTag">Free gift boxes</span></button>
       <button class="hot ahead" style="left:49%;top:63%" data-go="inside" aria-label="Enter the cabin"><span class="ring"></span><span class="tag">Enter the cabin</span></button>
     </section>
 
@@ -1088,6 +1102,21 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 </div>
 
 <!-- Dock -->
+<div class="card off" id="c-stand" role="dialog" aria-labelledby="sth" style="--glow:#ffd94a">
+  <div class="eyebrow">The lemonade stand</div>
+  <h2 id="sth">Unwanted gifts, free</h2>
+  <p>Too many boxes were left under the tree. Take one: a sealed Nightmare Box, free for anyone. You only pay the network gas.</p>
+  <ul class="standrules">
+    <li>One per wallet, first come, first served.</li>
+    <li>Inside is a gold mask or cat parts. A mask becomes a new Claysons C1.5. Cat parts mint nothing.</li>
+    <li>To open it, find the box key in the game and bring a Clayson to the dock behind the cabin.</li>
+    <li>No Clayson? Keep the box sealed, sell it, or <a href="https://opensea.io/collection/claysons" target="_blank" rel="noopener" style="color:#ffd94a">get a Clayson</a> first.</li>
+  </ul>
+  <p class="standleft" id="standLeft" aria-live="polite"></p>
+  <p class="say" id="standSay" hidden aria-live="polite"></p>
+  <div class="row"><button class="btn green" type="button" id="standGo">Take a free box</button><button class="btn" type="button" id="standDock" data-godock="1" hidden>Open it at the dock &rarr;</button></div>
+</div>
+
 <div class="card off" id="c-dock" role="dialog" aria-labelledby="dh" style="--glow:#9fc6ff">
   <div class="eyebrow">The dock</div>
   <h2 id="dh">The lake is very still tonight</h2>
@@ -2117,8 +2146,8 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   // from the Dec 24 snapshot) holds the seed and each wallet's Merkle proof. Paste the deployed contract address into UPGRADES_CA to switch minting on.
   // George 2026-12-22: boxes from his team and personal wallets always hold a mask (Gold in Nightmare, Platinum in Special), whatever the story %.
   var CREATOR_WALLETS=TEAM_WALLETS; // the box's own wallet decides, so a box George gives away still holds a mask
-  var UPGRADES_CA='0xb0b5b51c2137ebfae1200030506b386ae5009f9d', VAULT_CA='', BOXES_CA='0xda87c279c296c67ef68f67f9e2b23b214a64233b', TEST_UPGRADES_CA='0x18e30c120040a15c7b2014c8a21c9aefa1a14558', TEST_BOXES_CA='0xc4ff8290f19311f24ed4e3b80886342d61bbef31', UPG=null, COMMONS=null, UPG_RPC='https://rpc.mainnet.chain.robinhood.com', MINT_SEL='0xf76dbb55';
-  if(C15TEST){ UPGRADES_CA=TEST_UPGRADES_CA; BOXES_CA=TEST_BOXES_CA; setTimeout(function(){ K.toast('<b>C1.5 test mode.</b> Minting goes to the test contracts, and this game has its own save.') },1500) }
+  var UPGRADES_CA='0xb0b5b51c2137ebfae1200030506b386ae5009f9d', VAULT_CA='', BOXES_CA='0xda87c279c296c67ef68f67f9e2b23b214a64233b', TEST_UPGRADES_CA='0x18e30c120040a15c7b2014c8a21c9aefa1a14558', TEST_BOXES_CA='0xc4ff8290f19311f24ed4e3b80886342d61bbef31', STAND_CA='', UPG=null, COMMONS=null, UPG_RPC='https://rpc.mainnet.chain.robinhood.com', MINT_SEL='0xf76dbb55';
+  if(C15TEST){ UPGRADES_CA=TEST_UPGRADES_CA; BOXES_CA=TEST_BOXES_CA; STAND_CA=''; setTimeout(function(){ K.toast('<b>C1.5 test mode.</b> Minting goes to the test contracts, and this game has its own save.') },1500) }
   // George 2026-12-23: upgrades.json lands a few minutes after the 11:55 PM snapshot, before boxes start opening at 12:15 AM. Until it has loaded,
   // with the real seed and this wallet's boxes, nothing opens, mints or counts as opened; the page keeps checking for it.
   function loadUPG(){ if(UPG) return; fetch((C15TEST?'upgrades-test.json':'upgrades.json')+'?t='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw r.status; return r.json() })
@@ -2211,10 +2240,10 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   // George 2026-12-25: "We want a max of 130 C1.5". The round is full once C1.5s minted plus sealed boxes not yet revealed (any of which can
   // still become a C1.5) reach round2.cap. Cat parts use no spot. Counted from the chain every minute.
   var R2N=null, R2AT=0;
-  function round2Count(){ var r=round2(); if(!r||!UPGRADES_CA||Date.now()-R2AT<45000) return; R2AT=Date.now(); var from='0x'+(146230000).toString(16);
-    var logs=function(t){ return upgRpc('eth_getLogs',[{address:UPGRADES_CA,fromBlock:from,toBlock:'latest',topics:t}]).then(function(x){ if(!x||!Array.isArray(x.result)) throw 0; return x.result }) };
-    Promise.all([logs([UPGRADED_T]),logs([BOXMINTED_T]),logs([BOXREVEALED_T])]).then(function(L){ R2N=L[0].length+Math.max(0,L[1].length-L[2].length) }).catch(function(){ R2AT=0 }) }
-  function round2Full(){ var r=round2(); round2Count(); return !!(r&&R2N!=null&&R2N>=r.cap) }
+  function round2Count(){ var r=round2(); if(!r||!UPGRADES_CA||!BOXES_CA||Date.now()-R2AT<45000) return; R2AT=Date.now();
+    var supply=function(a){ return upgRpc('eth_call',[{to:a,data:'0x18160ddd'},'latest']).then(function(x){ if(!x||!x.result||x.result==='0x') throw 0; return parseInt(x.result,16) }) };
+    Promise.all([supply(UPGRADES_CA),supply(BOXES_CA)]).then(function(N){ R2N=N[0]+N[1] }).catch(function(){ R2AT=0 }) }
+  function round2Full(){ var r=round2(); round2Count(); return !!(r&&R2N!=null&&R2N+(STAND&&STAND.held||0)>=r.cap) } // STAND.held: guaranteed masks not claimed yet
   var R2FULL='All 130 Claysons C1.5 are spoken for. <b>The leftover round is full.</b>';
   function xmasMsg(){ var w=nextWin(), r2=round2();
     if(r2&&Date.now()<r2.from) return 'Not yet. <b>The leftover boxes open '+xmasWhen(r2.from)+'.</b>';
@@ -2264,7 +2293,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   function goDock(){ closeCard(); show('dock','49% 61%'); setTimeout(function(){ closeCard(); openCard=$('c-dock'); openCard.classList.remove('off'); if(typeof stakeUI==='function') stakeUI() },1500) }
   function toDock(){ var on=(GIFTS_TO_FIT||HELD_SEALED>0)&&!!UPGRADES_CA, msg='<b>Masks go on at the dock.</b>'+(GIFTS_TO_FIT?'Your mask is ready to fit. ':'')+(HELD_SEALED?'Sealed boxes are revealed there too. ':'')+'Out the back door of the cabin, onto the dock.<div class="row" style="margin-top:8px"><button class="btn green" type="button" data-godock="1">Go to the dock &rarr;</button></div>';
     ['ptodock'].forEach(function(id){ var e=$(id); if(e){ e.hidden=!on; e.innerHTML=on?msg:'' } });
-    var dm=$('dockMint'); if(dm) dm.hidden=!dockOpenToday() }
+    var dm=$('dockMint'); if(dm) dm.hidden=!(dockOpenToday()||HELD_SEALED>0) } // a sealed box can be opened any day reveals are on
   document.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('[data-godock]')){ e.preventDefault(); goDock() } });
   function goldOffer(){ var el=$('pgold'), html='';
     TRADES.forEach(function(T){ var g=(K.st.gifts||[]).filter(function(x){return x.id===T[0]}), left=g.filter(function(x){return !x.traded});
@@ -2424,6 +2453,45 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   document.addEventListener('click',function(e){ var t=e.target.closest&&e.target.closest('[data-dockopen]'); if(t) dockOpen(t.getAttribute('data-dockopen'),t) });
   document.addEventListener('click',function(e){ var h=e.target.closest&&e.target.closest('[data-card="dock"],[data-godock]'); if(h) setTimeout(dockBoxes,1600) });
   setTimeout(sealedUI,0);
+  // George 2026-12-26: "a lemonade stand for unwanted gifts, free public mint". Anyone can mint one sealed Nightmare Box from ClaysonStand
+  // (contracts/ClaysonStand.sol), which sits between ClaysonUpgrades and ClaysonBoxes. The stand stays hidden until STAND_CA is set.
+  // Share link: claysons.xyz/#stand
+  var STAND={on:null,left:null,held:null,served:{},closes:0,busy:false,back:0};
+  var STAND_SAY={'stand closed':'The stand is closed.','one per wallet':'You already took one. One per wallet.','all gone':'All gone. Somebody just took the last one.','wallets only':'This wallet type can\u2019t mint here. Try a regular wallet.'};
+  function standCall(d){ return upgRpc('eth_call',[{to:STAND_CA,data:d},'latest']).then(function(r){ if(!r||!r.result||r.result==='0x') throw 0; return parseInt(r.result,16) }) }
+  function standRead(){ if(!STAND_CA) return Promise.resolve(); var w=wkey();
+    return Promise.all([standCall('0x47535d7b'),standCall('0x16e64048'),standCall('0xaead86bf'),standCall('0x39a3a99a'),w?standCall('0x99a0a69d'+w32(w)):null]).then(function(r){
+      STAND.on=!!r[0]; STAND.left=r[1]; STAND.held=r[2]; STAND.closes=r[3]*1000; if(w) STAND.served[w]=!!r[4]; standUI() }).catch(function(){ standUI() }) }
+  function standUI(){ var h=$('standHot'); if(!h) return; h.hidden=!STAND_CA; if(!STAND_CA) return;
+    var w=wkey(), go=$('standGo'), L=$('standLeft'), got=!!(w&&STAND.served[w]), over=STAND.closes&&Date.now()>STAND.closes, shut=STAND.on===false, out=STAND.left===0;
+    $('standSign').innerHTML=over?'Closed':shut?'Opening<i>soon</i>':out?'All<i>gone</i>':'Unwanted gifts<i>FREE</i>';
+    $('standTag').textContent=over?'Stand closed':shut?'Opening soon':out?'All gone':'Free gift boxes';
+    L.textContent=STAND.on===null?'Counting the boxes\u2026':over?'The stand has closed. Thanks for stopping by.':shut?'The stand isn\u2019t open right now. Check back soon.':out?'All gone for now. If a box turns out to be cat parts, its spot comes back.':STAND.left+(STAND.left===1?' box':' boxes')+' left'+(STAND.closes?' \u00B7 closes '+xmasWhen(STAND.closes):'');
+    $('standDock').hidden=!got;
+    if(STAND.busy) return;
+    go.hidden=got; go.disabled=over||shut||out||STAND.on===null;
+    go.textContent=w||go.disabled?'Take a free box':'Connect wallet';
+    if(got&&!$('standSay').textContent) standSay('You\u2019ve got your box. Enjoy the lemonade.') }
+  function standSay(t){ var e=$('standSay'); e.textContent=t||''; e.hidden=!t }
+  function standOpen(){ closeCard(); openCard=$('c-stand'); openCard.classList.remove('off'); standSay(''); standUI(); standRead() }
+  function standMint(){ var w=wkey(); if(STAND.busy) return;
+    if(!w){ STAND.back=Date.now(); WALLET.open(); return }
+    STAND.busy=true; $('standGo').disabled=true; standSay('Let me find you a good one\u2026');
+    upgRpc('eth_call',[{from:w,to:STAND_CA,data:'0x8ab53447'},'latest']).then(function(r){ if(r.error){ var m=revertMsg(r.error); if(m==='one per wallet') STAND.served[w]=true; throw {say:STAND_SAY[m]||'It didn\u2019t go through. Nothing was used up. Try again.'} }
+      standSay('Confirm it in your wallet. It\u2019s free, you only pay gas.'); return WALLET.send({to:STAND_CA,data:'0x8ab53447'}) })
+    .then(function(tx){ okWait(boxImg(0),'Wrapping up your box\u2026','Free of charge. No returns.');
+      return (function wait(n){ return new Promise(function(res){ setTimeout(res,2000) }).then(function(){ return upgRpc('eth_getTransactionReceipt',[tx]) }).then(function(r){ if(r&&r.result) return r.result; if(n>45) return null; return wait(n+1) }) })(0) })
+    .then(function(rc){ if(!rc) throw {say:'The chain is slow tonight. Check your wallet in a minute before trying again.'};
+      if(rc.status!=='0x1') throw {say:'It failed on the chain. Somebody may have taken the last one. Try again.'};
+      var id=tokenFrom(rc,BOXES_CA); STAND.busy=false; STAND.served[w]=true; standSay('It\u2019s yours. No returns.'); if(window.CHECKIN) CHECKIN(w,'lemonade stand box',0,id!=null?'box #'+id:''); standRead(); sealedUI();
+      okPop(boxImg(0)+'<h3>Sealed Nightmare Box'+(id!=null?' #'+id:'')+'</h3><p><b>It\u2019s in your wallet, still sealed.</b> Keep it, sell it, or open it at <b>the dock</b> behind the cabin. You\u2019ll need the box key from the game and a Clayson to wear the mask.</p><div class="row"><button class="btn green" type="button" data-godock="1" data-okclose="1">Go to the dock &rarr;</button><button class="btn" type="button" data-okclose="1">Close</button></div>') })
+    .catch(function(e){ STAND.busy=false; okHide(); standUI(); standSay(e&&e.code===4001?'Changed your mind? It\u2019ll be here while they last.':e==='chain'?'Switch your wallet to Robinhood Chain, then try again.':e==='connect'?'Connect your wallet first.':(e&&e.say)||'Something slipped. Try again.'); standRead() }) }
+  if(STAND_CA){ standUI(); standRead(); setInterval(function(){ if(!document.hidden&&(cur==='exterior'||openCard===$('c-stand'))) standRead() },20000);
+    $('standHot').addEventListener('click',function(){ standOpen() });
+    $('standGo').addEventListener('click',function(){ standMint() });
+    // back to the stand once the wallet they went off to connect is connected and its card is closed
+    setInterval(function(){ if(!STAND.back) return; if(Date.now()-STAND.back>300000){ STAND.back=0; return } if(wkey()&&!openCard){ STAND.back=0; standOpen() } },700);
+    var standLink=function(){ if(location.hash==='#stand'){ setTimeout(standOpen,60) } }; standLink(); window.addEventListener('hashchange',standLink) }
   function tryOpen(special){
     var gi=gift.querySelector('img'); gi.src=special?'img/box-special.png':'img/box-still.png?v=2'; $('reveal').hidden=true; gift.hidden=false;
     gift.classList.remove('open'); gift.classList.add('shake');
@@ -3795,7 +3863,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   show(location.hash.slice(1)||'exterior');
   setTimeout(SAVES.start,900);
   // 2026-12-03: players with an old tab open kept playing an old build (the harpoon ending). Check for a newer build and offer a reload.
-  (function(){ var BUILD='2026-12-24-saves-on'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
+  (function(){ var BUILD='2026-12-26-stand'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
     function check(){ if(told) return; fetch(location.pathname+'?build='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():'' }).then(function(t){ var m=/var BUILD='([^']+)'/.exec(t||''); if(m&&m[1]!==BUILD){ told=true;
       var d=document.createElement('div'); d.setAttribute('role','status'); d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#2a1a12;color:#f4e6c8;border-radius:18px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;font-size:14px;max-width:calc(100vw - 32px)';
       d.innerHTML='<span><b>The cabin has been updated.</b> Your karma and keys are kept.</span>'; var b=document.createElement('button'); b.type='button'; b.className='btn green'; b.textContent='Reload'; b.onclick=function(){ location.reload() }; d.appendChild(b); document.body.appendChild(d) } }).catch(function(){}) }
