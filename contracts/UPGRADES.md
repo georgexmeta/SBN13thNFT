@@ -96,9 +96,10 @@ npm i solc@0.8.24 ethers@6 ganache@7 @openzeppelin/contracts@5.0.2
 node contracts/test/upgrades.test.js
 ```
 
-## Lemonade stand: free boxes for the public (Dec 26)
+## Lemonade stand: boxes for the public (Dec 27)
 
-`ClaysonStand.sol` lets any wallet mint one sealed Nightmare Box for free. It becomes the minter of `ClaysonBoxes` and passes
-`ClaysonUpgrades`' own mints, burns and reads through, so neither live contract changes. It stops at the round's cap, holding back the
-promised prizes nobody has claimed yet. Values and calls are in `DEPLOY-STAND.md`; the page reads the address from `STAND_CA`.
-The stand is hidden while `STAND_CA` is empty. Share link: `claysons.xyz/#stand`.
+`ClaysonStand.sol` gives any wallet one sealed Nightmare Box: free with a Clayson that hasn't had its free box yet, otherwise for `price` in ETH,
+paid straight to the team wallet. It becomes the minter of `ClaysonBoxes` and passes `ClaysonUpgrades`' own mints, burns and reads through, so
+neither live contract changes. Boxes are unlimited; the stand closes, and refuses to let boxes be opened, once C1.5s plus unclaimed guaranteed
+masks reach 130. Values and calls are in `DEPLOY-STAND.md`; the page reads the address from `STAND_CA` and hides the stand while it's empty.
+Share link: `claysons.xyz/#stand`. `tools/upgrades.js prizes` builds the follow-on round for unclaimed guaranteed masks (`next` in upgrades.json).
