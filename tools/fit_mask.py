@@ -45,7 +45,7 @@ MASK_RULES = {
     "queen": "The mask's crown is part of the mask: the crown rises straight out of the top of the mask's forehead as one single solid piece, with no hair, flowers or gap between crown and mask.",
     "wailer": "This is the Wailer mask: a wailing king's face with an open crying mouth and a dripping beard, wearing a tall pointed crown. The crown and the face are one single solid piece with no gap or band between them, and the mask covers the whole face, with no skull or teeth showing.",
     "sun": "The sun mask keeps its pointed sun rays all the way around the face.",
-    "owl": "The owl mask reaches down over the mouth: the owl's beak covers the lips completely, so no lips or mouth show below the mask. A little chin below it is fine.",
+    "owl": "The owl mask is a full-face mask: it extends down past the mouth to the bottom of the chin, with the owl's chest feathers covering the lower face, so no lips, mouth or chin skin show below it.",
 }
 
 
