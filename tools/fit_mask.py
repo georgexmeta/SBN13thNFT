@@ -22,6 +22,15 @@ Put the {finish} mask from the second image on the Clayson's face, as if it were
 - Change nothing else. Only the face area is edited: the background scene (every building, tree, wall, sky and prop behind the Clayson) stays exactly as it is in the first image, and so do the pose, body, hands, held items, backpack, clothes, framing, colours and lighting. Same square image size.
 Do not include the gift box, tissue paper, chain, padlock or anything else from the second image except the mask."""
 
+# George 2026-12-26 3:57 PM ("adjust this mask to fit the head slightly better, his face reveals a bit"): --fix edits an
+# already published C1.5 picture (first image) so the mask covers the whole face, changing nothing else.
+FIX_PROMPT = """Edit the first image only. It is a claymation character wearing a {finish} mask; the second image shows that mask on its own.
+The mask does not fully cover the face: part of the character's real face (skin, an eye, a brow or a cheek) shows beside the mask.
+Refit the mask so it covers the whole face, edge to edge, with no skin, eye, brow or cheek of the face visible beside it. Keep the mask's
+design, metal finish, three-quarter angle and the direction it faces; you may move it and make it a little wider to cover the face.
+Fill any uncovered face area with the mask itself. Change nothing else: head shape and colour, hair, horns, ears, strap, body, pose, hands,
+held items, clothes, background, framing, colours and lighting stay exactly as they are. Same square image size. {note}"""
+
 METAL = {"platinum": "bright silvery platinum", "gold": "warm polished gold"}
 
 
@@ -31,8 +40,9 @@ def part(path):
     return {"inline_data": {"mime_type": mime, "data": base64.b64encode(open(path, "rb").read()).decode()}}
 
 
-def fit(clayson, mask, finish, out, seed=13, key=None):
-    body = {"contents": [{"parts": [part(clayson), part(mask), {"text": PROMPT.format(finish=finish.capitalize(), metal=METAL[finish])}]}],
+def fit(clayson, mask, finish, out, seed=13, key=None, fix=None, note=None):
+    text = FIX_PROMPT.format(finish=finish.capitalize(), note=fix) if fix is not None else PROMPT.format(finish=finish.capitalize(), metal=METAL[finish]) + ("\n" + note if note else "")
+    body = {"contents": [{"parts": [part(clayson), part(mask), {"text": text}]}],
             "generationConfig": {"responseModalities": ["IMAGE"], "seed": seed, "imageConfig": {"aspectRatio": "1:1"}}}
     req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent",
                                  data=json.dumps(body).encode(), headers={"Content-Type": "application/json", **({"x-goog-api-key": key} if key else {})})
@@ -52,4 +62,6 @@ if __name__ == "__main__":
     if len(a) < 4 or a[2] not in METAL:
         sys.exit(__doc__)
     seed = int(a[a.index("--seed") + 1]) if "--seed" in a else 13
-    print(fit(a[0], a[1], a[2], a[3], seed, os.environ.get("GEMINI_API_KEY")))
+    fix = a[a.index("--fix") + 1] if "--fix" in a else None
+    note = a[a.index("--note") + 1] if "--note" in a else None
+    print(fit(a[0], a[1], a[2], a[3], seed, os.environ.get("GEMINI_API_KEY"), fix, note))

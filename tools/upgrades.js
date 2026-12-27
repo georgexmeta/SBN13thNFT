@@ -237,6 +237,9 @@ async function main() {
     if (jsonDir) fs.mkdirSync(jsonDir, { recursive: true });
     const from = rest[0] && !rest[0].startsWith("--") ? +rest[0] : 0, head = await p.getBlockNumber(), SPAN = 9_900_000;
     console.log("c15,clayson,gift,slot,wallet,box,tx,giftId");
+    // George 2026-12-26: a refitted picture keeps its old versions in <dir>/old/<id>-v<n>.png; the image URL then carries ?v=<n+1>
+    // so OpenSea fetches the new picture instead of its cached copy.
+    const refitV = (dir, id) => { if (!dir) return ""; let n = 0; while (fs.existsSync(path.join(dir, "old", id + "-v" + (n + 1) + ".png"))) n++; return n ? "?v=" + (n + 1) : ""; };
     for (let a = from; a <= head; a += SPAN) {
       const logs = await p.getLogs({ address: arg, topics: [I.getEvent("Upgraded").topicHash], fromBlock: a, toBlock: Math.min(head, a + SPAN - 1) });
       for (const l of logs) {
@@ -244,7 +247,7 @@ async function main() {
         const g = S.GIFTS13[Number(e.gift)], c15 = Number(e.c15Id), finish = /platinum/.test(g[0]) ? "Platinum" : /gold/.test(g[0]) ? "Gold" : "Other";
         if (jsonDir) fs.writeFileSync(path.join(jsonDir, c15 + ".json"), JSON.stringify({ name: "Claysons C1.5 #" + c15,
           description: "Claysons #" + e.tokenId + " wearing " + g[1].replace(/, a .*$/, "") + ", minted from a Christmas 2026 gift box. C1.5: the mask updates.",
-          image: imgBase + c15 + ".png", external_url: "https://claysons.xyz/", attributes: [{ trait_type: "Clayson", value: "#" + e.tokenId }, { trait_type: "Mask", value: g[1].replace(/, a .*$/, "") }, { trait_type: "Finish", value: finish }, { trait_type: "Box", value: Number(e.kind) ? "Lavender" : "Nightmare" }] }, null, 1) + "\n");
+          image: imgBase + c15 + ".png" + refitV(jsonDir, c15), external_url: "https://claysons.xyz/", attributes: [{ trait_type: "Clayson", value: "#" + e.tokenId }, { trait_type: "Mask", value: g[1].replace(/, a .*$/, "") }, { trait_type: "Finish", value: finish }, { trait_type: "Box", value: Number(e.kind) ? "Lavender" : "Nightmare" }] }, null, 1) + "\n");
         console.log([c15, e.tokenId, JSON.stringify(g[1]), SLOTS[Number(e.slot)], e.wallet, (Number(e.kind) ? "Special " : "Nightmare ") + (Number(e.index) + 1), l.transactionHash, g[0]].join(","));
       }
     }
