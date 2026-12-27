@@ -1119,7 +1119,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
     <li><b style="color:#ffd94a">100% secures a mask.</b> Finish the story before you open your box. If you still get cat parts, we check your save and send a box that holds a mask, while masks last.</li>
     <li>To open it, dig up the box key in the game (35% of the story) and bring a Clayson to the dock.</li>
     <li><b style="color:var(--bone)">Boxes don&rsquo;t run out, but masks do.</b> After 130 C1.5s, unopened boxes stay sealed for good.</li>
-    <li>One box per wallet, and one free box per Clayson.</li>
+    <li>One box per wallet.</li>
   </ul>
   <p class="kgate" id="standWarn" hidden>You don&rsquo;t hold a Clayson. You can&rsquo;t open this box until you <a href="https://opensea.io/collection/claysons" target="_blank" rel="noopener" style="color:#ffd94a">get one</a>, and the masks may run out first. No refunds.</p>
   <p class="standleft" id="standLeft" aria-live="polite"></p>
@@ -2482,7 +2482,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   // Sealed Nightmare Boxes come from ClaysonStand (contracts/ClaysonStand.sol), which sits between ClaysonUpgrades and ClaysonBoxes. Holders show a
   // Clayson that hasn't had its free box yet; everyone else pays the contract's price in ETH. Hidden until STAND_CA is set. Share link: claysons.xyz/#stand
   var STAND={on:null,left:null,held:null,price:0n,served:{},hold:{},free:{},opens:0,closes:0,busy:false,back:0};
-  var STAND_SAY={'stand closed':'The stand is closed.','one per wallet':'You already took one. One per wallet.','all gone':'The last mask was just spoken for, so the stand has closed.','wallets only':'This wallet type can\u2019t mint here. Try a regular wallet.','wrong price':'The price just changed. Close this card, open it again and check it.','Clayson already used':'That Clayson already got its free box.','not your Clayson':'That Clayson isn\u2019t in your wallet any more.'};
+  var STAND_SAY={'stand closed':'The stand is closed.','one per wallet':'You already took one. One per wallet.','all gone':'The last mask was just spoken for, so the stand has closed.','wallets only':'This wallet type can\u2019t mint here. Try a regular wallet.','wrong price':'The price just changed. Close this card, open it again and check it.','Clayson already used':'That Clayson was already used for a free box. Close this card and open it again to see your options.','not your Clayson':'That Clayson isn\u2019t in your wallet any more.'};
   function standHex(to,d){ return upgRpc('eth_call',[{to:to,data:d},'latest']).then(function(r){ if(!r||!r.result||r.result==='0x') throw 0; return r.result }) }
   function standCall(d){ return standHex(STAND_CA,d).then(function(r){ return parseInt(r,16) }) }
   function standCall0(to){ return standHex(to,'0x18160ddd').then(function(r){ return parseInt(r,16) }) }
@@ -2510,7 +2510,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     go.hidden=got; go.disabled=wait||early||over||shut||out||!!(w&&free==null);
     go.textContent=!w?'Connect wallet':early?'Opens at '+standWhen()+' Pacific':free==null?'Looking for your Claysons\u2026':free?'Take your free box':'Buy a box \u00B7 '+standEth();
     if(!w) go.disabled=wait||over||out;
-    if(!got&&!early&&!shut&&!out&&!over&&w&&!$('standSay').textContent){ if(free) standSay('Clayson #'+free+' gets you a free one.'); else if(pay&&STAND.hold[w]>0) standSay('Your Claysons have already had their free boxes. This one costs '+standEth()+'.') }
+    if(!got&&!early&&!shut&&!out&&!over&&w&&!$('standSay').textContent){ if(free) standSay('Clayson #'+free+' gets you a free one.'); else if(pay&&STAND.price&&STAND.hold[w]>0) standSay((STAND.hold[w]===1?'Your Clayson was':'Your Claysons were')+' already used for a free box, so this one costs '+standEth()+'. To get one free, hold a Clayson that hasn\u2019t been used yet.') }
     if(got&&!$('standSay').textContent) standSay('You\u2019ve got your box. No returns.') }
   function standSay(t){ var e=$('standSay'); e.textContent=t||''; e.hidden=!t }
   function standOpen(){ closeCard(); openCard=$('c-stand'); openCard.classList.remove('off'); standSay(''); standUI(); standRead() }
