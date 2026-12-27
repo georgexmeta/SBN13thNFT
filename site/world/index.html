@@ -2166,7 +2166,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   function nextRound(j){ var n=j&&j.next; if(!n) return j; if(Date.now()<n.round2.from){ setTimeout(function(){ if(UPG===j){ UPG=nextRound(j); RECON={}; syncBoxes(); try{ boxBtns(); sealedUI() }catch(e){} } },Math.min(n.round2.from-Date.now()+500,2e9)); return j }
     return {block:j.block,seed:j.seed,root:n.root,round2:n.round2,wallets:n.wallets} }
   function loadUPG(){ if(UPG) return; fetch((C15TEST?'upgrades-test.json':'upgrades.json')+'?t='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw r.status; return r.json() })
-    .then(function(j){ if(j&&j.seed&&j.wallets){ UPG=nextRound(j); if(j.round2){ round2Count(); setInterval(round2Count,60000) } syncBoxes(); if(typeof goldOffer==='function') goldOffer(); if(typeof boxBtns==='function') boxBtns() } }).catch(function(){}) }
+    .then(function(j){ if(j&&j.seed&&j.wallets){ UPG=nextRound(j); if(j.round2){ round2Count(); setInterval(round2Count,60000); listWatch() } syncBoxes(); if(typeof goldOffer==='function') goldOffer(); if(typeof boxBtns==='function') boxBtns() } }).catch(function(){}) }
   // the snapshot decides how many boxes a wallet has, whatever the browser saved at an earlier check-in
   function syncBoxes(){ var w=K.st.verified&&String(K.st.verified).toLowerCase(), A=UPG&&UPG.wallets&&w&&UPG.wallets[w]; if(!A||C15TEST&&!A) return; var N=A[3]!=null?A[3]:A[0]; if(K.st.boxN!==N||K.st.boxS!==A[1]){ K.st.boxN=N; K.st.boxS=A[1]; K.save() } }
   function upgReady(){ var w=K.st.verified&&String(K.st.verified).toLowerCase(); return !!(UPG&&UPG.seed&&UPG.wallets&&w&&UPG.wallets[w]) }
@@ -2251,6 +2251,10 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   // sealed box), and then the page stops offering mints and new boxes to them. George closes it on chain with setOpen(false).
   function round2(){ return UPG&&UPG.round2||null }
   function round2Open(){ var r=round2(), n=Date.now(); return !!(r&&n>=r.from&&n<r.until) }
+  // George 2026-12-26 11:06 PM ("let them go"): guaranteed masks nobody claimed end with the listed round. After it closes the page stops offering
+  // them, and stops offering listed mints the contract would refuse. Sealed boxes, from the stand or already minted, still open at the dock.
+  function listOver(){ var r=round2(); return !!(r&&!C15TEST&&Date.now()>=r.until) }
+  function listWatch(){ var r=round2(), t=r&&r.until-Date.now(); if(r&&t>0) setTimeout(function(){ try{ boxBtns(); dockBoxes(); goldOffer(); sealedUI() }catch(e){} },Math.min(t+500,2e9)) }
   function r2Wallet(w){ var A=round2()&&w&&UPG.wallets[String(w).toLowerCase()]; return !!(A&&A[0]+A[1]>0) }
   // George 2026-12-26: "boxes remain unlimited but masks do not". The round is full once C1.5s minted plus guaranteed masks not claimed yet
   // reach round2.cap (130). Sealed boxes don't count; the stand refuses to open any once 130 is reached. Counted from the chain every minute.
@@ -2311,10 +2315,10 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     var dm=$('dockMint'); if(dm) dm.hidden=!(dockOpenToday()||HELD_SEALED>0) } // a sealed box can be opened any day reveals are on
   document.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('[data-godock]')){ e.preventDefault(); goDock() } });
   function goldOffer(){ var el=$('pgold'), html='';
-    TRADES.forEach(function(T){ var g=(K.st.gifts||[]).filter(function(x){return x.id===T[0]}), left=g.filter(function(x){return !x.traded});
+    TRADES.forEach(function(T){ var g=(K.st.gifts||[]).filter(function(x){return x.id===T[0]&&!(x.prize&&!x.traded&&listOver())}), left=g.filter(function(x){return !x.traded});
       if(!g.length) return;
-      var mint=left.some(canMint), done=g.filter(function(x){return x.traded&&x.token}).map(function(x){return '#'+x.token});
-      html+=left.length?'<div style="margin-bottom:10px"><b>'+(left.some(function(x){return x.prize})?'Your 100% prize: ':'You found ')+T[1]+(left.length>1?' &times;'+left.length:'')+'</b>'+(mint?'Mint it as a C1.5: '+T[1].replace(/^The /,'the ')+' goes on the Clayson you pick':'Trade it to the Peddler and '+T[2])+'.<div class="row" style="margin-top:8px"><button class="btn green" type="button" data-trade="'+T[0]+'">'+(mint?'Mint a C1.5 with '+T[1]:'Trade '+T[1])+'</button></div></div>'
+      var mint=left.some(canMint), late=mint&&listOver(), done=g.filter(function(x){return x.traded&&x.token}).map(function(x){return '#'+x.token});
+      html+=left.length?'<div style="margin-bottom:10px"><b>'+(left.some(function(x){return x.prize})?'Your 100% prize: ':'You found ')+T[1]+(left.length>1?' &times;'+left.length:'')+'</b>'+(late?'It wasn\u2019t minted before the round closed.':mint?'Mint it as a C1.5: '+T[1].replace(/^The /,'the ')+' goes on the Clayson you pick':'Trade it to the Peddler and '+T[2])+(late?'':'.<div class="row" style="margin-top:8px"><button class="btn green" type="button" data-trade="'+T[0]+'">'+(mint?'Mint a C1.5 with '+T[1]:'Trade '+T[1])+'</button></div>')+'</div>'
         :'<div style="margin-bottom:10px"><b>'+T[1]+': '+(done.length?'minted as a C1.5 of '+done.join(', '):'traded')+'</b>'+(done.length?'Your C1.5 is in your wallet. Its masked art is on the way.':'The Peddler has it. '+T[5])+'</div>' });
     el.hidden=!html; el.innerHTML=html; GIFTS_TO_FIT=!!html; toDock(); if(typeof sealedUI==='function') sealedUI();
     Array.prototype.forEach.call(el.querySelectorAll('[data-trade]'),function(btn){ btn.addEventListener('click',function(){
@@ -2388,7 +2392,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     .catch(function(e){ sendTx.wait=null; okHide(); SAY().textContent=(e&&e.code===4001)?'Changed your mind? It keeps.':e==='chain'?'Switch your wallet to Robinhood Chain, then try again.':e==='connect'?'Connect your wallet first.':((e&&e.say)||'Something slipped. Try again.'); sealedUI() }) }
   function sealedUI(){ var el=$('pbox'), w=K.st.verified; if(!el) return;
     if(!UPGRADES_CA||!BOXES_CA||!UPG||!w){ el.hidden=$('tbox').hidden=$('dbox').hidden=true; return }
-    var A=UPG.wallets&&UPG.wallets[w], o=opened(), left=A?[Math.max(0,A[0]-o.n),Math.max(0,A[1]-o.s)]:[0,0];
+    var A=UPG.wallets&&UPG.wallets[w], o=opened(), left=A&&!listOver()?[Math.max(0,A[0]-o.n),Math.max(0,A[1]-o.s)]:[0,0];
     upgRpc('eth_call',[{to:BOXES_CA,data:BOXESOF_SEL+w32(w)},'latest']).then(function(r){ var d=(r&&r.result||'0x').slice(2), ids=[];
       if(d.length>=128){ var n=parseInt(d.slice(64,128),16); for(var i=0;i<n;i++) ids.push(parseInt(d.slice(128+i*64,192+i*64),16)) }
       return Promise.all(ids.map(function(id){ return upgRpc('eth_call',[{to:BOXES_CA,data:BOXOF_SEL+w32(id)},'latest']).then(function(q){ var x=(q&&q.result||'').slice(2);
