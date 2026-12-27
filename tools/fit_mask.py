@@ -40,7 +40,24 @@ def part(path):
     return {"inline_data": {"mime_type": mime, "data": base64.b64encode(open(path, "rb").read()).decode()}}
 
 
+# Parts of a mask the renders tend to drop. Added to every render of that mask.
+MASK_RULES = {
+    "queen": "The mask's crown is part of the mask: the crown rises straight out of the top of the mask's forehead as one single solid piece, with no hair, flowers or gap between crown and mask.",
+    "wailer": "This is the Wailer mask: a wailing king's face with an open crying mouth and a dripping beard, wearing a tall pointed crown. The crown and the face are one single solid piece with no gap or band between them, and the mask covers the whole face, with no skull or teeth showing.",
+    "sun": "The sun mask keeps its pointed sun rays all the way around the face.",
+    "owl": "The owl mask reaches down over the mouth: the owl's beak covers the lips completely, so no lips or mouth show below the mask. A little chin below it is fine.",
+}
+
+
+def mask_rule(mask):
+    name = os.path.basename(mask).lower()
+    return " ".join(r for k, r in MASK_RULES.items() if k in name)
+
+
 def fit(clayson, mask, finish, out, seed=13, key=None, fix=None, note=None):
+    rule = mask_rule(mask)
+    note = " ".join(x for x in (rule, note) if x) or None
+    fix = " ".join(x for x in (rule, fix) if x) if fix is not None else None
     text = FIX_PROMPT.format(finish=finish.capitalize(), note=fix) if fix is not None else PROMPT.format(finish=finish.capitalize(), metal=METAL[finish]) + ("\n" + note if note else "")
     body = {"contents": [{"parts": [part(clayson), part(mask), {"text": text}]}],
             "generationConfig": {"responseModalities": ["IMAGE"], "seed": seed, "imageConfig": {"aspectRatio": "1:1"}}}
