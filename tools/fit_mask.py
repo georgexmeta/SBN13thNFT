@@ -49,9 +49,13 @@ MASK_RULES = {
 }
 
 
+# Every mask: the wearer must be able to see out.
+EYES = "The mask's eyes are open eye holes cut through the metal, showing deep black darkness or the Clayson's own eyes inside, never solid metal eyeballs, domes or closed sculpted eyes."
+
+
 def mask_rule(mask):
     name = os.path.basename(mask).lower()
-    return " ".join(r for k, r in MASK_RULES.items() if k in name)
+    return " ".join([r for k, r in MASK_RULES.items() if k in name] + [EYES])
 
 
 def fit(clayson, mask, finish, out, seed=13, key=None, fix=None, note=None):
