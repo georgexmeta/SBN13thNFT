@@ -29,35 +29,33 @@ async function reverts(fn, args, why) {
   const c15 = new ethers.Contract(C15, abi, provider), masks = async () => [Number(await x.maskOf(A)), Number(await x.maskOf(B))];
   assert.deepEqual(await masks(), [17, 20]);
 
-  // two holders: one offers, the other accepts
+  // different holders can't swap, and neither can anybody else
   await reverts(x.connect(a).swap, [A, B], "not your C1.5");
-  await reverts(x.connect(stranger).offer, [A, B], "not your C1.5");
-  await reverts(x.connect(b).accept, [B, A, 17], "no such offer");
-  await ok(x.connect(a).offer(A, B));
-  assert.deepEqual(await masks(), [17, 20]);
-  await reverts(x.connect(stranger).accept, [B, A, 17], "not your C1.5");
-  await reverts(x.connect(b).accept, [B, A, 5], "their mask changed");
-  await reverts(x.connect(stranger).cancel, [A, B], "not your offer");
-  await ok(x.connect(a).cancel(A, B));
-  await reverts(x.connect(b).accept, [B, A, 17], "no such offer");
-  await ok(x.connect(a).offer(A, B));
-  await ok(x.connect(b).accept(B, A, 17));
-  assert.deepEqual(await masks(), [20, 17]);
-  await reverts(x.connect(b).accept, [B, A, 17], "no such offer");   // one use
+  await reverts(x.connect(b).swap, [A, B], "not your C1.5");
+  await reverts(x.connect(stranger).swap, [A, B], "not your C1.5");
 
-  // an offer lapses when the offered C1.5 is sold; then one holder has both and swaps straight back
-  await ok(x.connect(a).offer(A, B));
+  // one holder with both swaps them, and can swap back
   await ok(c15.connect(a).transferFrom(alice, bob, A));
-  await reverts(x.connect(b).accept, [B, A, 20], "no such offer");
+  const shelf = async () => { const r = await x.masksOf(bob), i = r[0].map(Number); return [A, B].map(id => [Number(r[1][i.indexOf(id)]), Number(r[2][i.indexOf(id)])]); };
+  assert.deepEqual(await shelf(), [[1197, 17], [615, 20]]);
   await ok(x.connect(b).swap(A, B));
+  assert.deepEqual(await masks(), [20, 17]); assert.deepEqual(await shelf(), [[1197, 20], [615, 17]]);
+  await ok(x.connect(b).swap(B, A));
   assert.deepEqual(await masks(), [17, 20]);
 
-  // the same C1.5 twice, one that doesn't exist, closed exchange, only the owner closes it
+  // a sold C1.5 keeps the mask it was wearing, and the seller can't swap it any more
+  await ok(x.connect(b).swap(A, B));
+  await ok(c15.connect(b).transferFrom(bob, alice, A));
+  assert.deepEqual(await masks(), [20, 17]);
+  await reverts(x.connect(b).swap, [A, B], "not your C1.5");
+  await ok(c15.connect(a).transferFrom(alice, bob, A));
+
+  // the same C1.5 twice, one that doesn't exist, a closed shelf, and only the owner closes it
   await reverts(x.connect(b).swap, [A, A], "same mask");
   await reverts(x.connect(b).swap, [A, 9999], "revert");
   await reverts(x.connect(stranger).setOpen, [false], "not the owner");
   await ok(x.connect(george).setOpen(false));
-  await reverts(x.connect(b).swap, [A, B], "exchange closed");
+  await reverts(x.connect(b).swap, [A, B], "shelf closed");
 
   // the live contract still records what was minted, and the tokens never moved because of a swap
   assert.equal(Number((await c15.c15(A))[1]), 17); assert.equal(await c15.ownerOf(B), bob);
