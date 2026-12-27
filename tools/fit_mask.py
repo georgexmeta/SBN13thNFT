@@ -40,8 +40,8 @@ def part(path):
     return {"inline_data": {"mime_type": mime, "data": base64.b64encode(open(path, "rb").read()).decode()}}
 
 
-def fit(clayson, mask, finish, out, seed=13, key=None, fix=None):
-    text = FIX_PROMPT.format(finish=finish.capitalize(), note=fix) if fix is not None else PROMPT.format(finish=finish.capitalize(), metal=METAL[finish])
+def fit(clayson, mask, finish, out, seed=13, key=None, fix=None, note=None):
+    text = FIX_PROMPT.format(finish=finish.capitalize(), note=fix) if fix is not None else PROMPT.format(finish=finish.capitalize(), metal=METAL[finish]) + ("\n" + note if note else "")
     body = {"contents": [{"parts": [part(clayson), part(mask), {"text": text}]}],
             "generationConfig": {"responseModalities": ["IMAGE"], "seed": seed, "imageConfig": {"aspectRatio": "1:1"}}}
     req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent",
@@ -63,4 +63,5 @@ if __name__ == "__main__":
         sys.exit(__doc__)
     seed = int(a[a.index("--seed") + 1]) if "--seed" in a else 13
     fix = a[a.index("--fix") + 1] if "--fix" in a else None
-    print(fit(a[0], a[1], a[2], a[3], seed, os.environ.get("GEMINI_API_KEY"), fix))
+    note = a[a.index("--note") + 1] if "--note" in a else None
+    print(fit(a[0], a[1], a[2], a[3], seed, os.environ.get("GEMINI_API_KEY"), fix, note))

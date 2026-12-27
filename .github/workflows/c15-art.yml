@@ -31,6 +31,9 @@ on:
       fix_seed:
         description: "Seed for the refit"
         default: "7"
+      fix_from:
+        description: "c15: edit the published picture; a Clayson number: render again from that Clayson's own art"
+        default: "c15"
 permissions:
   contents: write
   actions: write
@@ -62,13 +65,18 @@ jobs:
           NOTE: ${{ github.event.inputs.fix_note }}
           PUBLISH: ${{ github.event.inputs.fix_publish }}
           SEED: ${{ github.event.inputs.fix_seed }}
+          FROM: ${{ github.event.inputs.fix_from }}
         run: |
           set -e
           git config user.name "C1.5 art"; git config user.email "actions@users.noreply.github.com"
           [[ "$ID" =~ ^[0-9]+$ ]] && [[ "$MASK" =~ ^mask-(gold|platinum)-[a-z0-9-]+$ ]] || { echo "bad fix input"; exit 1; }
           finish=gold; [[ "$MASK" == *platinum* ]] && finish=platinum
           mkdir -p /tmp/fix; cp "docs/c15/$ID.png" /tmp/fix/before.png
-          python3 tools/fit_mask.py /tmp/fix/before.png "docs/img/gifts/$MASK.webp" "$finish" /tmp/fix/after.png --seed "$SEED" --fix "$NOTE"
+          if [[ "$FROM" =~ ^[0-9]+$ ]]; then
+            python3 tools/fit_mask.py "docs/art/$FROM.jpg" "docs/img/gifts/$MASK.webp" "$finish" /tmp/fix/after.png --seed "$SEED" --note "$NOTE"
+          else
+            python3 tools/fit_mask.py /tmp/fix/before.png "docs/img/gifts/$MASK.webp" "$finish" /tmp/fix/after.png --seed "$SEED" --fix "$NOTE"
+          fi
           python3 -c "from PIL import Image; im=Image.open('/tmp/fix/after.png'); print('after', im.size)"
           if [ "$PUBLISH" = yes ]; then
             mkdir -p docs/c15/old; n=1; while [ -e "docs/c15/old/$ID-v$n.png" ]; do n=$((n+1)); done
@@ -87,7 +95,7 @@ jobs:
           else
             # preview: push the render to the workflow's own branch (not the live site) so it can be looked at before publishing
             git fetch -q origin "$GITHUB_REF_NAME" && git checkout -q -B preview FETCH_HEAD
-            mkdir -p previews; cp /tmp/fix/after.png "previews/c15-$ID-refit-s$SEED.png"; git add previews
+            mkdir -p previews; cp /tmp/fix/after.png "previews/c15-$ID-refit-$FROM-s$SEED.png"; git add previews
             git commit -q -m "Preview: C1.5 #$ID refit (seed $SEED)"
             for t in 1 2 3; do git push -q origin HEAD:"$GITHUB_REF_NAME" && break; git pull -q --rebase origin "$GITHUB_REF_NAME" || true; done
           fi
