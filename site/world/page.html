@@ -157,7 +157,8 @@ button{font:inherit;color:inherit}
 .sign:focus-visible{outline:2px solid var(--candle);outline-offset:4px}
 #signSea{left:30%;top:77%;width:7.2%;rotate:-4deg}
 #signSea b{left:8.5%;top:11.8%;width:84%;height:43%;font-size:19cqw}
-#signX{left:73%;top:77.5%;width:8.3%;rotate:3deg}
+#signX{left:74.6%;top:70.6%;width:7.6%;rotate:3deg}
+#signX::before{content:"";position:absolute;left:26%;bottom:-2.5%;width:36%;height:7%;background:radial-gradient(closest-side,rgba(22,14,32,.6),transparent)}
 #signX b{left:6.8%;top:16%;width:74%;height:26%;font-size:15cqw}
 .pview{position:fixed;inset:0;z-index:35;display:grid;place-items:center;align-content:center;gap:18px;padding:70px 16px 24px;background:radial-gradient(ellipse at 50% 45%,rgba(40,22,14,.88),rgba(5,3,2,.96));opacity:1;transition:opacity .45s;perspective:1600px}
 .pview.off{opacity:0;pointer-events:none}
@@ -190,15 +191,17 @@ button{font:inherit;color:inherit}
 .hot.left .tag::before{content:"\2190  "}.hot.right .tag::after{content:"  \2192"}.hot.ahead .tag::before{content:"\2191  "}
 
 /* George 2026-12-26: the Unwanted Gifts Stand on the front path, sealed boxes, free for Clayson holders, $5 for everyone else */
-.hot.stand{left:61.5%;top:81%;width:14%;transform:translate(-50%,-100%);display:block;container-type:inline-size;transition:transform .2s;transform-origin:50% 100%}
+/* it stands in the snow against the cabin's side wall: the feet, drifts and shadow are part of the picture, so left/top/width go with the scene pictures */
+.hot.stand{left:63.2%;top:76.3%;width:13.4%;transform:translate(-50%,-100%);display:block;container-type:inline-size;transition:transform .2s;transform-origin:50% 100%}
 .hot.stand[hidden]{display:none}
-.hot.stand img{display:block;width:100%;height:auto;filter:brightness(.88) drop-shadow(0 10px 8px rgba(20,8,40,.55));-webkit-mask-image:linear-gradient(#000 88%,transparent 99%);mask-image:linear-gradient(#000 88%,transparent 99%)}
+.hot.stand img{display:block;width:100%;height:auto}
+.hot.stand[data-ph="dawn"] img{filter:brightness(1.04)}.hot.stand[data-ph="day"] img{filter:brightness(1.32)}.hot.stand[data-ph="dusk"] img{filter:brightness(.93)}
 /* the second line of the hanging sign; "UNWANTED GIFTS" above it is part of the picture */
-.hot.stand b{position:absolute;left:26%;top:24.7%;width:41%;height:4.9%;display:grid;place-items:center;transform:rotate(2deg) scaleX(.88);font-family:var(--clay);font-weight:500;color:#e2cb9d;font-size:4.4cqw;line-height:1;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;text-shadow:0 1px 1px rgba(0,0,0,.6);pointer-events:none}
+.hot.stand b{position:absolute;left:25.5%;top:25.6%;width:42%;height:4.7%;display:grid;place-items:center;transform:rotate(2.6deg) scaleX(.88);font-family:var(--clay);font-weight:500;color:#e2cb9d;font-size:4.4cqw;line-height:1;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;text-shadow:0 1px 1px rgba(0,0,0,.6);pointer-events:none}
 .hot.stand .tag{position:absolute;left:50%;top:100%;transform:translate(-50%,-6px)}
 .hot.stand:hover,.hot.stand:focus-visible{transform:translate(-50%,-100%) scale(1.04)}
 @media (prefers-reduced-motion:reduce){.hot.stand{transition:none}}
-@media (max-aspect-ratio:4/5){.hot.stand{left:56.8%;top:78%;width:11.5%}.hot.stand .tag{top:0;transform:translate(-50%,-108%)}}
+@media (max-aspect-ratio:4/5){.hot.stand .tag{top:0;transform:translate(-50%,-108%)}}
 .standrules{margin:0 0 12px;padding-left:18px;color:var(--ash);line-height:1.5}.standrules li{margin:0 0 5px}
 .standleft{font-family:var(--mono);font-size:13px;font-weight:700;color:#ffd94a;margin:0 0 12px}
 
@@ -511,7 +514,7 @@ body:has(.card:not(.off)) .kprog{opacity:0;pointer-events:none}
 .edge.on.ping{animation:edgeping 1.6s ease-in-out 2}
 @keyframes edgeping{50%{translate:var(--px,0) -50%}}
 .edge.l{--px:-5px}.edge.r{--px:5px}
-@media (max-aspect-ratio:4/5){.intro{left:50%;width:min(34%,78vw);bottom:12%}}
+@media (max-aspect-ratio:4/5){.intro{left:57.3%;width:min(34%,78vw);bottom:12%}}
 @media (min-width:900px) and (min-aspect-ratio:4/3){.edge{display:none}}
 @media (prefers-reduced-motion:reduce){.scene,.scene.on{transition:opacity .3s}.scene.zoom{transform:none}.hot .ring,.fog,.peekbg{animation:none!important}}
 
@@ -765,7 +768,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
       <a class="sign" id="signX" href="https://x.com/Clayson13th" target="_blank" rel="noopener" aria-label="Claysons on X (opens in a new tab)"><img src="img/sign-right.webp?v=1" alt="" width="333" height="360"><b>Follow on X</b></a>
       <button class="hot left" id="trailL" style="left:9%;top:72%" aria-label="Take the left trail into the dead trees"><span class="ring"></span><span class="tag">The dead trees</span></button>
       <button class="hot right" id="trailR" style="left:91%;top:72%" aria-label="Take the right trail into the woods"><span class="ring"></span><span class="tag">Into the woods</span></button>
-      <button class="hot stand" type="button" id="standHot" data-card="stand" style="--glow:#ffd94a" hidden aria-label="The Unwanted Gifts Stand: chained gift boxes on the counter, and a worn-out Clayson asleep on a chair behind it. Free for Clayson holders"><img src="img/gift-stand.webp?v=2" alt="" width="900" height="1109"><b id="standSign"></b><span class="tag" id="standTag">Unwanted Gifts Stand</span></button>
+      <button class="hot stand" type="button" id="standHot" data-card="stand" style="--glow:#ffd94a" hidden aria-label="The Unwanted Gifts Stand: chained gift boxes on the counter, and a worn-out Clayson asleep on a chair behind it. Free for Clayson holders"><img src="img/gift-stand.webp?v=3" alt="" width="1000" height="1229"><b id="standSign"></b><span class="tag" id="standTag">Unwanted Gifts Stand</span></button>
       <button class="hot ahead" style="left:49%;top:63%" data-go="inside" aria-label="Enter the cabin"><span class="ring"></span><span class="tag">Enter the cabin</span></button>
     </section>
 
@@ -1635,7 +1638,9 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
   var SCENES=['exterior','inside','peddler','tree','parlour','dock','tv','woods','path','woodshed','door','shed','camp','boathouse','reeds','shack','cove'];
 
   function closeCard(){ if(openCard){openCard.classList.add('off');openCard=null} }
-  function center(){ vp.scrollLeft=(vp.scrollWidth-vp.clientWidth)/2; $('hint').hidden=vp.scrollWidth<=vp.clientWidth+4; if(window.__edges) setTimeout(__edges,50) }
+  // where a narrow screen starts looking: the middle, or on the front path a little right of it, so the door and the gifts stand both show
+  function midX(){ return Math.max(0,vp.scrollWidth*(cur==='exterior'?.573:.5)-vp.clientWidth/2) }
+  function center(){ vp.scrollLeft=midX(); $('hint').hidden=vp.scrollWidth<=vp.clientWidth+4; if(window.__edges) setTimeout(__edges,50) }
   function show(name, from){
     if(name==='peddler'&&window.DICE3D) DICE3D.load($('dz')).catch(function(){});
     if(name!=='dock') DOCKLOOK.leave(); else if(cur!=='dock') DOCKLOOK.enter();
@@ -1672,7 +1677,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
   // edge arrows on narrow screens: shown when more of the room lies that way; the swipe hint fades after the first look around
   (function(){ var L=$('edgeL'), Rt=$('edgeR'), moved=false;
     function upd(){ var max=vp.scrollWidth-vp.clientWidth; L.classList.toggle('on',max>4&&vp.scrollLeft>8); Rt.classList.toggle('on',max>4&&vp.scrollLeft<max-8) }
-    vp.addEventListener('scroll',function(){ upd(); if(!moved&&Math.abs(vp.scrollLeft-(vp.scrollWidth-vp.clientWidth)/2)>40){ moved=true; $('hint').classList.add('gone') } },{passive:true});
+    vp.addEventListener('scroll',function(){ upd(); if(!moved&&Math.abs(vp.scrollLeft-midX())>40){ moved=true; $('hint').classList.add('gone') } },{passive:true});
     window.addEventListener('resize',upd);
     L.addEventListener('click',function(){ vp.scrollBy({left:-vp.clientWidth*.6,behavior:'smooth'}) });
     Rt.addEventListener('click',function(){ vp.scrollBy({left:vp.clientWidth*.6,behavior:'smooth'}) });
@@ -2481,7 +2486,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   function standUI(){ var h=$('standHot'); if(!h) return; h.hidden=!STAND_CA; if(!STAND_CA) return;
     var w=wkey(), go=$('standGo'), L=$('standLeft'), got=!!(w&&STAND.served[w]), now=Date.now(), wait=STAND.on===null, early=!wait&&now<STAND.opens, over=!wait&&STAND.closes&&now>STAND.closes, shut=STAND.on===false, out=STAND.left===0, free=w?STAND.free[w]:null, pay=w&&free===0;
     $('standSign').textContent=wait?'':over?'Closed':early?'Opens at '+standWhen():shut?'Opening soon':out?'All gone':'Open now';
-    $('standTag').textContent=over?'Stand closed':early?'Opens at '+standWhen()+' Pacific':shut?'Opening soon':out?'All gone':'Free for holders';
+    $('standTag').textContent=wait?'Unwanted Gifts Stand':over?'Stand closed':early?'Opens at '+standWhen()+' Pacific':shut?'Opening soon':out?'All gone':'Free for holders';
     L.textContent=wait?'Counting the boxes\u2026':over?'The stand has closed. Thanks for stopping by.':early?'Opens at '+standWhen()+' Pacific \u00B7 '+xmasWhen(STAND.opens)+' your time':shut?'The stand isn\u2019t open right now. Check back soon.':out?'Every mask is spoken for. The stand has closed.':STAND.left+(STAND.left===1?' mask':' masks')+' left \u00B7 '+STAND.sealed+' sealed boxes out there waiting to be opened'+(STAND.closes?' \u00B7 closes '+xmasWhen(STAND.closes):'');
     $('standEth').textContent=STAND.price?' ('+standEth()+')':''; $('standDock').hidden=!got;
     $('standWarn').hidden=got||!pay||STAND.hold[w]>0;
@@ -2668,7 +2673,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     // George 2026-12-01: every location around the lake follows the visitor's time of day too
     ['woods','door','shed','camp','boathouse','reeds','woodshed','shack','cove'].forEach(function(n){ var im=document.querySelector('#s-'+n+' img.bg'); if(!im) return; if(!im.dataset.night) im.dataset.night=im.getAttribute('src');
       var want=eph==='night'?im.dataset.night:'img/'+n+'-'+eph+'.jpg?v='+(n==='shed'?4:n==='woods'?3:n==='reeds'?2:n==='woodshed'&&eph==='dusk'?2:1); want=SN(want); if(im.getAttribute('src')!==want) im.setAttribute('src',want) });
-    window.__eph=eph; document.querySelectorAll('.pumpkin img').forEach(function(i){ var w='img/pumpkin-'+eph+'.png?v=1'; if(i.getAttribute('src')!==w) i.setAttribute('src',w) });
+    window.__eph=eph; $('standHot').dataset.ph=eph; document.querySelectorAll('.pumpkin img').forEach(function(i){ var w='img/pumpkin-'+eph+'.png?v=1'; if(i.getAttribute('src')!==w) i.setAttribute('src',w) });
     var after=now>=t.set, before=now<t.rise;
     $('dockClock').innerHTML=fmt(now)+'<small>'+(before?'Sunrise at '+fmt(t.rise):after?'Sun set at '+fmt(t.set):'Sunset at '+fmt(t.set))+'</small>';
     $('dh').textContent=DOCK_TEXT[ph][0]; $('dockP').textContent=DOCK_TEXT[ph][1];
