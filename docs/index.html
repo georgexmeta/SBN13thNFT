@@ -1115,8 +1115,9 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
   <h2 id="sth">Unwanted Gifts Stand</h2>
   <p>Take home a sealed Nightmare Box. <b style="color:var(--bone)">Free if you hold a Clayson, about $5<span id="standEth"></span> if you don&rsquo;t.</b></p>
   <ul class="standrules">
-    <li>Inside is a gold mask or cat parts, which mint nothing. About 1 box in 5 holds a mask, or 2 in 5 if you open it past 70% of the story.</li>
-    <li>To open it, play the game: dig up the box key (35% of the story), then bring a Clayson to the dock. The mask makes a new C1.5.</li>
+    <li>Inside: a gold mask or cat parts, which mint nothing. About 1 in 5 holds a mask, 2 in 5 past 70% of the story.</li>
+    <li><b style="color:#ffd94a">100% secures a mask.</b> Finish the story before you open your box. If you still get cat parts, we check your save and send a box that holds a mask, while masks last.</li>
+    <li>To open it, dig up the box key in the game (35% of the story) and bring a Clayson to the dock.</li>
     <li><b style="color:var(--bone)">Boxes don&rsquo;t run out, but masks do.</b> After 130 C1.5s, unopened boxes stay sealed for good.</li>
     <li>One box per wallet, and one free box per Clayson.</li>
   </ul>
@@ -2409,9 +2410,15 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
         // Every box asks for a Clayson first (the contract ignores it for cat parts), the checks before the wallet prompt don't depend on the box,
         // and any other failure gets the same message.
         var kind=b.kind?'s':'n', T0=['sealed','whatever is inside','','sealed box','',''];
-        SAY().innerHTML='Pick the Clayson for this box. If a mask comes out, this one wears it.';
+        SAY().innerHTML='Pick the Clayson for this box. If a mask comes out, this one wears it.<span id="secure"></span>';
+        fromStand(b.id,K.st.verified).then(function(y){ var e=$('secure'), p=storyNow(); if(!y||!e) return; e.innerHTML=p>=100?' <b>You\u2019re at 100%, so a mask is secured while masks last.</b> If this box holds cat parts, we check your save and send you one that holds a mask.':' <b>You\u2019re at '+p+'% of the story. Reach 100% before you open it to secure a mask</b>, while masks last.' });
         stakedOf(w).then(function(st){ btn.disabled=false; pickerShow(T0,{box:kind,i:b.index},st,function(T2,it,token,bb){ revealOnto(b,kind,gi,token,bb) }) }) }) }) }) }
-  function revealOnto(b,kind,gi,token,btn){ var w=K.st.verified, data=REVEAL_SEL+w32(b.id)+w32(token)+w32(gi), bs=$('pgold').querySelectorAll('button');
+  // George 2026-12-26 10:49 PM: "100% secures a mask", and the stand should say so. The live contracts can't tell who is at 100%, so a stand box can still
+  // hold cat parts for them; George then sends a make-up box that holds a mask. This finds out whether wallet w took box `id` from the stand itself.
+  var POURED_T='0x3f93e47c991fc479b867ae5d14d3a60d3ad1666d56ec0c971cbd26a4be77cecc';
+  function fromStand(id,w){ if(!STAND_CA||!w) return Promise.resolve(false);
+    return upgRpc('eth_getLogs',[{address:STAND_CA,fromBlock:'0x'+UPG_FROM.toString(16),toBlock:'latest',topics:[POURED_T,'0x'+w32(id),'0x'+w32(w)]}]).then(function(r){ return !!(r&&r.result&&r.result.length) }).catch(function(){ return false }) }
+  function revealOnto(b,kind,gi,token,btn){ var pct=storyNow(), w=K.st.verified, data=REVEAL_SEL+w32(b.id)+w32(token)+w32(gi), bs=$('pgold').querySelectorAll('button');
     Array.prototype.forEach.call(bs,function(x){ x.disabled=true }); btn.classList.add('on'); SAY().textContent='Checking #'+token+'\u2026';
     function fail(t){ SAY().textContent=t; Array.prototype.forEach.call(bs,function(x){ x.disabled=false }); btn.classList.remove('on') }
     Promise.all([upgRpc('eth_call',[{to:UPGRADES_CA,data:'0xdbacc237'+w32(token)},'latest']),upgRpc('eth_call',[{to:UPGRADES_CA,data:'0x4a7fc7ad'+w32(token)},'latest'])]).then(function(r){
@@ -2426,12 +2433,12 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
         if(rc&&rc.status!=='0x1') throw {say:'It failed on the chain. Nothing was used up. Try again.'};
         // only now work out what was inside, the same way the contract did (George's wallets always get a mask)
         var c15=tokenFrom(rc,UPGRADES_CA);
-        return rollGiftFor(b.w,kind,b.index,gi,CREATOR_WALLETS.indexOf(w)>=0).then(function(R){ var g=R[0]; okHide();
-          if(window.CHECKIN) CHECKIN(w,'reveal sealed '+BOXNAME[b.kind],0,g[1]+(catGift(g[0])?'':' on #'+token));
+        return Promise.all([rollGiftFor(b.w,kind,b.index,gi,CREATOR_WALLETS.indexOf(w)>=0),pct>=100?fromStand(b.id,w):false]).then(function(Q){ var R=Q[0], g=R[0], owed=Q[1]&&catGift(g[0]), owe=owed?' <b>You were at 100%, so a mask is still yours.</b> We\u2019ll check your save and send a box that holds one to this wallet, while masks last.':''; okHide();
+          if(window.CHECKIN) CHECKIN(w,'reveal sealed '+BOXNAME[b.kind]+' #'+b.id+' @'+pct+'%'+(owed?' MASK OWED':''),0,g[1]+(catGift(g[0])?'':' on #'+token));
           giftFilm(g,kind,function(){
-            if(catGift(g[0])) SAY().innerHTML='<b>'+g[1]+'.</b> '+g[3]+' The box crumbles to clay. #'+token+' keeps its face.'+replayBtn(g,kind);
+            if(catGift(g[0])) SAY().innerHTML='<b>'+g[1]+'.</b> '+g[3]+' The box crumbles to clay. #'+token+' keeps its face.'+owe+replayBtn(g,kind);
             else { var T=TRADES.filter(function(t){ return t[0]===g[0] })[0]; SAY().innerHTML='<b>'+g[1]+'.</b> '+escH(T?T[4].replace(/One of yours|One of your( Commons| Claysons)?/,'#'+token):'#'+token+' wears it now.')+' Your C1.5 is in your wallet.'+replayBtn(g,kind) }
-            okPop(giftImg(g)+'<h3>'+g[1]+'</h3>'+(catGift(g[0])?'<p>'+g[3]+'</p><p>The box crumbled to clay. Nothing was minted, and #'+token+' keeps its face.</p>':'<p><b>Claysons C1.5'+(c15!=null?' #'+c15:'')+' is in your wallet:</b> #'+token+' wearing it. Your original #'+token+' stays in your wallet too. Its masked picture shows up on OpenSea shortly.</p>')
+            okPop(giftImg(g)+'<h3>'+g[1]+'</h3>'+(catGift(g[0])?'<p>'+g[3]+'</p><p>The box crumbled to clay. Nothing was minted, and #'+token+' keeps its face.</p>'+(owe?'<p>'+owe+'</p>':''):'<p><b>Claysons C1.5'+(c15!=null?' #'+c15:'')+' is in your wallet:</b> #'+token+' wearing it. Your original #'+token+' stays in your wallet too. Its masked picture shows up on OpenSea shortly.</p>')
               +'<div class="row">'+replayBtn(g,kind)+'<button class="btn green" type="button" data-okclose="1">Close</button></div>');
             goldOffer(); sealedUI() }) }) }) })
     .catch(function(e){ okHide(); if(e&&e.code===4001) fail('Changed your mind? It stays sealed.'); else if(e==='chain') fail('Switch your wallet to Robinhood Chain, then try again.'); else if(e==='connect') fail('Connect your wallet first.'); else fail((e&&e.say)||'Something slipped. Try again.') }) }
@@ -2514,7 +2521,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     .then(function(rc){ if(!rc) throw {say:'The chain is slow tonight. Check your wallet in a minute before trying again.'};
       if(rc.status!=='0x1') throw {say:'It failed on the chain. Somebody may have taken the last one. Try again.'};
       var id=tokenFrom(rc,BOXES_CA); STAND.busy=false; STAND.served[w]=true; standSay('It\u2019s yours. No returns.'); if(window.CHECKIN) CHECKIN(w,free?'gift stand free box':'gift stand paid box',0,id!=null?'box #'+id:''); standRead(); sealedUI();
-      okPop(boxImg(0)+'<h3>Sealed Nightmare Box'+(id!=null?' #'+id:'')+'</h3><p><b>It\u2019s in your wallet, still sealed.</b> Keep it, sell it, or open it at <b>the dock</b> behind the cabin. You\u2019ll need the box key from the game and a Clayson to wear the mask.</p><div class="row"><button class="btn green" type="button" data-godock="1" data-okclose="1">Go to the dock &rarr;</button><button class="btn" type="button" data-okclose="1">Close</button></div>') })
+      okPop(boxImg(0)+'<h3>Sealed Nightmare Box'+(id!=null?' #'+id:'')+'</h3><p><b>It\u2019s in your wallet, still sealed.</b> Keep it, sell it, or open it at <b>the dock</b> behind the cabin. You\u2019ll need the box key from the game and a Clayson to wear the mask.</p><p><b>100% secures a mask.</b> '+(storyNow()>=100?'You\u2019re there. If this box holds cat parts, we check your save and send you one that holds a mask, while masks last.':'You\u2019re at '+storyNow()+'% of the story. Reach 100% before you open it, while masks last.')+'</p><div class="row"><button class="btn green" type="button" data-godock="1" data-okclose="1">Go to the dock &rarr;</button><button class="btn" type="button" data-okclose="1">Close</button></div>') })
     .catch(function(e){ STAND.busy=false; okHide(); standUI(); standSay(e&&e.code===4001?'Changed your mind? It\u2019ll be here while they last.':e==='chain'?'Switch your wallet to Robinhood Chain, then try again.':e==='connect'?'Connect your wallet first.':(e&&e.say)||'Something slipped. Try again.'); standRead() }) }
   if(STAND_CA){ standUI(); standRead(); setInterval(function(){ if(!document.hidden&&(cur==='exterior'||openCard===$('c-stand'))) standRead() },20000);
     $('standHot').addEventListener('click',function(){ standOpen() });
