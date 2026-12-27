@@ -31,6 +31,9 @@ on:
       fix_seed:
         description: "Seed for the refit"
         default: "7"
+      fix_use:
+        description: "Publish this already rendered preview (path on the workflow branch, e.g. previews/c15-47-refit-449-s29.png) instead of rendering again"
+        default: ""
       fix_from:
         description: "c15: edit the published picture; a Clayson number: render again from that Clayson's own art"
         default: "c15"
@@ -66,13 +69,16 @@ jobs:
           PUBLISH: ${{ github.event.inputs.fix_publish }}
           SEED: ${{ github.event.inputs.fix_seed }}
           FROM: ${{ github.event.inputs.fix_from }}
+          USE: ${{ github.event.inputs.fix_use }}
         run: |
           set -e
           git config user.name "C1.5 art"; git config user.email "actions@users.noreply.github.com"
           [[ "$ID" =~ ^[0-9]+$ ]] && [[ "$MASK" =~ ^mask-(gold|platinum)-[a-z0-9-]+$ ]] || { echo "bad fix input"; exit 1; }
           finish=gold; [[ "$MASK" == *platinum* ]] && finish=platinum
           mkdir -p /tmp/fix; cp "docs/c15/$ID.png" /tmp/fix/before.png
-          if [[ "$FROM" =~ ^[0-9]+$ ]]; then
+          if [[ "$USE" =~ ^previews/[a-z0-9-]+\.png$ ]]; then
+            git fetch -q origin "$GITHUB_REF_NAME" && git show "FETCH_HEAD:$USE" > /tmp/fix/after.png
+          elif [[ "$FROM" =~ ^[0-9]+$ ]]; then
             python3 tools/fit_mask.py "docs/art/$FROM.jpg" "docs/img/gifts/$MASK.webp" "$finish" /tmp/fix/after.png --seed "$SEED" --note "$NOTE"
           else
             python3 tools/fit_mask.py /tmp/fix/before.png "docs/img/gifts/$MASK.webp" "$finish" /tmp/fix/after.png --seed "$SEED" --fix "$NOTE"
