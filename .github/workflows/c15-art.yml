@@ -84,6 +84,12 @@ jobs:
             real=$(grep -o "var UPGRADES_CA='0x[0-9a-fA-F]*'" docs/index.html | grep -o '0x[0-9a-fA-F]*')
             for t in $(seq 1 30); do [ "$(curl -s -o /dev/null -w '%{http_code}' "https://claysons.xyz/c15/$ID.png?v=$((n+1))&t=$(date +%s)")" = 200 ] && cmp -s <(curl -s "https://claysons.xyz/c15/$ID.png?t=$(date +%s)") /tmp/fix/after.png && break; sleep 20; done
             for k in 1 2; do code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "X-API-KEY: $OPENSEA_API_KEY" "https://api.opensea.io/api/v2/chain/$OPENSEA_CHAIN/contract/$real/nfts/$ID/refresh" || true); echo "OpenSea refresh C1.5 #$ID: $code"; [ $k = 1 ] && sleep 300; done
+          else
+            # preview: push the render to the workflow's own branch (not the live site) so it can be looked at before publishing
+            git fetch -q origin "$GITHUB_REF_NAME" && git checkout -q -B preview FETCH_HEAD
+            mkdir -p previews; cp /tmp/fix/after.png "previews/c15-$ID-refit-s$SEED.png"; git add previews
+            git commit -q -m "Preview: C1.5 #$ID refit (seed $SEED)"
+            for t in 1 2 3; do git push -q origin HEAD:"$GITHUB_REF_NAME" && break; git pull -q --rebase origin "$GITHUB_REF_NAME" || true; done
           fi
       - uses: actions/upload-artifact@v4
         if: ${{ github.event.inputs.fix_id != '' && github.event.inputs.fix_id != null }}
