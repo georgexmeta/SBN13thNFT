@@ -198,8 +198,8 @@ button{font:inherit;color:inherit}
 .hot.stand{left:61.5%;top:81%;width:14%;transform:translate(-50%,-100%);display:block;container-type:inline-size;transition:transform .2s;transform-origin:50% 100%}
 .hot.stand[hidden]{display:none}
 .hot.stand img{display:block;width:100%;height:auto;filter:brightness(.88) drop-shadow(0 10px 8px rgba(20,8,40,.55));-webkit-mask-image:linear-gradient(#000 88%,transparent 99%);mask-image:linear-gradient(#000 88%,transparent 99%)}
-.hot.stand b{position:absolute;left:35%;top:62%;width:44%;height:14%;display:grid;place-items:center;align-content:center;transform:rotate(-13deg) skewX(-10deg);font-family:"Permanent Marker",cursive;font-weight:400;color:#f6e7c4;font-size:6.2cqw;line-height:1.02;text-align:center;text-shadow:0 1px 1px rgba(0,0,0,.6);pointer-events:none}
-.hot.stand b i{font-style:normal;color:#ffd94a;font-size:9.5cqw}
+/* the second line of the hanging sign; "UNWANTED GIFTS" above it is part of the picture */
+.hot.stand b{position:absolute;left:26%;top:24.7%;width:41%;height:4.9%;display:grid;place-items:center;transform:rotate(2deg) scaleX(.88);font-family:var(--clay);font-weight:500;color:#e2cb9d;font-size:4.4cqw;line-height:1;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;text-shadow:0 1px 1px rgba(0,0,0,.6);pointer-events:none}
 .hot.stand .tag{position:absolute;left:50%;top:100%;transform:translate(-50%,-6px)}
 .hot.stand:hover,.hot.stand:focus-visible{transform:translate(-50%,-100%) scale(1.04)}
 @media (prefers-reduced-motion:reduce){.hot.stand{transition:none}}
@@ -770,7 +770,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
       <a class="sign" id="signX" href="https://x.com/Clayson13th" target="_blank" rel="noopener" aria-label="Claysons on X (opens in a new tab)"><img src="img/sign-right.webp?v=1" alt="" width="333" height="360"><b>Follow on X</b></a>
       <button class="hot left" id="trailL" style="left:9%;top:72%" aria-label="Take the left trail into the dead trees"><span class="ring"></span><span class="tag">The dead trees</span></button>
       <button class="hot right" id="trailR" style="left:91%;top:72%" aria-label="Take the right trail into the woods"><span class="ring"></span><span class="tag">Into the woods</span></button>
-      <button class="hot stand" type="button" id="standHot" data-card="stand" style="--glow:#ffd94a" hidden aria-label="The Unwanted Gifts Stand: gift boxes, free for Clayson holders"><img src="img/gift-stand.webp?v=1" alt="" width="560" height="689"><b id="standSign">Unwanted gifts</b><span class="tag" id="standTag">Unwanted Gifts Stand</span></button>
+      <button class="hot stand" type="button" id="standHot" data-card="stand" style="--glow:#ffd94a" hidden aria-label="The Unwanted Gifts Stand: chained gift boxes on the counter, and a worn-out Clayson asleep on a chair behind it. Free for Clayson holders"><img src="img/gift-stand.webp?v=2" alt="" width="900" height="1109"><b id="standSign"></b><span class="tag" id="standTag">Unwanted Gifts Stand</span></button>
       <button class="hot ahead" style="left:49%;top:63%" data-go="inside" aria-label="Enter the cabin"><span class="ring"></span><span class="tag">Enter the cabin</span></button>
     </section>
 
@@ -2485,7 +2485,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   function standWhen(){ var t=new Date(STAND.opens).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Los_Angeles'}); return /^12:00\sAM$/.test(t)?'midnight':t }
   function standUI(){ var h=$('standHot'); if(!h) return; h.hidden=!STAND_CA; if(!STAND_CA) return;
     var w=wkey(), go=$('standGo'), L=$('standLeft'), got=!!(w&&STAND.served[w]), now=Date.now(), wait=STAND.on===null, early=!wait&&now<STAND.opens, over=!wait&&STAND.closes&&now>STAND.closes, shut=STAND.on===false, out=STAND.left===0, free=w?STAND.free[w]:null, pay=w&&free===0;
-    $('standSign').innerHTML=over?'Closed':early?'Opens at<i>'+standWhen()+'</i>':shut?'Opening<i>soon</i>':out?'All<i>gone</i>':'Unwanted<i>GIFTS</i>';
+    $('standSign').textContent=wait?'':over?'Closed':early?'Opens at '+standWhen():shut?'Opening soon':out?'All gone':'Open now';
     $('standTag').textContent=over?'Stand closed':early?'Opens at '+standWhen()+' Pacific':shut?'Opening soon':out?'All gone':'Free for holders';
     L.textContent=wait?'Counting the boxes\u2026':over?'The stand has closed. Thanks for stopping by.':early?'Opens at '+standWhen()+' Pacific \u00B7 '+xmasWhen(STAND.opens)+' your time':shut?'The stand isn\u2019t open right now. Check back soon.':out?'Every mask is spoken for. The stand has closed.':STAND.left+(STAND.left===1?' mask':' masks')+' left \u00B7 '+STAND.sealed+' sealed boxes out there waiting to be opened'+(STAND.closes?' \u00B7 closes '+xmasWhen(STAND.closes):'');
     $('standEth').textContent=STAND.price?' ('+standEth()+')':''; $('standDock').hidden=!got;
