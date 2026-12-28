@@ -5,6 +5,8 @@ chained at the neck, with the chain running straight down the middle to the bott
   python3 site/tools/lake_figures.py MODELS_DIR [number ...]      (no numbers = every one of the 1,300 that is missing)
 
 MODELS_DIR holds isnet-general-use.onnx and u2net.onnx from github.com/danielgatis/rembg/releases/tag/v0.0.0.
+A few busy pictures lose part of the body that way. Redo those by number with LAKE_CAREFUL=1, which uses BiRefNet-general-bb_swin_v1_tiny-epoch_232.onnx
+from the same page: ten times slower, but it holds on to everything.
 Needs numpy, scipy, pillow and onnxruntime. LAKE_THREADS sets the processor threads (default 4).
 """
 import os, sys
@@ -16,21 +18,24 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ART, OUT = HERE + '/../../docs/art/', HERE + '/../../docs/lake/'
 LEGS, COLLAR, CHAIN = (Image.open(f'{HERE}/lake_parts/{f}.png').convert('RGBA') for f in ('legs', 'collar', 'chain'))
 W, H, AX, AY = 560, 1040, 24, 8                    # figure size, and where the 512 px picture sits in it
+CAREFUL = bool(os.environ.get('LAKE_CAREFUL'))
 NECK, COLLAR_W, WAIST = .50, .36, 219              # collar height and width as shares of the picture; waist width in legs.png
 
 
 def models(folder):
     import onnxruntime as ort
     o = ort.SessionOptions(); o.intra_op_num_threads = int(os.environ.get('LAKE_THREADS', 4))
-    return [ort.InferenceSession(f'{folder}/{f}.onnx', o) for f in ('isnet-general-use', 'u2net')]
+    files = ['BiRefNet-general-bb_swin_v1_tiny-epoch_232'] if CAREFUL else ['isnet-general-use', 'u2net']
+    return [ort.InferenceSession(f'{folder}/{f}.onnx', o) for f in files]
 
 
 def cutout(art, nets):
     """How much of each pixel is the Clayson. Two models, because each one alone sometimes loses a shovel or a saw."""
-    best = np.zeros(art.size[::-1], 'float32')
-    for net, size, mean, std in ((nets[0], 1024, [.5] * 3, [1] * 3), (nets[1], 320, [.485, .456, .406], [.229, .224, .225])):
+    best, usual = np.zeros(art.size[::-1], 'float32'), ([.485, .456, .406], [.229, .224, .225])
+    for net, size, mean, std in [(nets[0], 1024, *usual)] if CAREFUL else [(nets[0], 1024, [.5] * 3, [1] * 3), (nets[1], 320, *usual)]:
         a = (np.asarray(art.resize((size, size), 1)).astype('float32') / 255 - np.float32(mean)) / np.float32(std)
         p = net.run(None, {net.get_inputs()[0].name: a.transpose(2, 0, 1)[None]})[0][0, 0]
+        if CAREFUL: p = 1 / (1 + np.exp(-p))
         p = (p - p.min()) / (p.max() - p.min())
         best = np.maximum(best, np.asarray(Image.fromarray((p * 255).astype('uint8')).resize(art.size, 1)) / 255)
     return best
