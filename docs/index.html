@@ -781,13 +781,14 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 .stone b{font-family:var(--clay);font-weight:700;font-size:25cqw;line-height:1;color:#35343a;text-shadow:0 1px 0 rgba(255,255,255,.35),0 -1px 1px rgba(0,0,0,.45)}
 .stone:focus-visible{outline:2px solid var(--candle);outline-offset:2px;border-radius:40% 40% 6% 6%}
 /* one drowned Clayson: the box is its chain, from the ring on the block (bottom) up to the collar (top). The picture hangs from the top, collar on the chain */
-.sunk,.stock{position:absolute;z-index:4;translate:-50% -100%;appearance:none;border:0;background:none;padding:0;cursor:pointer;transform-origin:50% 100%;animation:sway2 var(--t,7s) ease-in-out infinite alternate}
-.sunk img,.stock img{position:absolute;left:0;top:0;width:100%;aspect-ratio:680/720;translate:0 -37.5%;transform-origin:50% 37.5%;animation:drift calc(var(--t,7s)*.7) ease-in-out infinite alternate}
+.sunk,.stock{position:absolute;z-index:4;translate:-50% -100%;appearance:none;border:0;background:none;padding:0;cursor:pointer;transform-origin:50% 100%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.sunk{cursor:grab}.stock{cursor:grab}.held .sunk,.held .stock{cursor:grabbing}
+.sunk img,.stock img{position:absolute;left:0;top:0;width:100%;aspect-ratio:680/720;translate:0 -37.5%;transform-origin:50% 37.5%;-webkit-user-drag:none}
 .sunk i,.stock i{position:absolute;left:50%;top:0;bottom:-1.5%;margin-top:2%;width:7%;translate:-50% 0;background:url(img/lakebed/chain.webp?v=1) 50% 100%/100% auto repeat-y}
-@keyframes drift{from{transform:rotate(-4deg) translateY(1.5%)}to{transform:rotate(5deg) translateY(-1.5%)}}
+
 .sunk.far img,.stock.far img{opacity:.86}
 .drop{position:absolute;translate:-50% -100%;pointer-events:none}
-.sunk.old img{left:50%;top:auto;bottom:0;width:auto;height:134%;aspect-ratio:560/1040;translate:-50% 0;animation:none}.sunk.old i{display:none}
+.sunk.old img{left:50%;top:auto;bottom:0;width:auto;height:134%;aspect-ratio:560/1040;translate:-50% 0;transform:none!important}.sunk.old i{display:none}
 .sunk.plain b{margin-top:-90%}.sunk.plain img{left:10%;width:80%;aspect-ratio:1;translate:0 -78%;object-fit:cover;border-radius:50%;filter:saturate(.6) brightness(.85) hue-rotate(-12deg);box-shadow:0 0 0 2px rgba(190,240,255,.55)}
 .sunk b{position:absolute;left:50%;top:0;margin-top:-44%;translate:-50% 0;z-index:2;font-family:var(--mono);font-weight:800;font-size:11px;color:#e8fbff;background:rgba(5,14,30,.82);padding:2px 6px;border-radius:3px}
 .sunk:hover b,.sunk:focus-visible b,.sunk.here b{background:var(--candle);color:#1a0f06}
@@ -811,9 +812,9 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 .sure{display:flex;gap:14px;align-items:center;margin:0 0 12px}.sure img{width:132px;border-radius:12px;flex:none}.sure h3{margin:0 0 6px}.sure p{margin:0}
 /* the made-up figures: each one hangs from the ring of its block and sways on the chain */
 .stock:focus-visible{outline:2px solid var(--candle);outline-offset:-4px;border-radius:12px}
-@keyframes sway2{from{rotate:-2.6deg}to{rotate:2.6deg}}
-.stock.tug{animation:tug .7s ease-in-out}
-@keyframes tug{0%,100%{rotate:0deg}20%{rotate:-6deg}45%{rotate:5deg}70%{rotate:-3deg}}
+
+
+
 /* something big passes far behind them */
 .lbshade{position:absolute;z-index:1;left:-30%;top:27%;width:24%;fill:#04120f;opacity:.5;filter:blur(7px);pointer-events:none;animation:lbpass 38s linear 6s infinite}
 @keyframes lbpass{0%{transform:translateX(560%) scale(1)}45%,100%{transform:translateX(-10%) scale(1)}}
@@ -829,7 +830,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 .glist a{color:var(--bone);text-decoration:none;font-size:12px;text-align:center}.glist img{display:block;width:100%;aspect-ratio:1;border-radius:8px 8px 3px 3px;filter:grayscale(1)}
 .glist.wet img{filter:saturate(.6) brightness(.85) hue-rotate(-12deg);border-radius:50%}
 .fight #dockDive{display:none}
-@media (prefers-reduced-motion:reduce){.lbshade,.bolt{display:none}.rite .new,.rite .cfire{animation:none!important;transition:none!important}.stock,.sunk,.stock img,.sunk img,.bubs i,#s-post.lit .glowfire{animation:none}#s-post.lit .glowfire{opacity:.7}}
+@media (prefers-reduced-motion:reduce){.lbshade,.bolt{display:none}.rite .new,.rite .cfire{animation:none!important;transition:none!important}.bubs i,#s-post.lit .glowfire{animation:none}#s-post.lit .glowfire{opacity:.7}}
 </style>
 
 <div class="bar">
@@ -4214,8 +4215,8 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   (function(){
     var LAKE_CA='', CLAYSONS_CA='0xebeea5e9b5483d53df59da10dd753ee5a33baa19', DEAD='0x0000000000000000000000000000000000000000', dead=[], lost=[], known=false, from='dock';
     var FRONT=[[17.6,65.5,8.4],[34.9,65,8.4],[66.2,59.5,7.2],[80.6,59,7.2],[25.6,51.5,6.2],[38.3,50.5,6.2],[61.2,48.5,5.6],[74.4,48.5,5.8]]; // the eight stones in the picture: x, y, width
-    // the made-up figures: spot, picture, sway seconds, what happens when you touch the chain
-    var STOCK=[[4,2,7.4,'His coat keeps trying to swim away without him.'],[5,5,6.3,'One of his eyes follows you. The other one has given up. His hat never quite leaves.'],[6,3,8.1,'She looks at you like you’re late.'],[7,1,8.8,'He sighs, and one bubble comes out. He’s been down here longer than the dock.'],[8,4,7.9,'The button eyes don’t blink. Something behind the sack does.']];
+    // the made-up figures: spot, picture, what happens when you touch the chain
+    var STOCK=[[4,2,'His coat keeps trying to swim away without him.'],[5,5,'One of his eyes follows you. The other one has given up. His hat never quite leaves.'],[6,3,'She looks at you like you’re late.'],[7,1,'He sighs, and one bubble comes out. He’s been down here longer than the dock.'],[8,4,'The button eyes don’t blink. Something behind the sack does.']];
     function pic(id){ return ART+id+'.jpg' }
     // ---- the lakebed. George 2026-12-28: the Clayson a holder drowns is the one on the block, and a holder of 40+ has to fit ----
     // lake/f<number>.webp is the real Clayson redrawn adrift with empty hands, its collar always at the same point; lake/w<number>.webp is the weapon it dropped (site/tools/lake_float.py).
@@ -4234,16 +4235,55 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       var sh=[]; for(var i=0;i===0||i<few.length;i+=9) sh.push({a:'',ids:few.slice(i,i+9),i:i/9,k:Math.max(1,Math.ceil(few.length/9)),n:few.length});
       return sh.slice(0,1).concat(out,sh.slice(1)) }
     function layer(q){ return q[1]>75?7:q[1]>65?5:3 }
-    function hang(q,i,t){ return 'left:'+q[0]+'%;top:'+q[1]+'%;height:'+q[3]+'%;width:'+(q[2]*.53125).toFixed(2)+'%;z-index:'+(layer(q)+1)+';--t:'+t+'s;animation-delay:-'+(i*1.7%9).toFixed(1)+'s' }
-    function fig(id,q,i){ return '<button type="button" class="sunk'+(q[1]<65?' far':'')+(id===here?' here':'')+'" data-id="'+id+'" style="'+hang(q,i,6+i*7%5*.6)+'" aria-label="Drowned Clayson #'+id+'"><img src="'+CUT+'f'+id+'.webp?v=1" alt=""><i></i><b>#'+id+'</b></button>'
+    function hang(q){ return 'left:'+q[0]+'%;top:'+q[1]+'%;height:'+q[3]+'%;width:'+(q[2]*.53125).toFixed(2)+'%;z-index:'+(layer(q)+1) }
+    function fig(id,q,i){ return '<button type="button" class="sunk'+(q[1]<65?' far':'')+(id===here?' here':'')+'" data-id="'+id+'" style="'+hang(q)+'" aria-label="Drowned Clayson #'+id+'"><img src="'+CUT+'f'+id+'.webp?v=1" alt=""><i></i><b>#'+id+'</b></button>'
       +'<img class="drop" src="'+CUT+'w'+id+'.webp?v=1" alt="" style="left:'+(q[0]+(i%2?-1:1)*q[4]*.95).toFixed(2)+'%;top:'+(q[1]+q[4]*2.05).toFixed(2)+'%;width:'+(q[2]*.28).toFixed(2)+'%;z-index:'+(layer(q)+1)+'">' }
     function bed(){ pages=layPages(); var me=wkey();
       if(!went&&me&&pages[1]&&pages[1].a===me) pg=1;                                           // a holder arrives at their own
       if(pg>=pages.length) pg=0; var p=pages[pg], big=p.ids.length>9, at=big?ROWS.slice(0,p.ids.length):SPOTS;
       $('blocks').innerHTML=at.map(function(q){ return '<div class="cblock" style="left:'+q[0]+'%;top:'+q[1]+'%;width:'+q[4]+'%;z-index:'+layer(q)+'"><img src="img/lakebed/block.webp?v=2" alt=""></div>' }).join('');
       $('sunken').innerHTML=p.ids.map(function(id,i){ return fig(id,at[!big&&p.a?OWN[i]:i],i) }).join(''); $('blocksHot').hidden=big;
-      $('stock').innerHTML=p.a?'':STOCK.map(function(f,i){ var q=SPOTS[f[0]]; return f[0]<p.ids.length?'':'<button type="button" class="stock'+(q[1]<65?' far':'')+'" data-i="'+i+'" style="'+hang(q,i,f[2])+'" aria-label="A clay figure chained to a cement block"><img src="img/lakebed/float-'+f[1]+'.webp?v=1" alt=""><i></i></button>' }).join('');
-      $('lakeNav').hidden=pages.length<2; $('lakeWho').innerHTML=(p.a?nice(p.a):'The shallow end')+'<small>'+(p.n?p.n+' under':'Nobody\u2019s Claysons')+(p.k>1?', part '+(p.i+1)+' of '+p.k:'')+'</small>' }
+      $('stock').innerHTML=p.a?'':STOCK.map(function(f,i){ var q=SPOTS[f[0]]; return f[0]<p.ids.length?'':'<button type="button" class="stock'+(q[1]<65?' far':'')+'" data-i="'+i+'" style="'+hang(q)+'" aria-label="A clay figure chained to a cement block"><img src="img/lakebed/float-'+f[1]+'.webp?v=1" alt=""><i></i></button>' }).join('');
+      moor(); $('lakeNav').hidden=pages.length<2; $('lakeWho').innerHTML=(p.a?nice(p.a):'The shallow end')+'<small>'+(p.n?p.n+' under':'Nobody\u2019s Claysons')+(p.k>1?', part '+(p.i+1)+' of '+p.k:'')+'</small>' }
+    // ---- the current. Every body swings on its chain around the ring (a, degrees) and trails behind it (b). George 2026-12-28: a slow drift from side to side, and you can move them ----
+    var sea=$('s-bottom'), calm=matchMedia('(prefers-reduced-motion:reduce)'), bodies=[], tide=0, last=0, grip=null, flung=0, SWAY=6.5, MOST=42;
+    function moor(){ grip=null; sea.classList.remove('held'); var was={}; bodies.forEach(function(o){ was[o.key]=o });
+      bodies=[].map.call(sea.querySelectorAll('.sunk,.stock'),function(el){ var key=el.dataset.id||'s'+el.dataset.i, w=was[key], x=parseFloat(el.style.left), a=calm.matches?0:SWAY*Math.sin(tide-x*.055);
+        return {key:key,el:el,img:el.querySelector('img'),x:x,y:parseFloat(el.style.top),len:parseFloat(el.style.height),w:parseFloat(el.style.width),z:+el.style.zIndex,a:w?w.a:a,b:w?w.b:0,v:w?w.v:0,u:0} });
+      if(!last&&cur==='bottom') last=requestAnimationFrame(swell) }
+    function head(o){ var t=o.a*Math.PI/180; return {x:o.x+Math.sin(t)*o.len*.5625,y:o.y-Math.cos(t)*o.len} }          // the collar, in % of the picture
+    var then=0;
+    function swell(now){ if(cur!=='bottom'||!bodies.length){ last=0; then=0; return } last=requestAnimationFrame(swell);
+      var dt=Math.min(.05,then?(now-then)/1000:.016); then=now; tide+=dt*Math.PI*2/18;
+      bodies.forEach(function(o){ var held=grip&&grip.on&&grip.o===o, want=held?grip.a:calm.matches?0:SWAY*Math.sin(tide-o.x*.055), k=held?60:1.3, c=held?13:.75;
+        o.v+=(k*(want-o.a)-c*o.v)*dt; o.v=Math.max(-260,Math.min(260,o.v)); o.a+=o.v*dt; if(Math.abs(o.a)>MOST){ o.a=o.a<0?-MOST:MOST; o.v*=-.25 }
+        var lag=Math.max(-34,Math.min(34,o.v*.75)); o.u+=(9*(lag-o.b)-3.2*o.u)*dt; o.b+=o.u*dt });
+      // a body moving fast drags the water, and whoever hangs next to it, along
+      bodies.forEach(function(m){ if(Math.abs(m.v)<14) return; var h=head(m); bodies.forEach(function(o){ if(o===m||grip&&grip.o===o) return; var q=head(o), d=Math.hypot(q.x-h.x,(q.y-h.y)*.5625); if(d<15) o.v+=m.v*(1-d/15)*1.5*dt }) });
+      bodies.forEach(function(o){ o.el.style.rotate=o.a.toFixed(2)+'deg'; o.img.style.transform='rotate('+o.b.toFixed(2)+'deg)' }) }
+    function at(e){ var r=sea.getBoundingClientRect(); return {x:(e.clientX-r.left)/r.width*100,y:(e.clientY-r.top)/r.height*100} }
+    // the pictures overlap, so take the body whose middle is closest, not whichever box is on top
+    function near(p){ var best=null, far=1; bodies.forEach(function(o){ var h=head(o), t=o.a*Math.PI/180, mx=h.x-Math.sin(t)*o.w*.12, my=h.y+o.w*.2, d=Math.hypot((p.x-mx)/(o.w*.42),(p.y-my)/(o.w*.95))-o.z*.012; if(d<far){ far=d; best=o } }); return best }
+    function lean(o,p){ return Math.max(-MOST,Math.min(MOST,Math.atan2((p.x-o.x)/.5625,Math.max(2,o.y-p.y))*180/Math.PI)) }
+    function shove(o,p){ o.v+=(p.x<head(o).x?1:-1)*75 }
+    function seize(o,p,id){ grip={o:o,off:o.a-lean(o,p),a:o.a,id:id,on:true,sx:p.x,sy:p.y}; sea.classList.add('held') }
+    function haul(p){ grip.a=Math.max(-MOST,Math.min(MOST,lean(grip.o,p)+grip.off)); if(Math.hypot(p.x-grip.sx,(p.y-grip.sy)*.5625)>.6) grip.far=true }
+    function loose(){ if(grip&&grip.far) flung=performance.now(); grip=null; sea.classList.remove('held') }
+    var seen=null;
+    sea.addEventListener('pointerdown',function(e){ if(e.pointerType==='touch'||e.button||!e.target.closest('.sunk,.stock')) return; var p=at(e), o=near(p); if(o) seize(o,p,e.pointerId) });
+    addEventListener('pointermove',function(e){ if(cur!=='bottom'||e.pointerType==='touch') return; var p=at(e); if(grip){ haul(p); seen=p; return }
+      if(seen){ var dx=Math.max(-3,Math.min(3,p.x-seen.x)); bodies.forEach(function(o){ var h=head(o), d=Math.hypot(p.x-h.x,(p.y-h.y-o.w*.2)*.5625); if(d<8) o.v+=dx*(1-d/8)*2.2 }) } seen=p },{passive:true});
+    addEventListener('pointerup',function(e){ if(grip&&grip.id===e.pointerId) loose() }); addEventListener('blur',loose);
+    // on a phone a swipe still looks around, and that stirs the water. Hold a finger on one for a moment to take hold of it
+    var press=0;
+    sea.addEventListener('touchstart',function(e){ clearTimeout(press); if(e.touches.length>1||!e.target.closest('.sunk,.stock')) return; var p=at(e.touches[0]); press=setTimeout(function(){ var o=near(p); if(o){ seize(o,p,'t'); if(navigator.vibrate) try{ navigator.vibrate(12) }catch(x){} } },170) },{passive:true});
+    sea.addEventListener('touchmove',function(e){ if(grip&&grip.id==='t'){ e.preventDefault(); haul(at(e.touches[0])) } else clearTimeout(press) },{passive:false});
+    ['touchend','touchcancel'].forEach(function(n){ sea.addEventListener(n,function(){ clearTimeout(press); if(grip&&grip.id==='t') loose() }) });
+    sea.addEventListener('contextmenu',function(e){ if(e.target.closest('.sunk,.stock')) e.preventDefault() }); sea.addEventListener('dragstart',function(e){ e.preventDefault() });
+    var pan=vp.scrollLeft; vp.addEventListener('scroll',function(){ var d=vp.scrollLeft-pan; pan=vp.scrollLeft; if(cur==='bottom'&&!calm.matches&&Math.abs(d)<120) bodies.forEach(function(o){ o.v-=d*.22 }) },{passive:true});
+    function touched(e,kind){ var b=e.target.closest(kind); if(!b) return null; e.stopPropagation(); if(performance.now()-flung<80) return null;
+      if(e.detail===0){ var own=bodies.filter(function(o){ return o.el===b })[0]; if(own) own.v+=75; return b }            // from the keyboard
+      var p=at(e), o=near(p); if(!o) return b; shove(o,p); return o.el }
     function swim(d){ went=true; here=0; pg=(pg+d+pages.length)%pages.length; bed() }
     function find(id){ id=+id; for(var i=0;i<pages.length;i++) if(pages[i].ids.indexOf(id)>=0){ went=true; pg=i; here=id; closeCard(); if(cur!=='bottom') show('bottom'); bed(); var b=$('sunken').querySelector('.here'); if(b) b.scrollIntoView({inline:'center',block:'nearest'}); return true } return false }
     $('lakePrev').addEventListener('click',function(e){ e.stopPropagation(); swim(-1) }); $('lakeNext').addEventListener('click',function(e){ e.stopPropagation(); swim(1) });
@@ -4312,9 +4352,10 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     $('stones').addEventListener('click',function(e){ var b=e.target.closest('.stone'); if(!b) return; var id=b.dataset.id;
       if(id) K.toast('<b>Here lies Clayson #'+id+'.</b> Sacrificed at the post, and burning in hell ever since.');
       else K.toast('<b>A blank headstone.</b> '+['You run a thumb over the clay. It’s still soft.','No name, no number. Not yet.','Somebody polished this one recently.','The candle in front of it was lit today.'][Math.floor(Math.random()*4)]) });
-    $('sunken').addEventListener('click',function(e){ var b=e.target.closest('.sunk'); if(b) K.toast('<b>Clayson #'+b.dataset.id+'</b> is chained to the bottom'+(who[b.dataset.id]?who[b.dataset.id]===wkey()?', and it\u2019s yours':', drowned by '+nice(who[b.dataset.id]):'')+'. It comes back up on Friday, August 13, 2027.') });
-    $('stock').addEventListener('click',function(e){ var b=e.target.closest('.stock'); if(!b) return; e.stopPropagation(); b.classList.remove('tug'); void b.offsetWidth; b.classList.add('tug'); setTimeout(function(){ b.classList.remove('tug') },720);
-      K.toast(STOCK[+b.dataset.i][3]+'<br><small>Nobody’s Clayson. Just lake clay that never got out.</small>') });
+    $('sunken').addEventListener('click',function(e){ tell(touched(e,'.sunk')) });
+    function tell(b){ if(!b) return; if(b.dataset.id) K.toast('<b>Clayson #'+b.dataset.id+'</b> is chained to the bottom'+(who[b.dataset.id]?who[b.dataset.id]===wkey()?', and it\u2019s yours':', drowned by '+nice(who[b.dataset.id]):'')+'. It comes back up on Friday, August 13, 2027.<br><small>Pull it any way you like. The chain always wins.</small>');
+      else K.toast(STOCK[+b.dataset.i][2]+'<br><small>Nobody’s Clayson. Just lake clay that never got out. Pull it any way you like.</small>') }
+    $('stock').addEventListener('click',function(e){ tell(touched(e,'.stock')) });
     var LOOK={
       crow:function(){ return '<b>The crow</b> tilts its head and counts you. “One,” it says.' },
       storm:function(){ return '<b>The storm</b> never leaves this ridge. The lightning never hits the post, either. It seems to know better.' },
@@ -4357,13 +4398,13 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     $('riteSample').addEventListener('click',function(e){ e.stopPropagation(); perform({id:81,c15:2},true) });
     $('swimUp').addEventListener('click',function(){ show(from) });
     var before=cur, sh=window.__scene; window.__scene=function(n){ if(sh) sh(n); if(n!=='post') out();
-      if(n==='bottom'&&before!=='bottom'){ from=before==='shack'?'shack':'dock'; $('s-bottom').dataset.back=from; $('back').dataset.go=from } before=n };
+      if(n==='bottom'&&!last) last=requestAnimationFrame(swell); if(n==='bottom'&&before!=='bottom'){ from=before==='shack'?'shack':'dock'; $('s-bottom').dataset.back=from; $('back').dataset.go=from } before=n };
   })();
 
   show(location.hash.slice(1)||'exterior');
   setTimeout(SAVES.start,900);
   // 2026-12-03: players with an old tab open kept playing an old build (the harpoon ending). Check for a newer build and offer a reload.
-  (function(){ var BUILD='2026-12-28-adrift'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
+  (function(){ var BUILD='2026-12-28-sway'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
     function check(){ if(told) return; fetch(location.pathname+'?build='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():'' }).then(function(t){ var m=/var BUILD='([^']+)'/.exec(t||''); if(m&&m[1]!==BUILD){ told=true;
       var d=document.createElement('div'); d.setAttribute('role','status'); d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#2a1a12;color:#f4e6c8;border-radius:18px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;font-size:14px;max-width:calc(100vw - 32px)';
       d.innerHTML='<span><b>The cabin has been updated.</b> Your karma and keys are kept.</span>'; var b=document.createElement('button'); b.type='button'; b.className='btn green'; b.textContent='Reload'; b.onclick=function(){ location.reload() }; d.appendChild(b); document.body.appendChild(d) } }).catch(function(){}) }
