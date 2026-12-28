@@ -2503,8 +2503,10 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     TRADES.forEach(function(T){ var g=(K.st.gifts||[]).filter(function(x){return x.id===T[0]&&!(x.prize&&!x.traded&&listOver())}), left=g.filter(function(x){return !x.traded});
       if(!g.length) return;
       var mint=left.some(canMint), late=mint&&listOver(), done=g.filter(function(x){return x.traded&&x.token}).map(function(x){return '#'+x.token});
+      // George's 100% prizes taken as sealed boxes are marked traded with no token: they aren't a Peddler trade, so George won't reach out.
+      var sealedPrize=g.some(function(x){return x.traded&&!x.token&&x.prize});
       html+=left.length?'<div style="margin-bottom:10px"><b>'+(left.some(function(x){return x.prize})?'Your 100% prize: ':'You found ')+T[1]+(left.length>1?' &times;'+left.length:'')+'</b>'+(late?'It wasn\u2019t minted before the round closed.':mint?'Mint it as a C1.5: '+T[1].replace(/^The /,'the ')+' goes on the Clayson you pick':'Trade it to the Peddler and '+T[2])+(late?'':'.<div class="row" style="margin-top:8px"><button class="btn green" type="button" data-trade="'+T[0]+'">'+(mint?'Mint a C1.5 with '+T[1]:'Trade '+T[1])+'</button></div>')+'</div>'
-        :'<div style="margin-bottom:10px"><b>'+T[1]+': '+(done.length?'minted as a C1.5 of '+done.join(', '):'traded')+'</b>'+(done.length?'Your C1.5 is in your wallet. Its masked art is on the way.':'The Peddler has it. '+T[5])+'</div>' });
+        :'<div style="margin-bottom:10px"><b>'+T[1]+': '+(done.length?'minted as a C1.5 of '+done.join(', '):sealedPrize?'taken as a sealed box':'traded')+'</b>'+(done.length?'Your C1.5 is in your wallet. Its masked art is on the way.':sealedPrize?'You took it as a sealed box. Once it\u2019s opened at the dock, it\u2019s a C1.5 in your wallet.':'The Peddler has it. '+T[5])+'</div>' });
     el.hidden=!html; el.innerHTML=html; GIFTS_TO_FIT=!!html; toDock(); if(typeof sealedUI==='function') sealedUI();
     Array.prototype.forEach.call(el.querySelectorAll('[data-trade]'),function(btn){ btn.addEventListener('click',function(){
       var T=TRADES.filter(function(t){return t[0]===btn.getAttribute('data-trade')})[0], w=K.st.wallet;
