@@ -1117,7 +1117,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
     <div class="advgrid" id="advgrid"></div></div>
   <div class="advbar"><div class="advst"><span class="mid">Pairs <b id="advn">0/15</b></span><span class="mid">Turns <b id="advt">0</b></span><span id="advbw" hidden>Best <b id="advb"></b></span><span title="13 wins = +1 good karma">Wins <b id="advw13">0/13</b></span></div><button class="btn green" type="button" id="advagain" hidden>Play again</button><button class="btn" type="button" id="advx">Close</button></div>
 </div>
-<div class="overlay" id="death" hidden role="dialog" aria-labelledby="deathh"><span class="deathrun" id="deathrun"></span><img src="img/krampus.png?v=1" alt="Krampus, a gaunt clay goat-demon with curled horns"><h2 id="deathh">Krampus found you.</h2><p id="deathp"></p><button class="btn red tryagain" type="button" id="restart">Try again</button><p class="deathtip" id="deathtip"></p><p id="restartIn" style="font-size:12px;opacity:.6"></p></div>
+<div class="overlay" id="death" hidden role="dialog" aria-labelledby="deathh"><span class="deathrun" id="deathrun"></span><img src="img/krampus.png?v=1" alt="Krampus, a gaunt clay goat-demon with curled horns"><h2 id="deathh">Krampus found you.</h2><p id="deathp"></p><button class="btn red tryagain" type="button" id="restart">Keep going</button><p class="deathtip" id="deathtip"></p><p id="restartIn" style="font-size:12px;opacity:.6"></p></div>
 <div class="overlay gold" id="milestone" hidden role="dialog" aria-labelledby="mileh"><img id="mileimg" src="img/key.png?v=1" alt=""><h2 id="mileh"></h2><p id="milep"></p><div class="row" style="justify-content:center;gap:10px"><button class="btn green" type="button" id="mileok">Keep going</button><button class="btn" type="button" id="mileno" hidden>Not now</button></div></div>
 <div class="vign" id="vign"></div>
 
@@ -1156,7 +1156,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
   <h2 id="invh">Your keys</h2>
   <p id="invsum"></p>
   <div class="invgrid" id="invgrid"></div>
-  <div class="demo">Keys are saved in this browser with the rest of your run. If Krampus catches you, the run starts over and the keys go back where you found them.</div>
+  <div class="demo">Keys are saved in this browser with the rest of your run. If Krampus catches you, you keep your keys and your story. Only your bad karma is wiped.</div>
 </div>
 
 <!-- Dice -->
@@ -1355,7 +1355,6 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
   <div class="result" id="pgold" hidden></div>
   <div class="result" id="dbox" hidden></div>
   <div class="result" id="stakeBox" hidden></div>
-  <div class="result" id="vaultBox" hidden></div>
   <div class="row">
     <a class="btn red" href="https://opensea.io/collection/claysons" target="_blank" rel="noopener" style="text-decoration:none">See the Claysons</a>
     <a class="btn" href="https://www.instagram.com/georgexmeta/" target="_blank" rel="noopener" style="text-decoration:none">@georgexmeta</a>
@@ -2195,14 +2194,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     function chunks(calls,n){ var out=[], p=Promise.resolve(); for(var i=0;i<calls.length;i+=n) (function(c){ p=p.then(function(){ return rpc(c).then(function(r){ out=out.concat(r) }) }) })(calls.slice(i,i+n)); return p.then(function(){ return out }) }
     function logs(from,to){ var c=[]; for(var a=from;a<=to;a+=SPAN) c.push(['eth_getLogs',[{address:CA,topics:[TR],fromBlock:'0x'+a.toString(16),toBlock:'0x'+Math.min(to,a+SPAN-1).toString(16)}]]);
       return c.length?chunks(c,4).then(function(r){ return [].concat.apply([],r) }):Promise.resolve([]) }
-    // Hard staking (George 2026-12-21): Claysons held by the vault (VAULT_CA) count for the wallet that staked them, via stakerOf.
-    var stk={}, stkBusy=false;
-    function staker(id){ var v=typeof VAULT_CA==='string'&&VAULT_CA?VAULT_CA.toLowerCase():''; var a=tok[id]; return v&&a===v&&stk[id]?stk[id]:a }
-    function vaultIds(){ var v=typeof VAULT_CA==='string'&&VAULT_CA?VAULT_CA.toLowerCase():''; if(!v||stkBusy) return;
-      var miss=Object.keys(tok).filter(function(id){ return tok[id]===v&&!stk[id] }); if(!miss.length) return; stkBusy=true;
-      chunks(miss.map(function(id){ return ['eth_call',[{to:v,data:'0xac86e186'+('0'.repeat(64)+(+id).toString(16)).slice(-64)},'latest']] }),50).then(function(r){
-        r.forEach(function(x,i){ var a='0x'+String(x||'').slice(-40); if(/^0x[0-9a-f]{40}$/.test(a)&&!/^0x0{40}$/.test(a)) stk[miss[i]]=a }); stkBusy=false; emit() }).catch(function(){ stkBusy=false }) }
-    function emit(){ var own={}, hold={}; vaultIds(); for(var id in tok){ var a=staker(id); (own[a]=own[a]||[]).push(+id) } for(var a in own){ own[a].sort(function(x,y){return x-y}); hold[a]=own[a].length }
+    function emit(){ var own={}, hold={}; for(var id in tok){ var a=tok[id]; (own[a]=own[a]||[]).push(+id) } for(var a in own){ own[a].sort(function(x,y){return x-y}); hold[a]=own[a].length }
       subs.forEach(function(f){ try{ f(own,hold,sales,live) }catch(e){} }) }
     // decode Seaport OrderFulfilled: a Clayson for currency, either a listing bought or an offer taken
     function words(d){ d=d.slice(2); var w=[]; for(var i=0;i<d.length;i+=64) w.push(d.slice(i,i+64)); return w }
@@ -2225,7 +2217,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     function poll(){ if(busy) return Promise.resolve(); busy=true;
       return rpc([['eth_blockNumber',[]]]).then(function(r){ var head=parseInt(r[0],16); if(!last) last=head-SPAN;
         if(head<=last) return;
-        return logs(last+1,head).then(function(L){ checked=Date.now(); L.forEach(function(l){ var i=parseInt(l.topics[3],16); tok[i]='0x'+l.topics[2].slice(26); delete stk[i] }); last=head; live=true;
+        return logs(last+1,head).then(function(L){ checked=Date.now(); L.forEach(function(l){ tok[parseInt(l.topics[3],16)]='0x'+l.topics[2].slice(26) }); last=head; live=true;
           var p=Promise.resolve(0), first=!salesReady;
           if(!salesReady){ // first pass: the most recent sales, looking back up to ~3 weeks
             p=logs(head-2*SPAN,head).then(function(A){ salesReady=true; return addSales(txsOf(A).slice(0,16)) }) }
@@ -2948,67 +2940,6 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   CHAIN.on(function(){ stakeUI() });
   document.addEventListener('click',function(e){ var h=e.target.closest&&e.target.closest('[data-card="dock"]'); if(h) setTimeout(stakeUI,0) });
   setTimeout(stakeUI,0);
-  // ---- Diamond-Hand Dock (George 2026-12-21): hard staking from Fri Jan 1 to Fri Aug 13, 2027 ----
-  // Claysons go into ClaysonVault (VAULT_CA). Campfire: leave after 13 days, 1x. Diamond-Hand: locked to Aug 13, 2x, shares the Finale Chest.
-  // Clay balances come from clay.json and WETH claims from rewards.json, both written by tools/staking.js. REWARDS_CA is ClaysonRewards.
-  var REWARDS_CA='', VAULT_START=1798790400e3, VAULT_END=1818140400e3, CAMPFIRE_MIN=13*864e5, vaultPick={}, vaultLock=1, vaultBreak={}, VS={w:null,staked:null,info:{},approved:null,clay:null,rew:null};
-  function idsData(ids){ return w32(ids.length)+ids.map(w32).join('') }
-  function vaultLoad(w){ if(!VAULT_CA||!w) return Promise.resolve();
-    return Promise.all([
-      stakedOf(w),
-      Promise.resolve(true),  // no approval needed: holders send each Clayson to the vault themselves (the Claysons transfer validator blocks contracts from pulling)
-      fetch('clay.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null }).catch(function(){ return null }),
-      REWARDS_CA?fetch('rewards.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null }).catch(function(){ return null }):null,
-      REWARDS_CA?upgRpc('eth_call',[{to:REWARDS_CA,data:'0xc884ef83'+w32(w)},'latest']).then(function(r){ return BigInt(r&&r.result||'0x0') }).catch(function(){ return 0n }):0n
-    ]).then(function(a){ var ids=a[0]||[];
-      return Promise.all(ids.map(function(id){ return upgRpc('eth_call',[{to:VAULT_CA,data:'0x24a66539'+w32(id)},'latest']).then(function(r){ var d=(r&&r.result||'0x').slice(2);
-        return {id:id,lock:parseInt(d.slice(64,128)||'0',16),since:parseInt(d.slice(128,192)||'0',16)*1e3} }) })).then(function(info){
-        VS={w:w,staked:ids,info:{},approved:a[1],clay:a[2]&&a[2].clay?Math.floor(a[2].clay[w]||0):null,rew:null};
-        info.forEach(function(x){ VS.info[x.id]=x });
-        var c=a[3]&&a[3].claims&&a[3].claims[w]; if(c){ var due=BigInt(c.cumulative)-a[4]; VS.rew={cumulative:c.cumulative,proof:c.proof,due:due>0n?due:0n} } }) }) }
-  function eth(v){ var s=(Number(v)/1e18).toFixed(6).replace(/0+$/,'').replace(/\.$/,''); return s+' WETH' }
-  function vaultTx(data,say,to){ return WALLET.send({to:to||VAULT_CA,data:data}).then(function(){ K.toast(say); setTimeout(function(){ vaultLoad(VS.w).then(vaultUI) },6000) })
-    .catch(function(e){ if(e==='connect') return; var m=revertMsg(e); K.toast(e&&e.code===4001?'Cancelled.':(m||'The dock refused that. Try again.'),true) }) }
-  function vaultUI(){ var el=$('vaultBox'); if(!el) return; var now=Date.now(), w=K.st.verified||K.st.wallet;
-    el.hidden=false;
-    if(!VAULT_CA||now<VAULT_START){ el.innerHTML='<b>The Diamond-Hand Dock opens Friday, January 1</b>Lock your Claysons at the dock until Friday the 13th, August 2027. Stakers earn Clay to spend at the Peddler and a monthly share of the creator royalties, paid on the 13th. Diamond-Hand stakers earn double and split the Finale Chest.'; return }
-    if(!w){ el.innerHTML='<b>The Diamond-Hand Dock</b>Show the Peddler your wallet to stake your Claysons.'; return }
-    if(VS.w!==w||!VS.staked){ el.innerHTML='<b>The Diamond-Hand Dock</b>Checking the dock for your Claysons…'; vaultLoad(w).then(vaultUI); return }
-    var over=now>=VAULT_END, own=(owners&&owners[w]||[]).filter(function(id){ return VS.staked.indexOf(id)<0 });
-    var html='<b>The Diamond-Hand Dock</b>';
-    if(VS.clay!=null) html+='You have <span style="color:#e9c46a;font-weight:700">'+VS.clay.toLocaleString()+' Clay</span>. ';
-    html+=VS.staked.length?VS.staked.length+' Clayson'+(VS.staked.length===1?' is':'s are')+' tied to the dock.':'Nothing tied to the dock yet.';
-    if(VS.rew&&VS.rew.due>0n) html+='<div class="row" style="margin-top:8px"><button class="btn green" type="button" id="vClaim">Claim '+eth(VS.rew.due)+'</button></div>';
-    if(VS.staked.length){ html+='<div class="stakeIds">'+VS.staked.map(function(id){ var x=VS.info[id]||{}, d=x.lock===1, free=over||(!d&&now>=x.since+CAMPFIRE_MIN);
-        var tag=d?'\u25C6':'\u25B3', label=free?'Untie':d?(vaultBreak[id]?'Confirm break':'Break lock'):'Free '+new Date(x.since+CAMPFIRE_MIN).toLocaleDateString([], {month:'short',day:'numeric'});
-        return '<button type="button" data-out="'+id+'"'+(!free&&!d?' disabled':'')+' title="'+(d?'Diamond-Hand':'Campfire')+'">'+tag+' #'+id+' \u00B7 '+label+'</button>' }).join('')+'</div>';
-      var camp=VS.staked.filter(function(id){ return (VS.info[id]||{}).lock===0 });
-      if(camp.length&&!over) html+='<div class="row"><button class="btn" type="button" id="vUp">Make '+camp.length+' Campfire Diamond-Hand</button></div>';
-      if(Object.keys(vaultBreak).length) html+='<small style="color:var(--blood)">Breaking a Diamond-Hand lock gives up this month\u2019s royalty share and the Finale Chest. Krampus takes his cut. You keep your Clay.</small>' }
-    if(!over&&own.length){ var n=own.filter(function(id){ return vaultPick[id] }).length;
-      html+='<div style="margin-top:10px">Pick Claysons to tie up:</div><div class="stakeIds">'+own.map(function(id){ return '<button type="button" data-id="'+id+'" aria-pressed="'+(!!vaultPick[id])+'">#'+id+'</button>' }).join('')+'</div>'
-        +'<div class="stakeIds"><button type="button" data-lock="1" aria-pressed="'+(vaultLock===1)+'">\u25C6 Diamond-Hand \u00B7 2x, locked to Aug 13</button><button type="button" data-lock="0" aria-pressed="'+(vaultLock===0)+'">\u25B3 Campfire \u00B7 1x, leave after 13 days</button></div>'
-        +'<div class="row"><button class="btn" type="button" id="vAll">'+(n===own.length?'Clear':'Pick all '+own.length)+'</button>'
-        +'<button class="btn green" type="button" id="vGo"'+(n?'':' disabled')+'>Tie '+n+' to the dock</button></div>'+(n>1?'<small>Your wallet asks you to confirm once for each Clayson.</small>':'') }
-    el.innerHTML=html;
-    Array.prototype.forEach.call(el.querySelectorAll('[data-id]'),function(b){ b.addEventListener('click',function(){ var id=+b.getAttribute('data-id'); vaultPick[id]=!vaultPick[id]; vaultUI() }) });
-    Array.prototype.forEach.call(el.querySelectorAll('[data-lock]'),function(b){ b.addEventListener('click',function(){ vaultLock=+b.getAttribute('data-lock'); vaultUI() }) });
-    Array.prototype.forEach.call(el.querySelectorAll('[data-out]'),function(b){ b.addEventListener('click',function(){ var id=+b.getAttribute('data-out'), x=VS.info[id]||{}, early=!over&&x.lock===1;
-      if(early&&!vaultBreak[id]){ vaultBreak[id]=1; vaultUI(); return }
-      delete vaultBreak[id]; vaultTx('0x3228337a'+w32(64)+w32(early?1:0)+idsData([id]),'#'+id+' is untied. Confirmed in a few seconds.') }) });
-    var a=$('vAll'); if(a) a.addEventListener('click',function(){ var all=own.some(function(id){ return !vaultPick[id] }); vaultPick={}; if(all) own.forEach(function(id){ vaultPick[id]=1 }); vaultUI() });
-    // Each Clayson goes in with safeTransferFrom(holder, vault, id, abi.encode(lock)), one wallet confirmation each.
-    var go=$('vGo'); if(go) go.addEventListener('click',function(){ var pick=own.filter(function(id){ return vaultPick[id] }); if(!pick.length) return; go.disabled=true;
-      var lock=vaultLock, done=0, nft='0xebeea5e9b5483d53df59da10dd753ee5a33baa19';
-      pick.reduce(function(p,id){ return p.then(function(){ return WALLET.send({to:nft,data:'0xb88d4fde'+w32(w)+w32(VAULT_CA)+w32(id)+w32(128)+w32(32)+w32(lock)}).then(function(){ done++; delete vaultPick[id] }) }) },Promise.resolve())
-        .then(function(){ K.toast('<b>'+done+' Clayson'+(done===1?'':'s')+' tied to the dock.</b><br>'+(lock?'Locked until Friday the 13th.':'Free to leave in 13 days.')) },
-          function(e){ if(e==='connect') return; var m=revertMsg(e); K.toast((done?done+' tied to the dock. ':'')+(e&&e.code===4001?'Stopped there.':(m||'The dock refused that. Try again.')),true) })
-        .then(function(){ setTimeout(function(){ vaultLoad(VS.w).then(vaultUI) },6000); vaultUI() }) });
-    var up=$('vUp'); if(up) up.addEventListener('click',function(){ var camp=VS.staked.filter(function(id){ return (VS.info[id]||{}).lock===0 }); vaultTx('0x6c0daecb'+w32(32)+idsData(camp),'Diamond-Hand now. Locked until Friday the 13th.') });
-    var cl=$('vClaim'); if(cl) cl.addEventListener('click',function(){ var R=VS.rew; vaultTx('0x2f52ebb7'+w32(BigInt(R.cumulative))+w32(64)+w32(R.proof.length)+R.proof.map(function(x){ return x.replace(/^0x/,'') }).join(''),'Claimed '+eth(R.due)+'.',REWARDS_CA) }) }
-  CHAIN.on(function(){ vaultUI() });
-  document.addEventListener('click',function(e){ var h=e.target.closest&&e.target.closest('[data-card="dock"]'); if(h){ VS.staked=null; setTimeout(vaultUI,0) } });
-  setTimeout(vaultUI,0);
   // ---- Dock: the lake matches the visitor's own time of day ----
   // Sunrise/sunset from the NOAA approximation. Longitude is guessed from the visitor's time zone, latitude defaults to 37.8N.
   function sunTimes(d){
@@ -3684,30 +3615,28 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     var dead=false;
     function changed(){ var p=prox(); prints(); dockK(); fitK(); breath();
       $('vign').style.opacity=st.krampusDefeated?0:p>=6?Math.min(1,(p-5)/8).toFixed(2):0;
-      // George 2026-12-19: if Krampus catches you (13 bad karma) before he's beaten, the run is over: back to the front path with karma, keys and progress reset
+      // George 2026-12-28: if Krampus catches you (13 bad karma) before he's beaten, you're back on the front path with bad karma at 0. Story, keys and good karma stay.
       if(st.bad>=13&&!dead&&!st.krampusDefeated){ dead=true; endFight(); setTimeout(die,fighting?600:300) }
       sync() }
     G.changed=changed;
     // George 2026-12-19: the try-again screen. A short Krampus moment (laugh and bells), then one big Try again button,
-    // a one-line recap of the run, a rotating tip and the run number. Click, tap, Enter or Space starts over on the front path, everything reset.
+    // a one-line recap, a rotating tip and how many times he's caught you. Click, tap, Enter or Space goes back to the front path.
     var TIPS=['Every rough search adds bad karma. Search carefully when you can.','The 7 grinning pumpkins round the lake each eat a little bad karma. Find all 7 and it’s wiped clean.','Following Krampus through the woods costs bad karma. Watch the bells.','A wrong weapon in the case file costs 2 bad karma. Find more clues before you name it.','Krampus lunging onto the dock costs 2 bad karma. Let him come close, then strike.','The roulette wheel’s black pockets add bad karma. Spin it only when you can afford to lose.','The karma pill at the top right shows your bad karma. At 13, he finds you.'];
     function bells(){ if(!soundOn()||!ac()) return; var a=AC, t=a.currentTime; [0,.28,.5,.9,1.15].forEach(function(dt,k){ [1,2.76,5.4].forEach(function(m,j){ var o=a.createOscillator(), g=a.createGain(); o.type='sine'; o.frequency.value=(k%2?740:620)*m; g.gain.setValueAtTime((.18/(j+1)),t+dt); g.gain.exponentialRampToValueAtTime(.0008,t+dt+1.1); o.connect(g); g.connect(a.destination); o.start(t+dt); o.stop(t+dt+1.2) }) }) }
     function laugh(){ if(!soundOn()||!ac()) return; var a=AC, t=a.currentTime; for(var k=0;k<5;k++){ var o=a.createOscillator(), g=a.createGain(), t0=t+k*.19; o.type='sawtooth'; o.frequency.setValueAtTime(150-k*9,t0); o.frequency.exponentialRampToValueAtTime(85-k*6,t0+.15); g.gain.setValueAtTime(.0001,t0); g.gain.exponentialRampToValueAtTime(.16,t0+.03); g.gain.exponentialRampToValueAtTime(.0005,t0+.17); o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0+.18) } }
     var autoT=null, readyAt=0;
     function die(){ crack(1); thud(); laugh(); setTimeout(bells,700);
       var pct=storyPct(), keys=1*!!st.axe+st.keys.length, run=(st.runs||0)+1;
-      $('deathp').innerHTML='You reached <b>'+pct+'%</b> of the story with <b>'+keys+' key'+(keys===1?'':'s')+'</b>.';
-      $('deathtip').textContent='Tip: '+TIPS[(run-1)%TIPS.length]; $('deathrun').textContent='Run #'+run;
+      $('deathp').innerHTML='He drags you back to the front path and takes your bad karma with him. <b>You keep your story ('+pct+'%), '+(keys?'your '+keys+' key'+(keys===1?'':'s')+' ':'')+'and your good karma.</b>';
+      $('deathtip').textContent='Tip: '+TIPS[(run-1)%TIPS.length]; $('deathrun').textContent='Caught '+(run===1?'once':run+' times');
       var bt=$('restart'); bt.classList.remove('in'); bt.disabled=true; $('death').hidden=false; readyAt=Date.now()+2500;
       setTimeout(function(){ bt.disabled=false; bt.classList.add('in'); bt.focus();
-        var n=15; clearInterval(autoT); $('restartIn').textContent='Starting over by itself in '+n+'…';
-        autoT=setInterval(function(){ n--; if(n<=0){ clearInterval(autoT); startOver(); return } $('restartIn').textContent='Starting over by itself in '+n+'…' },1000) },2500) }
-    function startOver(){ var keep={cseed:st.cseed,rolls:st.rolls,owned:st.owned,gv:1,runs:(st.runs||0)+1};
-      // George 2026-12-21 (playtest): block every later save, so a late save (scene change, sync) can't write old search flags back
-      // George 2026-12-19: a reset must not hand back opened boxes or wipe gifts, the lake stake or the connected wallet
-      ['gifts','opened','openedBy','boxN','boxS','stake','wallet','verified','wkind','gw','advm'].forEach(function(k){ if(st[k]!=null) keep[k]=st[k] });
-      window.__noSave=1;
-      try{ localStorage.setItem(window.SAVE_KEY,JSON.stringify(keep)); localStorage.removeItem('claysons:gameState') }catch(e){} location.replace(location.pathname+location.search+'#exterior'); location.reload() }
+        var n=15; clearInterval(autoT); $('restartIn').textContent='Back to the front path in '+n+'…';
+        autoT=setInterval(function(){ n--; if(n<=0){ clearInterval(autoT); startOver(); return } $('restartIn').textContent='Back to the front path in '+n+'…' },1000) },2500) }
+    function startOver(){ st.bad=0; st.runs=(st.runs||0)+1;
+      // George 2026-12-28: getting caught keeps the whole game; it used to wipe the story and keys, and wallet saves then kept the wiped game
+      window.__noSave=1; // block later saves until the reload, so nothing writes the old bad karma back
+      try{ localStorage.setItem(window.SAVE_KEY,JSON.stringify(st)); localStorage.removeItem('claysons:gameState') }catch(e){} location.replace(location.pathname+location.search+'#exterior'); location.reload() }
     $('restart').addEventListener('click',function(e){ e.stopPropagation(); if(Date.now()<readyAt) return; startOver() });
     document.addEventListener('keydown',function(e){ if($('death').hidden||Date.now()<readyAt) return; if(e.key==='Enter'||e.key===' '){ e.preventDefault(); startOver() } },true);
 
@@ -4524,7 +4453,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   show(location.hash.slice(1)||'exterior');
   setTimeout(SAVES.start,900);
   // 2026-12-03: players with an old tab open kept playing an old build (the harpoon ending). Check for a newer build and offer a reload.
-  (function(){ var BUILD='2026-12-28-jan1'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
+  (function(){ var BUILD='2026-12-28-jan1b'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
     function check(){ if(told) return; fetch(location.pathname+'?build='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():'' }).then(function(t){ var m=/var BUILD='([^']+)'/.exec(t||''); if(m&&m[1]!==BUILD){ told=true;
       var d=document.createElement('div'); d.setAttribute('role','status'); d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#2a1a12;color:#f4e6c8;border-radius:18px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;font-size:14px;max-width:calc(100vw - 32px)';
       d.innerHTML='<span><b>The cabin has been updated.</b> Your karma and keys are kept.</span>'; var b=document.createElement('button'); b.type='button'; b.className='btn green'; b.textContent='Reload'; b.onclick=function(){ location.reload() }; d.appendChild(b); document.body.appendChild(d) } }).catch(function(){}) }

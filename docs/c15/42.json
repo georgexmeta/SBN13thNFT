@@ -1,7 +1,7 @@
 {
  "name": "Claysons C1.5 #42",
- "description": "Claysons #683 wearing The Golden Deer, minted from a Christmas 2026 gift box. C1.5: the mask updates.",
- "image": "https://claysons.xyz/c15/42.png",
+ "description": "Claysons #683 wearing The Platinum Pig, traded on the mask shelf, minted from a Christmas 2026 gift box. C1.5: the mask updates.",
+ "image": "https://claysons.xyz/c15/42.png?v=2",
  "external_url": "https://claysons.xyz/",
  "attributes": [
   {
@@ -10,11 +10,11 @@
   },
   {
    "trait_type": "Mask",
-   "value": "The Golden Deer"
+   "value": "The Platinum Pig"
   },
   {
    "trait_type": "Finish",
-   "value": "Gold"
+   "value": "Platinum"
   },
   {
    "trait_type": "Box",

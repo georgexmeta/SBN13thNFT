@@ -48,3 +48,25 @@ tail -n +2 /tmp/c15-pending.csv | while IFS=, read -r c15 clayson rest; do
 done
 # write the metadata again with the new picture addresses
 if [[ -e /tmp/c15-swapped ]]; then pending; fi
+
+# After a trade, OpenSea can keep showing the old mask: its re-read may land while an old copy of the JSON is still cached (C1.5 #74, Dec 28).
+# So every 10 minutes, compare what OpenSea shows for each traded C1.5 with ours and ask again until they match. Needs OPENSEA_API_KEY.
+if [[ "$SUB" == c15 && -n "${OPENSEA_API_KEY:-}" ]]; then
+  os="${OPENSEA_API:-https://api.opensea.io}/api/v2/chain/${OPENSEA_CHAIN:-robinhood}/contract/$CA/nfts"
+  desc(){ python3 -c 'import json,sys; j=json.load(sys.stdin); print((j.get("nft") or j).get("description") or "")' 2>/dev/null || true; }
+  stamp=/tmp/c15-os-check; now=$(date +%s); last=$(cat "$stamp" 2>/dev/null || echo 0)
+  if (( now - last >= 600 )); then
+    echo "$now" > "$stamp"
+    for f in "$DIR"/*.mask; do
+      [[ -e "$f" ]] || continue
+      id=$(basename "$f" .mask); want=$(desc < "$DIR/$id.json")
+      shown=$(curl -s -m 15 -H "X-API-KEY: $OPENSEA_API_KEY" "$os/$id" | desc || true)
+      # no answer from OpenSea, or already right: nothing to do
+      [[ -z "$shown" || "$shown" == "$want" ]] && continue
+      # only ask once the site itself serves the new details
+      [[ "$(curl -s -m 15 "${SITE_URL:-https://claysons.xyz}/$SUB/$id.json" | desc)" == "$want" ]] || continue
+      code=$(curl -s -m 15 -o /dev/null -w '%{http_code}' -X POST -H "X-API-KEY: $OPENSEA_API_KEY" "$os/$id/refresh" || true)
+      echo "OpenSea still shows the old mask on C1.5 #$id, asked again: $code"
+    done
+  fi
+fi
