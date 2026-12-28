@@ -1308,6 +1308,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
     <li>Only an original Clayson that was masked up into a <b>C1.5</b> can be sacrificed. Every other Clayson belongs to the lake.</li>
     <li>You&rsquo;ll need both in your wallet: the original and its C1.5. Your C1.5 stays untouched.</li>
     <li>You get one <b>Sent to Hell</b> NFT: that same Clayson, burning in hell.</li>
+    <li>Only <b>130</b> can ever burn here, one in ten. After the last one, the fire goes out for good.</li>
     <li>It&rsquo;s always your choice, and it&rsquo;s forever. A burned Clayson gets a headstone in the cemetery and never comes back.</li>
   </ul>
   <div id="burnBox" hidden></div>
@@ -4471,20 +4472,21 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       pairs().then(function(L){ if(me!==run||cur!=='post') return; if(!L.length){ post.classList.remove('busy'); light(); return } perform(L[turn++%L.length],false) }) });
     // ---- burning one: choose the pair, type its number, approve that one Clayson, burn it, then check with the chain that it is gone and its Sent to Hell NFT is here ----
     var duo=[], duoOf='', burnPick=null, burnStep=0, burning=false;
-    var NOPE={'the stake is closed':'The post isn\u2019t taking anyone right now.','the stake is paused':'The post is paused. Try again later.','not your C1.5':'That C1.5 isn\u2019t in this wallet any more.','not this C1.5\'s original':'That C1.5 wasn\u2019t made from this Clayson.','this Clayson is spared':'This Clayson is spared. It can\u2019t be burned.','not your Clayson':'That Clayson isn\u2019t in this wallet any more.'};
+    var left=null, NOPE={'all 130 are sacrificed':'All 130 are burned. The fire is out for good.','the stake is closed':'The post isn\u2019t taking anyone right now.','the stake is paused':'The post is paused. Try again later.','not your C1.5':'That C1.5 isn\u2019t in this wallet any more.','not this C1.5\'s original':'That C1.5 wasn\u2019t made from this Clayson.','this Clayson is spared':'This Clayson is spared. It can\u2019t be burned.','not your Clayson':'That Clayson isn\u2019t in this wallet any more.'};
     function tellBurn(t){ var e=$('burnSay'); e.textContent=t||''; e.hidden=!t }
     function burnUI(){ if(!isOpen(HELL_CA)||burning) return; var w=wkey(), box=$('burnBox'), go=$('burnGo'), rules=document.querySelector('#c-post ul'); rules.hidden=!!(w&&burnStep&&burnPick);
       $('burnNot').hidden=true; $('burnSample').hidden=true; box.hidden=false; go.disabled=false;
       if(!w){ box.innerHTML=''; duoOf=''; go.textContent='Connect your wallet'; return }
       var key=w+':'+(mineNow[w]||[]).join();
       if(duoOf!==key){ box.innerHTML='<p>Looking for your pairs\u2026</p>'; go.disabled=true; go.textContent='Choose a Clayson'; if(burnUI.on===key) return; burnUI.on=key;
-        pairs(true).then(function(L){ if(burnUI.on!==key) return; burnUI.on=''; duo=L.filter(function(p){ return ash.indexOf(p.id)<0 }); duoOf=key; burnUI() }).catch(function(){ if(burnUI.on!==key) return; setTimeout(function(){ burnUI.on='' },5000); box.innerHTML='<p>The chain isn\u2019t answering. Try again in a minute.</p>' }); return }
+        Promise.all([pairs(true),many([{to:HELL_CA,data:'0x18160ddd'}])]).then(function(R){ if(burnUI.on!==key) return; var L=R[0], n=R[1][0].result; if(!n||n==='0x') throw 0; left=Math.max(0,130-parseInt(n,16)); burnUI.on=''; duo=L.filter(function(p){ return ash.indexOf(p.id)<0 }); duoOf=key; burnUI() }).catch(function(){ if(burnUI.on!==key) return; setTimeout(function(){ burnUI.on='' },5000); box.innerHTML='<p>The chain isn\u2019t answering. Try again in a minute.</p>' }); return }
       if(burnPick&&!duo.some(function(p){ return p.id===burnPick.id&&p.c15===burnPick.c15 })){ burnPick=null; burnStep=0 }
+      if(!left){ box.innerHTML='<p><b>All 130 are burned.</b> The fire is out for good.</p>'; go.disabled=true; go.textContent='The post is closed'; burnPick=null; burnStep=0; rules.hidden=false; return }
       if(!duo.length){ box.innerHTML='<p>No pair in this wallet. You need an original <b>and</b> the C1.5 made from it. A staked Clayson has to be untied first.</p>'; go.disabled=true; go.textContent='Choose a Clayson'; return }
       if(burnStep&&burnPick){ var had=$('burnType'), typed=had?had.value:'', p=burnPick;
         if(!had||+had.dataset.id!==p.id){ box.innerHTML='<div class="sure"><img src="'+pic(p.id)+'" alt="Clayson #'+p.id+'"><div><h3>Burn #'+p.id+' forever?</h3><p>This original is destroyed on the chain. <b>Nobody can bring it back.</b> C1.5 #'+p.c15+' stays in your wallet, and you get #'+p.id+' burning in hell.</p><label>Type '+p.id+' to burn it<input id="burnType" data-id="'+p.id+'" inputmode="numeric" autocomplete="off" maxlength="4"></label></div></div><div class="row"><button class="btn" type="button" id="burnBack">Choose another</button></div>'; typed='' }
         go.textContent='Burn #'+p.id+' forever'; go.disabled=typed.trim()!==String(p.id); return }
-      box.innerHTML='<p>Choose the original to burn. Its own C1.5 lights the fire.</p><div class="pick">'+duo.map(function(p,i){ return '<button type="button" data-duo="'+i+'" aria-pressed="'+!!(burnPick&&burnPick.id===p.id&&burnPick.c15===p.c15)+'"><img src="'+pic(p.id)+'" alt="" loading="lazy">#'+p.id+'<small>lit by C1.5 #'+p.c15+'</small></button>' }).join('')+'</div>';
+      box.innerHTML='<p>Choose the original to burn. Its own C1.5 lights the fire. <b>'+left+' of 130</b> '+(left===1?'place':'places')+' left.</p><div class="pick">'+duo.map(function(p,i){ return '<button type="button" data-duo="'+i+'" aria-pressed="'+!!(burnPick&&burnPick.id===p.id&&burnPick.c15===p.c15)+'"><img src="'+pic(p.id)+'" alt="" loading="lazy">#'+p.id+'<small>lit by C1.5 #'+p.c15+'</small></button>' }).join('')+'</div>';
       go.disabled=!burnPick; go.textContent=burnPick?'Next: #'+burnPick.id:'Choose a Clayson' }
     $('burnBox').addEventListener('click',function(e){ if(burning) return; var b=e.target.closest('[data-duo]'); if(b){ burnPick=duo[+b.dataset.duo]; tellBurn(''); burnUI() } else if(e.target.closest('#burnBack')){ burnStep=0; $('burnBox').innerHTML=''; tellBurn(''); burnUI() } });
     $('burnBox').addEventListener('input',function(){ burnUI() });
@@ -4522,7 +4524,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   show(location.hash.slice(1)||'exterior');
   setTimeout(SAVES.start,900);
   // 2026-12-03: players with an old tab open kept playing an old build (the harpoon ending). Check for a newer build and offer a reload.
-  (function(){ var BUILD='2026-12-28-jan1b'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
+  (function(){ var BUILD='2026-12-28-jan130'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
     function check(){ if(told) return; fetch(location.pathname+'?build='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():'' }).then(function(t){ var m=/var BUILD='([^']+)'/.exec(t||''); if(m&&m[1]!==BUILD){ told=true;
       var d=document.createElement('div'); d.setAttribute('role','status'); d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#2a1a12;color:#f4e6c8;border-radius:18px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;font-size:14px;max-width:calc(100vw - 32px)';
       d.innerHTML='<span><b>The cabin has been updated.</b> Your karma and keys are kept.</span>'; var b=document.createElement('button'); b.type='button'; b.className='btn green'; b.textContent='Reload'; b.onclick=function(){ location.reload() }; d.appendChild(b); document.body.appendChild(d) } }).catch(function(){}) }
