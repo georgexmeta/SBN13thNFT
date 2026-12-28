@@ -1,7 +1,7 @@
 {
  "name": "Claysons C1.5 #53",
- "description": "Claysons #941 wearing The Golden Jester, minted from a Christmas 2026 gift box. C1.5: the mask updates.",
- "image": "https://claysons.xyz/c15/53.png",
+ "description": "Claysons #941 wearing The Golden Gas Mask, traded on the mask shelf, minted from a Christmas 2026 gift box. C1.5: the mask updates.",
+ "image": "https://claysons.xyz/c15/53.png?v=2",
  "external_url": "https://claysons.xyz/",
  "attributes": [
   {
@@ -10,7 +10,7 @@
   },
   {
    "trait_type": "Mask",
-   "value": "The Golden Jester"
+   "value": "The Golden Gas Mask"
   },
   {
    "trait_type": "Finish",

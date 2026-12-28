@@ -13,8 +13,9 @@
 //       Publish the site, then call setRound(root, seed) and lockTable() on the contract, and setOpen(true) when trading opens.
 //       For the test contracts: round <holders.json> --seed 0x... --out upgrades-test.json
 //
-//   node tools/upgrades.js pending <contract address> [from block] [--json <dir>] [--images <base URL>]
+//   node tools/upgrades.js pending <contract address> [from block] [--json <dir>] [--images <base URL>] [--swap <ClaysonMaskSwap address>]
 //       Lists every C1.5 minted so far as CSV (C1.5 id, Clayson, gift, slot, wallet, box, tx): the art still to render with tools/fit_mask.py.
+//       With --swap, masks traded on the mask shelf are applied: the last column is the mask worn now, the one before it the mask it was minted with.
 //       With --json, also writes each C1.5 token's metadata (<c15 id>.json) pointing at <base URL><c15 id>.png.
 const fs = require("fs"), path = require("path"), vm = require("vm"), crypto = require("crypto");
 const { keccak256, solidityPacked, getAddress, concat, JsonRpcProvider, Interface } = require("ethers");
@@ -236,19 +237,28 @@ async function main() {
     const jsonDir = rest.includes("--json") ? rest[rest.indexOf("--json") + 1] : null, imgBase = rest.includes("--images") ? rest[rest.indexOf("--images") + 1] : "ipfs://<image CID>/";
     if (jsonDir) fs.mkdirSync(jsonDir, { recursive: true });
     const from = rest[0] && !rest[0].startsWith("--") ? +rest[0] : 0, head = await p.getBlockNumber(), SPAN = 9_900_000;
-    console.log("c15,clayson,gift,slot,wallet,box,tx,giftId");
+    console.log("c15,clayson,gift,slot,wallet,box,tx,mintedGiftId,giftId");
     // George 2026-12-26: a refitted picture keeps its old versions in <dir>/old/<id>-v<n>.png; the image URL then carries ?v=<n+1>
     // so OpenSea fetches the new picture instead of its cached copy.
     const refitV = (dir, id) => { if (!dir) return ""; let n = 0; while (fs.existsSync(path.join(dir, "old", id + "-v" + (n + 1) + ".png"))) n++; return n ? "?v=" + (n + 1) : ""; };
+    // George 2026-12-27: holders trade masks between their own C1.5s (contracts/ClaysonMaskSwap.sol). Each event holds the masks worn after the swap.
+    const worn = {}, swapCA = rest.includes("--swap") ? rest[rest.indexOf("--swap") + 1] : null;
+    if (swapCA) {
+      const W = new Interface(["event MasksSwapped(uint256 indexed a, uint256 indexed b, uint8 maskOnA, uint8 maskOnB)"]);
+      for (let a = from; a <= head; a += SPAN)
+        for (const l of await p.getLogs({ address: swapCA, topics: [W.getEvent("MasksSwapped").topicHash], fromBlock: a, toBlock: Math.min(head, a + SPAN - 1) })) {
+          const e = W.parseLog(l).args; worn[Number(e.a)] = Number(e.maskOnA); worn[Number(e.b)] = Number(e.maskOnB);
+        }
+    }
     for (let a = from; a <= head; a += SPAN) {
       const logs = await p.getLogs({ address: arg, topics: [I.getEvent("Upgraded").topicHash], fromBlock: a, toBlock: Math.min(head, a + SPAN - 1) });
       for (const l of logs) {
         const e = I.parseLog(l).args;
-        const g = S.GIFTS13[Number(e.gift)], c15 = Number(e.c15Id), finish = /platinum/.test(g[0]) ? "Platinum" : /gold/.test(g[0]) ? "Gold" : "Other";
+        const c15 = Number(e.c15Id), minted = S.GIFTS13[Number(e.gift)], g = c15 in worn ? S.GIFTS13[worn[c15]] : minted, finish = /platinum/.test(g[0]) ? "Platinum" : /gold/.test(g[0]) ? "Gold" : "Other";
         if (jsonDir) fs.writeFileSync(path.join(jsonDir, c15 + ".json"), JSON.stringify({ name: "Claysons C1.5 #" + c15,
-          description: "Claysons #" + e.tokenId + " wearing " + g[1].replace(/, a .*$/, "") + ", minted from a Christmas 2026 gift box. C1.5: the mask updates.",
+          description: "Claysons #" + e.tokenId + " wearing " + g[1].replace(/, a .*$/, "") + (g === minted ? "" : ", traded on the mask shelf") + ", minted from a Christmas 2026 gift box. C1.5: the mask updates.",
           image: imgBase + c15 + ".png" + refitV(jsonDir, c15), external_url: "https://claysons.xyz/", attributes: [{ trait_type: "Clayson", value: "#" + e.tokenId }, { trait_type: "Mask", value: g[1].replace(/, a .*$/, "") }, { trait_type: "Finish", value: finish }, { trait_type: "Box", value: Number(e.kind) ? "Lavender" : "Nightmare" }] }, null, 1) + "\n");
-        console.log([c15, e.tokenId, JSON.stringify(g[1]), SLOTS[Number(e.slot)], e.wallet, (Number(e.kind) ? "Special " : "Nightmare ") + (Number(e.index) + 1), l.transactionHash, g[0]].join(","));
+        console.log([c15, e.tokenId, JSON.stringify(g[1]), SLOTS[Number(e.slot)], e.wallet, (Number(e.kind) ? "Special " : "Nightmare ") + (Number(e.index) + 1), l.transactionHash, minted[0], g[0]].join(","));
       }
     }
     return;

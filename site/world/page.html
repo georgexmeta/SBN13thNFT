@@ -202,6 +202,31 @@ button{font:inherit;color:inherit}
 .hot.stand:hover,.hot.stand:focus-visible{transform:translate(-50%,-100%) scale(1.04)}
 @media (prefers-reduced-motion:reduce){.hot.stand{transition:none}}
 @media (max-aspect-ratio:4/5){.hot.stand .tag{top:0;transform:translate(-50%,-108%)}}
+/* The mask shelf (George 2026-12-27): two mannequin heads on the Peddler's back wall, and the close-up where a holder swaps two masks. */
+.hot.mshelf{left:69%;top:16%;width:11.5%;transform:translate(-50%,-50%);display:block;transition:transform .2s}
+.hot.mshelf[hidden]{display:none}
+.hot.mshelf img{display:block;width:100%;height:auto;filter:brightness(.82) drop-shadow(0 5px 5px rgba(0,0,0,.6))}
+.hot.mshelf .tag{position:absolute;left:50%;top:100%;transform:translate(-50%,2px)}
+.hot.mshelf:hover,.hot.mshelf:focus-visible{transform:translate(-50%,-50%) scale(1.06)}
+.mheads{display:grid;grid-template-columns:1fr 1fr;max-width:max(260px,72dvh);margin:0 auto 10px;border-radius:14px;overflow:hidden;background:#1d0f0a;box-shadow:inset 0 0 0 1px rgba(0,0,0,.5)}
+.mhead{appearance:none;border:0;padding:0;margin:0;background:none;position:relative;display:block;aspect-ratio:604/740;overflow:hidden;cursor:pointer;color:inherit}
+.mhead img{position:absolute;left:0;bottom:0;width:100%;height:auto;display:block}
+.mhead+.mhead img{transform:scaleX(-1)}
+.mhead .mk{opacity:0;transition:opacity .3s}.mhead.on .mk{opacity:1}
+.mhead.on .mk{animation:mput .45s cubic-bezier(.3,1.4,.5,1)}
+@keyframes mput{from{opacity:0;clip-path:inset(0 0 100% 0)}to{opacity:1;clip-path:inset(0)}}
+.mhead b{position:absolute;left:6px;right:6px;bottom:5px;font-family:var(--clay);font-weight:600;font-size:14px;line-height:1.2;text-align:center;color:#f3e6d4;text-shadow:0 1px 2px #000,0 0 8px #000}
+.mhead b small{display:block;font-weight:500;font-size:13px;color:#d9c7b0}
+.mhead:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.mheads.flash .mk{animation:mflash .9s ease}
+@keyframes mflash{0%{filter:none}45%{filter:brightness(2.4) blur(5px)}100%{filter:none}}
+.mtray{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:0 0 6px;scrollbar-width:thin}
+.mtray button{appearance:none;flex:0 0 78px;padding:0 0 5px;border-radius:12px;border:2px solid #0000;background:rgba(0,0,0,.32);color:#f3e6d4;cursor:pointer;font-family:var(--clay);font-weight:600;font-size:14px;overflow:hidden}
+.mtray button img{display:block;width:100%;height:76px;object-fit:cover;object-position:50% 38%}
+.mtray button[aria-pressed=true]{border-color:var(--gold)}
+.mtray button:disabled{opacity:.45;cursor:default}
+@media (max-aspect-ratio:4/5){.hot.mshelf{left:39.2%;top:27%;width:9.6%}}
+@media (prefers-reduced-motion:reduce){.hot.mshelf,.mhead .mk{transition:none}.mhead.on .mk,.mheads.flash .mk{animation:none}}
 .standrules{margin:0 0 12px;padding-left:18px;color:var(--ash);line-height:1.5}.standrules li{margin:0 0 5px}
 .standleft{font-family:var(--mono);font-size:13px;font-weight:700;color:#ffd94a;margin:0 0 12px}
 
@@ -397,7 +422,7 @@ button{font:inherit;color:inherit}
 .wlist button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;appearance:none;cursor:pointer;background:#120c0a;border:1px solid var(--rule);border-radius:12px;padding:10px 12px;color:var(--bone);font:700 14px var(--mono)}
 .wlist button:hover{border-color:#3cff5a}.wlist button[disabled]{opacity:.45;cursor:not-allowed}
 .wlist a{display:flex;align-items:center;gap:10px;background:#120c0a;border:1px solid var(--rule);border-radius:12px;padding:10px 12px;color:var(--bone);font:700 14px var(--mono);text-decoration:none}.wlist a:hover{border-color:#3cff5a}
-#wsave{margin:10px 0;padding:10px 12px;border:1px solid #3cff5a;border-radius:12px;background:#120c0a}#wsave[hidden]{display:none}#wsave .row{margin-top:8px}
+#wsave{margin:10px 0;padding:10px 12px;border:1px solid #3cff5a;border-radius:12px;background:#120c0a}#wsave[hidden],#wswapR[hidden],#wskip[hidden]{display:none}#wsave .row{margin-top:8px}
 .wlist img{width:26px;height:26px;border-radius:6px}
 .wnet{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .wnet button{appearance:none;cursor:pointer;font:700 12px var(--mono);padding:6px 10px;border-radius:999px;border:1px solid var(--rule);background:#0e0a0a;color:var(--ash)}
@@ -725,18 +750,69 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 #postFire{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;opacity:0;transition:opacity 1.2s;pointer-events:none}
 #s-post.lit #postFire{opacity:1}
 #s-post.lit .fog{opacity:.2}
-.glowfire{position:absolute;z-index:3;left:51%;top:50%;width:46%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;pointer-events:none;opacity:0;mix-blend-mode:screen;background:radial-gradient(closest-side,rgba(255,150,60,.4),rgba(255,110,30,.12) 55%,transparent)}
+.glowfire{position:absolute;z-index:3;left:49.6%;top:48%;width:46%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;pointer-events:none;opacity:0;mix-blend-mode:screen;background:radial-gradient(closest-side,rgba(255,150,60,.4),rgba(255,110,30,.12) 55%,transparent)}
+/* the sacrifice: the original tied to the post, its own C1.5 walking in with the torch */
+.bolt{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(60% 45% at 31% 12%,rgba(190,200,255,.75),transparent),radial-gradient(60% 45% at 73% 10%,rgba(190,200,255,.65),transparent);mix-blend-mode:screen;animation:bolt 11s linear infinite}
+@keyframes bolt{0%,61%,64%,66%,91%,100%{opacity:0}62%{opacity:.55}65%{opacity:.35}92.5%{opacity:.45}}
+.rite{position:absolute;inset:0;z-index:5;pointer-events:none}
+.rite img{display:block}.rite .old{position:absolute;left:49.7%;top:65.5%;height:42%;translate:-50% -100%;opacity:0;filter:brightness(.72) saturate(.75);transition:opacity .9s,filter 1.4s}
+.rite .new{position:absolute;left:12%;top:77%;height:42%;aspect-ratio:420/638;translate:-50% -100%;opacity:0;filter:brightness(.8) saturate(.8)}
+.rite .new img{height:100%}
+.rite .new .cfire{left:87%;top:0;width:22%;height:31%;translate:-50% 0}
+.rite .cfire{position:absolute;opacity:0;background:url(img/clay-fire.webp?v=1) 0 0/400% 100% no-repeat;animation:cfire .6s steps(4) infinite;filter:drop-shadow(0 0 .5vw rgba(255,130,30,.55));-webkit-mask-image:linear-gradient(to top,transparent,#000 16%);mask-image:linear-gradient(to top,transparent,#000 16%)}.rite .new .cfire{opacity:1}
+.rite .f1{left:46.8%;top:36%;width:6%;height:32%;translate:-50% 0}.rite .f2{left:52.6%;top:39%;width:6%;height:30%;translate:-50% 0;animation-delay:-.3s!important}.rite .f3{left:49.7%;top:47%;width:8%;height:24%;translate:-50% 0;animation-delay:-.15s!important}
+.rite.tied .old{opacity:1}
+.rite.walk .new{opacity:1;left:38%;transition:left 2.6s linear,opacity .5s;animation:trudge .65s steps(4) 4}
+@keyframes trudge{0%,100%{transform:none}25%{transform:translateY(-3%) rotate(-2deg)}75%{transform:translateY(-3%) rotate(2deg)}}
+.rite.poke .new{opacity:1;left:41%;rotate:7deg;transform-origin:50% 100%;transition:left .5s,rotate .5s}
+.rite.burn .new{opacity:1;left:35.5%;rotate:0deg;filter:none;transition:left 1.4s,rotate .6s,filter 1s}
+.rite.burn .f1,.rite.burn .f2,.rite.burn .f3{opacity:1;transition:opacity 1.2s}
+.rite.burn .old{filter:brightness(1.05) saturate(1.2) sepia(.25)}
+.rite.gone .old{opacity:0;filter:brightness(.12) sepia(.6);transition:filter 1.8s,opacity 1.6s 1.4s}
+#s-post.busy .hot,#s-post.busy .secret{visibility:hidden}
 #s-post.lit .glowfire{animation:hal 1.4s steps(9,jump-none) infinite}
 .stone{position:absolute;z-index:4;translate:-50% -50%;appearance:none;border:0;background:none;padding:0;cursor:pointer;display:grid;justify-items:center;align-content:center;gap:4%;container-type:inline-size}
 .stone img{width:56%;aspect-ratio:1;object-fit:cover;border-radius:50%;filter:grayscale(1) contrast(.95) brightness(.85);box-shadow:inset 0 0 6px #000,0 1px 0 rgba(255,255,255,.35),0 -1px 2px rgba(0,0,0,.7)}
 .stone b{font-family:var(--clay);font-weight:700;font-size:25cqw;line-height:1;color:#35343a;text-shadow:0 1px 0 rgba(255,255,255,.35),0 -1px 1px rgba(0,0,0,.45)}
 .stone:focus-visible{outline:2px solid var(--candle);outline-offset:2px;border-radius:40% 40% 6% 6%}
-.sunk{position:absolute;z-index:4;translate:-50% -100%;width:9%;aspect-ratio:1;appearance:none;border:0;background:none;padding:0;cursor:pointer;animation:sway 5s ease-in-out infinite alternate;transform-origin:50% 160%}
-.sunk img{width:100%;height:100%;object-fit:cover;border-radius:50%;filter:saturate(.6) brightness(.85) hue-rotate(-12deg);box-shadow:0 0 0 2px rgba(190,240,255,.55),0 0 18px rgba(120,220,255,.45)}
-.sunk::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.75) 0 7%,transparent 12%),radial-gradient(closest-side,transparent 60%,rgba(150,230,255,.35));z-index:1}
-.sunk::after{content:"";position:absolute;left:50%;top:100%;width:6%;height:60%;translate:-50% 0;background:repeating-linear-gradient(#8a4a30 0 5px,#4c2616 5px 8px);border-radius:3px}
-.sunk b{position:absolute;left:50%;top:78%;translate:-50% 0;z-index:2;font-family:var(--mono);font-weight:800;font-size:11px;color:#e8fbff;background:rgba(5,14,30,.8);padding:2px 6px;border-radius:3px}
-@keyframes sway{from{rotate:-4deg}to{rotate:4deg}}
+/* one drowned Clayson: the box is its chain, from the ring on the block (bottom) up to the collar (top). The picture hangs from the top, collar on the chain */
+.sunk,.stock{position:absolute;z-index:4;translate:-50% -100%;appearance:none;border:0;background:none;padding:0;cursor:pointer;transform-origin:50% 100%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.sunk{cursor:grab}.stock{cursor:grab}.held .sunk,.held .stock{cursor:grabbing}
+.sunk img,.stock img{position:absolute;left:0;top:0;width:100%;aspect-ratio:680/720;translate:0 -37.5%;transform-origin:50% 37.5%;-webkit-user-drag:none}
+.sunk i,.stock i{position:absolute;left:50%;top:0;bottom:-1.5%;margin-top:2%;width:7%;translate:-50% 0;background:url(img/lakebed/chain.webp?v=1) 50% 100%/100% auto repeat-y}
+
+.sunk.far img,.stock.far img{opacity:.86}
+#sunken .drop{position:absolute;translate:-50% -100%;pointer-events:none}
+.sunk.old img{left:50%;top:auto;bottom:0;width:auto;height:134%;aspect-ratio:560/1040;translate:-50% 0;transform:none!important}.sunk.old i{display:none}
+.sunk.plain b{margin-top:-90%}.sunk.plain img{left:10%;width:80%;aspect-ratio:1;translate:0 -78%;object-fit:cover;border-radius:50%;filter:saturate(.6) brightness(.85) hue-rotate(-12deg);box-shadow:0 0 0 2px rgba(190,240,255,.55)}
+.sunk b{position:absolute;left:50%;top:0;margin-top:-44%;translate:-50% 0;z-index:2;font-family:var(--mono);font-weight:800;font-size:11px;color:#e8fbff;background:rgba(5,14,30,.82);padding:2px 6px;border-radius:3px}
+.sunk:hover b,.sunk:focus-visible b,.sunk.here b{background:var(--candle);color:#1a0f06}
+.sunk.here img{filter:drop-shadow(0 0 10px #aee9ff) drop-shadow(0 0 26px #5fc8ff)}
+.sunk:focus-visible{outline:2px solid var(--candle);outline-offset:-4px;border-radius:12px}
+.cblock{position:absolute;translate:-50% -10%;aspect-ratio:220/239;pointer-events:none}
+.cblock::before{content:"";position:absolute;left:-12%;right:-12%;bottom:-5%;height:20%;border-radius:50%;background:rgba(4,14,13,.6);filter:blur(5px)}
+.cblock img{position:relative;display:block;width:100%;height:100%}
+.lakenav{position:absolute;z-index:40;left:50%;bottom:2.2%;translate:-50% 0;display:flex;align-items:center;gap:4px;white-space:nowrap;font-family:var(--mono);font-size:13px;font-weight:700;color:#e8fbff;background:rgba(5,14,30,.86);border:1px solid rgba(150,230,255,.35);border-radius:999px;padding:4px}
+.lakenav[hidden]{display:none}
+.lakenav button{appearance:none;border:0;border-radius:999px;min-width:44px;min-height:40px;background:rgba(150,230,255,.16);color:inherit;font:inherit;font-size:19px;cursor:pointer}
+.lakenav button:hover{background:rgba(150,230,255,.32)}
+.lakenav .who{background:none;padding:0 10px;font-size:13px;text-align:center;line-height:1.25}.lakenav small{display:block;font-size:11px;font-weight:600;opacity:.75}
+@media (max-width:700px){.lakenav{position:fixed;bottom:62px}#swimUp{top:20.2%!important}}
+#c-bottom [hidden]{display:none!important}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px;max-height:300px;overflow:auto;margin:0 0 12px}
+.pick button{appearance:none;border:2px solid transparent;border-radius:10px;padding:4px;background:rgba(127,216,255,.08);color:var(--bone);font:700 12px var(--mono);cursor:pointer}
+.pick img{display:block;width:100%;aspect-ratio:1;border-radius:7px;margin-bottom:4px}
+.pick button[aria-pressed=true]{border-color:#7fd8ff;background:rgba(127,216,255,.22)}
+.pick button:disabled{cursor:not-allowed;opacity:.5}.pick button:disabled img{filter:grayscale(1)}.pick small{display:block;font-size:10px;font-weight:600}
+.sure{display:flex;gap:14px;align-items:center;margin:0 0 12px}.sure img{width:132px;border-radius:12px;flex:none}.sure h3{margin:0 0 6px}.sure p{margin:0}
+/* the made-up figures: each one hangs from the ring of its block and sways on the chain */
+.stock:focus-visible{outline:2px solid var(--candle);outline-offset:-4px;border-radius:12px}
+
+
+
+/* something big passes far behind them */
+.lbshade{position:absolute;z-index:1;left:-30%;top:27%;width:24%;fill:#04120f;opacity:.5;filter:blur(7px);pointer-events:none;animation:lbpass 38s linear 6s infinite}
+@keyframes lbpass{0%{transform:translateX(560%) scale(1)}45%,100%{transform:translateX(-10%) scale(1)}}
 .bubs{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
 .bubs i{position:absolute;bottom:18%;width:var(--s);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.8) 0 12%,rgba(190,235,255,.2) 30%,rgba(190,235,255,.35));animation:bub var(--d) linear var(--w) infinite;opacity:0}
 @keyframes bub{0%{opacity:0;transform:translate(0,0)}10%{opacity:.8}50%{transform:translate(120%,-500%)}85%{opacity:.8}100%{opacity:0;bottom:92%;transform:translate(-60%,0)}}
@@ -749,7 +825,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 .glist a{color:var(--bone);text-decoration:none;font-size:12px;text-align:center}.glist img{display:block;width:100%;aspect-ratio:1;border-radius:8px 8px 3px 3px;filter:grayscale(1)}
 .glist.wet img{filter:saturate(.6) brightness(.85) hue-rotate(-12deg);border-radius:50%}
 .fight #dockDive{display:none}
-@media (prefers-reduced-motion:reduce){.sunk,.bubs i,#s-post.lit .glowfire{animation:none}#s-post.lit .glowfire{opacity:.7}}
+@media (prefers-reduced-motion:reduce){.lbshade,.bolt{display:none}.rite .new,.rite .cfire{animation:none!important;transition:none!important}.bubs i,#s-post.lit .glowfire{animation:none}#s-post.lit .glowfire{opacity:.7}}
 </style>
 
 <div class="bar">
@@ -820,6 +896,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
       <button class="hot" style="left:50%;top:62%" data-card="peddler" aria-label="Talk to the Peddler"><span class="ring"></span><span class="tag">Talk to him</span></button>
       <button class="hot" style="left:27%;top:84%;--glow:#9be06f" data-card="dice" aria-label="Roll the bones"><span class="ring"></span><span class="tag">Roll the bones</span></button>
       <button class="hot" style="left:74.5%;top:76%;--glow:#ff5a4f" data-card="roulette" aria-label="Spin the roulette wheel"><span class="ring"></span><span class="tag">Spin the wheel</span></button>
+      <button class="hot mshelf" type="button" id="swapHot" data-card="swap" style="--glow:#e9c46a" hidden aria-label="The mask shelf: two mannequin heads wearing masks. Swap masks between your C1.5s"><img src="img/shelf/wall.webp?v=1" alt="" width="640" height="452"><span class="tag">Mask shelf</span></button>
     </section>
 
     <section class="scene tvoff" id="s-tv" data-crumb="The TV" data-back="inside" style="--glow:#bcd3ff">
@@ -961,27 +1038,38 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
       <button class="hot left" style="left:7%;top:86%" data-go="woods" aria-label="Back to the woods"><span class="ring"></span><span class="tag">The woods</span></button>
     </section>
 
+    <!-- George 2026-12-28: the post stands on the mountain ridge over the lake, inside the rune circle, with the C1.5 cult around it. It is always night and always storming up here -->
     <section class="scene" id="s-post" data-crumb="The Sacrificial Post" data-back="graves">
-      <img class="bg" src="img/post.jpg?v=1" alt="A clay village clearing in the pine woods at night: one tall wooden post wound with rope, standing in a ring of firewood and straw, two torches, a wooden pillory, a rusty bell on a frame and three crooked log cottages with lit windows" width="1344" height="768">
+      <img class="bg" src="img/post.jpg?v=2" alt="A stormy mountain ridge at night, high above the clay lake and its dark pine forest. A tall wooden post stands on a pile of logs and straw in the middle of a circle of carved runes, and dozens of Claysons in gold and platinum masks stand around it" width="1920" height="1097">
       <img id="postFire" alt="" aria-hidden="true">
+      <div class="bolt" aria-hidden="true"></div>
       <div class="glowfire" aria-hidden="true"></div>
-      <div class="fog"></div>
-      <button class="secret" type="button" data-look="bell" style="left:80%;top:38%;width:13%;height:34%;cursor:pointer" aria-label="The bell"></button>
-      <button class="secret" type="button" data-look="pillory" style="left:7%;top:40%;width:14%;height:34%;cursor:pointer" aria-label="The pillory"></button>
-      <button class="hot" style="left:51%;top:60%;--glow:#ff8a4a" data-card="post" aria-label="Read about the Sacrificial Post"><span class="ring"></span><span class="tag">The post</span></button>
-      <button class="hot" type="button" id="postLight" style="left:27%;top:42%" aria-label="Light the fire"><span class="ring"></span><span class="tag">Light the fire</span></button>
-      <button class="hot left" style="left:7%;top:86%" data-go="graves" aria-label="Back to the cemetery"><span class="ring"></span><span class="tag">The cemetery</span></button>
+      <button class="secret" type="button" data-look="storm" style="left:28%;top:8%;width:14%;height:24%;cursor:pointer" aria-label="The lightning"></button>
+      <button class="secret" type="button" data-look="ridgelake" style="left:56%;top:30%;width:16%;height:5%;cursor:pointer" aria-label="The lake below"></button>
+      <button class="secret" type="button" data-look="runes" style="left:24%;top:52%;width:12%;height:16%;cursor:pointer" aria-label="The rune circle"></button>
+      <button class="secret" type="button" data-look="cult" style="left:36%;top:76%;width:28%;height:22%;cursor:pointer" aria-label="The cult"></button>
+      <div class="rite" id="rite" aria-hidden="true"><img class="old" id="riteOld" alt=""><i class="cfire f1"></i><i class="cfire f2"></i><i class="cfire f3"></i><div class="new" id="riteNew"><img alt=""><i class="cfire"></i></div></div>
+      <button class="hot" style="left:49.6%;top:66%;--glow:#ff8a4a" data-card="post" aria-label="Read about the Sacrificial Post"><span class="ring"></span><span class="tag">The post</span></button>
+      <button class="hot" type="button" id="postLight" style="left:60%;top:50%" aria-label="Light the fire"><span class="ring"></span><span class="tag">Light the fire</span></button>
+      <button class="hot left" style="left:43.5%;top:86%" data-go="graves" aria-label="Back to the cemetery"><span class="ring"></span><span class="tag">The cemetery</span></button>
     </section>
 
+    <!-- George 2026-12-28: no bed, a much bigger lakebed with its own creatures, and made-up clay figures (not minted Claysons) chained to the blocks. Then: deep green water like the Down the Lake pictures, everyone adrift with empty hands and their weapons on the floor -->
     <section class="scene" id="s-bottom" data-crumb="The Bottom of the Lake" data-back="dock">
-      <img class="bg" src="img/bottom.jpg?v=1" alt="The bottom of the clay lake: a moon shining through layered blue water, the dock posts above, five cement blocks with empty rusty chains on violet sand, a sunken rowboat, video cassettes, an orange fish and an old iron bed with a patchwork blanket" width="1344" height="768">
+      <img class="bg" id="bottomImg" src="img/bottom.jpg?v=3" alt="The wide, dark bottom of the clay lake: a little daylight coming down through deep green water, kelp on both sides, drowned dead trees, a sunken rowboat, a giant fish skeleton, an eel in a rocky cave, glowing tube coral, snails and a waterlogged tape on black silt" width="1344" height="768">
+      <svg class="lbshade" viewBox="0 0 200 60" aria-hidden="true"><path d="M4 32C30 8 90 4 138 24L176 6Q168 30 178 54L138 38C92 58 30 54 4 32Z"/></svg>
       <div class="bubs" id="bubs" aria-hidden="true"></div>
+      <button class="secret" type="button" data-look="cave" style="left:82%;top:40%;width:17%;height:23%;cursor:pointer" aria-label="The cave"></button>
+      <button class="secret" type="button" data-look="bones" style="left:44%;top:52%;width:16%;height:8%;z-index:12;cursor:pointer" aria-label="The bones"></button>
+      <button class="secret" type="button" data-look="boat" style="left:34.4%;top:49%;width:4.6%;height:8%;z-index:12;cursor:pointer" aria-label="The sunken rowboat"></button>
+      <button class="secret" type="button" data-look="tape" style="left:44%;top:86%;width:11%;height:9%;cursor:pointer" aria-label="A waterlogged tape"></button>
+      <div id="blocks" aria-hidden="true"></div>
+      <div id="stock"></div>
       <div id="sunken"></div>
-      <button class="secret" type="button" data-look="bed" style="left:66%;top:48%;width:28%;height:38%;cursor:pointer" aria-label="The bed"></button>
-      <button class="secret" type="button" data-look="fish" style="left:53%;top:39%;width:9%;height:10%;cursor:pointer" aria-label="The fish"></button>
-      <button class="secret" type="button" data-look="tape" style="left:45%;top:75%;width:7%;height:6%;cursor:pointer" aria-label="A waterlogged tape"></button>
-      <button class="hot" style="left:54%;top:71%;--glow:#7fd8ff" data-card="bottom" aria-label="Read about the cement blocks"><span class="ring"></span><span class="tag">The cement blocks</span></button>
-      <button class="hot ahead" type="button" id="swimUp" style="left:20%;top:34%" aria-label="Swim back up"><span class="ring"></span><span class="tag">Swim up</span></button>
+      <div class="lakenav" id="lakeNav" hidden><button type="button" id="lakePrev" aria-label="Previous stretch of lakebed">&lsaquo;</button><button type="button" class="who" id="lakeWho" aria-live="polite" title="See everyone down here"></button><button type="button" id="lakeNext" aria-label="Next stretch of lakebed">&rsaquo;</button></div>
+      <button class="secret" type="button" data-look="fish" style="left:57.5%;top:67.5%;width:6.5%;height:6%;z-index:12;cursor:pointer" aria-label="The fish"></button>
+      <button class="hot" style="left:55.8%;top:76%;z-index:12;--glow:#7fd8ff" id="blocksHot" data-card="bottom" aria-label="Read about the cement blocks"><span class="ring"></span><span class="tag">The cement blocks</span></button>
+      <button class="hot ahead" type="button" id="swimUp" style="left:49.5%;top:17.5%;z-index:12" aria-label="Swim back up"><span class="ring"></span><span class="tag">Swim up</span></button>
     </section>
 
   </div>
@@ -1031,6 +1119,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
   <div class="eyebrow">Your wallet</div>
   <h2 id="wh">Connect a wallet</h2>
   <p id="wsay">Pick your wallet. Connecting is free and never moves anything. You’ll only be asked to sign (no gas) when you open boxes, trade with the Peddler or sink Claysons.</p>
+  <div class="row" id="wswapR" hidden><button class="btn green" type="button" id="wswap">Switch account</button></div>
   <div id="wsave" role="status" hidden></div>
   <div class="wlist" id="wlist"></div>
   <div class="row" id="wskip" hidden><button class="btn" type="button" id="wskipB">Play without a wallet</button></div>
@@ -1039,6 +1128,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
     <div class="crumb">Network</div>
     <div class="wnet" id="wnet"></div>
     <div class="row"><button class="btn" type="button" id="wout">Disconnect</button></div>
+    <p style="margin:8px 0 0"><small>Each account has its own story, keys and karma. Switching keeps this one for when you come back.</small></p>
   </div>
   <div class="demo">Works with MetaMask, Coinbase Wallet, Rabby, Brave, Rainbow, Phantom and any other browser wallet, on Ethereum, Base, Arbitrum, Optimism, Polygon and Robinhood Chain (where Claysons live).</div>
 </div>
@@ -1188,6 +1278,18 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
   <div class="row"><button class="btn green" type="button" id="standGo">Take a free box</button><button class="btn" type="button" id="standDock" data-godock="1" hidden>Open it at the dock &rarr;</button></div>
 </div>
 
+<div class="card off" id="c-swap" role="dialog" aria-labelledby="swaph" style="--glow:#e9c46a">
+  <h2 id="swaph">The mask shelf</h2>
+  <p>Put a mask on each head, then trade them. Both C1.5s must be in your wallet.</p>
+  <div class="mheads" id="swapHeads">
+    <button class="mhead" type="button" id="swapA"><img src="img/shelf/head.webp?v=1" alt="" width="604" height="800"><img class="mk" alt="" width="604" height="800"><b></b></button>
+    <button class="mhead" type="button" id="swapB"><img src="img/shelf/head.webp?v=1" alt="" width="604" height="800"><img class="mk" alt="" width="604" height="800"><b></b></button>
+  </div>
+  <div class="mtray" id="swapTray" role="group" aria-label="Your masks"></div>
+  <p class="say" id="swapSay" hidden aria-live="polite"></p>
+  <div class="row"><button class="btn green" type="button" id="swapGo">Trade masks</button></div>
+</div>
+
 <!-- George 2026-12-27: burning and drowning are not open. These cards only explain them: no wallet action exists on this page yet. -->
 <div class="card off" id="c-post" role="dialog" aria-labelledby="posth" style="--glow:#ff8a4a">
   <div class="eyebrow">The Sacrificial Post</div>
@@ -1195,28 +1297,32 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
   <span class="notyet">Not open yet</span>
   <div class="epics"><figure><img src="img/endgame/hell-81.jpg?v=1" alt="Clayson #81 on fire in a cavern of clay lava" width="480" height="480" loading="lazy"><figcaption>Sample: #81, sent to hell</figcaption></figure><figure><img src="img/endgame/hell-1086.jpg?v=1" alt="Clayson #1086 on fire in a cavern of clay lava" width="480" height="480" loading="lazy"><figcaption>Sample: #1086, sent to hell</figcaption></figure></div>
   <ul class="erules">
+    <li>The original is tied to the post, and the C1.5 made from that same Clayson lights the fire.</li>
     <li>Only an original Clayson that was masked up into a <b>C1.5</b> can be sacrificed. Every other Clayson belongs to the lake.</li>
     <li>You&rsquo;ll need both in your wallet: the original and its C1.5. Your C1.5 stays untouched.</li>
     <li>You get one <b>Sent to Hell</b> NFT: that same Clayson, burning in hell.</li>
     <li>It&rsquo;s always your choice, and it&rsquo;s forever. A burned Clayson gets a headstone in the cemetery and never comes back.</li>
   </ul>
-  <div class="row"><button class="btn red" type="button" disabled>Sacrifice: not open yet</button><button class="btn" type="button" data-visit="graves">Visit the cemetery</button></div>
+  <div class="row"><button class="btn red" type="button" disabled>Sacrifice: not open yet</button><button class="btn" type="button" id="riteSample">Watch a sample: #81</button><button class="btn" type="button" data-visit="graves">Visit the cemetery</button></div>
 </div>
 
 <div class="card off" id="c-bottom" role="dialog" aria-labelledby="both" style="--glow:#7fd8ff">
   <div class="eyebrow">The Bottom of the Lake</div>
   <h2 id="both">Drown the others</h2>
-  <span class="notyet">Not open yet</span>
-  <div class="epics"><figure><img src="img/endgame/under-7.jpg?v=1" alt="Clayson #7 sinking in the lake with a chain around its neck tied to a cement block" width="480" height="480" loading="lazy"><figcaption>Sample: #7, going under</figcaption></figure></div>
+  <span class="notyet" id="drownNot">Not open yet</span>
+  <div class="epics" id="drownSample"><figure><img src="img/endgame/under-7.jpg?v=1" alt="Clayson #7 sinking in the lake with a chain around its neck tied to a cement block" width="480" height="480" loading="lazy"><figcaption>Sample: #7, going under</figcaption></figure></div>
   <ul class="erules">
-    <li>These blocks are for original Claysons that never made a <b>C1.5</b>.</li>
+    <li>Only <b>unmasked</b> originals can be drowned: the ones that never made a <b>C1.5</b>.</li>
+    <li>The Clayson you choose is the one chained to the block, with its number. Every holder gets their own stretch of lakebed.</li>
     <li>A drowned Clayson leaves your wallet and stays down here until <b>Friday, August 13, 2027</b>. Then you can take it back, and it won&rsquo;t look the same.</li>
     <li>While it&rsquo;s under, you hold a picture of it chained to its block.</li>
     <li>It&rsquo;s always your choice. The &ldquo;Sink your Claysons&rdquo; stake at the dock is separate, and nothing leaves your wallet there.</li>
   </ul>
   <p id="downNow" class="eyebrow"></p>
   <div class="glist wet" id="downList" hidden></div>
-  <div class="row"><button class="btn red" type="button" disabled>Drown: not open yet</button></div>
+  <div id="drownBox" hidden></div>
+  <p id="drownSay" role="status" hidden></p>
+  <div class="row"><button class="btn red" type="button" id="drownGo" disabled>Drown: not open yet</button></div>
 </div>
 
 <div class="card off" id="c-graves" role="dialog" aria-labelledby="gravesh" style="--glow:#e9c46a">
@@ -1240,6 +1346,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
   <div class="result" id="pgold" hidden></div>
   <div class="result" id="dbox" hidden></div>
   <div class="result" id="stakeBox" hidden></div>
+  <div class="result" id="vaultBox" hidden></div>
   <div class="row">
     <a class="btn red" href="https://opensea.io/collection/claysons" target="_blank" rel="noopener" style="text-decoration:none">See the Claysons</a>
     <a class="btn" href="https://www.instagram.com/georgexmeta/" target="_blank" rel="noopener" style="text-decoration:none">@georgexmeta</a>
@@ -1866,7 +1973,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     {id:137,name:'Polygon',rpc:'https://polygon-rpc.com',cur:'POL',x:'https://polygonscan.com'}
   ];
   var WALLET=window.WALLET=(function(){
-    var found=[], P=null, chain=null, START=false;
+    var found=[], P=null, chain=null, START=false, PICK=false, first='';
     window.addEventListener('eip6963:announceProvider',function(e){ var d=e.detail; if(!d||!d.provider||!d.info) return;
       if(!found.some(function(f){return f.info.uuid===d.info.uuid})){ found.push(d); if(openCard===$('c-wallet')) list() } });
     try{ window.dispatchEvent(new Event('eip6963:requestProvider')) }catch(e){}
@@ -1877,8 +1984,8 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     function providers(){ var out=found.map(function(f){ return {name:f.info.name,icon:f.info.icon,rdns:f.info.rdns,p:f.provider} });
       if(!out.length&&window.ethereum) out.push({name:'Browser wallet',icon:'',rdns:'injected',p:window.ethereum}); return out }
     function esc(t){ return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}) }
-    function list(){ var L=$('wlist'), ps=providers(), v=K.st.verified;
-      $('wconn').hidden=!v; $('wh').textContent=v?'Wallet connected':START?'Connect first':'Connect a wallet';
+    function list(){ PICK=false; var L=$('wlist'), ps=providers(), v=K.st.verified;
+      $('wconn').hidden=$('wswapR').hidden=!v; $('wh').textContent=v?'Wallet connected':START?'Connect first':'Connect a wallet';
       document.querySelector('#c-wallet .eyebrow').textContent=START?'Start here':'Your wallet'; $('wskip').hidden=!START; $('wskipB').textContent=v?'Play without saving':'Play without a wallet';
 var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=START;
       $('wsay').textContent=(SV?'Your keys, karma and story save to your wallet, so you can pick up on any device. Free: one signature, no gas. The Claysons team can see saved progress.':START?'Connect now and your wallet is ready for the boxes inside. It\u2019s free and never moves anything.':'Connecting is free and never moves anything.')+(START?'':' You\u2019ll only be asked to sign (no gas) when you '+(SV?'turn on saving, ':'')+'open boxes, trade with the Peddler or sink Claysons.');
@@ -1891,7 +1998,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
         $('wsay').textContent='On a phone, play inside your wallet app\u2019s own browser so it can connect. Tap yours to open the cabin there. A game already started in this browser stays in this browser.' }
       else if(!ps.length&&!v) $('wsay').innerHTML='No browser wallet found here. On a phone, open claysons.xyz inside your wallet app\u2019s browser (MetaMask, Coinbase Wallet, Rainbow, Phantom)'+(WC_PROJECT_ID?', or use the QR option below.':'.');
       Array.prototype.forEach.call(L.querySelectorAll('[data-w]'),function(btn){ btn.addEventListener('click',function(){ var k=btn.getAttribute('data-w');
-        (k==='wc'?wc():Promise.resolve(ps[+k])).then(function(x){ return connect(x) }).then(function(){ if(window.SAVES) return SAVES.enable() }).catch(function(e){ if(e&&e.code===4001) K.toast('Connection cancelled.',true) }) }) });
+        go(k==='wc'?wc():Promise.resolve(ps[+k])) }) });
       nets() }
     function nets(){ var N=$('wnet'); if(!N) return; N.innerHTML=CHAINS.map(function(c){ return '<button type="button" data-c="'+c.id+'" aria-pressed="'+(chain===c.id)+'">'+c.name+'</button>' }).join('');
       Array.prototype.forEach.call(N.querySelectorAll('[data-c]'),function(btn){ btn.addEventListener('click',function(){ switchTo(+btn.getAttribute('data-c')) }) }) }
@@ -1901,10 +2008,28 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
         rpcMap:CHAINS.reduce(function(o,c){ o[c.id]=c.rpc; return o },{}),metadata:{name:'Claysons',description:'The Claysons cabin',url:location.origin,icons:[location.origin+'/img/icon-512.png']}})
       .then(function(p){ return p.enable().then(function(){ return {name:'WalletConnect',rdns:'walletconnect',p:p} }) }) }) }
     function watch(p){ if(!p||!p.on||p.__cw) return; p.__cw=1;
-      p.on('accountsChanged',function(a){ if(p!==P) return; var w=(a&&a[0]||'').toLowerCase(); if(!w){ out(); return } K.st.wallet=w; K.st.verified=w; K.save(); label(); if(openCard===$('c-wallet')) list() });
+      p.on('accountsChanged',function(a){ if(p!==P||PICK) return; var l=low(a), w=l[0], was=first; if(!w){ first=''; out(); return } first=w;
+        // Allowing one more account isn't a switch: move only when the wallet's own current account changed, or ours is no longer allowed.
+        if(w===K.st.verified||(w===was&&l.indexOf(K.st.verified)>=0)) return;
+        if(window.SAVES&&SAVES.use(w,K.st.wkind)) return; K.st.wallet=w; K.st.verified=w; K.save(); label(); if(openCard===$('c-wallet')) list() });
       p.on('chainChanged',function(c){ if(p!==P) return; chain=parseInt(c,16); if(openCard===$('c-wallet')) chainLabel() }) }
-    function connect(x){ if(!x) return Promise.reject('nowallet'); P=x.p; watch(P);
-      return P.request({method:'eth_requestAccounts'}).then(function(a){ var w=(a&&a[0]||'').toLowerCase(); if(!w) throw 'noaccount';
+    function low(a){ return (a||[]).map(function(w){ return String(w).toLowerCase() }) }
+    // George 2026-12-27: a wallet that already allowed an account keeps answering with that one, so a player with several MetaMask accounts was stuck
+    // on the first. When the wallet already shares an account, wallet_requestPermissions opens its account list again. Wallets without it connect as before.
+    function accounts(x,swap){ var get=function(m){ return x.p.request({method:m}).then(low) }, req=function(){ return get('eth_requestAccounts') };
+      var ask=function(){ return x.p.request({method:'wallet_requestPermissions',params:[{eth_accounts:{}}]}).then(function(){ return get('eth_accounts') },function(e){ if(e&&(e.code===4001||e.code===-32002)) throw e;
+        return req().then(function(l){ if(l[0]===K.st.verified) K.toast('Change the account inside your wallet app, then come back here.',true); return l.slice(0,1) }) }).then(function(l){ first=l[0]||''; return l.length>1?choose(l):l[0] }) };
+      PICK=true; return get('eth_accounts').catch(function(){ return [] }).then(function(l){ if(l.length&&x.rdns!=='walletconnect') return ask();
+        return req().then(function(l){ first=l[0]||''; return swap&&x.rdns!=='walletconnect'?ask():l[0] }) }).then(function(w){ PICK=false; return w },function(e){ PICK=false; throw e }) }
+    function choose(l){ return new Promise(function(res){ if(openCard!==$('c-wallet')) open(); setTimeout(function(){ PICK=true; $('wh').textContent='Which account?'; $('wsay').textContent='Your wallet shares '+l.length+' accounts with this site. Pick the one to play with.';
+      $('wsave').hidden=true; $('wconn').hidden=$('wswapR').hidden=$('wskip').hidden=true; $('wlist').innerHTML=l.map(function(w){ return '<button type="button" data-a="'+esc(w)+'">'+esc(short(w))+(w===K.st.verified?' \u00B7 playing now':'')+'</button>' }).join('');
+      Array.prototype.forEach.call($('wlist').querySelectorAll('[data-a]'),function(b){ b.addEventListener('click',function(e){ e.stopPropagation(); res(b.getAttribute('data-a')) }) }) },60) }) }
+    function go(px,swap){ return px.then(function(x){ return connect(x,swap) }).then(function(){ if(window.SAVES) return SAVES.enable() }).catch(function(e){ if(openCard===$('c-wallet')) list();
+      if(e&&e.code===4001) K.toast(K.st.verified?'Still on '+short(K.st.verified)+'.':'Connection cancelled.',true); else if(e&&e.code===-32002) K.toast('Your wallet is already asking. Open it to answer.',true) }) }
+    function swap(){ var x=providers().filter(function(y){ return y.p===P||y.rdns===K.st.wkind })[0]||(P?{name:'',rdns:K.st.wkind,p:P}:providers()[0]); if(x) go(Promise.resolve(x),true); else K.toast('No wallet found here. Open the cabin in your wallet app\u2019s browser.',true) }
+    function connect(x,sw){ if(!x) return Promise.reject('nowallet');
+      return accounts(x,sw).then(function(w){ if(!w) throw 'noaccount'; P=x.p; watch(P);
+        if(window.SAVES&&SAVES.use(w,x.rdns)) return new Promise(function(){}); // another account's game is loading: the page reloads
         var fresh=K.st.verified!==w; K.st.wallet=w; K.st.verified=w; K.st.wkind=x.rdns; K.save(); if($('wallet')) $('wallet').value=w; label();
         if(fresh){ if(window.CHECKIN) CHECKIN(w,'wallet connect',0,x.name); START=false; K.toast('<b>Wallet connected.</b> The chains under the tree will answer to you now.') }
         return P.request({method:'eth_chainId'}).then(function(c){ chain=parseInt(c,16) },function(){}).then(function(){ if(openCard===$('c-wallet')) list(); if(typeof stakeUI==='function') stakeUI(); return w }) }) }
@@ -1917,7 +2042,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     function out(){ if(window.SAVES) SAVES.off(); P=null; chain=null; delete K.st.verified; delete K.st.wkind; K.save(); label(); if(openCard===$('c-wallet')) list() }
     // Find the wallet used last time without a popup, so signing works after a reload.
     function resume(){ if(P||!K.st.verified) return Promise.resolve(P); var ps=providers(), x=ps.filter(function(y){return y.rdns===K.st.wkind})[0]||ps[0]; if(!x) return Promise.resolve(null);
-      return x.p.request({method:'eth_accounts'}).then(function(a){ var w=(a&&a[0]||'').toLowerCase(); if(w&&w===K.st.verified){ P=x.p; watch(P); return P.request({method:'eth_chainId'}).then(function(c){ chain=parseInt(c,16); return P },function(){ return P }) } return null },function(){ return null }) }
+      return x.p.request({method:'eth_accounts'}).then(function(a){ var l=low(a); if(l.indexOf(K.st.verified)>=0){ first=l[0]; P=x.p; watch(P); return P.request({method:'eth_chainId'}).then(function(c){ chain=parseInt(c,16); return P },function(){ return P }) } return null },function(){ return null }) }
     function open(start){ START=start===true; closeCard(); openCard=$('c-wallet'); openCard.classList.remove('off'); resume().then(list) }
     function hex(str){ var u=unescape(encodeURIComponent(str)), h='0x'; for(var i=0;i<u.length;i++) h+=('0'+u.charCodeAt(i).toString(16)).slice(-2); return h }
     // sign(action, detail): resolves {w,msg,sig}. With the switch off it resolves at once with no signature.
@@ -1929,9 +2054,10 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     function send(tx){ return resume().then(function(p){ if(!p){ open(); throw 'connect' }
       return (chain===4663?Promise.resolve():switchTo(4663)).then(function(){ if(chain!==4663) throw 'chain';
         return p.request({method:'eth_sendTransaction',params:[tx.value?{from:K.st.verified,to:tx.to,data:tx.data,value:tx.value}:{from:K.st.verified,to:tx.to,data:tx.data}]}) }) }) }
-    return {sign:sign,send:send,ok:ok,label:label,open:open,__out:out,on:function(){ return WALLET_ON },chains:CHAINS} })();
+    return {sign:sign,send:send,ok:ok,label:label,open:open,__out:out,swap:swap,short:short,on:function(){ return WALLET_ON },chains:CHAINS} })();
   $('wbtn').addEventListener('click',function(e){ e.stopPropagation(); if(openCard===$('c-wallet')){ closeCard(); return } WALLET.open() });
   $('ch00w').addEventListener('click',function(e){ e.stopPropagation(); WALLET.open() });
+  $('wswap').addEventListener('click',function(e){ e.stopPropagation(); WALLET.swap() });
   $('wout').addEventListener('click',function(){ WALLET.__out&&WALLET.__out() });
   // ---- Saves tied to the wallet (George 2026-12-24: free, no payment) ----
   // One free signature turns saving on. After that the page saves by itself to George's own Google Sheet (site/tools/saves.gs, which checks
@@ -1940,7 +2066,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   var SAVE_URL='https://script.google.com/macros/s/AKfycbx3z1pOV3PY4V31yrJe6X9VcqaRw3tBpMMlDbjNA_mfcE4X0ivWmLg7JmXHObK8gGVU/exec'; // the "Claysons saves" sheet's web app; empty turns wallet saves off
   var SAVES=window.SAVES=(function(){
     var KEY='cabin:save', ON=!!SAVE_URL&&!window.C15TEST, c={}, busy=false, lastPush=0, pick=null, state='', ready=false;
-    var LOCAL=['lastAction','wallet','verified','wkind','boxN','boxS','owned'];
+    var LOCAL=['lastAction','wallet','verified','wkind','gw','boxN','boxS','owned'];
     try{ c=JSON.parse(localStorage.getItem(KEY))||{} }catch(e){}
     function keep(){ try{ localStorage.setItem(KEY,JSON.stringify(c)) }catch(e){} }
     function active(){ return ON&&!!c.sig&&!!K.st.verified&&c.w===K.st.verified }
@@ -1950,7 +2076,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     function keysN(){ return (K.st.axe?1:0)+(K.st.keys||[]).length }
     function sum(){ return {pct:pct(),done:Object.keys(K.st.done||{}).length,good:K.st.good,bad:K.st.bad,keys:keysN(),won:!!K.st.krampusDefeated} }
     // nothing worth asking about: a game that has barely left the front path
-    function blank(){ return pct()<=5&&!keysN()&&!(K.st.gifts||[]).length&&!K.st.runs }
+    function blank(){ return pct()<=5&&!keysN()&&!K.st.runs } // opened gifts don't count: loading a save always keeps them
     function call(o){ o.wallet=c.w; o.msg=c.msg; o.sig=c.sig; var ac=new AbortController(), tm=setTimeout(function(){ ac.abort() },30000); return fetch(SAVE_URL,{method:'POST',body:JSON.stringify(o),keepalive:!!o.bye,signal:ac.signal}).finally(function(){ clearTimeout(tm) }).then(function(r){ if(!r.ok) throw 'http'; return r.json() }) }
     function bad(r){ if(r.err==='sig'){ c={no:c.w}; keep(); state='nosig' } else state='err'; ui() }
     // a save whose answer never came back (tab closed mid-save) still counts once the server shows its id
@@ -1979,6 +2105,21 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       var ab=n.openedBy||{}, bb=o.openedBy||{}; Object.keys(bb).forEach(function(w){ var x=ab[w]||{n:0,s:0}, y=bb[w]; ab[w]={n:Math.max(x.n||0,y.n||0),s:Math.max(x.s||0,y.s||0)} }); if(Object.keys(ab).length) n.openedBy=ab;
       var g=(n.gifts||[]).slice(); (o.gifts||[]).forEach(function(x){ var m=g.filter(function(y){ return y.id===x.id&&y.at===x.at })[0]; if(!m) g.push(x); else if(x.traded&&!m.traded) for(var k in x) m[k]=x[k] }); if(g.length) n.gifts=g;
       if(!n.stake&&o.stake) n.stake=o.stake }
+    // George 2026-12-27: one browser, several accounts. The game on screen belongs to one wallet (K.st.gw). When another account connects, that game is put
+    // away under its own wallet and the new account gets the game it left here, or a fresh one, so a playthrough never counts for, or saves over, a second wallet.
+    // A game played before any wallet connected goes to the first one that does. Returns true when the page is reloading into the other game.
+    function owner(){ var s=K.st; return s.gw||s.verified||(s.wallet&&(s.openedBy||{})[s.wallet]?s.wallet:'') }
+    function use(w,kind){ var st=K.st, o=owner(), G=window.SAVE_KEY+':', n=null, t=null; if(window.__noSave) return true; if(!o||o===w){ st.gw=w; return false }
+      push(false,true);
+      try{ st.gw=o; localStorage.setItem(G+o,JSON.stringify({g:st,c:c.w===o?c:{}})) }catch(e){ K.toast('This browser is out of space, so the account wasn\u2019t switched.',true); return true }
+      try{ t=JSON.parse(localStorage.getItem(G+w)) }catch(e){}
+      n=t&&t.g||{good:0,bad:0,done:{},dock:{},tapes:[],owned:0,gv:1};
+      merge(n,{openedBy:st.openedBy,gifts:(st.gifts||[]).filter(function(g){ return g.w===w }),stake:st.stake&&st.stake.w===w?st.stake:null});
+      if(st.rolls) n.rolls=st.rolls; n.wallet=n.verified=n.gw=w; n.wkind=kind; delete n.boxN; delete n.boxS;
+      try{ localStorage.setItem(window.SAVE_KEY,JSON.stringify(n)) }catch(e){ K.toast('This browser is out of space, so the account wasn\u2019t switched.',true); return true }
+      window.__noSave=1; c=t&&t.c||{}; keep();
+      try{ localStorage.removeItem('claysons:gameState'); sessionStorage.setItem('cabin:swapped',t?'back':'new') }catch(e){}
+      location.replace(location.pathname+location.search+'#exterior'); location.reload(); return true }
     function keepMine(){ var r=pick; if(!r) return; merge(K.st,r.data); K.save(); push(true).then(function(){ if(state==='ok'){ pick=null; ui(); closeCard(); K.toast('<b>Saved.</b> This game is the one on your wallet now.') } }) }
     // ask for the one signature, or just carry on if this browser already has it
     function enable(){ if(!ON||!K.st.verified) return Promise.resolve(); if(active()) return pull();
@@ -1996,13 +2137,17 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       else el.innerHTML='<b>'+(state==='nosign'?'Saving is off.':'Save your game to this wallet?')+'</b> Sign once. It\u2019s free, with no gas.<div class="row"><button class="btn green" type="button" data-s="on">Turn on saving</button></div>';
       Array.prototype.forEach.call(el.querySelectorAll('[data-s]'),function(b){ b.addEventListener('click',function(e){ e.stopPropagation(); var k=b.getAttribute('data-s'); if(k==='on') enable(); else if(k==='load'){ if(pick) apply(pick) } else keepMine() }) }) }
     // First thing on the front path: offer the wallet before any progress is made. Once per visit, and always skippable.
-    function start(){ var seen=null; try{ seen=sessionStorage.getItem('cabin:start'); if(sessionStorage.getItem('cabin:loaded')){ sessionStorage.removeItem('cabin:loaded'); K.toast('<b>Welcome back.</b> Your saved game is loaded.') } }catch(e){}
+    function start(){ var seen=null, sw=null; if(K.st.verified&&!K.st.gw){ K.st.gw=K.st.verified; K.save() }
+      try{ sw=sessionStorage.getItem('cabin:swapped'); sessionStorage.removeItem('cabin:swapped') }catch(e){}
+      if(sw&&K.st.verified){ var v=K.st.verified; if(window.CHECKIN) CHECKIN(v,'wallet connect',0); WALLET.open();
+        K.toast('<b>Switched to '+WALLET.short(v)+'.</b> '+(sw==='back'?'Its own game is loaded.':'It starts its own story.'+(ON?' Saved a game with it before? Turn on saving to load it.':''))); if(active()) setTimeout(pull,1500); return }
+      try{ seen=sessionStorage.getItem('cabin:start'); if(sessionStorage.getItem('cabin:loaded')){ sessionStorage.removeItem('cabin:loaded'); K.toast('<b>Welcome back.</b> Your saved game is loaded.') } }catch(e){}
       if(active()){ setTimeout(pull,1500); return }
       if(seen||!WALLET.on()||openCard||cur!=='exterior'||(K.st.verified&&(!ON||c.no===K.st.verified))) return;
       try{ sessionStorage.setItem('cabin:start','1') }catch(e){} WALLET.open(true) }
     if(ON){ setInterval(function(){ if(!active()) return; if(!ready){ if(state==='err'&&Date.now()-lastPush>60000){ lastPush=Date.now(); pull() } return } if(Date.now()-lastPush>45000) push() },5000);
       document.addEventListener('visibilitychange',function(){ if(document.hidden) push(false,true) }) }
-    return {on:ON,ui:ui,enable:enable,off:off,start:start,push:push} })();
+    return {on:ON,ui:ui,enable:enable,off:off,start:start,push:push,use:use} })();
   $('wskipB').addEventListener('click',function(){ closeCard() });
   WALLET.label(); SAVES.ui();
   $('pform').addEventListener('submit',function(e){
@@ -2041,7 +2186,14 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     function chunks(calls,n){ var out=[], p=Promise.resolve(); for(var i=0;i<calls.length;i+=n) (function(c){ p=p.then(function(){ return rpc(c).then(function(r){ out=out.concat(r) }) }) })(calls.slice(i,i+n)); return p.then(function(){ return out }) }
     function logs(from,to){ var c=[]; for(var a=from;a<=to;a+=SPAN) c.push(['eth_getLogs',[{address:CA,topics:[TR],fromBlock:'0x'+a.toString(16),toBlock:'0x'+Math.min(to,a+SPAN-1).toString(16)}]]);
       return c.length?chunks(c,4).then(function(r){ return [].concat.apply([],r) }):Promise.resolve([]) }
-    function emit(){ var own={}, hold={}; for(var id in tok){ var a=tok[id]; (own[a]=own[a]||[]).push(+id) } for(var a in own){ own[a].sort(function(x,y){return x-y}); hold[a]=own[a].length }
+    // Hard staking (George 2026-12-21): Claysons held by the vault (VAULT_CA) count for the wallet that staked them, via stakerOf.
+    var stk={}, stkBusy=false;
+    function staker(id){ var v=typeof VAULT_CA==='string'&&VAULT_CA?VAULT_CA.toLowerCase():''; var a=tok[id]; return v&&a===v&&stk[id]?stk[id]:a }
+    function vaultIds(){ var v=typeof VAULT_CA==='string'&&VAULT_CA?VAULT_CA.toLowerCase():''; if(!v||stkBusy) return;
+      var miss=Object.keys(tok).filter(function(id){ return tok[id]===v&&!stk[id] }); if(!miss.length) return; stkBusy=true;
+      chunks(miss.map(function(id){ return ['eth_call',[{to:v,data:'0xac86e186'+('0'.repeat(64)+(+id).toString(16)).slice(-64)},'latest']] }),50).then(function(r){
+        r.forEach(function(x,i){ var a='0x'+String(x||'').slice(-40); if(/^0x[0-9a-f]{40}$/.test(a)&&!/^0x0{40}$/.test(a)) stk[miss[i]]=a }); stkBusy=false; emit() }).catch(function(){ stkBusy=false }) }
+    function emit(){ var own={}, hold={}; vaultIds(); for(var id in tok){ var a=staker(id); (own[a]=own[a]||[]).push(+id) } for(var a in own){ own[a].sort(function(x,y){return x-y}); hold[a]=own[a].length }
       subs.forEach(function(f){ try{ f(own,hold,sales,live) }catch(e){} }) }
     // decode Seaport OrderFulfilled: a Clayson for currency, either a listing bought or an offer taken
     function words(d){ d=d.slice(2); var w=[]; for(var i=0;i<d.length;i+=64) w.push(d.slice(i,i+64)); return w }
@@ -2064,7 +2216,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     function poll(){ if(busy) return Promise.resolve(); busy=true;
       return rpc([['eth_blockNumber',[]]]).then(function(r){ var head=parseInt(r[0],16); if(!last) last=head-SPAN;
         if(head<=last) return;
-        return logs(last+1,head).then(function(L){ checked=Date.now(); L.forEach(function(l){ tok[parseInt(l.topics[3],16)]='0x'+l.topics[2].slice(26) }); last=head; live=true;
+        return logs(last+1,head).then(function(L){ checked=Date.now(); L.forEach(function(l){ var i=parseInt(l.topics[3],16); tok[i]='0x'+l.topics[2].slice(26); delete stk[i] }); last=head; live=true;
           var p=Promise.resolve(0), first=!salesReady;
           if(!salesReady){ // first pass: the most recent sales, looking back up to ~3 weeks
             p=logs(head-2*SPAN,head).then(function(A){ salesReady=true; return addSales(txsOf(A).slice(0,16)) }) }
@@ -2260,8 +2412,8 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   // from the Dec 24 snapshot) holds the seed and each wallet's Merkle proof. Paste the deployed contract address into UPGRADES_CA to switch minting on.
   // George 2026-12-22: boxes from his team and personal wallets always hold a mask (Gold in Nightmare, Platinum in Special), whatever the story %.
   var CREATOR_WALLETS=TEAM_WALLETS; // the box's own wallet decides, so a box George gives away still holds a mask
-  var UPGRADES_CA='0xb0b5b51c2137ebfae1200030506b386ae5009f9d', VAULT_CA='', BOXES_CA='0xda87c279c296c67ef68f67f9e2b23b214a64233b', TEST_UPGRADES_CA='0x18e30c120040a15c7b2014c8a21c9aefa1a14558', TEST_BOXES_CA='0xc4ff8290f19311f24ed4e3b80886342d61bbef31', STAND_CA='0xb6050409eb4f3bfd6eed90bf70f64ddca97080f3', CLAYSONS_CA='0xebeea5e9b5483d53df59da10dd753ee5a33baa19', UPG=null, COMMONS=null, UPG_RPC='https://rpc.mainnet.chain.robinhood.com', MINT_SEL='0xf76dbb55';
-  if(C15TEST){ UPGRADES_CA=TEST_UPGRADES_CA; BOXES_CA=TEST_BOXES_CA; STAND_CA=''; setTimeout(function(){ K.toast('<b>C1.5 test mode.</b> Minting goes to the test contracts, and this game has its own save.') },1500) }
+  var UPGRADES_CA='0xb0b5b51c2137ebfae1200030506b386ae5009f9d', VAULT_CA='', BOXES_CA='0xda87c279c296c67ef68f67f9e2b23b214a64233b', TEST_UPGRADES_CA='0x18e30c120040a15c7b2014c8a21c9aefa1a14558', TEST_BOXES_CA='0xc4ff8290f19311f24ed4e3b80886342d61bbef31', STAND_CA='0xb6050409eb4f3bfd6eed90bf70f64ddca97080f3', SWAP_CA='0x2dbf17cc6235e53a79009fbdab661a777d7902ac', TEST_SWAP_CA='', CLAYSONS_CA='0xebeea5e9b5483d53df59da10dd753ee5a33baa19', UPG=null, COMMONS=null, UPG_RPC='https://rpc.mainnet.chain.robinhood.com', MINT_SEL='0xf76dbb55';
+  if(C15TEST){ UPGRADES_CA=TEST_UPGRADES_CA; BOXES_CA=TEST_BOXES_CA; STAND_CA=''; SWAP_CA=TEST_SWAP_CA; setTimeout(function(){ K.toast('<b>C1.5 test mode.</b> Minting goes to the test contracts, and this game has its own save.') },1500) }
   // George 2026-12-23: upgrades.json lands a few minutes after the 11:55 PM snapshot, before boxes start opening at 12:15 AM. Until it has loaded,
   // with the real seed and this wallet's boxes, nothing opens, mints or counts as opened; the page keeps checking for it.
   // George 2026-12-26 1:50 PM ("Keep them claimable"): upgrades.json can carry the round that follows (`next`); the page moves to it at its start time.
@@ -2494,6 +2646,9 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       return (function wait(n){ return new Promise(function(res){ setTimeout(res,2000) }).then(function(){ return upgRpc('eth_getTransactionReceipt',[tx]) }).then(function(r){ if(r&&r.result) return r.result; if(n>45) return null; return wait(n+1) }) })(0)
         .then(function(rc){ if(rc&&rc.status!=='0x1') throw {say:'It failed on the chain. Nothing was used up. Try again.'}; sendTx.wait=null; done(tx,rc) }) })
     .catch(function(e){ sendTx.wait=null; okHide(); SAY().textContent=(e&&e.code===4001)?'Changed your mind? It keeps.':e==='chain'?'Switch your wallet to Robinhood Chain, then try again.':e==='connect'?'Connect your wallet first.':((e&&e.say)||'Something slipped. Try again.'); sealedUI() }) }
+  // George 2026-12-27 11:31 PM ("guarentee their masks in their special boxes"): Special Boxes sent to ten players at 100%. A Special Box can only hold a
+  // mask at the top story gate, so these always open at that gate, whatever the story % in this browser. Each is known by the address recorded in it.
+  var SURE=['0x67e82366401d4b5961c5104d9c6b512ed516cd69','0x5ba2efe965fa9fbe5f7b7e907da5f2dd8cba94c2','0xc5d4ce6a16f8a066ec372f3833c6903a51164726','0x2d374d54ddbb26b7bb65cfefe7ba4cbb5a6222ef','0xa410f66892a71fb70127eabe6442d19bd2594736','0x37aa6f6765f7a98242e01d398df65c413a557491','0xa559db2cbfbb2c82198975626a0d6be7e2c8003b','0xeb9d3d4524c130bb8d4db912a408eb9d60c02e8d','0xe1c3e5a04ec4b27b0d92bf3d63ee7a1abaa49ee0','0x5d627a043c1ee16f8a42124bbe4fb700f54a5a18'];
   function sealedUI(){ var el=$('pbox'), w=K.st.verified; if(!el) return;
     if(!UPGRADES_CA||!BOXES_CA||!UPG||!w){ el.hidden=$('tbox').hidden=$('dbox').hidden=true; return }
     var A=UPG.wallets&&UPG.wallets[w], o=opened(), left=A&&!listOver()?[Math.max(0,A[0]-o.n),Math.max(0,A[1]-o.s)]:[0,0];
@@ -2511,7 +2666,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
           o[kind]=Math.max(o[kind],idx+1); K.save(); if(window.CHECKIN) CHECKIN(w,'mint sealed '+BOXNAME[k],0); SAY().textContent='Sealed. It\u2019s in your wallet now. Reveal it at the dock whenever you dare.'; boxBtns(); sealedUI();
           var id=tokenFrom(rc,BOXES_CA);
           okPop(boxImg(k)+'<h3>Sealed '+BOXNAME[k]+(id!=null?' #'+id:'')+'</h3><p><b>It\u2019s in your wallet now, still sealed.</b> Keep it, trade it or sell it, or reveal it at <b>the dock</b> behind the cabin whenever you dare.</p><div class="row"><button class="btn green" type="button" data-godock="1" data-okclose="1">Go to the dock &rarr;</button><button class="btn" type="button" data-okclose="1">Close</button></div>') }) }) });
-      Array.prototype.forEach.call(db.querySelectorAll('[data-reveal]'),function(btn){ btn.addEventListener('click',function(){ SAYAT='dsay'; var b=held.filter(function(x){ return x.id===+btn.getAttribute('data-reveal') })[0], gi=gateIdx(storyNow());
+      Array.prototype.forEach.call(db.querySelectorAll('[data-reveal]'),function(btn){ btn.addEventListener('click',function(){ SAYAT='dsay'; var b=held.filter(function(x){ return x.id===+btn.getAttribute('data-reveal') })[0], gi=SURE.indexOf(String(b.w).toLowerCase())>=0?2:gateIdx(storyNow());
         // George 2026-12-22: same game rules for a box you were given or bought: you need that box's key from the game to open it.
         if(!(b.kind?K.st.spKey:K.st.boxKey)){ SAY().innerHTML=b.kind?'That lavender padlock needs <b>the Special Box key</b>. It\u2019s in a drawer in the <b>Xmas parlour</b>, under the portrait.':'That padlock needs <b>the Nightmare Box key</b>. It\u2019s buried out front, under the porch steps.'; return }
         // George 2026-12-23: sealed boxes can be traded or sold, so nothing on screen hints at what's inside until the reveal is confirmed on chain.
@@ -2637,6 +2792,57 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     // back to the stand once the wallet they went off to connect is connected and its card is closed
     setInterval(function(){ if(!STAND.back) return; if(Date.now()-STAND.back>300000){ STAND.back=0; return } if(wkey()&&!openCard){ STAND.back=0; standOpen() } },700);
     var standLink=function(){ if(location.hash==='#stand'){ setTimeout(standOpen,60) } }; standLink(); window.addEventListener('hashchange',standLink) }
+  // George 2026-12-27: the mask shelf in the Peddler's room. "place one mask on one head the other on the other head and then you can trade masks
+  // between the C1.5 people own. NOT amongst each others". contracts/ClaysonMaskSwap.sol only swaps two C1.5s held by the wallet that sends it.
+  // Hidden until SWAP_CA is set. Share link: claysons.xyz/#swap
+  var SW={w:'',list:null,on:[null,null],busy:false,back:0,shut:false,err:false};
+  var SWAP_SAY={'shelf closed':'The mask shelf is closed right now.','not your C1.5':'One of those C1.5s isn\u2019t in your wallet any more.','same mask':'Those two masks are the same. Pick a different one.','masks only':'Only masks can go on the heads.'};
+  function maskName(m){ return GIFTS13[m]?GIFTS13[m][1].replace(/, a .*$/,'').replace(/^The /,''):'Mask' }
+  function maskSrc(m){ return 'img/shelf/'+(GIFTS13[m]?GIFTS13[m][0]:'head')+'.webp?v=1' }
+  function swapItem(id){ return (SW.list||[]).filter(function(x){ return x.id===id })[0] }
+  function swapSay(t){ var e=$('swapSay'); e.textContent=t||''; e.hidden=!t }
+  function swapRead(){ var w=wkey(); if(!SWAP_CA) return Promise.resolve();
+    if(SW.w!==w){ SW.w=w; SW.list=null; SW.on=[null,null]; swapUI() }
+    if(!w) return Promise.resolve();
+    return Promise.all([standHex(SWAP_CA,'0x7c187f7b'+w32(w)),standHex(SWAP_CA,'0xfcfff16f')]).then(function(r){ if(SW.w!==w||SW.busy) return;
+      var d=r[0].slice(2), n=function(i){ return parseInt(d.substr(i*64,64),16) }, col=function(k){ var o=n(k)/32, a=[]; for(var i=0;i<n(o);i++) a.push(n(o+1+i)); return a }, ids=col(0), cl=col(1), mk=col(2);
+      SW.err=false; SW.shut=!parseInt(r[1],16); SW.list=ids.map(function(id,i){ return {id:id,clayson:cl[i],mask:mk[i]} });
+      SW.on=SW.on.map(function(id){ return swapItem(id)?id:null }); swapUI()
+    }).catch(function(){ if(SW.w===w){ SW.err=!SW.list; swapUI() } }) }
+  function swapUI(){ var L=SW.list, w=wkey(), full=SW.on[0]!=null&&SW.on[1]!=null, a=swapItem(SW.on[0]), b=swapItem(SW.on[1]), go=$('swapGo');
+    ['swapA','swapB'].forEach(function(k,i){ var e=$(k), x=i?b:a, m=e.querySelector('.mk'), t=e.querySelector('b');
+      if(x){ if(m.getAttribute('src')!==maskSrc(x.mask)) m.src=maskSrc(x.mask); t.innerHTML='C1.5 #'+x.id+'<small>'+escH(maskName(x.mask))+'</small>' } else t.innerHTML='';
+      e.classList.toggle('on',!!x); e.disabled=SW.busy; e.setAttribute('aria-label',(i?'Right':'Left')+' head: '+(x?maskName(x.mask)+' from C1.5 #'+x.id+'. Tap to take it off':'empty')) });
+    var T=$('swapTray'), at=T.scrollLeft; T.hidden=!(L&&L.length); T.innerHTML=(L||[]).map(function(x){ var on=SW.on.indexOf(x.id)>=0;
+      return '<button type="button" data-id="'+x.id+'" aria-pressed="'+on+'"'+(SW.busy||full&&!on?' disabled':'')+' aria-label="'+escH(maskName(x.mask))+' on C1.5 #'+x.id+'"><img src="'+maskSrc(x.mask)+'" alt="" loading="lazy">#'+x.id+'</button>' }).join(''); T.scrollLeft=at;
+    go.textContent=!w?'Connect wallet':SW.err?'Try again':'Trade masks';
+    if(SW.busy){ go.disabled=true; return }
+    var same=a&&b&&a.mask===b.mask; go.disabled=!!w&&!SW.err&&(SW.shut||!a||!b||same);
+    swapSay(!w?'Connect your wallet to see your masks.':SW.err?'Couldn\u2019t read your masks from the chain.':!L?'Looking for your masks\u2026':SW.shut?SWAP_SAY['shelf closed']:!L.length?'There are no C1.5s in this wallet.':L.length===1?'You have one C1.5. You need two to trade masks.':same?SWAP_SAY['same mask']:!a&&!b?'Tap a mask to put it on a head.':!full?'Now pick one for the other head.':'#'+a.id+' gets the '+maskName(b.mask)+', #'+b.id+' gets the '+maskName(a.mask)+'. It\u2019s free, you only pay gas.') }
+  function swapPick(id){ if(SW.busy) return; var i=SW.on.indexOf(id); if(i>=0) SW.on[i]=null; else { i=SW.on.indexOf(null); if(i<0) return; SW.on[i]=id } swapUI() }
+  function swapOpen(){ if(!SWAP_CA) return; closeCard(); openCard=$('c-swap'); openCard.classList.remove('off'); swapUI(); swapRead() }
+  function swapGo(){ var w=wkey(); if(SW.busy) return;
+    if(!w){ SW.back=Date.now(); WALLET.open(); return }
+    if(SW.err){ SW.err=false; swapUI(); swapRead(); return }
+    var a=swapItem(SW.on[0]), b=swapItem(SW.on[1]); if(!a||!b||SW.w!==w) return;
+    var data='0xd96073cf'+w32(a.id)+w32(b.id), sent=false; SW.busy=true; swapUI(); swapSay('Loosening the straps\u2026');
+    upgRpc('eth_call',[{from:w,to:SWAP_CA,data:data},'latest']).then(function(r){ if(r.error){ var m=revertMsg(r.error); throw {say:SWAP_SAY[m]||'It didn\u2019t go through. Nothing changed. Try again.'} }
+      swapSay('Confirm it in your wallet. It\u2019s free, you only pay gas.'); return WALLET.send({to:SWAP_CA,data:data}) })
+    .then(function(tx){ sent=true; swapSay('Swapping the masks. This usually takes a few seconds.');
+      return (function wait(n){ return new Promise(function(res){ setTimeout(res,2000) }).then(function(){ return upgRpc('eth_getTransactionReceipt',[tx]).catch(function(){ return null }) }).then(function(r){ if(r&&r.result) return r.result; if(n>45) return null; return wait(n+1) }) })(0) })
+    .then(function(rc){ if(!rc) throw {say:'The chain is slow right now. Check your wallet in a minute before trying again.'};
+      if(rc.status!=='0x1') throw {say:'It failed on the chain. Nothing changed. Try again.'};
+      var m=a.mask; a.mask=b.mask; b.mask=m; SW.busy=false; var H=$('swapHeads'); H.classList.remove('flash'); void H.offsetWidth; H.classList.add('flash'); setTimeout(function(){ H.classList.remove('flash') },1000);
+      if(window.CHECKIN) CHECKIN(w,'mask shelf swap',0,'C1.5 #'+a.id+' and #'+b.id); swapUI();
+      swapSay('Traded. #'+a.id+' now wears the '+maskName(a.mask)+' and #'+b.id+' wears the '+maskName(b.mask)+'. New pictures reach OpenSea in a while.') })
+    .catch(function(e){ SW.busy=false; swapUI(); var t=e&&e.code===4001?'Changed your mind? The masks stay where they were.':e==='chain'?'Switch your wallet to Robinhood Chain, then try again.':e==='connect'?'Connect your wallet first.':(e&&e.say)||(sent?'Lost touch with the chain. Check your wallet before trying again.':'Something slipped. Nothing changed. Try again.');
+      swapRead().then(function(){ swapSay(t) }) }) }
+  if(SWAP_CA){ $('swapHot').hidden=false; $('swapHot').addEventListener('click',swapOpen); $('swapGo').addEventListener('click',swapGo);
+    $('swapTray').addEventListener('click',function(e){ var b=e.target.closest('button'); if(b) swapPick(+b.dataset.id) });
+    ['swapA','swapB'].forEach(function(k,i){ $(k).addEventListener('click',function(){ if(SW.on[i]!=null) swapPick(SW.on[i]) }) });
+    // back to the shelf once the wallet they went off to connect is connected; and follow a wallet change while the shelf is open
+    setInterval(function(){ if(openCard===$('c-swap')&&!SW.busy&&SW.w!==wkey()) swapRead(); if(!SW.back) return; if(Date.now()-SW.back>300000){ SW.back=0; return } if(wkey()&&!openCard){ SW.back=0; swapOpen() } },700);
+    var swapLink=function(){ if(location.hash==='#swap') setTimeout(function(){ show('peddler'); swapOpen() },60) }; swapLink(); window.addEventListener('hashchange',swapLink) }
   function tryOpen(special){
     var gi=gift.querySelector('img'); gi.src=special?'img/box-special.png':'img/box-still.png?v=2'; $('reveal').hidden=true; gift.hidden=false;
     gift.classList.remove('open'); gift.classList.add('shake');
@@ -2733,6 +2939,67 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   CHAIN.on(function(){ stakeUI() });
   document.addEventListener('click',function(e){ var h=e.target.closest&&e.target.closest('[data-card="dock"]'); if(h) setTimeout(stakeUI,0) });
   setTimeout(stakeUI,0);
+  // ---- Diamond-Hand Dock (George 2026-12-21): hard staking from Fri Jan 1 to Fri Aug 13, 2027 ----
+  // Claysons go into ClaysonVault (VAULT_CA). Campfire: leave after 13 days, 1x. Diamond-Hand: locked to Aug 13, 2x, shares the Finale Chest.
+  // Clay balances come from clay.json and WETH claims from rewards.json, both written by tools/staking.js. REWARDS_CA is ClaysonRewards.
+  var REWARDS_CA='', VAULT_START=1798790400e3, VAULT_END=1818140400e3, CAMPFIRE_MIN=13*864e5, vaultPick={}, vaultLock=1, vaultBreak={}, VS={w:null,staked:null,info:{},approved:null,clay:null,rew:null};
+  function idsData(ids){ return w32(ids.length)+ids.map(w32).join('') }
+  function vaultLoad(w){ if(!VAULT_CA||!w) return Promise.resolve();
+    return Promise.all([
+      stakedOf(w),
+      Promise.resolve(true),  // no approval needed: holders send each Clayson to the vault themselves (the Claysons transfer validator blocks contracts from pulling)
+      fetch('clay.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null }).catch(function(){ return null }),
+      REWARDS_CA?fetch('rewards.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null }).catch(function(){ return null }):null,
+      REWARDS_CA?upgRpc('eth_call',[{to:REWARDS_CA,data:'0xc884ef83'+w32(w)},'latest']).then(function(r){ return BigInt(r&&r.result||'0x0') }).catch(function(){ return 0n }):0n
+    ]).then(function(a){ var ids=a[0]||[];
+      return Promise.all(ids.map(function(id){ return upgRpc('eth_call',[{to:VAULT_CA,data:'0x24a66539'+w32(id)},'latest']).then(function(r){ var d=(r&&r.result||'0x').slice(2);
+        return {id:id,lock:parseInt(d.slice(64,128)||'0',16),since:parseInt(d.slice(128,192)||'0',16)*1e3} }) })).then(function(info){
+        VS={w:w,staked:ids,info:{},approved:a[1],clay:a[2]&&a[2].clay?Math.floor(a[2].clay[w]||0):null,rew:null};
+        info.forEach(function(x){ VS.info[x.id]=x });
+        var c=a[3]&&a[3].claims&&a[3].claims[w]; if(c){ var due=BigInt(c.cumulative)-a[4]; VS.rew={cumulative:c.cumulative,proof:c.proof,due:due>0n?due:0n} } }) }) }
+  function eth(v){ var s=(Number(v)/1e18).toFixed(6).replace(/0+$/,'').replace(/\.$/,''); return s+' WETH' }
+  function vaultTx(data,say,to){ return WALLET.send({to:to||VAULT_CA,data:data}).then(function(){ K.toast(say); setTimeout(function(){ vaultLoad(VS.w).then(vaultUI) },6000) })
+    .catch(function(e){ if(e==='connect') return; var m=revertMsg(e); K.toast(e&&e.code===4001?'Cancelled.':(m||'The dock refused that. Try again.'),true) }) }
+  function vaultUI(){ var el=$('vaultBox'); if(!el) return; var now=Date.now(), w=K.st.verified||K.st.wallet;
+    el.hidden=false;
+    if(!VAULT_CA||now<VAULT_START){ el.innerHTML='<b>The Diamond-Hand Dock opens Friday, January 1</b>Lock your Claysons at the dock until Friday the 13th, August 2027. Stakers earn Clay to spend at the Peddler and a monthly share of the creator royalties, paid on the 13th. Diamond-Hand stakers earn double and split the Finale Chest.'; return }
+    if(!w){ el.innerHTML='<b>The Diamond-Hand Dock</b>Show the Peddler your wallet to stake your Claysons.'; return }
+    if(VS.w!==w||!VS.staked){ el.innerHTML='<b>The Diamond-Hand Dock</b>Checking the dock for your Claysons…'; vaultLoad(w).then(vaultUI); return }
+    var over=now>=VAULT_END, own=(owners&&owners[w]||[]).filter(function(id){ return VS.staked.indexOf(id)<0 });
+    var html='<b>The Diamond-Hand Dock</b>';
+    if(VS.clay!=null) html+='You have <span style="color:#e9c46a;font-weight:700">'+VS.clay.toLocaleString()+' Clay</span>. ';
+    html+=VS.staked.length?VS.staked.length+' Clayson'+(VS.staked.length===1?' is':'s are')+' tied to the dock.':'Nothing tied to the dock yet.';
+    if(VS.rew&&VS.rew.due>0n) html+='<div class="row" style="margin-top:8px"><button class="btn green" type="button" id="vClaim">Claim '+eth(VS.rew.due)+'</button></div>';
+    if(VS.staked.length){ html+='<div class="stakeIds">'+VS.staked.map(function(id){ var x=VS.info[id]||{}, d=x.lock===1, free=over||(!d&&now>=x.since+CAMPFIRE_MIN);
+        var tag=d?'\u25C6':'\u25B3', label=free?'Untie':d?(vaultBreak[id]?'Confirm break':'Break lock'):'Free '+new Date(x.since+CAMPFIRE_MIN).toLocaleDateString([], {month:'short',day:'numeric'});
+        return '<button type="button" data-out="'+id+'"'+(!free&&!d?' disabled':'')+' title="'+(d?'Diamond-Hand':'Campfire')+'">'+tag+' #'+id+' \u00B7 '+label+'</button>' }).join('')+'</div>';
+      var camp=VS.staked.filter(function(id){ return (VS.info[id]||{}).lock===0 });
+      if(camp.length&&!over) html+='<div class="row"><button class="btn" type="button" id="vUp">Make '+camp.length+' Campfire Diamond-Hand</button></div>';
+      if(Object.keys(vaultBreak).length) html+='<small style="color:var(--blood)">Breaking a Diamond-Hand lock gives up this month\u2019s royalty share and the Finale Chest. Krampus takes his cut. You keep your Clay.</small>' }
+    if(!over&&own.length){ var n=own.filter(function(id){ return vaultPick[id] }).length;
+      html+='<div style="margin-top:10px">Pick Claysons to tie up:</div><div class="stakeIds">'+own.map(function(id){ return '<button type="button" data-id="'+id+'" aria-pressed="'+(!!vaultPick[id])+'">#'+id+'</button>' }).join('')+'</div>'
+        +'<div class="stakeIds"><button type="button" data-lock="1" aria-pressed="'+(vaultLock===1)+'">\u25C6 Diamond-Hand \u00B7 2x, locked to Aug 13</button><button type="button" data-lock="0" aria-pressed="'+(vaultLock===0)+'">\u25B3 Campfire \u00B7 1x, leave after 13 days</button></div>'
+        +'<div class="row"><button class="btn" type="button" id="vAll">'+(n===own.length?'Clear':'Pick all '+own.length)+'</button>'
+        +'<button class="btn green" type="button" id="vGo"'+(n?'':' disabled')+'>Tie '+n+' to the dock</button></div>'+(n>1?'<small>Your wallet asks you to confirm once for each Clayson.</small>':'') }
+    el.innerHTML=html;
+    Array.prototype.forEach.call(el.querySelectorAll('[data-id]'),function(b){ b.addEventListener('click',function(){ var id=+b.getAttribute('data-id'); vaultPick[id]=!vaultPick[id]; vaultUI() }) });
+    Array.prototype.forEach.call(el.querySelectorAll('[data-lock]'),function(b){ b.addEventListener('click',function(){ vaultLock=+b.getAttribute('data-lock'); vaultUI() }) });
+    Array.prototype.forEach.call(el.querySelectorAll('[data-out]'),function(b){ b.addEventListener('click',function(){ var id=+b.getAttribute('data-out'), x=VS.info[id]||{}, early=!over&&x.lock===1;
+      if(early&&!vaultBreak[id]){ vaultBreak[id]=1; vaultUI(); return }
+      delete vaultBreak[id]; vaultTx('0x3228337a'+w32(64)+w32(early?1:0)+idsData([id]),'#'+id+' is untied. Confirmed in a few seconds.') }) });
+    var a=$('vAll'); if(a) a.addEventListener('click',function(){ var all=own.some(function(id){ return !vaultPick[id] }); vaultPick={}; if(all) own.forEach(function(id){ vaultPick[id]=1 }); vaultUI() });
+    // Each Clayson goes in with safeTransferFrom(holder, vault, id, abi.encode(lock)), one wallet confirmation each.
+    var go=$('vGo'); if(go) go.addEventListener('click',function(){ var pick=own.filter(function(id){ return vaultPick[id] }); if(!pick.length) return; go.disabled=true;
+      var lock=vaultLock, done=0, nft='0xebeea5e9b5483d53df59da10dd753ee5a33baa19';
+      pick.reduce(function(p,id){ return p.then(function(){ return WALLET.send({to:nft,data:'0xb88d4fde'+w32(w)+w32(VAULT_CA)+w32(id)+w32(128)+w32(32)+w32(lock)}).then(function(){ done++; delete vaultPick[id] }) }) },Promise.resolve())
+        .then(function(){ K.toast('<b>'+done+' Clayson'+(done===1?'':'s')+' tied to the dock.</b><br>'+(lock?'Locked until Friday the 13th.':'Free to leave in 13 days.')) },
+          function(e){ if(e==='connect') return; var m=revertMsg(e); K.toast((done?done+' tied to the dock. ':'')+(e&&e.code===4001?'Stopped there.':(m||'The dock refused that. Try again.')),true) })
+        .then(function(){ setTimeout(function(){ vaultLoad(VS.w).then(vaultUI) },6000); vaultUI() }) });
+    var up=$('vUp'); if(up) up.addEventListener('click',function(){ var camp=VS.staked.filter(function(id){ return (VS.info[id]||{}).lock===0 }); vaultTx('0x6c0daecb'+w32(32)+idsData(camp),'Diamond-Hand now. Locked until Friday the 13th.') });
+    var cl=$('vClaim'); if(cl) cl.addEventListener('click',function(){ var R=VS.rew; vaultTx('0x2f52ebb7'+w32(BigInt(R.cumulative))+w32(64)+w32(R.proof.length)+R.proof.map(function(x){ return x.replace(/^0x/,'') }).join(''),'Claimed '+eth(R.due)+'.',REWARDS_CA) }) }
+  CHAIN.on(function(){ vaultUI() });
+  document.addEventListener('click',function(e){ var h=e.target.closest&&e.target.closest('[data-card="dock"]'); if(h){ VS.staked=null; setTimeout(vaultUI,0) } });
+  setTimeout(vaultUI,0);
   // ---- Dock: the lake matches the visitor's own time of day ----
   // Sunrise/sunset from the NOAA approximation. Longitude is guessed from the visitor's time zone, latitude defaults to 37.8N.
   function sunTimes(d){
@@ -2750,7 +3017,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   var DOCK_TEXT={
     dawn:['The sun is coming up over the lake','First light on the water. The fog is lifting, and the chain across the dock is wet with dew.'],
     day:['Bright day on the lake','The water is calm and the sun is high. Nobody swims here. The padlock makes sure of it.'],
-    dusk:['The sun is going down','The sky is burning out behind the mountains. Somewhere under that water is the bed he can\u2019t get back to.'],
+    dusk:['The sun is going down','The sky is burning out behind the mountains. Somewhere under that water is the cave he can\u2019t get back to.'],
     night:['The lake is very still tonight','The moon is up, the dock is chained, and 1,300 Claysons are somewhere out in the trees.']
   };
   // After the holidays (George): the sign comes down and the Clayson sinks back to the bottom until Fri Aug 13, 2027.
@@ -2766,7 +3033,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     $('dockLore').textContent='The sign is down and the chain is gone. The holidays are over, and the Clayson has sunk back to the bottom of the lake to rest. He won\u2019t surface again until Friday, August 13, 2027.';
     DOCK_TEXT.dawn[1]='First light on the water. The fog is lifting. Somewhere far below, something is sleeping.';
     DOCK_TEXT.day[1]='The water is calm and the sun is high. Nothing stirs. Not yet.';
-    DOCK_TEXT.dusk[1]='The sky is burning out behind the mountains. The bed at the bottom of the lake is taken again.';
+    DOCK_TEXT.dusk[1]='The sky is burning out behind the mountains. The cave at the bottom of the lake is taken again.';
     DOCK_TEXT.night[1]='The moon is up and the dock is open. The lake is very quiet now that he is home.';
     if(K.st.dockOpen && new Date()<new Date(2027,0,2)) $('dockLore').textContent='You unlocked it. The chain is gone and the sign is down. Whatever was waiting under the dock has gone quiet. For now.';
   }
@@ -2776,7 +3043,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   function SN(u){ if(!SNOW) return u; var m=/^img\/((?:exterior|dock|woods(?!hed)|door|shed|camp|boathouse|reeds)[a-z0-9-]*)\.jpg/.exec(u); return m?'img/snow/'+m[1]+'.jpg?v='+(/^(shed|woods)/.test(m[1])?4:/^(reeds|exterior|boathouse)/.test(m[1])?2:1):u }
   window.SNOW=SNOW;
   if(SNOW){ document.body.classList.add('snow'); var ii=document.querySelector('#s-inside img.bg'); if(ii) ii.setAttribute('src',SN(ii.getAttribute('src')));
-    ['exterior','dock','woods','path','door','shed','camp','boathouse','reeds','shack','cove','graves','post'].forEach(function(n){ var sc=document.getElementById('s-'+n); if(sc){ var f=document.createElement('div'); f.className='snowfall'; f.setAttribute('aria-hidden','true'); sc.appendChild(f) } }) }
+    ['exterior','dock','woods','path','door','shed','camp','boathouse','reeds','shack','cove','graves'].forEach(function(n){ var sc=document.getElementById('s-'+n); if(sc){ var f=document.createElement('div'); f.className='snowfall'; f.setAttribute('aria-hidden','true'); sc.appendChild(f) } }) }
   function dockPhase(){
     var d=new Date(), now=d.getHours()*60+d.getMinutes(), t=sunTimes(d), ph;
     if(now>=t.rise-40 && now<t.rise+60) ph='dawn';
@@ -2791,7 +3058,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     var eph=(/[?&]lake=(dawn|day|dusk|night)/.exec(location.search)||[])[1]||ph, ex=$('extImg'), esrc=eph==='night'?'img/exterior.jpg?v=9':'img/exterior-'+eph+'.jpg?v=2';
     esrc=SN(esrc); if(ex.getAttribute('src')!==esrc) ex.setAttribute('src',esrc);
     // George 2026-12-01: every location around the lake follows the visitor's time of day too
-    ['woods','door','shed','camp','boathouse','reeds','woodshed','shack','cove','graves','post'].forEach(function(n){ var im=document.querySelector('#s-'+n+' img.bg'); if(!im) return; if(!im.dataset.night) im.dataset.night=im.getAttribute('src');
+    ['woods','door','shed','camp','boathouse','reeds','woodshed','shack','cove','graves'].forEach(function(n){ var im=document.querySelector('#s-'+n+' img.bg'); if(!im) return; if(!im.dataset.night) im.dataset.night=im.getAttribute('src');
       var want=eph==='night'?im.dataset.night:'img/'+n+'-'+eph+'.jpg?v='+(n==='shed'?4:n==='woods'?3:n==='reeds'?2:n==='woodshed'&&eph==='dusk'?2:1); want=SN(want); if(im.getAttribute('src')!==want) im.setAttribute('src',want) });
     window.__eph=eph; $('standHot').dataset.ph=eph; document.querySelectorAll('.pumpkin img').forEach(function(i){ var w='img/pumpkin-'+eph+'.png?v=1'; if(i.getAttribute('src')!==w) i.setAttribute('src',w) });
     var after=now>=t.set, before=now<t.rise;
@@ -3429,7 +3696,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     function startOver(){ var keep={cseed:st.cseed,rolls:st.rolls,owned:st.owned,gv:1,runs:(st.runs||0)+1};
       // George 2026-12-21 (playtest): block every later save, so a late save (scene change, sync) can't write old search flags back
       // George 2026-12-19: a reset must not hand back opened boxes or wipe gifts, the lake stake or the connected wallet
-      ['gifts','opened','openedBy','boxN','boxS','stake','wallet','verified','wkind','advm'].forEach(function(k){ if(st[k]!=null) keep[k]=st[k] });
+      ['gifts','opened','openedBy','boxN','boxS','stake','wallet','verified','wkind','gw','advm'].forEach(function(k){ if(st[k]!=null) keep[k]=st[k] });
       window.__noSave=1;
       try{ localStorage.setItem(window.SAVE_KEY,JSON.stringify(keep)); localStorage.removeItem('claysons:gameState') }catch(e){} location.replace(location.pathname+location.search+'#exterior'); location.reload() }
     $('restart').addEventListener('click',function(e){ e.stopPropagation(); if(Date.now()<readyAt) return; startOver() });
@@ -4008,57 +4275,200 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   })();
 
   // ---- George 2026-12-27: the Sacrificial Post, the Bottom of the Lake and the cemetery ----
-  // Places to visit only. Burning and drowning stay off until George opens them: there is no wallet call here, and LAKE_CA is empty until the lake contract is live.
+  // Burning and drowning stay off until George opens them. The drowning step below only wakes up once LAKE_CA holds the live lake contract.
   (function(){
-    var LAKE_CA='', DEAD='0x0000000000000000000000000000000000000000', dead=[], lost=[], known=false, from='dock';
+    var LAKE_CA='', CLAYSONS_CA='0xebeea5e9b5483d53df59da10dd753ee5a33baa19', DEAD='0x0000000000000000000000000000000000000000', dead=[], lost=[], known=false, from='dock';
     var FRONT=[[17.6,65.5,8.4],[34.9,65,8.4],[66.2,59.5,7.2],[80.6,59,7.2],[25.6,51.5,6.2],[38.3,50.5,6.2],[61.2,48.5,5.6],[74.4,48.5,5.8]]; // the eight stones in the picture: x, y, width
-    var BLOCKS=[[26.2,74],[53.4,65.5],[11.9,64.5],[38.8,59.5],[24.8,56.5]]; // the ring on each block in the picture
+    // the made-up figures: spot, picture, what happens when you touch the chain
+    var STOCK=[[4,2,'His coat keeps trying to swim away without him.'],[5,5,'One of his eyes follows you. The other one has given up. His hat never quite leaves.'],[6,3,'She looks at you like you’re late.'],[7,1,'He sighs, and one bubble comes out. He’s been down here longer than the dock.'],[8,4,'The button eyes don’t blink. Something behind the sack does.']];
     function pic(id){ return ART+id+'.jpg' }
+    // ---- the lakebed. George 2026-12-28: the Clayson a holder drowns is the one on the block, and a holder of 40+ has to fit ----
+    // lake/f<number>.webp is the real Clayson redrawn adrift with empty hands, its collar always at the same point; lake/w<number>.webp is the weapon it dropped (site/tools/lake_float.py).
+    // Until a number has been redrawn, lake/<number>.webp stands in: the same Clayson cut out of its own picture (site/tools/lake_figures.py).
+    // Every holder with 4 or more down gets their own stretch, up to 15 in a view and as many views as it takes. The rest share the first stretch with the made-up figures.
+    var CUT=ONSITE?'lake/':'https://claysons.xyz/lake/', who={}, raw=[], sent=[], mineNow={}, pages=[], pg=0, here=0, went=false, PER=15;
+    // spots on the lakebed: the ring's x and y, figure height, chain length, block width. SPOTS when a view holds up to 9 (OWN is the order a holder's own fill them), ROWS when it holds 10 to 15
+    var SPOTS=[[37.5,59,25,33,4.4],[26.5,58,25,24,4.4],[73,58,25,27,4.4],[62,59,25,36,4.4],[19.5,69,34,43,5.8],[80,69,34,42,5.8],[49.6,69,33,29,5.8],[32,81,45,34,7.6],[67.5,81,45,36,7.6]], OWN=[7,8,6,4,5,0,3,1,2];
+    var ROWS=[[21,83,36,27,6.4],[35,83,36,32,6.4],[49,83,36,26,6.4],[63,83,36,31,6.4],[77,83,36,27,6.4],[28,69,29,33,5.2],[42,69,29,39,5.2],[56,69,29,37,5.2],[70,69,29,32,5.2],[14.5,69,29,35,5.2],[49,58,22,23,4],[35,58,22,35,4],[63,58,22,36,4],[21.5,58,22,32,4],[77,58,22,33,4]];
+    function nice(a){ return a===wkey()?'Your stretch':a.slice(0,6)+'\u2026'+a.slice(-4) }
+    function layPages(){ var by={}, few=[], out=[], me=wkey();
+      lost.forEach(function(id){ var a=who[id]||'?'; (by[a]=by[a]||[]).push(id) });
+      Object.keys(by).sort(function(a,b){ return (b===me)-(a===me)||by[b].length-by[a].length||(a<b?-1:1) }).forEach(function(a){ var L=by[a];
+        if(a==='?'||L.length<4&&a!==me){ few=few.concat(L); return }
+        for(var i=0,k=Math.ceil(L.length/PER),z=Math.ceil(L.length/k);i<k;i++) out.push({a:a,ids:L.slice(i*z,i*z+z),i:i,k:k,n:L.length}) });
+      var sh=[]; for(var i=0;i===0||i<few.length;i+=9) sh.push({a:'',ids:few.slice(i,i+9),i:i/9,k:Math.max(1,Math.ceil(few.length/9)),n:few.length});
+      return sh.slice(0,1).concat(out,sh.slice(1)) }
+    function layer(q){ return q[1]>75?7:q[1]>65?5:3 }
+    function hang(q){ return 'left:'+q[0]+'%;top:'+q[1]+'%;height:'+q[3]+'%;width:'+(q[2]*.53125).toFixed(2)+'%;z-index:'+(layer(q)+1) }
+    function fig(id,q,i){ return '<button type="button" class="sunk'+(q[1]<65?' far':'')+(id===here?' here':'')+'" data-id="'+id+'" style="'+hang(q)+'" aria-label="Drowned Clayson #'+id+'"><img src="'+CUT+'f'+id+'.webp?v=1" alt=""><i></i><b>#'+id+'</b></button>'
+      +'<img class="drop" src="'+CUT+'w'+id+'.webp?v=1" alt="" style="left:'+(q[0]+(i%2?-1:1)*q[4]*.95).toFixed(2)+'%;top:'+(q[1]+q[4]*2.05).toFixed(2)+'%;width:'+(q[2]*.28).toFixed(2)+'%;z-index:'+(layer(q)+1)+'">' }
+    function bed(){ pages=layPages(); var me=wkey();
+      if(!went&&me&&pages[1]&&pages[1].a===me) pg=1;                                           // a holder arrives at their own
+      if(pg>=pages.length) pg=0; var p=pages[pg], big=p.ids.length>9, at=big?ROWS.slice(0,p.ids.length):SPOTS;
+      $('blocks').innerHTML=at.map(function(q){ return '<div class="cblock" style="left:'+q[0]+'%;top:'+q[1]+'%;width:'+q[4]+'%;z-index:'+layer(q)+'"><img src="img/lakebed/block.webp?v=2" alt=""></div>' }).join('');
+      $('sunken').innerHTML=p.ids.map(function(id,i){ return fig(id,at[!big&&p.a?OWN[i]:i],i) }).join(''); $('blocksHot').hidden=big;
+      $('stock').innerHTML=p.a?'':STOCK.map(function(f,i){ var q=SPOTS[f[0]]; return f[0]<p.ids.length?'':'<button type="button" class="stock'+(q[1]<65?' far':'')+'" data-i="'+i+'" style="'+hang(q)+'" aria-label="A clay figure chained to a cement block"><img src="img/lakebed/float-'+f[1]+'.webp?v=1" alt=""><i></i></button>' }).join('');
+      moor(); $('lakeNav').hidden=pages.length<2; $('lakeWho').innerHTML=(p.a?nice(p.a):'The shallow end')+'<small>'+(p.n?p.n+' under':'Nobody\u2019s Claysons')+(p.k>1?', part '+(p.i+1)+' of '+p.k:'')+'</small>' }
+    // ---- the current. Every body swings on its chain around the ring (a, degrees) and trails behind it (b). George 2026-12-28: a slow drift from side to side, and you can move them ----
+    var sea=$('s-bottom'), calm=matchMedia('(prefers-reduced-motion:reduce)'), bodies=[], tide=0, last=0, grip=null, flung=0, SWAY=6.5, MOST=42;
+    function moor(){ grip=null; sea.classList.remove('held'); var was={}; bodies.forEach(function(o){ was[o.key]=o });
+      bodies=[].map.call(sea.querySelectorAll('.sunk,.stock'),function(el){ var key=el.dataset.id||'s'+el.dataset.i, w=was[key], x=parseFloat(el.style.left), a=calm.matches?0:SWAY*Math.sin(tide-x*.055);
+        return {key:key,el:el,img:el.querySelector('img'),x:x,y:parseFloat(el.style.top),len:parseFloat(el.style.height),w:parseFloat(el.style.width),z:+el.style.zIndex,a:w?w.a:a,b:w?w.b:0,v:w?w.v:0,u:0} });
+      if(!last&&cur==='bottom') last=requestAnimationFrame(swell) }
+    function head(o){ var t=o.a*Math.PI/180; return {x:o.x+Math.sin(t)*o.len*.5625,y:o.y-Math.cos(t)*o.len} }          // the collar, in % of the picture
+    var then=0;
+    function swell(now){ if(cur!=='bottom'||!bodies.length){ last=0; then=0; return } last=requestAnimationFrame(swell);
+      var dt=Math.min(.05,then?(now-then)/1000:.016); then=now; tide+=dt*Math.PI*2/18;
+      bodies.forEach(function(o){ var held=grip&&grip.on&&grip.o===o, want=held?grip.a:calm.matches?0:SWAY*Math.sin(tide-o.x*.055), k=held?60:1.3, c=held?13:.75;
+        o.v+=(k*(want-o.a)-c*o.v)*dt; o.v=Math.max(-260,Math.min(260,o.v)); o.a+=o.v*dt; if(Math.abs(o.a)>MOST){ o.a=o.a<0?-MOST:MOST; o.v*=-.25 }
+        var lag=Math.max(-34,Math.min(34,o.v*.75)); o.u+=(9*(lag-o.b)-3.2*o.u)*dt; o.b+=o.u*dt });
+      // a body moving fast drags the water, and whoever hangs next to it, along
+      bodies.forEach(function(m){ if(Math.abs(m.v)<14) return; var h=head(m); bodies.forEach(function(o){ if(o===m||grip&&grip.o===o) return; var q=head(o), d=Math.hypot(q.x-h.x,(q.y-h.y)*.5625); if(d<15) o.v+=m.v*(1-d/15)*1.5*dt }) });
+      bodies.forEach(function(o){ o.el.style.rotate=o.a.toFixed(2)+'deg'; o.img.style.transform='rotate('+o.b.toFixed(2)+'deg)' }) }
+    function at(e){ var r=sea.getBoundingClientRect(); return {x:(e.clientX-r.left)/r.width*100,y:(e.clientY-r.top)/r.height*100} }
+    // the pictures overlap, so take the body whose middle is closest, not whichever box is on top
+    function near(p){ var best=null, far=1; bodies.forEach(function(o){ var h=head(o), t=o.a*Math.PI/180, mx=h.x-Math.sin(t)*o.w*.12, my=h.y+o.w*.2, d=Math.hypot((p.x-mx)/(o.w*.42),(p.y-my)/(o.w*.95))-o.z*.012; if(d<far){ far=d; best=o } }); return best }
+    function lean(o,p){ return Math.max(-MOST,Math.min(MOST,Math.atan2((p.x-o.x)/.5625,Math.max(2,o.y-p.y))*180/Math.PI)) }
+    function shove(o,p){ o.v+=(p.x<head(o).x?1:-1)*75 }
+    function seize(o,p,id){ grip={o:o,off:o.a-lean(o,p),a:o.a,id:id,on:true,sx:p.x,sy:p.y}; sea.classList.add('held') }
+    function haul(p){ grip.a=Math.max(-MOST,Math.min(MOST,lean(grip.o,p)+grip.off)); if(Math.hypot(p.x-grip.sx,(p.y-grip.sy)*.5625)>.6) grip.far=true }
+    function loose(){ if(grip&&grip.far) flung=performance.now(); grip=null; sea.classList.remove('held') }
+    var seen=null;
+    sea.addEventListener('pointerdown',function(e){ if(e.pointerType==='touch'||e.button||!e.target.closest('.sunk,.stock')) return; var p=at(e), o=near(p); if(o) seize(o,p,e.pointerId) });
+    addEventListener('pointermove',function(e){ if(cur!=='bottom'||e.pointerType==='touch') return; var p=at(e); if(grip){ haul(p); seen=p; return }
+      if(seen){ var dx=Math.max(-3,Math.min(3,p.x-seen.x)); bodies.forEach(function(o){ var h=head(o), d=Math.hypot(p.x-h.x,(p.y-h.y-o.w*.2)*.5625); if(d<8) o.v+=dx*(1-d/8)*2.2 }) } seen=p },{passive:true});
+    addEventListener('pointerup',function(e){ if(grip&&grip.id===e.pointerId) loose() }); addEventListener('blur',loose);
+    // on a phone a swipe still looks around, and that stirs the water. Hold a finger on one for a moment to take hold of it
+    var press=0;
+    sea.addEventListener('touchstart',function(e){ clearTimeout(press); if(e.touches.length>1||!e.target.closest('.sunk,.stock')) return; var p=at(e.touches[0]); press=setTimeout(function(){ var o=near(p); if(o){ seize(o,p,'t'); if(navigator.vibrate) try{ navigator.vibrate(12) }catch(x){} } },170) },{passive:true});
+    sea.addEventListener('touchmove',function(e){ if(grip&&grip.id==='t'){ e.preventDefault(); haul(at(e.touches[0])) } else clearTimeout(press) },{passive:false});
+    ['touchend','touchcancel'].forEach(function(n){ sea.addEventListener(n,function(){ clearTimeout(press); if(grip&&grip.id==='t') loose() }) });
+    sea.addEventListener('contextmenu',function(e){ if(e.target.closest('.sunk,.stock')) e.preventDefault() }); sea.addEventListener('dragstart',function(e){ e.preventDefault() });
+    var pan=vp.scrollLeft; vp.addEventListener('scroll',function(){ var d=vp.scrollLeft-pan; pan=vp.scrollLeft; if(cur==='bottom'&&!calm.matches&&Math.abs(d)<120) bodies.forEach(function(o){ o.v-=d*.22 }) },{passive:true});
+    function touched(e,kind){ var b=e.target.closest(kind); if(!b) return null; e.stopPropagation(); if(performance.now()-flung<80) return null;
+      if(e.detail===0){ var own=bodies.filter(function(o){ return o.el===b })[0]; if(own) own.v+=75; return b }            // from the keyboard
+      var p=at(e), o=near(p); if(!o) return b; shove(o,p); return o.el }
+    function swim(d){ went=true; here=0; pg=(pg+d+pages.length)%pages.length; bed() }
+    function find(id){ id=+id; for(var i=0;i<pages.length;i++) if(pages[i].ids.indexOf(id)>=0){ went=true; pg=i; here=id; closeCard(); if(cur!=='bottom') show('bottom'); bed(); var b=$('sunken').querySelector('.here'); if(b) b.scrollIntoView({inline:'center',block:'nearest'}); return true } return false }
+    $('lakePrev').addEventListener('click',function(e){ e.stopPropagation(); swim(-1) }); $('lakeNext').addEventListener('click',function(e){ e.stopPropagation(); swim(1) });
+    $('lakeWho').addEventListener('click',function(e){ e.stopPropagation(); $('blocksHot').click() });
+    $('downList').addEventListener('click',function(e){ var a=e.target.closest('[data-find]'); if(a){ e.preventDefault(); e.stopPropagation(); find(a.dataset.find) } });
+    $('sunken').addEventListener('error',function(e){ var im=e.target, b=im.closest&&im.closest('.sunk'); if(im.className==='drop'){ im.remove(); return } if(!b||b.classList.contains('plain')) return;
+      if(b.classList.contains('old')){ b.classList.remove('old'); b.classList.add('plain'); im.src=pic(b.dataset.id) } else { b.classList.add('old'); im.src=CUT+b.dataset.id+'.webp' } },true);
+    // ---- asking the chain ----
+    function many(calls){ var out=[], p=Promise.resolve(); for(var i=0;i<calls.length;i+=40) (function(at,c){ p=p.then(function go(t){ t=+t||0; return fetch(UPG_RPC,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(c.map(function(x,k){ return {jsonrpc:'2.0',id:k,method:'eth_call',params:[x,'latest']} }))}).then(function(r){ if(!r.ok) throw r.status; return r.json() }).then(function(j){ j.forEach(function(x){ out[at+x.id]=x }) }).catch(function(e){ if(t>3) throw e; return new Promise(function(res){ setTimeout(res,900*(t+1)) }).then(function(){ return go(t+1) }) }) }) })(i,calls.slice(i,i+40)); return p.then(function(){ return out }) }
+    function addr(x){ return x&&x.result&&x.result.length===66?'0x'+x.result.slice(26).toLowerCase():'' }
+    // who drowned it = who holds its Down the Lake NFT. '' = the lake has it but nobody drowned it (sent by mistake), so it gets no block
+    function whoDrowned(ids){ var ask=ids.filter(function(id){ return !who[id] }); if(!LAKE_CA||!ask.length) return Promise.resolve();
+      return many(ask.map(function(id){ return {to:LAKE_CA,data:'0x6352211e'+w32(id)} })).then(function(r){ ask.forEach(function(id,i){ if(r[i]) who[id]=addr(r[i]) }) }).catch(function(){}) }
+    // ---- drowning one: choose it, look at it again, send it, then check with the chain that this exact number is at the bottom ----
+    var free={}, pickId=0, step=0, busy=false;
+    var NO={'the lake is closed':'The lake isn\u2019t taking anyone right now.','the lake is paused':'The lake is paused. Try again later.','it made a C1.5, so it can\'t drown':'That one made a C1.5, so it can\u2019t be drowned.'};
+    function say(t){ var e=$('drownSay'); e.textContent=t||''; e.hidden=!t }
+    function pickUI(){ if(!LAKE_CA||busy) return; var w=wkey(), box=$('drownBox'), go=$('drownGo'), ids=w&&mineNow[w]||[];
+      $('drownNot').hidden=true; $('drownSample').hidden=true; box.hidden=false; go.disabled=false;
+      if(!w){ box.innerHTML=''; go.textContent='Connect your wallet'; return }
+      var ask=ids.filter(function(id){ return free[id]===undefined });
+      if(ask.length){ box.innerHTML='<p>Looking through your Claysons\u2026</p>'; go.disabled=true; go.textContent='Choose a Clayson';
+        if(!pickUI.on){ pickUI.on=true; many(ask.map(function(id){ return {to:UPGRADES_CA,data:'0x4a7fc7ad'+w32(id)} })).then(function(r){ ask.forEach(function(id,i){ if(!r[i]||!r[i].result) throw 0; free[id]=/^0xf{256}$/.test(r[i].result) }); pickUI.on=false; pickUI() }).catch(function(){ setTimeout(function(){ pickUI.on=false },5000); box.innerHTML='<p>The chain isn\u2019t answering. Try again in a minute.</p>' }) } return }
+      if(ids.indexOf(pickId)<0||!free[pickId]){ pickId=0; step=0 }
+      if(step&&pickId){ box.innerHTML='<div class="sure"><img src="'+pic(pickId)+'" alt="Clayson #'+pickId+'"><div><h3>Drown #'+pickId+'?</h3><p>This exact Clayson leaves your wallet and goes to the bottom. You can take it back from <b>Friday, August 13, 2027</b>.</p></div></div><div class="row"><button class="btn" type="button" id="drownBack">Choose another</button></div>'; go.textContent='Drown #'+pickId; return }
+      if(!ids.length){ box.innerHTML='<p>No Claysons in this wallet.</p>'; go.disabled=true; go.textContent='Choose a Clayson'; return }
+      var top=box.querySelector('.pick'), at=top?top.scrollTop:0;
+      box.innerHTML='<p>Choose the one to drown. Masked ones stay dry.</p><div class="pick">'+ids.slice().sort(function(a,b){ return free[b]-free[a]||a-b }).map(function(id){ return '<button type="button" data-pick="'+id+'" aria-pressed="'+(id===pickId)+'"'+(free[id]?'':' disabled')+'><img src="'+pic(id)+'" alt="" loading="lazy">#'+id+(free[id]?'':'<small>made a C1.5</small>')+'</button>' }).join('')+'</div>';
+      box.querySelector('.pick').scrollTop=at; go.disabled=!pickId; go.textContent=pickId?'Next: #'+pickId:'Choose a Clayson' }
+    $('drownBox').addEventListener('click',function(e){ var b=e.target.closest('[data-pick]'); if(b){ pickId=+b.dataset.pick; say(''); pickUI() } else if(e.target.closest('#drownBack')){ step=0; say(''); pickUI() } });
+    $('drownGo').addEventListener('click',function(){ if(!LAKE_CA||busy) return; var w=wkey(), id=pickId; if(!w){ WALLET.open(); return } if(!id) return; if(!step){ step=1; pickUI(); return }
+      var data='0xb88d4fde'+w32(w)+w32(LAKE_CA)+w32(id)+w32(128)+w32(5)+'64726f776e'+'0'.repeat(54), go=$('drownGo');
+      busy=true; go.disabled=true; var back=$('drownBack'); if(back) back.disabled=true; say('Checking #'+id+' with the chain\u2026');
+      many([{to:CLAYSONS_CA,data:'0x6352211e'+w32(id)},{to:UPGRADES_CA,data:'0x4a7fc7ad'+w32(id)},{from:w,to:CLAYSONS_CA,data:data}]).then(function(r){
+        if(!addr(r[0])) throw {say:'The chain isn\u2019t answering. Nothing was sent. Try again in a minute.'};
+        if(addr(r[0])!==w) throw {say:'#'+id+' isn\u2019t in this wallet any more. Nothing was sent.'};
+        if(!r[1].result) throw {say:'The chain isn\u2019t answering. Nothing was sent. Try again in a minute.'};
+        if(!/^0xf{256}$/.test(r[1].result)){ free[id]=false; throw {say:'#'+id+' made a C1.5, so it can\u2019t be drowned. Nothing was sent.'} }
+        if(r[2].error) throw {say:NO[revertMsg(r[2].error)]||'The lake won\u2019t take #'+id+' right now. Nothing was sent.'};
+        if(wkey()!==w) throw {say:'You switched wallets. Nothing was sent.'};
+        say('Confirm it in your wallet. Check that it says #'+id+'.'); return WALLET.send({to:CLAYSONS_CA,data:data}) })
+      .then(function(tx){ say('#'+id+' is sinking\u2026');
+        return (function wait(n){ return new Promise(function(res){ setTimeout(res,2000) }).then(function(){ return upgRpc('eth_getTransactionReceipt',[tx]).catch(function(){ return null }) }).then(function(q){ if(q&&q.result) return q.result; if(n>45) return null; return wait(n+1) }) })(0) })
+      .then(function(rc){ if(!rc) throw {say:'The chain is slow. Check your wallet before you try #'+id+' again.'}; if(rc.status!=='0x1') throw {say:'It failed on the chain. #'+id+' is still in your wallet.'};
+        // the last word is the chain's: the lake holds this number, and this wallet holds its Down the Lake NFT
+        return (function check(n){ return many([{to:CLAYSONS_CA,data:'0x6352211e'+w32(id)},{to:LAKE_CA,data:'0x6352211e'+w32(id)}]).catch(function(){ return [] }).then(function(r){ if(addr(r[0])===LAKE_CA.toLowerCase()&&addr(r[1])===w) return; if(n>5) throw {say:'It was sent, but we couldn\u2019t confirm #'+id+' at the bottom yet. Don\u2019t send it again. Check back in a minute.'}; return new Promise(function(res){ setTimeout(res,2000) }).then(function(){ return check(n+1) }) }) })(0) })
+      .then(function(){ busy=false; step=0; pickId=0; say(''); who[id]=w; sent.push(id); if(lost.indexOf(id)<0) lost=raw=lost.concat(id); draw(); find(id); CHAIN.poll(); K.toast('<b>#'+id+' is at the bottom.</b> Checked with the chain. It comes back up on Friday, August 13, 2027.') })
+      .catch(function(e){ busy=false; pickUI(); say(e&&e.code===4001?'Changed your mind? #'+id+' is still in your wallet.':e==='chain'?'Switch your wallet to Robinhood Chain, then try again.':e==='connect'?'Connect your wallet first.':(e&&e.say)||'Something slipped. Check your wallet before you try again.') }) });
+    document.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('[data-card="bottom"]')) setTimeout(function(){ step=0; say(''); pickUI() },0) });
     function look(id){ return '<a href="'+pic(id)+'" target="_blank" rel="noopener"><img src="'+pic(id)+'" alt="" loading="lazy">#'+id+'</a>' }
     function draw(){
       $('stones').innerHTML=FRONT.map(function(f,i){ var id=dead[i]; return '<button type="button" class="stone" data-id="'+(id||'')+'" style="left:'+f[0]+'%;top:'+f[1]+'%;width:'+f[2]+'%;height:'+(f[2]*2.3)+'%" aria-label="'+(id?'The grave of Clayson #'+id:'A blank headstone')+'">'+(id?'<img src="'+pic(id)+'" alt=""><b>#'+id+'</b>':'')+'</button>' }).join('');
-      $('sunken').innerHTML=lost.slice(0,BLOCKS.length).map(function(id,i){ return '<button type="button" class="sunk" data-id="'+id+'" style="left:'+BLOCKS[i][0]+'%;top:'+(BLOCKS[i][1]-9)+'%;animation-delay:-'+i+'s" aria-label="Drowned Clayson #'+id+'"><img src="'+pic(id)+'" alt=""><b>#'+id+'</b></button>' }).join('');
+      bed();
       var n=known?1300-dead.length-lost.length:null;
       $('gDead').textContent=known?dead.length:'\u2026'; $('gLost').textContent=known?lost.length:'\u2026'; $('gWalk').textContent=known?n.toLocaleString('en-US'):'\u2026';
       $('graveP').textContent=!known?'Reading the chain\u2026':dead.length?'':'Nobody is buried here yet. The stones are blank, and the first grave is already dug.';
       $('graveP').hidden=known&&dead.length>0;
       $('graveList').hidden=!dead.length; $('graveList').innerHTML=dead.map(look).join('');
       $('downNow').textContent=!known?'':lost.length?lost.length+' under right now':'Nobody is down here yet';
-      $('downList').hidden=!lost.length; $('downList').innerHTML=lost.map(look).join('') }
+      $('downList').hidden=!lost.length; $('downList').innerHTML=lost.map(function(id){ return '<a href="#bottom" data-find="'+id+'"><img src="'+pic(id)+'" alt="" loading="lazy">#'+id+'</a>' }).join('') }
     // a Clayson burned on chain belongs to the zero address, a drowned one to the lake contract
-    CHAIN.on(function(own,hold,sales,live){ var d=own[DEAD]||[], l=LAKE_CA&&own[LAKE_CA.toLowerCase()]||[]; if(known&&d.join()===dead.join()&&l.join()===lost.join()) return; dead=d; lost=l; known=true; draw() });
+    CHAIN.on(function(own,hold,sales,live){ var d=own[DEAD]||[], l=LAKE_CA&&own[LAKE_CA.toLowerCase()]||[]; mineNow=own; l=l.concat(sent.filter(function(id){ return l.indexOf(id)<0 }));
+      if(openCard===$('c-bottom')) pickUI();
+      if(known&&d.join()===dead.join()&&l.join()===raw.join()) return; raw=l; whoDrowned(l).then(function(){ if(raw!==l) return; dead=d; lost=l.filter(function(id){ return who[id]!=='' }); known=true; draw() }) });
     draw();
     $('stones').addEventListener('click',function(e){ var b=e.target.closest('.stone'); if(!b) return; var id=b.dataset.id;
       if(id) K.toast('<b>Here lies Clayson #'+id+'.</b> Sacrificed at the post, and burning in hell ever since.');
       else K.toast('<b>A blank headstone.</b> '+['You run a thumb over the clay. It’s still soft.','No name, no number. Not yet.','Somebody polished this one recently.','The candle in front of it was lit today.'][Math.floor(Math.random()*4)]) });
-    $('sunken').addEventListener('click',function(e){ var b=e.target.closest('.sunk'); if(b) K.toast('<b>Clayson #'+b.dataset.id+'</b> is chained to the bottom. It comes back up on Friday, August 13, 2027.') });
+    $('sunken').addEventListener('click',function(e){ tell(touched(e,'.sunk')) });
+    function tell(b){ if(!b) return; if(b.dataset.id) K.toast('<b>Clayson #'+b.dataset.id+'</b> is chained to the bottom'+(who[b.dataset.id]?who[b.dataset.id]===wkey()?', and it\u2019s yours':', drowned by '+nice(who[b.dataset.id]):'')+'. It comes back up on Friday, August 13, 2027.<br><small>Pull it any way you like. The chain always wins.</small>');
+      else K.toast(STOCK[+b.dataset.i][2]+'<br><small>Nobody’s Clayson. Just lake clay that never got out. Pull it any way you like.</small>') }
+    $('stock').addEventListener('click',function(e){ tell(touched(e,'.stock')) });
     var LOOK={
       crow:function(){ return '<b>The crow</b> tilts its head and counts you. “One,” it says.' },
-      bell:function(){ return '<b>The bell rings once.</b> In the cottages, every candle goes out, then comes back.' },
-      pillory:function(){ return '<b>The pillory.</b> The hole in the middle is much too small for a head. It’s about right for a hand.' },
-      bed:function(){ return LAKE_OPEN?'<b>The bed.</b> The blanket is warm, and the chain has been pulled tight under the frame. Somebody is home. Keep your voice down.':'<b>An empty bed,</b> neatly made. He’s out for the holidays, and the chain on the dock keeps him from getting back to it.' },
+      storm:function(){ return '<b>The storm</b> never leaves this ridge. The lightning never hits the post, either. It seems to know better.' },
+      ridgelake:function(){ return '<b>The lake,</b> a long way down. The ones who never got a mask end up there. The ones who did come up here.' },
+      runes:function(){ return '<b>The runes</b> are carved deep and freshly cleaned. You step over the line without meaning to.' },
+      cult:function(){ return '<b>Nobody turns around.</b> Gold and platinum masks, all facing the post. You count them, lose your place, and count one more than before.' },
+      cave:function(){ return LAKE_OPEN?'<b>The cave.</b> The eel has moved to one side to make room. Somebody much bigger is asleep in the back. Keep your voice down.':'<b>The cave</b> is his. He’s out for the holidays, and the chain on the dock keeps him from getting back to it. The eel is minding the place.' },
+      bones:function(){ return '<b>The bones</b> of the biggest fish in the lake. The bite marks are bigger than the fish.' },
+      boat:function(){ return '<b>A sunken rowboat.</b> No hole in it anywhere. It just went down.' },
       fish:function(){ return '<b>The fish</b> has seen what goes on down here. It isn’t saying anything.' },
       tape:function(){ return '<b>A waterlogged tape.</b> You hold it to your ear. Bubbles, then breathing.' } };
     document.querySelectorAll('[data-look]').forEach(function(b){ b.addEventListener('click',function(e){ e.stopPropagation(); K.toast(LOOK[b.dataset.look]()) }) });
     document.querySelectorAll('[data-visit]').forEach(function(b){ b.addEventListener('click',function(e){ e.stopPropagation(); if(cur===b.dataset.visit) closeCard(); else show(b.dataset.visit) }) });
     for(var i=0,B='';i<14;i++) B+='<i style="left:'+(4+Math.random()*92).toFixed(1)+'%;--s:'+(.5+Math.random()*1.1).toFixed(2)+'%;--d:'+(9+Math.random()*9).toFixed(1)+'s;--w:-'+(Math.random()*18).toFixed(1)+'s"></i>'; $('bubs').innerHTML=B;
-    // the fire is only for show. Anyone holding a C1.5 is in the cult, so a connected holder sees the others step out of the dark
-    var post=$('s-post'), fire=$('postFire'), btn=$('postLight'), tag=btn.querySelector('.tag'), run=0;
-    function out(){ run++; post.classList.remove('lit'); tag.textContent='Light the fire'; btn.setAttribute('aria-label','Light the fire') }
-    function light(src,then){ var me=++run, im=new Image(); im.onload=function(){ if(me!==run||cur!=='post') return; fire.src=src; post.classList.add('lit'); tag.textContent='Put it out'; btn.setAttribute('aria-label','Put the fire out'); then() }; im.src=src }
-    function inCult(){ var w=wkey(); return w?standHex(UPGRADES_CA,'0x70a08231'+w32(w)).then(function(r){ return parseInt(r,16)>0 }).catch(function(){ return false }):Promise.resolve(false) }
-    btn.addEventListener('click',function(e){ e.stopPropagation(); if(post.classList.contains('lit')){ out(); return }
-      inCult().then(function(c){ if(cur!=='post') return; light(c?'img/post-cult.jpg?v=1':'img/post-lit.jpg?v=1',function(){
-        K.toast(c?'<b>The sky goes dark, and they step out of the trees.</b> You hold a C1.5. They’ve been waiting for you.':'<b>The sky goes dark.</b> Nobody is tied to the post. Not yet.<br><small>Only the C1.5 cult gets to see who comes to watch.</small>') }) }) });
+    // the fire is only for show: nothing here touches a wallet or the chain. A holder with both an original and the C1.5 made from it sees that pair act it out.
+    // docs/stake/<number>.webp is the original tied up, docs/stake/c<id>.webp its C1.5 with the torch (made by site/tools/stake_figures.py)
+    var post=$('s-post'), fire=$('postFire'), btn=$('postLight'), tag=btn.querySelector('.tag'), rite=$('rite'), run=0, turn=0, RITE=ONSITE?'stake/':'https://claysons.xyz/stake/';
+    function out(){ run++; post.classList.remove('lit','busy'); rite.className='rite'; tag.textContent='Light the fire'; btn.setAttribute('aria-label','Light the fire') }
+    function load(im,src){ return new Promise(function(ok,no){ im.onload=function(){ ok() }; im.onerror=no; im.src=src }) }
+    function flames(){ post.classList.add('lit'); tag.textContent='Put it out'; btn.setAttribute('aria-label','Put the fire out') }
+    // every original in this wallet whose own C1.5 is in this wallet too
+    function pairs(){ var w=wkey(); if(!w||!SWAP_CA) return Promise.resolve([]);
+      return standHex(SWAP_CA,'0x7c187f7b'+w32(w)).then(function(h){ var d=h.slice(2), n=function(i){ return parseInt(d.substr(i*64,64),16) }, col=function(k){ var o=n(k)/32, a=[]; for(var i=0;i<n(o);i++) a.push(n(o+1+i)); return a }, ids=col(0), of=col(1), mine=mineNow[w]||[];
+        return ids.map(function(id,i){ return {id:of[i],c15:id} }).filter(function(p){ return mine.indexOf(p.id)>=0 }) }).catch(function(){ return [] }) }
+    function perform(p,sample){ out(); var me=run, calm=matchMedia('(prefers-reduced-motion:reduce)').matches, on=function(){ return me===run&&cur==='post' };
+      function after(ms,f){ return new Promise(function(res){ setTimeout(res,calm?Math.min(ms,900):ms) }).then(function(){ if(!on()) throw 'left'; f() }) }
+      post.classList.add('busy'); closeCard();
+      return Promise.all([load($('riteOld'),RITE+p.id+'.webp?v=1'),load($('riteNew').querySelector('img'),RITE+'c'+p.c15+'.webp?v=1'),load(fire,'img/post-lit.jpg?v=2')]).then(function(){ if(!on()) throw 'left';
+        vp.scrollTo({left:vp.scrollWidth*.455-vp.clientWidth/2,behavior:'smooth'});
+        rite.classList.add('tied'); K.toast('<b>#'+p.id+' is tied to the post.</b> The circle goes quiet.'); return after(1900,function(){ rite.classList.add('walk') }) })
+      .then(function(){ return after(3000,function(){ K.toast('<b>Its own C1.5 brings the torch.</b> Same Clayson, new face.'); rite.classList.add('poke') }) })
+      .then(function(){ return after(900,function(){ rite.classList.remove('walk','poke'); rite.classList.add('burn'); flames() }) })
+      .then(function(){ return after(2600,function(){ rite.classList.add('gone') }) })
+      .then(function(){ return after(3400,function(){ post.classList.remove('busy');
+        okPop((sample?'<img class="okimg" src="img/endgame/hell-'+p.id+'.jpg?v=1" alt="Clayson #'+p.id+' burning in hell">':'')+'<h3>#'+p.id+', Sent to Hell</h3><p>'+(sample?'<b>This is what comes back:</b> a new NFT of that same Clayson, burning in hell. Its C1.5 stays as it was.':'When the post opens, you get a new NFT of #'+p.id+' burning in hell. Its C1.5 stays as it was.')+'</p><p><small>Only a rehearsal. Nothing was burned.</small></p><div class="row"><button class="btn" type="button" data-okclose="1">Close</button></div>') }) })
+      .catch(function(e){ if(e!=='left'&&on()){ out(); light() } }) }
+    function light(){ var me=++run; load(fire,'img/post-lit.jpg?v=2').then(function(){ if(me!==run||cur!=='post') return; flames(); K.toast('<b>The fire catches, and every mask turns gold.</b> Nobody is tied to the post. Not yet.<br><small>Hold an original and its C1.5, and it’s your Clayson you’ll see up here.</small>') }).catch(function(){}) }
+    btn.addEventListener('click',function(e){ e.stopPropagation(); if(post.classList.contains('lit')){ out(); return } if(post.classList.contains('busy')) return; var me=++run; post.classList.add('busy');
+      pairs().then(function(L){ if(me!==run||cur!=='post') return; if(!L.length){ post.classList.remove('busy'); light(); return } perform(L[turn++%L.length],false) }) });
+    $('riteSample').addEventListener('click',function(e){ e.stopPropagation(); perform({id:81,c15:2},true) });
     $('swimUp').addEventListener('click',function(){ show(from) });
     var before=cur, sh=window.__scene; window.__scene=function(n){ if(sh) sh(n); if(n!=='post') out();
-      if(n==='bottom'&&before!=='bottom'){ from=before==='shack'?'shack':'dock'; $('s-bottom').dataset.back=from; $('back').dataset.go=from } before=n };
+      if(n==='bottom'&&!last) last=requestAnimationFrame(swell); if(n==='bottom'&&before!=='bottom'){ from=before==='shack'?'shack':'dock'; $('s-bottom').dataset.back=from; $('back').dataset.go=from } before=n };
   })();
 
   show(location.hash.slice(1)||'exterior');
   setTimeout(SAVES.start,900);
   // 2026-12-03: players with an old tab open kept playing an old build (the harpoon ending). Check for a newer build and offer a reload.
-  (function(){ var BUILD='2026-12-27-places'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
+  (function(){ var BUILD='2026-12-28-sway'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
     function check(){ if(told) return; fetch(location.pathname+'?build='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():'' }).then(function(t){ var m=/var BUILD='([^']+)'/.exec(t||''); if(m&&m[1]!==BUILD){ told=true;
       var d=document.createElement('div'); d.setAttribute('role','status'); d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#2a1a12;color:#f4e6c8;border-radius:18px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;font-size:14px;max-width:calc(100vw - 32px)';
       d.innerHTML='<span><b>The cabin has been updated.</b> Your karma and keys are kept.</span>'; var b=document.createElement('button'); b.type='button'; b.className='btn green'; b.textContent='Reload'; b.onclick=function(){ location.reload() }; d.appendChild(b); document.body.appendChild(d) } }).catch(function(){}) }
