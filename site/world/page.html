@@ -776,7 +776,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 .stone b{font-family:var(--clay);font-weight:700;font-size:25cqw;line-height:1;color:#35343a;text-shadow:0 1px 0 rgba(255,255,255,.35),0 -1px 1px rgba(0,0,0,.45)}
 .stone:focus-visible{outline:2px solid var(--candle);outline-offset:2px;border-radius:40% 40% 6% 6%}
 /* ---------- the cemetery: scorched stones for the burned, and a grave of your own to look after ---------- */
-.stone.burnt::before{content:"";position:absolute;inset:-9% -3% -4%;z-index:-1;border-radius:48% 48% 5% 5%/34% 34% 3% 3%;background:radial-gradient(ellipse at 50% 80%,rgba(20,10,6,.72),rgba(12,8,8,.93));mix-blend-mode:multiply}
+.stone.burnt::before{content:"";position:absolute;inset:-16% -17% -6%;z-index:-1;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(13,8,6,.95) 52%,rgba(24,14,9,.72) 74%,rgba(60,30,14,.28) 90%,transparent);filter:blur(1.5px)}
 .stone.burnt b{color:#c9b9a6;text-shadow:0 -1px 1px #000}
 .stone.mine img{filter:grayscale(.55);box-shadow:0 0 0 2px #e9c46a,0 0 14px rgba(233,196,106,.7)}
 body.plotting .mmap,body.plotting #mmap{display:none}
@@ -1088,6 +1088,7 @@ body.plotting .mmap,body.plotting #mmap{display:none}
       <button class="hot" style="left:76%;top:86%;--glow:#e9c46a" data-card="graves" aria-label="Read the cemetery register"><span class="ring"></span><span class="tag">The register</span></button>
       <button class="hot left" style="left:7%;top:86%" data-go="woods" aria-label="Back to the woods"><span class="ring"></span><span class="tag">The woods</span></button>
       <button class="hot" id="plotHot" hidden style="left:50%;top:70%;--glow:#e9c46a" data-go="plot"><span class="ring"></span><span class="tag">Your grave</span></button>
+      <button class="hot" id="rowBack" hidden style="left:19%;top:93%;--glow:#cfc6d8" aria-label="Walk back to the row before"><span class="ring"></span><span class="tag">Row before</span></button>
       <button class="hot" id="rowHot" hidden style="left:33%;top:93%;--glow:#cfc6d8" aria-label="Walk to the next row of graves"><span class="ring"></span><span class="tag">Next row</span></button>
     </section>
 
@@ -4358,7 +4359,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     function date(d){ return new Date(d*864e5).toLocaleDateString('en-US',{timeZone:'UTC',month:'long',day:'numeric',year:'numeric'}) }
     // the originals this wallet holds. A drowned one belongs to the lake and a burned one to nobody, so neither is ever in here
     function held(){ return !OPEN?[]:PV?pv:own[wkey()]||[] }
-    // how many Claysons the wallet has, C1.5s included. Once staking and drowning are live, add the ones in the vault (stakedBy) and the lake here, so neither puts anyone in a coffin
+    // how many Claysons the wallet has, C1.5s included. The page credits staked ones to their staker once the staking version of CHAIN is published. Once drowning is live, add the ones in the lake here, so it puts nobody in a coffin
     function count(){ return held().length+(PV?0:(masks[wkey()]||{}).n||0) }
     function alone(){ return known()&&count()===1&&held().length===1?held()[0]:0 }
     // a coffin this browser has shown the holder, and there is company now: time to let it out
@@ -4597,10 +4598,12 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     document.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('[data-card="bottom"]')) setTimeout(function(){ step=0; say(''); pickUI() },0) });
     function look(id){ return '<a href="'+pic(id)+'" target="_blank" rel="noopener"><img src="'+pic(id)+'" alt="" loading="lazy">#'+id+'</a>' }
     function draw(){
-      // your own graves first, then the burned ones (scorched), eight to a row
-      var me=PLOT.buried(), all=me.concat(dead), rows=Math.max(1,Math.ceil(all.length/8)); row%=rows;
+      // your own graves first, then a scorched headstone for every Clayson sacrificed at the stake, eight to a row and as many rows as it takes (up to 130 can burn).
+      // `dead` needs no contract address: a sacrifice burns the original, so the chain hands it to the zero address and its stone appears on the next poll. They are memorials, with no tending
+      // and no tokens. Drowned ones never get a stone, because they come back.
+      var me=PLOT.buried(), all=me.concat(dead), rows=Math.max(1,Math.ceil(all.length/8)); row=(row+rows)%rows;
       $('stones').innerHTML=FRONT.map(function(f,i){ var id=all[row*8+i], burnt=row*8+i>=me.length; return '<button type="button" class="stone'+(!id?'':burnt?' burnt':' mine')+'" data-id="'+(id||'')+'" style="left:'+f[0]+'%;top:'+f[1]+'%;width:'+f[2]+'%;height:'+(f[2]*2.3)+'%" aria-label="'+(id?'The grave of Clayson #'+id:'A blank headstone')+'">'+(id?'<img src="'+pic(id)+'" alt=""><b>#'+id+'</b>':'')+'</button>' }).join('');
-      $('rowHot').hidden=rows<2; $('rowHot').querySelector('.tag').textContent='Next row ('+(row+1)+' of '+rows+')';
+      $('rowHot').hidden=$('rowBack').hidden=rows<2; $('rowHot').querySelector('.tag').textContent='Next row ('+(row+1)+' of '+rows+')';
       $('plotHot').hidden=!PLOT.open; $('plotHot').querySelector('.tag').textContent=me.length?'Look after '+(me.length>1?'your '+me.length+' graves':'#'+me[0]):'Lay a Clayson to rest';
       $('plotP').hidden=!PLOT.open; $('plotP').innerHTML=me.length?'<b>'+(me.length>1?me.length+' graves here are':'One grave here is')+' yours.</b> Come by every day to look after '+(me.length>1?'them.':'it.'):'<b>Originals that never got a mask, and weren\u2019t drowned or burned, can be laid to rest here, by holders of two or more Claysons.</b> They stay in your wallet, and you get graves to look after.'; $('plotList').hidden=!me.length; $('plotList').innerHTML=me.map(look).join('');
       bed();
@@ -4615,7 +4618,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     CHAIN.on(function(own,hold,sales,live){ var d=own[DEAD]||[], l=LAKE_CA&&own[LAKE_CA.toLowerCase()]||[]; mineNow=own; l=l.concat(sent.filter(function(id){ return l.indexOf(id)<0 }));
       if(openCard===$('c-bottom')) pickUI();
       if(known&&d.join()===dead.join()&&l.join()===raw.join()) return; raw=l; whoDrowned(l).then(function(){ if(raw!==l) return; dead=d; lost=l.filter(function(id){ return who[id]!=='' }); known=true; draw() }) });
-    draw(); window.GRAVES={draw:draw,unmasked:function(ids){ var q=ids.filter(function(id){ return free[id]===undefined }); return (q.length?many(q.map(function(id){ return {to:UPGRADES_CA,data:'0x4a7fc7ad'+w32(id)} })):Promise.resolve([])).then(function(r){ q.forEach(function(id,i){ if(!r[i]||!r[i].result) throw 0; free[id]=/^0xf{256}$/.test(r[i].result) }); return free }) }}; $('rowHot').addEventListener('click',function(){ row++; draw() });
+    draw(); window.GRAVES={draw:draw,unmasked:function(ids){ var q=ids.filter(function(id){ return free[id]===undefined }); return (q.length?many(q.map(function(id){ return {to:UPGRADES_CA,data:'0x4a7fc7ad'+w32(id)} })):Promise.resolve([])).then(function(r){ q.forEach(function(id,i){ if(!r[i]||!r[i].result) throw 0; free[id]=/^0xf{256}$/.test(r[i].result) }); return free }) }}; $('rowHot').addEventListener('click',function(){ row++; draw() }); $('rowBack').addEventListener('click',function(){ row--; draw() });
     $('stones').addEventListener('click',function(e){ var b=e.target.closest('.stone'); if(!b) return; var id=b.dataset.id;
       if(id&&PLOT.buried().indexOf(+id)>=0){ show('plot'); PLOT.see(+id) }
       else if(id) K.toast('<b>Here lies Clayson #'+id+'.</b> Sacrificed at the post, and burning in hell ever since.');
