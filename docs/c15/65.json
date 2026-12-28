@@ -1,0 +1,24 @@
+{
+ "name": "Claysons C1.5 #65",
+ "description": "Claysons #498 wearing The Platinum Owl, minted from a Christmas 2026 gift box. C1.5: the mask updates.",
+ "image": "https://claysons.xyz/c15/65.png?v=2",
+ "external_url": "https://claysons.xyz/",
+ "attributes": [
+  {
+   "trait_type": "Clayson",
+   "value": "#498"
+  },
+  {
+   "trait_type": "Mask",
+   "value": "The Platinum Owl"
+  },
+  {
+   "trait_type": "Finish",
+   "value": "Platinum"
+  },
+  {
+   "trait_type": "Box",
+   "value": "Lavender"
+  }
+ ]
+}

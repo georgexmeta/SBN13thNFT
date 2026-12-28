@@ -10,10 +10,40 @@ on:
       rounds:
         description: "How many checks to run, 2 minutes apart, stopping after ~5.5 hours (GitHub's schedule can lag by hours)"
         default: "1"
+      refresh_all:
+        description: "Also ask OpenSea to re-read every C1.5 already published (once, at the start)"
+        default: "no"
+      chain:
+        description: "When the run ends, start the next one (keeps the picture job going for days without a manual restart)"
+        default: "no"
+      fix_id:
+        description: "Refit the mask on this already published C1.5 instead of the normal run"
+        default: ""
+      fix_mask:
+        description: "Mask image for the refit, e.g. mask-gold-deer"
+        default: ""
+      fix_note:
+        description: "Extra instruction for the refit"
+        default: ""
+      fix_publish:
+        description: "yes: replace the live picture and refresh OpenSea; no: only render a preview (run artifact)"
+        default: "no"
+      fix_seed:
+        description: "Seed for the refit"
+        default: "7"
+      fix_use:
+        description: "Publish this already rendered preview (path on the workflow branch, e.g. previews/c15-47-refit-449-s29.png) instead of rendering again"
+        default: ""
+      fix_from:
+        description: "c15: edit the published picture; a Clayson number: render again from that Clayson's own art"
+        default: "c15"
 permissions:
   contents: write
+  actions: write
+# Scheduled runs, long dispatched loops and refits each get their own group, so a scheduled run queuing up can never
+# replace a waiting loop restart (that stopped the picture job on Dec 26 at 11:37 AM Pacific). Pushes retry with a rebase.
 concurrency:
-  group: c15-art
+  group: c15-art-${{ github.event.inputs.fix_id != '' && github.event.inputs.fix_id != null && 'fix' || github.event_name }}
   cancel-in-progress: false
 jobs:
   art:
@@ -27,21 +57,85 @@ jobs:
         with:
           node-version: 20
       - run: npm i --no-save ethers@6 && pip install pillow
+      - name: Refit one C1.5 mask
+        if: ${{ github.event.inputs.fix_id != '' && github.event.inputs.fix_id != null }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENSEA_API_KEY: ${{ secrets.OPENSEA_API_KEY }}
+          OPENSEA_CHAIN: ${{ vars.OPENSEA_CHAIN || 'robinhood' }}
+          ID: ${{ github.event.inputs.fix_id }}
+          MASK: ${{ github.event.inputs.fix_mask }}
+          NOTE: ${{ github.event.inputs.fix_note }}
+          PUBLISH: ${{ github.event.inputs.fix_publish }}
+          SEED: ${{ github.event.inputs.fix_seed }}
+          FROM: ${{ github.event.inputs.fix_from }}
+          USE: ${{ github.event.inputs.fix_use }}
+        run: |
+          set -e
+          git config user.name "C1.5 art"; git config user.email "actions@users.noreply.github.com"
+          [[ "$ID" =~ ^[0-9]+$ ]] && [[ "$MASK" =~ ^mask-(gold|platinum)-[a-z0-9-]+$ ]] || { echo "bad fix input"; exit 1; }
+          finish=gold; [[ "$MASK" == *platinum* ]] && finish=platinum
+          mkdir -p /tmp/fix; cp "docs/c15/$ID.png" /tmp/fix/before.png
+          if [[ "$USE" =~ ^previews/[a-z0-9-]+\.png$ ]]; then
+            git fetch -q origin "$GITHUB_REF_NAME" && git show "FETCH_HEAD:$USE" > /tmp/fix/after.png
+          elif [[ "$FROM" =~ ^[0-9]+$ ]]; then
+            python3 tools/fit_mask.py "docs/art/$FROM.jpg" "docs/img/gifts/$MASK.webp" "$finish" /tmp/fix/after.png --seed "$SEED" --note "$NOTE"
+          else
+            python3 tools/fit_mask.py /tmp/fix/before.png "docs/img/gifts/$MASK.webp" "$finish" /tmp/fix/after.png --seed "$SEED" --fix "$NOTE"
+          fi
+          python3 -c "from PIL import Image; im=Image.open('/tmp/fix/after.png'); print('after', im.size)"
+          if [ "$PUBLISH" = yes ]; then
+            mkdir -p docs/c15/old; n=1; while [ -e "docs/c15/old/$ID-v$n.png" ]; do n=$((n+1)); done
+            cp "docs/c15/$ID.png" "docs/c15/old/$ID-v$n.png"; cp /tmp/fix/after.png "docs/c15/$ID.png"
+            # a new image URL makes OpenSea fetch the picture again instead of its cached copy
+            python3 - "$ID" "$((n+1))" <<'PY'
+          import json, sys
+          i, v = sys.argv[1], sys.argv[2]; p = f"docs/c15/{i}.json"; j = json.load(open(p))
+          j["image"] = f"https://claysons.xyz/c15/{i}.png?v={v}"; json.dump(j, open(p, "w"), indent=1)
+          PY
+            git add docs/c15; git commit -q -m "C1.5 #$ID: refit the mask (George: his face reveals a bit)"
+            for t in 1 2 3 4; do git push -q origin HEAD:claude/project-thread-ii3b5r && break; git pull -q --rebase origin claude/project-thread-ii3b5r || true; sleep 5; done
+            real=$(grep -o "var UPGRADES_CA='0x[0-9a-fA-F]*'" docs/index.html | grep -o '0x[0-9a-fA-F]*')
+            for t in $(seq 1 30); do [ "$(curl -s -o /dev/null -w '%{http_code}' "https://claysons.xyz/c15/$ID.png?v=$((n+1))&t=$(date +%s)")" = 200 ] && cmp -s <(curl -s "https://claysons.xyz/c15/$ID.png?t=$(date +%s)") /tmp/fix/after.png && break; sleep 20; done
+            for k in 1 2; do code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "X-API-KEY: $OPENSEA_API_KEY" "https://api.opensea.io/api/v2/chain/$OPENSEA_CHAIN/contract/$real/nfts/$ID/refresh" || true); echo "OpenSea refresh C1.5 #$ID: $code"; if [ $k = 1 ]; then sleep 300; fi; done
+          else
+            # preview: push the render to the workflow's own branch (not the live site) so it can be looked at before publishing
+            git fetch -q origin "$GITHUB_REF_NAME" && git checkout -q -B preview FETCH_HEAD
+            mkdir -p previews; cp /tmp/fix/after.png "previews/c15-$ID-refit-$FROM-s$SEED.png"; git add previews
+            git commit -q -m "Preview: C1.5 #$ID refit (seed $SEED)"
+            for t in 1 2 3; do git push -q origin HEAD:"$GITHUB_REF_NAME" && break; git pull -q --rebase origin "$GITHUB_REF_NAME" || true; done
+          fi
+      - uses: actions/upload-artifact@v4
+        if: ${{ github.event.inputs.fix_id != '' && github.event.inputs.fix_id != null }}
+        with:
+          name: c15-fix
+          path: /tmp/fix/
       - name: Render and publish new C1.5s
+        if: ${{ github.event.inputs.fix_id == '' || github.event.inputs.fix_id == null }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENSEA_API_KEY: ${{ secrets.OPENSEA_API_KEY }}
           OPENSEA_CHAIN: ${{ vars.OPENSEA_CHAIN || 'robinhood' }}
           ROUNDS: ${{ github.event.inputs.rounds || '1' }}
+          REFRESH_ALL: ${{ github.event.inputs.refresh_all || 'no' }}
         run: |
           git config user.name "C1.5 art"; git config user.email "actions@users.noreply.github.com"
           START=$(date +%s); : > /tmp/refresh-next
+          if [ -n "$OPENSEA_API_KEY" ]; then echo "OpenSea key: present"; else echo "OpenSea key: missing"; fi
+          if [ "$REFRESH_ALL" = yes ]; then ls docs/c15/ 2>/dev/null | grep -oE '^[0-9]+\.json$' | grep -oE '^[0-9]+' > /tmp/refresh-next || true; fi
           # Ask OpenSea to re-read C1.5s published in the previous round (by now GitHub Pages has deployed them), so holders
           # don't see "Content not available yet". Needs the OPENSEA_API_KEY secret; without it this does nothing.
+          # A C1.5 is refreshed once both its JSON and picture are served by claysons.xyz (GitHub Pages can lag), then once more 10 minutes later.
+          : > /tmp/refresh-later
+          os(){ code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "X-API-KEY: $OPENSEA_API_KEY" "https://api.opensea.io/api/v2/chain/$OPENSEA_CHAIN/contract/$real/nfts/$1/refresh" || true); echo "OpenSea refresh C1.5 #$1 ($2): $code"; }
+          live(){ [ "$(curl -s -o /dev/null -w '%{http_code}' "https://claysons.xyz/c15/$1.json?t=$(date +%s)")" = 200 ] && [ "$(curl -s -o /dev/null -w '%{http_code}' "https://claysons.xyz/c15/$1.png?t=$(date +%s)")" = 200 ]; }
           refresh(){ [ -n "$OPENSEA_API_KEY" ] && [ -n "$real" ] || return 0
-            for id in $(sort -u /tmp/refresh-next); do
-              code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "X-API-KEY: $OPENSEA_API_KEY" "https://api.opensea.io/api/v2/chain/$OPENSEA_CHAIN/contract/$real/nfts/$id/refresh" || true)
-              echo "OpenSea refresh C1.5 #$id: $code"; done; : > /tmp/refresh-next; }
+            now=$(date +%s); : > /tmp/refresh-wait
+            for id in $(sort -un /tmp/refresh-next); do
+              if live "$id"; then os "$id" first; echo "$id $((now+600))" >> /tmp/refresh-later; else echo "$id" >> /tmp/refresh-wait; echo "C1.5 #$id not served yet"; fi; done
+            mv /tmp/refresh-wait /tmp/refresh-next; : > /tmp/refresh-keep
+            while read -r id due; do [ -z "$id" ] && continue; if [ "$now" -ge "$due" ]; then os "$id" again; else echo "$id $due" >> /tmp/refresh-keep; fi; done < /tmp/refresh-later
+            mv /tmp/refresh-keep /tmp/refresh-later; }
           for i in $(seq 1 "$ROUNDS"); do
             if [ $(( $(date +%s) - START )) -gt 20100 ]; then echo "time cap reached"; break; fi
             timeout 60 git fetch -q origin claude/project-thread-ii3b5r && git reset -q --hard FETCH_HEAD
@@ -60,3 +154,12 @@ jobs:
             echo "round $i of $ROUNDS done at $(date -u +%H:%M)"
             if [ "$i" -lt "$ROUNDS" ]; then sleep 120; else sleep 90; refresh; fi
           done
+      # George 2026-12-26 1:46 PM: the Unwanted Gifts Stand stays open until 130 C1.5s, so masks can be minted at any hour for days.
+      - name: Start the next loop
+        if: ${{ always() && github.event.inputs.chain == 'yes' && (github.event.inputs.fix_id == '' || github.event.inputs.fix_id == null) }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -s -o /dev/null -w 'dispatch next loop: %{http_code}\n' -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/c15-art.yml/dispatches" \
+            -d '{"ref":"${{ github.ref_name }}","inputs":{"rounds":"300","chain":"yes"}}'

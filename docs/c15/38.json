@@ -1,0 +1,24 @@
+{
+ "name": "Claysons C1.5 #38",
+ "description": "Claysons #786 wearing The Golden Jester, minted from a Christmas 2026 gift box. C1.5: the mask updates.",
+ "image": "https://claysons.xyz/c15/38.png",
+ "external_url": "https://claysons.xyz/",
+ "attributes": [
+  {
+   "trait_type": "Clayson",
+   "value": "#786"
+  },
+  {
+   "trait_type": "Mask",
+   "value": "The Golden Jester"
+  },
+  {
+   "trait_type": "Finish",
+   "value": "Gold"
+  },
+  {
+   "trait_type": "Box",
+   "value": "Nightmare"
+  }
+ ]
+}

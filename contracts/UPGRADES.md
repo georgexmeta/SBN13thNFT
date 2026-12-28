@@ -95,3 +95,11 @@ front-facing or too big), and save it as `<C1.5 id>.png`. Fit tests on four refe
 npm i solc@0.8.24 ethers@6 ganache@7 @openzeppelin/contracts@5.0.2
 node contracts/test/upgrades.test.js
 ```
+
+## Unwanted Gifts Stand: boxes for the public (Dec 27)
+
+`ClaysonStand.sol` gives any wallet one sealed Nightmare Box: free with a Clayson that hasn't had its free box yet, otherwise for `price` in ETH,
+paid straight to the team wallet. It becomes the minter of `ClaysonBoxes` and passes `ClaysonUpgrades`' own mints, burns and reads through, so
+neither live contract changes. Boxes are unlimited; the stand closes, and refuses to let boxes be opened, once C1.5s plus unclaimed guaranteed
+masks reach 130. Values and calls are in `DEPLOY-STAND.md`; the page reads the address from `STAND_CA` and hides the stand while it's empty.
+Share link: `claysons.xyz/#stand`. `tools/upgrades.js prizes` builds the follow-on round for unclaimed guaranteed masks (`next` in upgrades.json).

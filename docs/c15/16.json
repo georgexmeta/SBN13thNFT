@@ -1,0 +1,24 @@
+{
+ "name": "Claysons C1.5 #16",
+ "description": "Claysons #838 wearing The Golden Plague Doctor, minted from a Christmas 2026 gift box. C1.5: the mask updates.",
+ "image": "https://claysons.xyz/c15/16.png",
+ "external_url": "https://claysons.xyz/",
+ "attributes": [
+  {
+   "trait_type": "Clayson",
+   "value": "#838"
+  },
+  {
+   "trait_type": "Mask",
+   "value": "The Golden Plague Doctor"
+  },
+  {
+   "trait_type": "Finish",
+   "value": "Gold"
+  },
+  {
+   "trait_type": "Box",
+   "value": "Nightmare"
+  }
+ ]
+}
