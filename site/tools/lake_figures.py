@@ -41,7 +41,8 @@ def cutout(art, nets):
     return best
 
 
-def figure(art, mask):
+def body(art, mask):
+    """The Clayson with legs, on a W x H canvas. Returns it with the middle of its hips."""
     a = np.asarray(art).astype(float)
     al = np.clip((mask - .35) / .5, 0, 1)
     lab, n = N.label(al > .3)
@@ -76,6 +77,11 @@ def figure(art, mask):
     out.alpha_composite(Image.fromarray(legs.astype('uint8'), 'RGBA'), (max(0, int(AX + hips - lw / 2)), AY + 490))
     al[-10:] *= np.linspace(1, 0, 10)[:, None]
     out.alpha_composite(Image.fromarray(np.dstack([a, al * 255]).astype('uint8'), 'RGBA'), (AX, AY))
+    return out, hips
+
+
+def figure(art, mask):
+    out, hips = body(art, mask)
     # the chain: a collar at the neck, then straight down
     nx, ny, cw = AX + int(.55 * 256 + .45 * hips), AY + int(NECK * 512), int(COLLAR_W * 512)
     collar = COLLAR.resize((cw, int(cw * COLLAR.height / COLLAR.width * .8)), 1)

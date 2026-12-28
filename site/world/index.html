@@ -755,7 +755,26 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 #postFire{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;opacity:0;transition:opacity 1.2s;pointer-events:none}
 #s-post.lit #postFire{opacity:1}
 #s-post.lit .fog{opacity:.2}
-.glowfire{position:absolute;z-index:3;left:51%;top:50%;width:46%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;pointer-events:none;opacity:0;mix-blend-mode:screen;background:radial-gradient(closest-side,rgba(255,150,60,.4),rgba(255,110,30,.12) 55%,transparent)}
+.glowfire{position:absolute;z-index:3;left:49.6%;top:48%;width:46%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;pointer-events:none;opacity:0;mix-blend-mode:screen;background:radial-gradient(closest-side,rgba(255,150,60,.4),rgba(255,110,30,.12) 55%,transparent)}
+/* the sacrifice: the original tied to the post, its own C1.5 walking in with the torch */
+.bolt{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(60% 45% at 31% 12%,rgba(190,200,255,.75),transparent),radial-gradient(60% 45% at 73% 10%,rgba(190,200,255,.65),transparent);mix-blend-mode:screen;animation:bolt 11s linear infinite}
+@keyframes bolt{0%,61%,64%,66%,91%,100%{opacity:0}62%{opacity:.55}65%{opacity:.35}92.5%{opacity:.45}}
+.rite{position:absolute;inset:0;z-index:5;pointer-events:none}
+.rite img{display:block}.rite .old{position:absolute;left:49.7%;top:65.5%;height:42%;translate:-50% -100%;opacity:0;filter:brightness(.72) saturate(.75);transition:opacity .9s,filter 1.4s}
+.rite .new{position:absolute;left:12%;top:77%;height:42%;aspect-ratio:420/638;translate:-50% -100%;opacity:0;filter:brightness(.8) saturate(.8)}
+.rite .new img{height:100%}
+.rite .new .cfire{left:75%;top:4%;width:22%;height:31%;translate:-50% 0}
+.rite .cfire{position:absolute;opacity:0;background:url(img/clay-fire.webp?v=1) 0 0/400% 100% no-repeat;animation:cfire .6s steps(4) infinite;filter:drop-shadow(0 0 .5vw rgba(255,130,30,.55));-webkit-mask-image:linear-gradient(to top,transparent,#000 16%);mask-image:linear-gradient(to top,transparent,#000 16%)}.rite .new .cfire{opacity:1}
+.rite .f1{left:46.8%;top:36%;width:6%;height:32%;translate:-50% 0}.rite .f2{left:52.6%;top:39%;width:6%;height:30%;translate:-50% 0;animation-delay:-.3s!important}.rite .f3{left:49.7%;top:47%;width:8%;height:24%;translate:-50% 0;animation-delay:-.15s!important}
+.rite.tied .old{opacity:1}
+.rite.walk .new{opacity:1;left:38%;transition:left 2.6s linear,opacity .5s;animation:trudge .65s steps(4) 4}
+@keyframes trudge{0%,100%{transform:none}25%{transform:translateY(-3%) rotate(-2deg)}75%{transform:translateY(-3%) rotate(2deg)}}
+.rite.poke .new{opacity:1;left:41%;rotate:7deg;transform-origin:50% 100%;transition:left .5s,rotate .5s}
+.rite.burn .new{opacity:1;left:35.5%;rotate:0deg;filter:none;transition:left 1.4s,rotate .6s,filter 1s}
+.rite.burn .f1,.rite.burn .f2,.rite.burn .f3{opacity:1;transition:opacity 1.2s}
+.rite.burn .old{filter:brightness(1.05) saturate(1.2) sepia(.25)}
+.rite.gone .old{opacity:0;filter:brightness(.12) sepia(.6);transition:filter 1.8s,opacity 1.6s 1.4s}
+#s-post.busy .hot,#s-post.busy .secret{visibility:hidden}
 #s-post.lit .glowfire{animation:hal 1.4s steps(9,jump-none) infinite}
 .stone{position:absolute;z-index:4;translate:-50% -50%;appearance:none;border:0;background:none;padding:0;cursor:pointer;display:grid;justify-items:center;align-content:center;gap:4%;container-type:inline-size}
 .stone img{width:56%;aspect-ratio:1;object-fit:cover;border-radius:50%;filter:grayscale(1) contrast(.95) brightness(.85);box-shadow:inset 0 0 6px #000,0 1px 0 rgba(255,255,255,.35),0 -1px 2px rgba(0,0,0,.7)}
@@ -808,7 +827,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 .glist a{color:var(--bone);text-decoration:none;font-size:12px;text-align:center}.glist img{display:block;width:100%;aspect-ratio:1;border-radius:8px 8px 3px 3px;filter:grayscale(1)}
 .glist.wet img{filter:saturate(.6) brightness(.85) hue-rotate(-12deg);border-radius:50%}
 .fight #dockDive{display:none}
-@media (prefers-reduced-motion:reduce){.lbshade{display:none}.stock,.sunk,.bubs i,#s-post.lit .glowfire{animation:none}#s-post.lit .glowfire{opacity:.7}}
+@media (prefers-reduced-motion:reduce){.lbshade,.bolt{display:none}.rite .new,.rite .cfire{animation:none!important;transition:none!important}.stock,.sunk,.bubs i,#s-post.lit .glowfire{animation:none}#s-post.lit .glowfire{opacity:.7}}
 </style>
 
 <div class="bar">
@@ -1021,16 +1040,20 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
       <button class="hot left" style="left:7%;top:86%" data-go="woods" aria-label="Back to the woods"><span class="ring"></span><span class="tag">The woods</span></button>
     </section>
 
+    <!-- George 2026-12-28: the post stands on the mountain ridge over the lake, inside the rune circle, with the C1.5 cult around it. It is always night and always storming up here -->
     <section class="scene" id="s-post" data-crumb="The Sacrificial Post" data-back="graves">
-      <img class="bg" src="img/post.jpg?v=1" alt="A clay village clearing in the pine woods at night: one tall wooden post wound with rope, standing in a ring of firewood and straw, two torches, a wooden pillory, a rusty bell on a frame and three crooked log cottages with lit windows" width="1344" height="768">
+      <img class="bg" src="img/post.jpg?v=2" alt="A stormy mountain ridge at night, high above the clay lake and its dark pine forest. A tall wooden post stands on a pile of logs and straw in the middle of a circle of carved runes, and dozens of Claysons in gold and platinum masks stand around it" width="1920" height="1097">
       <img id="postFire" alt="" aria-hidden="true">
+      <div class="bolt" aria-hidden="true"></div>
       <div class="glowfire" aria-hidden="true"></div>
-      <div class="fog"></div>
-      <button class="secret" type="button" data-look="bell" style="left:80%;top:38%;width:13%;height:34%;cursor:pointer" aria-label="The bell"></button>
-      <button class="secret" type="button" data-look="pillory" style="left:7%;top:40%;width:14%;height:34%;cursor:pointer" aria-label="The pillory"></button>
-      <button class="hot" style="left:51%;top:60%;--glow:#ff8a4a" data-card="post" aria-label="Read about the Sacrificial Post"><span class="ring"></span><span class="tag">The post</span></button>
-      <button class="hot" type="button" id="postLight" style="left:27%;top:42%" aria-label="Light the fire"><span class="ring"></span><span class="tag">Light the fire</span></button>
-      <button class="hot left" style="left:7%;top:86%" data-go="graves" aria-label="Back to the cemetery"><span class="ring"></span><span class="tag">The cemetery</span></button>
+      <button class="secret" type="button" data-look="storm" style="left:28%;top:8%;width:14%;height:24%;cursor:pointer" aria-label="The lightning"></button>
+      <button class="secret" type="button" data-look="ridgelake" style="left:56%;top:30%;width:16%;height:5%;cursor:pointer" aria-label="The lake below"></button>
+      <button class="secret" type="button" data-look="runes" style="left:24%;top:52%;width:12%;height:16%;cursor:pointer" aria-label="The rune circle"></button>
+      <button class="secret" type="button" data-look="cult" style="left:36%;top:76%;width:28%;height:22%;cursor:pointer" aria-label="The cult"></button>
+      <div class="rite" id="rite" aria-hidden="true"><img class="old" id="riteOld" alt=""><i class="cfire f1"></i><i class="cfire f2"></i><i class="cfire f3"></i><div class="new" id="riteNew"><img alt=""><i class="cfire"></i></div></div>
+      <button class="hot" style="left:49.6%;top:66%;--glow:#ff8a4a" data-card="post" aria-label="Read about the Sacrificial Post"><span class="ring"></span><span class="tag">The post</span></button>
+      <button class="hot" type="button" id="postLight" style="left:60%;top:50%" aria-label="Light the fire"><span class="ring"></span><span class="tag">Light the fire</span></button>
+      <button class="hot left" style="left:43.5%;top:86%" data-go="graves" aria-label="Back to the cemetery"><span class="ring"></span><span class="tag">The cemetery</span></button>
     </section>
 
     <!-- George 2026-12-28: no bed, a much bigger lakebed with its own creatures, and made-up clay figures (not minted Claysons) chained to the blocks -->
@@ -1275,12 +1298,13 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
   <span class="notyet">Not open yet</span>
   <div class="epics"><figure><img src="img/endgame/hell-81.jpg?v=1" alt="Clayson #81 on fire in a cavern of clay lava" width="480" height="480" loading="lazy"><figcaption>Sample: #81, sent to hell</figcaption></figure><figure><img src="img/endgame/hell-1086.jpg?v=1" alt="Clayson #1086 on fire in a cavern of clay lava" width="480" height="480" loading="lazy"><figcaption>Sample: #1086, sent to hell</figcaption></figure></div>
   <ul class="erules">
+    <li>The original is tied to the post, and the C1.5 made from that same Clayson lights the fire.</li>
     <li>Only an original Clayson that was masked up into a <b>C1.5</b> can be sacrificed. Every other Clayson belongs to the lake.</li>
     <li>You&rsquo;ll need both in your wallet: the original and its C1.5. Your C1.5 stays untouched.</li>
     <li>You get one <b>Sent to Hell</b> NFT: that same Clayson, burning in hell.</li>
     <li>It&rsquo;s always your choice, and it&rsquo;s forever. A burned Clayson gets a headstone in the cemetery and never comes back.</li>
   </ul>
-  <div class="row"><button class="btn red" type="button" disabled>Sacrifice: not open yet</button><button class="btn" type="button" data-visit="graves">Visit the cemetery</button></div>
+  <div class="row"><button class="btn red" type="button" disabled>Sacrifice: not open yet</button><button class="btn" type="button" id="riteSample">Watch a sample: #81</button><button class="btn" type="button" data-visit="graves">Visit the cemetery</button></div>
 </div>
 
 <div class="card off" id="c-bottom" role="dialog" aria-labelledby="both" style="--glow:#7fd8ff">
@@ -2951,7 +2975,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   function SN(u){ if(!SNOW) return u; var m=/^img\/((?:exterior|dock|woods(?!hed)|door|shed|camp|boathouse|reeds)[a-z0-9-]*)\.jpg/.exec(u); return m?'img/snow/'+m[1]+'.jpg?v='+(/^(shed|woods)/.test(m[1])?4:/^(reeds|exterior|boathouse)/.test(m[1])?2:1):u }
   window.SNOW=SNOW;
   if(SNOW){ document.body.classList.add('snow'); var ii=document.querySelector('#s-inside img.bg'); if(ii) ii.setAttribute('src',SN(ii.getAttribute('src')));
-    ['exterior','dock','woods','path','door','shed','camp','boathouse','reeds','shack','cove','graves','post'].forEach(function(n){ var sc=document.getElementById('s-'+n); if(sc){ var f=document.createElement('div'); f.className='snowfall'; f.setAttribute('aria-hidden','true'); sc.appendChild(f) } }) }
+    ['exterior','dock','woods','path','door','shed','camp','boathouse','reeds','shack','cove','graves'].forEach(function(n){ var sc=document.getElementById('s-'+n); if(sc){ var f=document.createElement('div'); f.className='snowfall'; f.setAttribute('aria-hidden','true'); sc.appendChild(f) } }) }
   function dockPhase(){
     var d=new Date(), now=d.getHours()*60+d.getMinutes(), t=sunTimes(d), ph;
     if(now>=t.rise-40 && now<t.rise+60) ph='dawn';
@@ -2966,7 +2990,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     var eph=(/[?&]lake=(dawn|day|dusk|night)/.exec(location.search)||[])[1]||ph, ex=$('extImg'), esrc=eph==='night'?'img/exterior.jpg?v=9':'img/exterior-'+eph+'.jpg?v=2';
     esrc=SN(esrc); if(ex.getAttribute('src')!==esrc) ex.setAttribute('src',esrc);
     // George 2026-12-01: every location around the lake follows the visitor's time of day too
-    ['woods','door','shed','camp','boathouse','reeds','woodshed','shack','cove','graves','post'].forEach(function(n){ var im=document.querySelector('#s-'+n+' img.bg'); if(!im) return; if(!im.dataset.night) im.dataset.night=im.getAttribute('src');
+    ['woods','door','shed','camp','boathouse','reeds','woodshed','shack','cove','graves'].forEach(function(n){ var im=document.querySelector('#s-'+n+' img.bg'); if(!im) return; if(!im.dataset.night) im.dataset.night=im.getAttribute('src');
       var want=eph==='night'?im.dataset.night:'img/'+n+'-'+eph+'.jpg?v='+(n==='shed'?4:n==='woods'?3:n==='reeds'?2:n==='woodshed'&&eph==='dusk'?2:1); want=SN(want); if(im.getAttribute('src')!==want) im.setAttribute('src',want) });
     window.__eph=eph; $('standHot').dataset.ph=eph; document.querySelectorAll('.pumpkin img').forEach(function(i){ var w='img/pumpkin-'+eph+'.png?v=1'; if(i.getAttribute('src')!==w) i.setAttribute('src',w) });
     var after=now>=t.set, before=now<t.rise;
@@ -4288,8 +4312,10 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       K.toast(STOCK[+b.dataset.i][5]+'<br><small>Nobody’s Clayson. Just lake clay that never got out.</small>') });
     var LOOK={
       crow:function(){ return '<b>The crow</b> tilts its head and counts you. “One,” it says.' },
-      bell:function(){ return '<b>The bell rings once.</b> In the cottages, every candle goes out, then comes back.' },
-      pillory:function(){ return '<b>The pillory.</b> The hole in the middle is much too small for a head. It’s about right for a hand.' },
+      storm:function(){ return '<b>The storm</b> never leaves this ridge. The lightning never hits the post, either. It seems to know better.' },
+      ridgelake:function(){ return '<b>The lake,</b> a long way down. The ones who never got a mask end up there. The ones who did come up here.' },
+      runes:function(){ return '<b>The runes</b> are carved deep and freshly cleaned. You step over the line without meaning to.' },
+      cult:function(){ return '<b>Nobody turns around.</b> Gold and platinum masks, all facing the post. You count them, lose your place, and count one more than before.' },
       cave:function(){ return LAKE_OPEN?'<b>The cave.</b> The eel has moved to one side to make room. Somebody much bigger is asleep in the back. Keep your voice down.':'<b>The cave</b> is his. He’s out for the holidays, and the chain on the dock keeps him from getting back to it. The eel is minding the place.' },
       bones:function(){ return '<b>The bones</b> of the biggest fish in the lake. The bite marks are bigger than the fish.' },
       boat:function(){ return '<b>A sunken rowboat.</b> No hole in it anywhere. It just went down.' },
@@ -4298,14 +4324,32 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     document.querySelectorAll('[data-look]').forEach(function(b){ b.addEventListener('click',function(e){ e.stopPropagation(); K.toast(LOOK[b.dataset.look]()) }) });
     document.querySelectorAll('[data-visit]').forEach(function(b){ b.addEventListener('click',function(e){ e.stopPropagation(); if(cur===b.dataset.visit) closeCard(); else show(b.dataset.visit) }) });
     for(var i=0,B='';i<14;i++) B+='<i style="left:'+(4+Math.random()*92).toFixed(1)+'%;--s:'+(.5+Math.random()*1.1).toFixed(2)+'%;--d:'+(9+Math.random()*9).toFixed(1)+'s;--w:-'+(Math.random()*18).toFixed(1)+'s"></i>'; $('bubs').innerHTML=B;
-    // the fire is only for show. Anyone holding a C1.5 is in the cult, so a connected holder sees the others step out of the dark
-    var post=$('s-post'), fire=$('postFire'), btn=$('postLight'), tag=btn.querySelector('.tag'), run=0;
-    function out(){ run++; post.classList.remove('lit'); tag.textContent='Light the fire'; btn.setAttribute('aria-label','Light the fire') }
-    function light(src,then){ var me=++run, im=new Image(); im.onload=function(){ if(me!==run||cur!=='post') return; fire.src=src; post.classList.add('lit'); tag.textContent='Put it out'; btn.setAttribute('aria-label','Put the fire out'); then() }; im.src=src }
-    function inCult(){ var w=wkey(); return w?standHex(UPGRADES_CA,'0x70a08231'+w32(w)).then(function(r){ return parseInt(r,16)>0 }).catch(function(){ return false }):Promise.resolve(false) }
-    btn.addEventListener('click',function(e){ e.stopPropagation(); if(post.classList.contains('lit')){ out(); return }
-      inCult().then(function(c){ if(cur!=='post') return; light(c?'img/post-cult.jpg?v=1':'img/post-lit.jpg?v=1',function(){
-        K.toast(c?'<b>The sky goes dark, and they step out of the trees.</b> You hold a C1.5. They’ve been waiting for you.':'<b>The sky goes dark.</b> Nobody is tied to the post. Not yet.<br><small>Only the C1.5 cult gets to see who comes to watch.</small>') }) }) });
+    // the fire is only for show: nothing here touches a wallet or the chain. A holder with both an original and the C1.5 made from it sees that pair act it out.
+    // docs/stake/<number>.webp is the original tied up, docs/stake/c<id>.webp its C1.5 with the torch (made by site/tools/stake_figures.py)
+    var post=$('s-post'), fire=$('postFire'), btn=$('postLight'), tag=btn.querySelector('.tag'), rite=$('rite'), run=0, turn=0, RITE=ONSITE?'stake/':'https://claysons.xyz/stake/';
+    function out(){ run++; post.classList.remove('lit','busy'); rite.className='rite'; tag.textContent='Light the fire'; btn.setAttribute('aria-label','Light the fire') }
+    function load(im,src){ return new Promise(function(ok,no){ im.onload=function(){ ok() }; im.onerror=no; im.src=src }) }
+    function flames(){ post.classList.add('lit'); tag.textContent='Put it out'; btn.setAttribute('aria-label','Put the fire out') }
+    // every original in this wallet whose own C1.5 is in this wallet too
+    function pairs(){ var w=wkey(); if(!w||!SWAP_CA) return Promise.resolve([]);
+      return standHex(SWAP_CA,'0x7c187f7b'+w32(w)).then(function(h){ var d=h.slice(2), n=function(i){ return parseInt(d.substr(i*64,64),16) }, col=function(k){ var o=n(k)/32, a=[]; for(var i=0;i<n(o);i++) a.push(n(o+1+i)); return a }, ids=col(0), of=col(1), mine=mineNow[w]||[];
+        return ids.map(function(id,i){ return {id:of[i],c15:id} }).filter(function(p){ return mine.indexOf(p.id)>=0 }) }).catch(function(){ return [] }) }
+    function perform(p,sample){ out(); var me=run, calm=matchMedia('(prefers-reduced-motion:reduce)').matches, on=function(){ return me===run&&cur==='post' };
+      function after(ms,f){ return new Promise(function(res){ setTimeout(res,calm?Math.min(ms,900):ms) }).then(function(){ if(!on()) throw 'left'; f() }) }
+      post.classList.add('busy'); closeCard();
+      return Promise.all([load($('riteOld'),RITE+p.id+'.webp?v=1'),load($('riteNew').querySelector('img'),RITE+'c'+p.c15+'.webp?v=1'),load(fire,'img/post-lit.jpg?v=2')]).then(function(){ if(!on()) throw 'left';
+        vp.scrollTo({left:vp.scrollWidth*.455-vp.clientWidth/2,behavior:'smooth'});
+        rite.classList.add('tied'); K.toast('<b>#'+p.id+' is tied to the post.</b> The circle goes quiet.'); return after(1900,function(){ rite.classList.add('walk') }) })
+      .then(function(){ return after(3000,function(){ K.toast('<b>Its own C1.5 brings the torch.</b> Same Clayson, new face.'); rite.classList.add('poke') }) })
+      .then(function(){ return after(900,function(){ rite.classList.remove('walk','poke'); rite.classList.add('burn'); flames() }) })
+      .then(function(){ return after(2600,function(){ rite.classList.add('gone') }) })
+      .then(function(){ return after(3400,function(){ post.classList.remove('busy');
+        okPop((sample?'<img class="okimg" src="img/endgame/hell-'+p.id+'.jpg?v=1" alt="Clayson #'+p.id+' burning in hell">':'')+'<h3>#'+p.id+', Sent to Hell</h3><p>'+(sample?'<b>This is what comes back:</b> a new NFT of that same Clayson, burning in hell. Its C1.5 stays as it was.':'When the post opens, you get a new NFT of #'+p.id+' burning in hell. Its C1.5 stays as it was.')+'</p><p><small>Only a rehearsal. Nothing was burned.</small></p><div class="row"><button class="btn" type="button" data-okclose="1">Close</button></div>') }) })
+      .catch(function(e){ if(e!=='left'&&on()){ out(); light() } }) }
+    function light(){ var me=++run; load(fire,'img/post-lit.jpg?v=2').then(function(){ if(me!==run||cur!=='post') return; flames(); K.toast('<b>The fire catches, and every mask turns gold.</b> Nobody is tied to the post. Not yet.<br><small>Hold an original and its C1.5, and it’s your Clayson you’ll see up here.</small>') }).catch(function(){}) }
+    btn.addEventListener('click',function(e){ e.stopPropagation(); if(post.classList.contains('lit')){ out(); return } if(post.classList.contains('busy')) return; var me=++run; post.classList.add('busy');
+      pairs().then(function(L){ if(me!==run||cur!=='post') return; if(!L.length){ post.classList.remove('busy'); light(); return } perform(L[turn++%L.length],false) }) });
+    $('riteSample').addEventListener('click',function(e){ e.stopPropagation(); perform({id:81,c15:2},true) });
     $('swimUp').addEventListener('click',function(){ show(from) });
     var before=cur, sh=window.__scene; window.__scene=function(n){ if(sh) sh(n); if(n!=='post') out();
       if(n==='bottom'&&before!=='bottom'){ from=before==='shack'?'shack':'dock'; $('s-bottom').dataset.back=from; $('back').dataset.go=from } before=n };
@@ -4314,7 +4358,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   show(location.hash.slice(1)||'exterior');
   setTimeout(SAVES.start,900);
   // 2026-12-03: players with an old tab open kept playing an old build (the harpoon ending). Check for a newer build and offer a reload.
-  (function(){ var BUILD='2026-12-28-drowned'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
+  (function(){ var BUILD='2026-12-28-ridge'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
     function check(){ if(told) return; fetch(location.pathname+'?build='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():'' }).then(function(t){ var m=/var BUILD='([^']+)'/.exec(t||''); if(m&&m[1]!==BUILD){ told=true;
       var d=document.createElement('div'); d.setAttribute('role','status'); d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#2a1a12;color:#f4e6c8;border-radius:18px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;font-size:14px;max-width:calc(100vw - 32px)';
       d.innerHTML='<span><b>The cabin has been updated.</b> Your karma and keys are kept.</span>'; var b=document.createElement('button'); b.type='button'; b.className='btn green'; b.textContent='Reload'; b.onclick=function(){ location.reload() }; d.appendChild(b); document.body.appendChild(d) } }).catch(function(){}) }
