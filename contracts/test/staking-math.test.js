@@ -80,5 +80,8 @@ console.log("ok  Aug 13: the Finale Chest pays out, all", ethers.formatEther(tot
   const paid = Object.values(r.owed).reduce((a, b) => a + b, 0n);
   assert(Number(ethers.formatEther(7n * 10n ** 18n - paid)) < 1e-9, "all 7 WETH paid with the lake");
   console.log("ok  Aug 13: the Lake Pool pays drowned Claysons by time under, capped at Aug 13");
+  const lc = S.lakeClay([{ time: JAN1, type: "drown", wallet: C, id: 7 }], JAN1 + 10 * DAY);
+  assert(Math.abs(lc[C] - 80) < 1e-9, "8 Clay a day while drowned");
+  console.log("ok  drowned Claysons earn 8 Clay a day, above burial's 5");
 }
 console.log("all staking maths tests passed");

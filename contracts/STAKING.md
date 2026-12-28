@@ -64,3 +64,9 @@ counted only up to August 13. Set `lake` in `staking/config.json` to the Clayson
 `lakeFromBlock` to its deploy block); `sync` then saves its Drowned and TakenBack events to `staking/lake.json`. If
 nobody drowned anything, the Lake Pool joins the Finale Chest. Strays sent with a plain transfer emit no Drowned event
 and earn nothing.
+
+## Reward order
+
+C1.5s earn the most, then drowning, then burial (George, December 28). Drowned Claysons earn 8 Clay a day while under,
+added by `clay` from `staking/lake.json`, plus their Lake Pool share in WETH on August 13. Burial earns up to 5 Clay a day
+and never WETH; it isn't in this script yet, because no trustworthy record of a tended grave exists.
