@@ -54,3 +54,12 @@ wallet burns that Clayson, or sends it to a contract listed under `exits` in `st
 untying, it counts as an honorable exit: no forfeit for that month, and the Finale Chest weight earned up to that day is
 kept. A drowned Clayson earns nothing while it's under. Add the Sent to Hell and lake contract addresses to `exits`
 once they're deployed. No vault change is needed for this.
+
+## Lake Pool
+
+Each month the Staker Pool splits 60% to stakers by weight, 20% to the Finale Chest and 20% to the Lake Pool (George's
+choice, December 28). On August 13 the Lake Pool is paid to the wallets that drowned Claysons, by time spent under,
+counted only up to August 13. Set `lake` in `staking/config.json` to the ClaysonLake address once it's deployed (and
+`lakeFromBlock` to its deploy block); `sync` then saves its Drowned and TakenBack events to `staking/lake.json`. If
+nobody drowned anything, the Lake Pool joins the Finale Chest. Strays sent with a plain transfer emit no Drowned event
+and earn nothing.

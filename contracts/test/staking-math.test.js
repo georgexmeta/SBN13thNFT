@@ -27,16 +27,16 @@ console.log("ok  set bonus at 3 staked");
 // Royalties: 1 WETH pool each month.
 const pools = Object.fromEntries(S.PAYDAYS.map(d => [d, "1"]));
 let { owed, chest } = S.payouts(S.simulate(ev, rarity, FEB13), pools, [G], 0);
-// Feb 13: A weight 2/day, B 3/day, G excluded: A gets 2/5 and B 3/5 of 0.75.
-assert.equal(ethers.formatEther(owed[A]), "0.3"); assert.equal(ethers.formatEther(owed[B]), "0.45");
-assert.equal(owed[G], undefined); assert.equal(ethers.formatEther(chest), "0.25");
-console.log("ok  Feb 13: 75% split by weight, project wallet left out, 25% to the chest");
+// Feb 13: A weight 2/day, B 3/day, G excluded: A gets 2/5 and B 3/5 of 0.6.
+assert.equal(ethers.formatEther(owed[A]), "0.24"); assert.equal(ethers.formatEther(owed[B]), "0.36");
+assert.equal(owed[G], undefined); assert.equal(ethers.formatEther(chest), "0.2");
+console.log("ok  Feb 13: 60% split by weight, project wallet left out, 20% to the chest");
 
 // March 13 to April 13: B leaves on Mar 18 and forfeits that month to the chest.
 ({ owed, chest } = S.payouts(S.simulate(ev, rarity, S.BOUNDS[3]), pools, [G], 2));
-const aprDays = (S.BOUNDS[3] - MAR13) / DAY, marA = 0.75 * 2 * aprDays / (2 * aprDays + 3 * 5);    // A's weight over (A + B's forfeited weight)
-assert(Math.abs(Number(ethers.formatEther(owed[A])) - (0.3 + 0.75 * 2 / 5 + marA)) < 1e-9);
-assert.equal(ethers.formatEther(owed[B]), "0.9");   // Feb and Mar paid, April forfeited
+const aprDays = (S.BOUNDS[3] - MAR13) / DAY, marA = 0.6 * 2 * aprDays / (2 * aprDays + 3 * 5);    // A's weight over (A + B's forfeited weight)
+assert(Math.abs(Number(ethers.formatEther(owed[A])) - (0.24 + 0.6 * 2 / 5 + marA)) < 1e-9);
+assert.equal(ethers.formatEther(owed[B]), "0.72");   // Feb and Mar paid, April forfeited
 console.log("ok  leaving early forfeits only the month it happened in");
 
 // Finale: everything left in the chest goes to A, the only non-project Diamond staker still in at the end.
@@ -61,5 +61,24 @@ console.log("ok  Aug 13: the Finale Chest pays out, all", ethers.formatEther(tot
   const broken = S.simulate(ev2.map(e => ({ ...e, exit: undefined })), rarity, END);
   assert(broken.periods[2].forfeit > 0 && !broken.finale[B], "a plain broken lock still forfeits");
   console.log("ok  untying to burn or drown forfeits nothing and keeps the Finale weight earned so far");
+}
+
+// Lake Pool: 20% of each month's pool, paid on Aug 13 to drowned Claysons by time under, capped at Aug 13.
+{
+  const C = "0x00000000000000000000000000000000000000ce", D = "0x00000000000000000000000000000000000000dd";
+  const lake = S.lakeWeights([
+    { time: JAN1 + 28 * DAY, type: "drown", wallet: C, id: 7 },
+    { time: JAN1 + 28 * DAY, type: "drown", wallet: G, id: 8 },        // project wallet: left out
+    { time: MAR13, type: "drown", wallet: D, id: 9 },
+    { time: END + 30 * DAY, type: "return", wallet: C, id: 7 },        // late return: days after Aug 13 don't count
+  ]);
+  assert.equal(lake[C], END - (JAN1 + 28 * DAY)); assert.equal(lake[D], END - MAR13);
+  const r = S.payouts(S.simulate(ev, rarity, END), pools, [G], 6, lake);
+  assert.equal(ethers.formatEther(r.lakePool), "1.4");
+  const share = Number(ethers.formatEther(r.owed[D])) / 1.4, want = (END - MAR13) / ((END - MAR13) + (END - JAN1 - 28 * DAY));
+  assert(Math.abs(share - want) < 1e-9 && r.owed[G] === undefined, "lake split by time under");
+  const paid = Object.values(r.owed).reduce((a, b) => a + b, 0n);
+  assert(Number(ethers.formatEther(7n * 10n ** 18n - paid)) < 1e-9, "all 7 WETH paid with the lake");
+  console.log("ok  Aug 13: the Lake Pool pays drowned Claysons by time under, capped at Aug 13");
 }
 console.log("all staking maths tests passed");

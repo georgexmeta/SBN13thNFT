@@ -17,7 +17,8 @@
 //   daily weight = rarity (Common 1, Uncommon 1.25, Rare 1.5, Epic 2, Legendary 3) x lock (Campfire 1, Diamond-Hand 2)
 //                  x set bonus on the wallet's whole stake (3+: 1.1, 7+: 1.2, 13+: 1.3)
 //   Clay = 10 per point of daily weight, counted to the second
-//   each month 75% of the pool is split by weight earned in that month; 25% goes to the Finale Chest
+//   each month 60% of the pool is split by weight earned in that month; 20% goes to the Finale Chest and 20% to the Lake Pool
+//   the Lake Pool is paid on Aug 13 to drowned Claysons' wallets by seconds spent under, counted up to Aug 13 (see lakeWeights)
 //   a Clayson that leaves the vault before Aug 13 forfeits its share of the month it left in, to the Finale Chest
 //   the Finale Chest is split on Aug 13 by Diamond-Hand weight of the Claysons still staked at the end
 //   honorable exit: a Clayson untied and then burned (sacrificed) or drowned by the same wallet within 24 hours forfeits
@@ -32,8 +33,9 @@ const BOUNDS = [1798790400, 1802505600, 1804924800, 1807599600, 1810191600, 1812
 const PAYDAYS = ["2027-02-13", "2027-03-13", "2027-04-13", "2027-05-13", "2027-06-13", "2027-07-13", "2027-08-13"];
 const START = BOUNDS[0], END = BOUNDS.at(-1);
 const RARITY = { "Common": 1, "Uncommon": 1.25, "Rare": 1.5, "Epic": 2, "Legendary 1/1": 3 };
-const CLAY_PER_WEIGHT_DAY = 10, MONTHLY_SHARE = 0.75;
+const CLAY_PER_WEIGHT_DAY = 10, MONTHLY_SHARE = 0.60, LAKE_SHARE = 0.20;
 
+const LAKE_ABI = ["event Drowned(address indexed wallet, uint256 indexed tokenId)", "event TakenBack(address indexed wallet, uint256 indexed tokenId)"];
 const VAULT_ABI = [
   "event Staked(address indexed wallet, uint256 indexed tokenId, uint8 lock)",
   "event LockUpgraded(address indexed wallet, uint256 indexed tokenId)",
@@ -119,14 +121,28 @@ function simulate(events, rarity, until = END) {
 }
 
 // WETH owed per wallet through payday `upto` (index into PAYDAYS), cumulative, in wei.
-function payouts(sim, pools, exclude, upto) {
+// Lake weights: drowns = [{ time, type: "drown" | "return", wallet, id }] from ClaysonLake's Drowned and TakenBack events.
+// Each drowned Clayson earns its drowning wallet one unit per second under, stopping at its return or at END.
+function lakeWeights(drowns, until = END) {
+  const under = new Map(), w = {};
+  const stop = (id, t) => { const d = under.get(id); if (!d) return; const s = Math.min(t, until, END) - d.time; if (s > 0) w[d.wallet] = (w[d.wallet] || 0) + s; under.delete(id); };
+  for (const e of [...drowns].sort((a, b) => a.time - b.time)) {
+    if (e.type === "drown") under.set(e.id, { wallet: e.wallet.toLowerCase(), time: e.time });
+    else stop(e.id, e.time);
+  }
+  for (const id of [...under.keys()]) stop(id, Infinity);
+  return w;
+}
+
+function payouts(sim, pools, exclude, upto, lake = {}) {
   const ex = new Set(exclude.map(a => a.toLowerCase()));
   const owed = {}, add = (w, v) => { owed[w] = (owed[w] || 0n) + v; };
-  let chest = 0n;
+  let chest = 0n, lakePool = 0n;
   for (let p = 0; p <= upto; p++) {
     const pool = ethers.parseEther(String(pools[PAYDAYS[p]] || "0"));
-    const monthly = pool * BigInt(MONTHLY_SHARE * 100) / 100n;
-    chest += pool - monthly;
+    const monthly = pool * BigInt(MONTHLY_SHARE * 100) / 100n, toLake = pool * BigInt(LAKE_SHARE * 100) / 100n;
+    lakePool += toLake;
+    chest += pool - monthly - toLake;
     const per = sim.periods[p];
     const eligible = Object.entries(per.weight).filter(([w]) => !ex.has(w.toLowerCase()));
     const total = eligible.reduce((a, [, v]) => a + v, 0) + per.forfeit;
@@ -137,11 +153,15 @@ function payouts(sim, pools, exclude, upto) {
     chest += monthly - paid;      // forfeits and rounding dust
   }
   if (upto === PAYDAYS.length - 1) {
+    const drowned = Object.entries(lake).filter(([w]) => !ex.has(w.toLowerCase()));
+    const lakeTotal = drowned.reduce((a, [, v]) => a + v, 0);
+    if (lakeTotal === 0) chest += lakePool;         // nobody drowned: the lake joins the Finale Chest
+    else for (const [w, v] of drowned) add(w.toLowerCase(), lakePool * BigInt(Math.floor(v / lakeTotal * 1e12)) / 10n ** 12n);
     const eligible = Object.entries(sim.finale).filter(([w]) => !ex.has(w.toLowerCase()));
     const total = eligible.reduce((a, [, v]) => a + v, 0);
     for (const [w, v] of eligible) add(w, chest * BigInt(Math.floor(v / total * 1e12)) / 10n ** 12n);
   }
-  return { owed, chest };
+  return { owed, chest, lakePool };
 }
 
 // OpenZeppelin-style Merkle tree over (wallet, cumulative) leaves, matching ClaysonRewards.leaf.
@@ -200,7 +220,7 @@ async function sync(cfg) {
   return out;
 }
 
-module.exports = { simulate, payouts, rewardTree, rarities, setBonus, BOUNDS, PAYDAYS };
+module.exports = { simulate, payouts, lakeWeights, rewardTree, rarities, setBonus, BOUNDS, PAYDAYS };
 
 if (require.main === module) (async () => {
   const [cmd, arg] = process.argv.slice(2);
@@ -209,6 +229,19 @@ if (require.main === module) (async () => {
   if (cmd === "sync") {
     const ev = await sync(cfg);
     fs.writeFileSync(eventsFile, JSON.stringify(ev, null, 1));
+    if (cfg.lake) {
+      const provider = new ethers.JsonRpcProvider(RPC), lake = new ethers.Contract(cfg.lake, LAKE_ABI, provider);
+      const head = await provider.getBlockNumber(), out = [], times = {};
+      for (let from = cfg.lakeFromBlock || cfg.fromBlock; from <= head; from += 50000) {
+        for (const l of await lake.queryFilter("*", from, Math.min(head, from + 49999))) {
+          if (l.eventName !== "Drowned" && l.eventName !== "TakenBack") continue;
+          const t = times[l.blockNumber] || (times[l.blockNumber] = (await provider.getBlock(l.blockNumber)).timestamp);
+          out.push({ time: t, type: l.eventName === "Drowned" ? "drown" : "return", wallet: l.args.wallet.toLowerCase(), id: Number(l.args.tokenId) });
+        }
+      }
+      fs.writeFileSync(path.join(DIR, "lake.json"), JSON.stringify(out, null, 1));
+      console.log(out.length, "lake events saved");
+    }
     return console.log(ev.length, "vault events saved");
   }
   const events = JSON.parse(fs.readFileSync(eventsFile, "utf8")), rarity = rarities();
@@ -221,7 +254,9 @@ if (require.main === module) (async () => {
   if (cmd === "payout") {
     const upto = PAYDAYS.indexOf(arg); if (upto < 0) throw new Error("payday must be one of " + PAYDAYS.join(", "));
     const sim = simulate(events, rarity, BOUNDS[upto + 1]);
-    const { owed, chest } = payouts(sim, cfg.pools, cfg.exclude || [], upto);
+    const lakeFile = path.join(DIR, "lake.json");
+    const lake = fs.existsSync(lakeFile) ? lakeWeights(JSON.parse(fs.readFileSync(lakeFile, "utf8"))) : {};
+    const { owed, chest, lakePool } = payouts(sim, cfg.pools, cfg.exclude || [], upto, lake);
     const t = rewardTree(owed);
     const prevFile = path.join(DIR, "rewards.json");
     const prevTotal = fs.existsSync(prevFile) ? BigInt(JSON.parse(fs.readFileSync(prevFile, "utf8")).total) : 0n;
@@ -229,6 +264,6 @@ if (require.main === module) (async () => {
     const claims = Object.fromEntries(t.entries.map(([w, v]) => [w.toLowerCase(), { cumulative: v.toString(), proof: t.proof(w) }]));
     fs.writeFileSync(prevFile, JSON.stringify({ payday: arg, root: t.root, total: total.toString(), chest: chest.toString(), claims }, null, 1));
     console.log(`payday ${arg}: ${t.entries.length} wallets, root ${t.root}`);
-    console.log(`send ${ethers.formatEther(total - prevTotal)} WETH with setRoot (total ${ethers.formatEther(total)}); Finale Chest so far ${ethers.formatEther(chest)}`);
+    console.log(`send ${ethers.formatEther(total - prevTotal)} WETH with setRoot (total ${ethers.formatEther(total)}); Finale Chest so far ${ethers.formatEther(chest)}, Lake Pool so far ${ethers.formatEther(lakePool)}`);
   }
 })().catch(e => { console.error(e); process.exit(1); });
