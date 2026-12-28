@@ -10,8 +10,8 @@
 //   fromBlock    block the vault was deployed in
 //   exclude      project-owned wallets: they earn Clay but get no royalty share
 //   pools        { "2027-02-13": "0.05", ... }  that month's Staker Pool in WETH (half the creator royalties received)
-//   exits        contracts that count as an honorable exit: the Sent to Hell burn contract and the lake (drowning) contract.
-//                Burns (transfer to the zero address) always count.
+//   exits        extra contracts that count as an honorable exit; the lake (drowning) contract always counts.
+//                Burns do not: George, Dec 28, "no to unstaking a burn, yes if its drowned".
 //
 // Rules (see the "Claysons hard staking flywheel" doc):
 //   daily weight = rarity (Common 1, Uncommon 1.25, Rare 1.5, Epic 2, Legendary 3) x lock (Campfire 1, Diamond-Hand 2)
@@ -21,7 +21,7 @@
 //   the Lake Pool is paid on Aug 13 to drowned Claysons' wallets by seconds spent under, counted up to Aug 13 (see lakeWeights)
 //   a Clayson that leaves the vault before Aug 13 forfeits its share of the month it left in, to the Finale Chest
 //   the Finale Chest is split on Aug 13 by Diamond-Hand weight of the Claysons still staked at the end
-//   honorable exit: a Clayson untied and then burned (sacrificed) or drowned by the same wallet within 24 hours forfeits
+//   honorable exit: a Clayson untied and then drowned by the same wallet within 24 hours forfeits
 //   nothing. It keeps that month's share and the Finale Chest weight it earned up to the exit.
 const fs = require("fs"), path = require("path");
 const { ethers } = require("ethers");
@@ -206,9 +206,11 @@ async function sync(cfg) {
     }
   }
   out.sort((x, y) => x.block - y.block || x.log - y.log);
-  // Honorable exits: after an unstake, the same wallet burns the Clayson or sends it to an exit contract within 24 hours.
+  // Honorable exits: after an unstake, the same wallet drowns the Clayson (sends it to the lake) within 24 hours.
+  // Untying to burn (sacrifice) is a normal early exit and forfeits as usual.
   const NFT = "0xebeea5e9b5483d53df59da10dd753ee5a33baa19", TR = ethers.id("Transfer(address,address,uint256)");
-  const exits = new Set([ethers.ZeroAddress, ...(cfg.exits || [])].map(a => a.toLowerCase()));
+  const exits = new Set([...(cfg.lake ? [cfg.lake] : []), ...(cfg.exits || [])].map(a => a.toLowerCase()));
+  if (!exits.size) return out;
   for (const e of out.filter(x => x.type === "unstake")) {
     const fromBlock = e.block, toBlock = head;
     const logs = await provider.getLogs({ address: NFT, topics: [TR, ethers.zeroPadValue(e.wallet, 32), null, ethers.toBeHex(e.id, 32)], fromBlock, toBlock });

@@ -47,7 +47,7 @@ assert(Number(ethers.formatEther(7n * 10n ** 18n - total)) < 1e-9, "all 7 WETH p
 console.log("ok  Aug 13: the Finale Chest pays out, all", ethers.formatEther(total), "WETH distributed");
 
 
-// Honorable exit: B (Diamond) unties in March to sacrifice or drown. No forfeit, and the Finale weight earned so far is kept.
+// Honorable exit: B (Diamond) unties in March to drown it. No forfeit, and the Finale weight earned so far is kept.
 {
   const ev2 = [
     { time: JAN1, type: "stake", wallet: A, id: 1, lock: 1 },
@@ -59,8 +59,8 @@ console.log("ok  Aug 13: the Finale Chest pays out, all", ethers.formatEther(tot
   const bFinale = sim2.finale[B], aFinale = sim2.finale[A];
   assert(bFinale > 0 && Math.abs(bFinale / aFinale - (MAR13 + 5 * DAY - JAN1) / (END - JAN1)) < 1e-9, "B keeps Finale weight up to the exit");
   const broken = S.simulate(ev2.map(e => ({ ...e, exit: undefined })), rarity, END);
-  assert(broken.periods[2].forfeit > 0 && !broken.finale[B], "a plain broken lock still forfeits");
-  console.log("ok  untying to burn or drown forfeits nothing and keeps the Finale weight earned so far");
+  assert(broken.periods[2].forfeit > 0 && !broken.finale[B], "a plain broken lock, or untying to burn, still forfeits");
+  console.log("ok  untying to drown forfeits nothing and keeps the Finale weight earned so far");
 }
 
 // Lake Pool: 20% of each month's pool, paid on Aug 13 to drowned Claysons by time under, capped at Aug 13.

@@ -49,11 +49,11 @@ node contracts/test/staking-math.test.js   # Clay, monthly shares, forfeits, Fin
 
 ## Burning and drowning a staked Clayson
 
-The vault can't burn or drown anything. A holder unties first, then sacrifices or drowns from their wallet. If the same
-wallet burns that Clayson, or sends it to a contract listed under `exits` in `staking/config.json`, within 24 hours of
-untying, it counts as an honorable exit: no forfeit for that month, and the Finale Chest weight earned up to that day is
-kept. A drowned Clayson earns nothing while it's under. Add the Sent to Hell and lake contract addresses to `exits`
-once they're deployed. No vault change is needed for this.
+The vault can't burn or drown anything. A holder unties first, then sacrifices or drowns from their wallet. Untying to
+drown is free (George, December 28): if the same wallet sends that Clayson to the lake within 24 hours of untying, there's
+no forfeit for that month, and the Finale Chest weight earned up to that day is kept. Untying to burn follows the normal
+lock rules, so a Diamond-Hand Clayson untied to be sacrificed forfeits that month's share and its Finale Chest. The script
+reads the lake address from `lake` in `staking/config.json`; `exits` can list more contracts. No vault change is needed.
 
 ## Lake Pool
 
