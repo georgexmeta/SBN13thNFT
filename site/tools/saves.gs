@@ -37,6 +37,19 @@ function read(s, r) {
 }
 function load(w) { var s = sheet(); return read(s, rowOf(s, w)) }
 
+// George 2026-12-28: before a save is replaced by one that is further back in the story (or by the player's own pick of two games),
+// the old row goes to the "Backups" tab. Each wallet keeps its last 3. A failed backup never stops the save.
+var KEEP = 3;
+function backup(w, old) {
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet(), b = ss.getSheetByName('Backups');
+    if (!b) { b = ss.insertSheet('Backups'); b.appendRow(HEAD.concat('replaced at')); b.setFrozenRows(1) }
+    b.appendRow(old.concat(new Date()));
+    var rows = b.getRange('A:A').createTextFinder(w).matchEntireCell(true).findAll().map(function (c) { return c.getRow() });
+    if (rows.length > KEEP) b.deleteRow(Math.min.apply(null, rows));
+  } catch (x) { console.error(x) }
+}
+
 // base is the save id this browser last saw. If another device saved since, nothing is overwritten unless force is set.
 function save(w, q) {
   if (!q.data || typeof q.data !== 'object' || Array.isArray(q.data)) return { ok: false, err: 'data' };
@@ -47,6 +60,7 @@ function save(w, q) {
     var s = sheet(), r = rowOf(s, w), cur = read(s, r);
     if (r && !q.force && cur.id !== String(q.base || '')) { cur.ok = false; cur.err = 'conflict'; return cur }
     var u = q.sum || {}, row = [w, new Date(), num(u.pct), num(u.done), num(u.good), num(u.bad), num(u.keys), u.won ? 'yes' : 'no', id, d];
+    if (r && (q.force || cur.sum.pct - num(u.pct) >= 5)) backup(w, s.getRange(r, 1, 1, HEAD.length).getValues()[0]);
     if (r) s.getRange(r, 1, 1, row.length).setValues([row]); else s.appendRow(row);
     SpreadsheetApp.flush();
     return { ok: true, id: id, at: row[1].getTime() };
