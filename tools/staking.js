@@ -21,8 +21,8 @@
 //   the Lake Pool is paid on Aug 13 to drowned Claysons' wallets by seconds spent under, counted up to Aug 13 (see lakeWeights)
 //   a Clayson that leaves the vault before Aug 13 forfeits its share of the month it left in, to the Finale Chest
 //   the Finale Chest is split on Aug 13 by Diamond-Hand weight of the Claysons still staked at the end
-//   honorable exit: a Clayson untied and then drowned by the same wallet within 24 hours forfeits
-//   nothing. It keeps that month's share and the Finale Chest weight it earned up to the exit.
+//   drown exit: a Clayson untied and then drowned by the same wallet within 24 hours keeps 10% (DROWN_KEEP) of that
+//   month's share and of the Finale Chest weight it earned up to the exit; the other 90% is forfeited as usual.
 const fs = require("fs"), path = require("path");
 const { ethers } = require("ethers");
 
@@ -34,6 +34,9 @@ const PAYDAYS = ["2027-02-13", "2027-03-13", "2027-04-13", "2027-05-13", "2027-0
 const START = BOUNDS[0], END = BOUNDS.at(-1);
 const RARITY = { "Common": 1, "Uncommon": 1.25, "Rare": 1.5, "Epic": 2, "Legendary 1/1": 3 };
 const CLAY_PER_WEIGHT_DAY = 10, MONTHLY_SHARE = 0.60, LAKE_SHARE = 0.20;
+// Untying to drown (George, Dec 28): a 90% fee on what a normal early exit would forfeit, so the holder keeps 10% of that
+// month's share and of the Finale Chest weight earned so far. The 90% goes to the Finale Chest like any forfeit.
+const DROWN_KEEP = 0.10;
 
 const LAKE_ABI = ["event Drowned(address indexed wallet, uint256 indexed tokenId)", "event TakenBack(address indexed wallet, uint256 indexed tokenId)"];
 const VAULT_ABI = [
@@ -82,15 +85,17 @@ function simulate(events, rarity, until = END) {
     }
   };
   const period = t => BOUNDS.findIndex(b => b > t) - 1;
-  const settle = (id, s, leftEarly, t) => {
+  const settle = (id, s, leftEarly, t, keep = 0) => {
     s.contrib.forEach((w, p) => {
       if (w === undefined) return;
-      if (leftEarly && p === period(t)) periods[p].forfeit += w;   // forfeited weight, valued per month below
-      else periods[p].weight[s.wallet] = (periods[p].weight[s.wallet] || 0) + w;
+      if (leftEarly && p === period(t)) {                          // forfeited weight, valued per month below
+        periods[p].forfeit += w * (1 - keep);
+        if (keep) periods[p].weight[s.wallet] = (periods[p].weight[s.wallet] || 0) + w * keep;
+      } else periods[p].weight[s.wallet] = (periods[p].weight[s.wallet] || 0) + w;
     });
     if (leftEarly) finaleOpen.delete(id);
   };
-  const exited = {};                 // wallet -> Finale weight kept by honorable exits
+  const exited = {};                 // wallet -> Finale weight kept by drown exits
 
   for (const e of events) {
     if (e.time >= until) break;
@@ -104,10 +109,9 @@ function simulate(events, rarity, until = END) {
       const s = live.get(e.id);
       live.delete(e.id);
       count.set(s.wallet, count.get(s.wallet) - 1);
-      if (e.exit && e.time < END) {    // untied to burn or drown: no forfeit, keep the Finale weight earned so far
-        settle(e.id, s, false, e.time);
-        if (finaleOpen.has(e.id)) exited[s.wallet] = (exited[s.wallet] || 0) + finaleOpen.get(e.id);
-        finaleOpen.delete(e.id);
+      if (e.exit && e.time < END) {    // untied to drown: keeps DROWN_KEEP of what a normal early exit forfeits
+        if (finaleOpen.has(e.id)) exited[s.wallet] = (exited[s.wallet] || 0) + finaleOpen.get(e.id) * DROWN_KEEP;
+        settle(e.id, s, true, e.time, DROWN_KEEP);
       } else settle(e.id, s, e.time < END, e.time);
     }
   }

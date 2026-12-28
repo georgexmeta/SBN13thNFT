@@ -47,20 +47,20 @@ assert(Number(ethers.formatEther(7n * 10n ** 18n - total)) < 1e-9, "all 7 WETH p
 console.log("ok  Aug 13: the Finale Chest pays out, all", ethers.formatEther(total), "WETH distributed");
 
 
-// Honorable exit: B (Diamond) unties in March to drown it. No forfeit, and the Finale weight earned so far is kept.
+// Drown exit: B (Diamond) unties in March to drown it, and keeps 10% of what a broken lock forfeits.
 {
   const ev2 = [
     { time: JAN1, type: "stake", wallet: A, id: 1, lock: 1 },
     { time: JAN1, type: "stake", wallet: B, id: 2, lock: 1 },
     { time: MAR13 + 5 * DAY, type: "unstake", wallet: B, id: 2, lock: 1, broke: true, exit: true },
   ];
-  const sim2 = S.simulate(ev2, rarity, END);
-  assert(sim2.periods[2].forfeit === 0, "no forfeit on an honorable exit");
-  const bFinale = sim2.finale[B], aFinale = sim2.finale[A];
-  assert(bFinale > 0 && Math.abs(bFinale / aFinale - (MAR13 + 5 * DAY - JAN1) / (END - JAN1)) < 1e-9, "B keeps Finale weight up to the exit");
-  const broken = S.simulate(ev2.map(e => ({ ...e, exit: undefined })), rarity, END);
-  assert(broken.periods[2].forfeit > 0 && !broken.finale[B], "a plain broken lock, or untying to burn, still forfeits");
-  console.log("ok  untying to drown forfeits nothing and keeps the Finale weight earned so far");
+  const sim2 = S.simulate(ev2, rarity, END), broken = S.simulate(ev2.map(e => ({ ...e, exit: undefined })), rarity, END);
+  const bMar = broken.periods[2].forfeit;
+  assert(bMar > 0 && !broken.finale[B], "a plain broken lock, or untying to burn, forfeits it all");
+  assert(Math.abs(sim2.periods[2].weight[B] - 0.1 * bMar) < 1e-9 && Math.abs(sim2.periods[2].forfeit - 0.9 * bMar) < 1e-9, "10% of the month kept");
+  const kept = sim2.finale[B] / sim2.finale[A], want = 0.1 * (MAR13 + 5 * DAY - JAN1) / (END - JAN1);
+  assert(Math.abs(kept - want) < 1e-9, "10% of the Finale weight kept");
+  console.log("ok  untying to drown keeps 10% of that month's share and Finale weight; 90% is forfeited");
 }
 
 // Lake Pool: 20% of each month's pool, paid on Aug 13 to drowned Claysons by time under, capped at Aug 13.
