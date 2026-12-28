@@ -1,7 +1,7 @@
 {
  "name": "Claysons C1.5 #75",
- "description": "Claysons #743 wearing The Platinum Owl, minted from a Christmas 2026 gift box. C1.5: the mask updates.",
- "image": "https://claysons.xyz/c15/75.png",
+ "description": "Claysons #743 wearing The Golden Goalie, traded on the mask shelf, minted from a Christmas 2026 gift box. C1.5: the mask updates.",
+ "image": "https://claysons.xyz/c15/75.png?v=2",
  "external_url": "https://claysons.xyz/",
  "attributes": [
   {
@@ -10,11 +10,11 @@
   },
   {
    "trait_type": "Mask",
-   "value": "The Platinum Owl"
+   "value": "The Golden Goalie"
   },
   {
    "trait_type": "Finish",
-   "value": "Platinum"
+   "value": "Gold"
   },
   {
    "trait_type": "Box",
