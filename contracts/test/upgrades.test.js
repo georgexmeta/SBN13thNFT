@@ -47,6 +47,14 @@ async function expectRevert(p, reason) {
     }
   }
   console.log("ok ", checked, "box rolls match between the contract and the JS, across all 3 story gates");
+  // George's wallets: every box holds a mask (Gold in Nightmare, Platinum in Special), at any story gate, on chain and in JS alike.
+  await (await site.setAlwaysMask(S.CREATOR_WALLETS, true)).wait();
+  for (const cw0 of S.CREATOR_WALLETS) for (const kind of ["n", "s"]) for (let i = 0; i < 8; i++) for (let g = 0; g < 3; g++) {
+    const js = U.roll(S, seed, cw0, kind, i, g);
+    assert.equal(Number(await site.rollGift(seed, cw0, kind === "s" ? 1 : 0, i, g)), js, "creator roll mismatch");
+    assert.notEqual(T.slot[js], 255, "creator box gave cat parts"); assert.equal(S.GIFTS13[js][2], kind === "s" ? 3 : 2);
+  }
+  console.log("ok  George's two wallets always get a mask: Gold from Nightmare, Platinum from Special, at every gate");
   fs.writeFileSync(path.join(require("os").tmpdir(), "upgrade-rolls.json"), JSON.stringify({ seed, rolls: [...Array(60)].map((_, k) => { const w = ethers.Wallet.createRandom().address.toLowerCase(), kind = k % 2 ? "s" : "n", g = k % 3; return [w, kind, k % 5, g, S.GIFTS13[U.roll(S, seed, w, kind, k % 5, g)][0]]; }) }));
   // Story gates: under 70% only cat parts or gold, never the top tier; at the top gate the top tier shows up.
   const tierCount = (kind, g) => { const c = [0, 0, 0, 0, 0]; for (let i = 0; i < 3000; i++) c[S.GIFTS13[U.roll(S, seed, "0x" + i.toString(16).padStart(40, "0"), kind, 0, g)][2]]++; return c; };
@@ -89,6 +97,10 @@ async function expectRevert(p, reason) {
   await expectRevert(ua.mintUpgrade.staticCall(common, K(mask[0]), mask[1], GATE, n, s, proof), "upgrades closed"); // table not locked yet
   await (await up.lockTable()).wait();
   await expectRevert(up.setOdds.staticCall(0, [1, 1, 1, 1, 1]), "locked");
+  const now = (await provider.getBlock("latest")).timestamp;
+  await (await up.setWindow(now + 3600, now + 7200)).wait();
+  await expectRevert(ua.mintUpgrade.staticCall(common, K(mask[0]), mask[1], GATE, n, s, proof), "outside the mint window");
+  await (await up.setWindow(now - 60, now + 86400)).wait();
   await expectRevert(ua.mintUpgrade.staticCall(common, K(mask[0]), mask[1], 3, n, s, proof), "bad story gate");
   await expectRevert(uc.setOpen.staticCall(false), "OwnableUnauthorizedAccount");
 
@@ -163,10 +175,12 @@ async function expectRevert(p, reason) {
   const supply = Number(await up.totalSupply());
   await (await up.connect(dave).revealBox(1, commons[3], GATE)).wait();
   const cid = supply + 1, c3 = await up.c15(cid);
-  assert.equal(await up.ownerOf(cid), dw); assert.equal(Number(c3.clayson), commons[3]); assert.equal(Number(c3.gift), U.roll(SR, sd3, cw, "n", 0, GATE));
+  assert.equal(await up.ownerOf(cid), dw); assert.equal(Number(c3.clayson), commons[3]); assert.equal(Number(c3.gift), U.roll(SR, sd3, cw, "n", 0, GATE, false));
   assert.equal(Number(await bx.balanceOf(dw)), 0);
   await (await uc.revealBox(2, 0, GATE)).wait();                                 // cat parts: the box burns, nothing mints
   assert.equal(Number(await up.totalSupply()), cid); assert.equal(Number(await bx.totalSupply()), 0);
+  // A box earned by an ordinary wallet, revealed by one of George's wallets, always holds a mask; the opener decides, not the earner.
+  await expectRevert(up.setAlwaysMask.staticCall([dw], true), "locked");
   console.log("ok  sealed boxes: minted, sold, revealed onto the buyer's Clayson as C1.5 #" + cid + "; a cat-parts box burns and mints nothing");
   console.log("\nall contract tests passed");
 })().catch(e => { console.error(e); process.exit(1); });

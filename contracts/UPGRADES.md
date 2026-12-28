@@ -46,15 +46,34 @@ node tools/upgrades.js table                                           # prints 
 
 If a new gift is added to the boxes (like the Queen mask), run `table` again and call `setGifts` again. This must happen before `lockTable`.
 
-## Christmas Eve, right after the 11:55 PM snapshot
+## Test run before holders (George's personal wallet)
+
+1. Deploy a second, throwaway pair of contracts the same way: `ClaysonUpgrades` (name it whatever you like in your notes; on chain it's still
+   "Claysons C1.5") and `ClaysonBoxes`. Load the same table, odds, gates, Commons and `setAlwaysMask`. Then call
+   `setRound(0x074724a43feab94e1e601bc0e347cc9899d68b132a1fe15c610e47272a186d00, 0xd0dd45c064c6a547c245862040e6b36ae5aead0a550f7de894568e9ad40f478c)`,
+   `lockTable()`, `setOpen(true)` and `setRevealOpen(true)`, with no `setWindow`. That root is `site/world/upgrades-test.json`: your personal
+   wallet with 8 Nightmare and 7 Special boxes, all masks.
+2. Paste the test addresses into `TEST_UPGRADES_CA` and `TEST_BOXES_CA` in `page.html`, publish, and open `claysons.xyz/world/?c15test`.
+   Test mode skips the Christmas Day wait, sends mints to the test contracts and keeps its own save, so your real boxes aren't touched.
+3. What it leaves behind: the test C1.5 and Gift Box tokens stay on chain in two separate test collections. They don't touch the 1,300
+   Claysons or the live contracts. You can hide those collections on OpenSea. The real launch uses the fresh pair deployed Wednesday.
+
+## Wednesday evening: deploy
+
+Do the setup above, then call `setWindow(1798186500, 1798271999)` (Christmas Day, 12:15 AM to 11:59:59 PM Pacific) and `setOpen(true)`.
+Minting then opens and closes by itself. Leave `setRevealOpen` off until the night sealed boxes may be opened.
+
+## Christmas Eve: between the 11:55 PM snapshot and 12:15 AM
+
+The snapshot task publishes `site/world/boxes-frozen.json` at about 12:00 to 12:05 AM. Then:
 
 ```bash
-node tools/upgrades.js round site/world/boxes-frozen.json   # writes site/world/upgrades.json, prints root and seed
+node tools/upgrades.js round site/world/boxes-frozen.json   # writes site/world/upgrades.json, prints root and seed (under a minute)
 ```
 
-1. Publish the site with `upgrades.json`. From then on every box opens to its fixed gift.
-2. Call `setRound(root, seed)`, then `lockTable()`. After that, nobody's gift can change.
-3. Call `setOpen(true)` when trading opens (12:01 AM Dec 25), and `setOpen(false)` when it closes.
+1. Publish the site with `upgrades.json`. From then on, every box opens to its fixed gift.
+2. Call `setRound(root, seed)`, then `lockTable()`. That's two transactions from the owner wallet, a few seconds each.
+3. Nothing else is needed. The mint window opens at 12:15 AM.
 
 ## Afterwards: the new art (C1.5)
 
@@ -76,3 +95,11 @@ front-facing or too big), and save it as `<C1.5 id>.png`. Fit tests on four refe
 npm i solc@0.8.24 ethers@6 ganache@7 @openzeppelin/contracts@5.0.2
 node contracts/test/upgrades.test.js
 ```
+
+## Unwanted Gifts Stand: boxes for the public (Dec 27)
+
+`ClaysonStand.sol` gives any wallet one sealed Nightmare Box: free with a Clayson that hasn't had its free box yet, otherwise for `price` in ETH,
+paid straight to the team wallet. It becomes the minter of `ClaysonBoxes` and passes `ClaysonUpgrades`' own mints, burns and reads through, so
+neither live contract changes. Boxes are unlimited; the stand closes, and refuses to let boxes be opened, once C1.5s plus unclaimed guaranteed
+masks reach 130. Values and calls are in `DEPLOY-STAND.md`; the page reads the address from `STAND_CA` and hides the stand while it's empty.
+Share link: `claysons.xyz/#stand`. `tools/upgrades.js prizes` builds the follow-on round for unclaimed guaranteed masks (`next` in upgrades.json).

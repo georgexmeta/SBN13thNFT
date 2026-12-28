@@ -1,0 +1,24 @@
+{
+ "name": "Claysons C1.5 #11",
+ "description": "Claysons #6 wearing The Golden Goalie, minted from a Christmas 2026 gift box. C1.5: the mask updates.",
+ "image": "https://claysons.xyz/c15/11.png",
+ "external_url": "https://claysons.xyz/",
+ "attributes": [
+  {
+   "trait_type": "Clayson",
+   "value": "#6"
+  },
+  {
+   "trait_type": "Mask",
+   "value": "The Golden Goalie"
+  },
+  {
+   "trait_type": "Finish",
+   "value": "Gold"
+  },
+  {
+   "trait_type": "Box",
+   "value": "Nightmare"
+  }
+ ]
+}

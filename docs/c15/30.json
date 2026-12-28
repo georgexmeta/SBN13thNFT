@@ -1,0 +1,24 @@
+{
+ "name": "Claysons C1.5 #30",
+ "description": "Claysons #144 wearing The Platinum Deer, minted from a Christmas 2026 gift box. C1.5: the mask updates.",
+ "image": "https://claysons.xyz/c15/30.png",
+ "external_url": "https://claysons.xyz/",
+ "attributes": [
+  {
+   "trait_type": "Clayson",
+   "value": "#144"
+  },
+  {
+   "trait_type": "Mask",
+   "value": "The Platinum Deer"
+  },
+  {
+   "trait_type": "Finish",
+   "value": "Platinum"
+  },
+  {
+   "trait_type": "Box",
+   "value": "Lavender"
+  }
+ ]
+}

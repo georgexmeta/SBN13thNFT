@@ -1,0 +1,24 @@
+{
+ "name": "Claysons C1.5 #32",
+ "description": "Claysons #822 wearing The Golden Pig, minted from a Christmas 2026 gift box. C1.5: the mask updates.",
+ "image": "https://claysons.xyz/c15/32.png",
+ "external_url": "https://claysons.xyz/",
+ "attributes": [
+  {
+   "trait_type": "Clayson",
+   "value": "#822"
+  },
+  {
+   "trait_type": "Mask",
+   "value": "The Golden Pig"
+  },
+  {
+   "trait_type": "Finish",
+   "value": "Gold"
+  },
+  {
+   "trait_type": "Box",
+   "value": "Nightmare"
+  }
+ ]
+}

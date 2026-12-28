@@ -1,0 +1,24 @@
+{
+ "name": "Claysons C1.5 #50",
+ "description": "Claysons #931 wearing The Golden Owl, minted from a Christmas 2026 gift box. C1.5: the mask updates.",
+ "image": "https://claysons.xyz/c15/50.png",
+ "external_url": "https://claysons.xyz/",
+ "attributes": [
+  {
+   "trait_type": "Clayson",
+   "value": "#931"
+  },
+  {
+   "trait_type": "Mask",
+   "value": "The Golden Owl"
+  },
+  {
+   "trait_type": "Finish",
+   "value": "Gold"
+  },
+  {
+   "trait_type": "Box",
+   "value": "Nightmare"
+  }
+ ]
+}
