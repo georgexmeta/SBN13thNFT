@@ -2962,7 +2962,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     .catch(function(e){ if(e==='connect') return; var m=revertMsg(e); K.toast(e&&e.code===4001?'Cancelled.':(m||'The dock refused that. Try again.'),true) }) }
   function vaultUI(){ var el=$('vaultBox'); if(!el) return; var now=Date.now(), w=K.st.verified||K.st.wallet;
     el.hidden=false;
-    if(!VAULT_CA||now<VAULT_START){ el.innerHTML='<b>The Diamond-Hand Dock opens Friday, January 1</b>Lock your Claysons at the dock until Friday the 13th, August 2027. Stakers earn Clay to spend at the Peddler and a monthly share of the creator royalties, paid on the 13th. Diamond-Hand stakers earn double and split the Finale Chest.'; return }
+    if(!VAULT_CA||now<VAULT_START){ el.innerHTML='<b>The Diamond-Hand Dock opens Friday, January 1</b>Lock your Claysons at the dock until Friday the 13th, August 2027. Stakers earn Clay to spend at the Peddler. On the 13th of each month, stakers also share whatever creator royalties came in, paid in WETH, with no set amount. Diamond-Hand stakers earn double and split the Finale Chest.'; return }
     if(!w){ el.innerHTML='<b>The Diamond-Hand Dock</b>Show the Peddler your wallet to stake your Claysons.'; return }
     if(VS.w!==w||!VS.staked){ el.innerHTML='<b>The Diamond-Hand Dock</b>Checking the dock for your Claysons…'; vaultLoad(w).then(vaultUI); return }
     var over=now>=VAULT_END, own=(owners&&owners[w]||[]).filter(function(id){ return VS.staked.indexOf(id)<0 });

@@ -70,3 +70,11 @@ and earn nothing.
 C1.5s earn the most, then drowning, then burial (George, December 28). Drowned Claysons earn 8 Clay a day while under,
 added by `clay` from `staking/lake.json`, plus their Lake Pool share in WETH on August 13. Burial earns up to 5 Clay a day
 and never WETH; it isn't in this script yet, because no trustworthy record of a tended grave exists.
+
+## What the royalties actually pay
+
+From November 28 to December 28, 2026, Claysons traded about 0.34 ETH in all: 0.172 WETH across 179 Claysons and about
+0.167 ETH across 139 more. The team wallet received 0.0093 WETH in creator fees from the WETH sales, and the ETH sales
+couldn't be traced. C1.5 had no sales. At that pace, half the royalties (the Staker Pool) comes to roughly 0.005 to
+0.017 ETH a month, before the 60/20/20 split. So WETH is a bonus with no set amount: points (Clay) and art are the
+rewards that never run dry. The site and game should never promise a WETH amount.
