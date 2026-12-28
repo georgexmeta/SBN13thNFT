@@ -51,7 +51,7 @@ MASK_RULES = {
 
 
 # Every mask: the wearer must be able to see out.
-EYES = "The mask's eyes are open eye holes cut through the metal, showing deep black darkness or the Clayson's own eyes inside, never solid metal eyeballs, domes or closed sculpted eyes."
+EYES = "The mask's eye holes are filled with solid, pure black darkness: no eyes, pupils, irises, whites or skin show through them, and the mask has no solid metal eyeballs or closed sculpted eyes. Masks whose design has lenses over the eyes keep their lenses."
 
 
 def mask_rule(mask):
