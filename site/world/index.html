@@ -761,12 +761,22 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 .stone img{width:56%;aspect-ratio:1;object-fit:cover;border-radius:50%;filter:grayscale(1) contrast(.95) brightness(.85);box-shadow:inset 0 0 6px #000,0 1px 0 rgba(255,255,255,.35),0 -1px 2px rgba(0,0,0,.7)}
 .stone b{font-family:var(--clay);font-weight:700;font-size:25cqw;line-height:1;color:#35343a;text-shadow:0 1px 0 rgba(255,255,255,.35),0 -1px 1px rgba(0,0,0,.45)}
 .stone:focus-visible{outline:2px solid var(--candle);outline-offset:2px;border-radius:40% 40% 6% 6%}
-.sunk{position:absolute;z-index:4;translate:-50% -100%;width:9%;aspect-ratio:1;appearance:none;border:0;background:none;padding:0;cursor:pointer;animation:sway 5s ease-in-out infinite alternate;transform-origin:50% 160%}
+.sunk{position:absolute;z-index:4;translate:-50% -100%;width:var(--w,9%);aspect-ratio:1;appearance:none;border:0;background:none;padding:0;cursor:pointer;animation:sway 5s ease-in-out infinite alternate;transform-origin:50% 160%}
 .sunk img{width:100%;height:100%;object-fit:cover;border-radius:50%;filter:saturate(.6) brightness(.85) hue-rotate(-12deg);box-shadow:0 0 0 2px rgba(190,240,255,.55),0 0 18px rgba(120,220,255,.45)}
 .sunk::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.75) 0 7%,transparent 12%),radial-gradient(closest-side,transparent 60%,rgba(150,230,255,.35));z-index:1}
 .sunk::after{content:"";position:absolute;left:50%;top:100%;width:6%;height:60%;translate:-50% 0;background:repeating-linear-gradient(#8a4a30 0 5px,#4c2616 5px 8px);border-radius:3px}
 .sunk b{position:absolute;left:50%;top:78%;translate:-50% 0;z-index:2;font-family:var(--mono);font-weight:800;font-size:11px;color:#e8fbff;background:rgba(5,14,30,.8);padding:2px 6px;border-radius:3px}
 @keyframes sway{from{rotate:-4deg}to{rotate:4deg}}
+/* the made-up figures: each one hangs from the ring of its block and sways on the chain */
+.stock{position:absolute;z-index:4;translate:-50% -100%;aspect-ratio:var(--a);appearance:none;border:0;background:none;padding:0;cursor:pointer;transform-origin:50% 100%;animation:sway2 var(--t,7s) ease-in-out infinite alternate}
+.stock img{display:block;width:100%;height:100%}
+.stock:focus-visible{outline:2px solid var(--candle);outline-offset:-4px;border-radius:12px}
+@keyframes sway2{from{rotate:-2.6deg}to{rotate:2.6deg}}
+.stock.tug{animation:tug .7s ease-in-out}
+@keyframes tug{0%,100%{rotate:0deg}20%{rotate:-6deg}45%{rotate:5deg}70%{rotate:-3deg}}
+/* something big passes far behind them */
+.lbshade{position:absolute;z-index:1;left:-30%;top:27%;width:24%;fill:#050d26;opacity:.5;filter:blur(7px);pointer-events:none;animation:lbpass 38s linear 6s infinite}
+@keyframes lbpass{0%{transform:translateX(560%) scale(1)}45%,100%{transform:translateX(-10%) scale(1)}}
 .bubs{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
 .bubs i{position:absolute;bottom:18%;width:var(--s);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.8) 0 12%,rgba(190,235,255,.2) 30%,rgba(190,235,255,.35));animation:bub var(--d) linear var(--w) infinite;opacity:0}
 @keyframes bub{0%{opacity:0;transform:translate(0,0)}10%{opacity:.8}50%{transform:translate(120%,-500%)}85%{opacity:.8}100%{opacity:0;bottom:92%;transform:translate(-60%,0)}}
@@ -779,7 +789,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 .glist a{color:var(--bone);text-decoration:none;font-size:12px;text-align:center}.glist img{display:block;width:100%;aspect-ratio:1;border-radius:8px 8px 3px 3px;filter:grayscale(1)}
 .glist.wet img{filter:saturate(.6) brightness(.85) hue-rotate(-12deg);border-radius:50%}
 .fight #dockDive{display:none}
-@media (prefers-reduced-motion:reduce){.sunk,.bubs i,#s-post.lit .glowfire{animation:none}#s-post.lit .glowfire{opacity:.7}}
+@media (prefers-reduced-motion:reduce){.lbshade{display:none}.stock,.sunk,.bubs i,#s-post.lit .glowfire{animation:none}#s-post.lit .glowfire{opacity:.7}}
 </style>
 
 <div class="bar">
@@ -1004,15 +1014,20 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
       <button class="hot left" style="left:7%;top:86%" data-go="graves" aria-label="Back to the cemetery"><span class="ring"></span><span class="tag">The cemetery</span></button>
     </section>
 
+    <!-- George 2026-12-28: no bed, a much bigger lakebed with its own creatures, and made-up clay figures (not minted Claysons) chained to the blocks -->
     <section class="scene" id="s-bottom" data-crumb="The Bottom of the Lake" data-back="dock">
-      <img class="bg" src="img/bottom.jpg?v=1" alt="The bottom of the clay lake: a moon shining through layered blue water, the dock posts above, five cement blocks with empty rusty chains on violet sand, a sunken rowboat, video cassettes, an orange fish and an old iron bed with a patchwork blanket" width="1344" height="768">
+      <img class="bg" src="img/bottom.jpg?v=2" alt="The wide, dark bottom of the clay lake: moonlight coming down through layered blue water, kelp on both sides, drowned dead trees, a sunken rowboat, a giant fish skeleton, an eel in a rocky cave, tube coral, snails, a waterlogged tape, and nine cement blocks spread over pale violet sand" width="1344" height="768">
+      <svg class="lbshade" viewBox="0 0 200 60" aria-hidden="true"><path d="M4 32C30 8 90 4 138 24L176 6Q168 30 178 54L138 38C92 58 30 54 4 32Z"/></svg>
       <div class="bubs" id="bubs" aria-hidden="true"></div>
+      <button class="secret" type="button" data-look="cave" style="left:82%;top:40%;width:17%;height:23%;cursor:pointer" aria-label="The cave"></button>
+      <button class="secret" type="button" data-look="bones" style="left:44%;top:52%;width:16%;height:8%;z-index:5;cursor:pointer" aria-label="The bones"></button>
+      <button class="secret" type="button" data-look="boat" style="left:34.4%;top:49%;width:4.6%;height:8%;z-index:5;cursor:pointer" aria-label="The sunken rowboat"></button>
+      <button class="secret" type="button" data-look="tape" style="left:44%;top:86%;width:11%;height:9%;cursor:pointer" aria-label="A waterlogged tape"></button>
+      <div id="stock"></div>
       <div id="sunken"></div>
-      <button class="secret" type="button" data-look="bed" style="left:66%;top:48%;width:28%;height:38%;cursor:pointer" aria-label="The bed"></button>
-      <button class="secret" type="button" data-look="fish" style="left:53%;top:39%;width:9%;height:10%;cursor:pointer" aria-label="The fish"></button>
-      <button class="secret" type="button" data-look="tape" style="left:45%;top:75%;width:7%;height:6%;cursor:pointer" aria-label="A waterlogged tape"></button>
-      <button class="hot" style="left:54%;top:71%;--glow:#7fd8ff" data-card="bottom" aria-label="Read about the cement blocks"><span class="ring"></span><span class="tag">The cement blocks</span></button>
-      <button class="hot ahead" type="button" id="swimUp" style="left:20%;top:34%" aria-label="Swim back up"><span class="ring"></span><span class="tag">Swim up</span></button>
+      <button class="secret" type="button" data-look="fish" style="left:57.5%;top:67.5%;width:6.5%;height:6%;z-index:5;cursor:pointer" aria-label="The fish"></button>
+      <button class="hot" style="left:62.1%;top:62%;--glow:#7fd8ff" data-card="bottom" aria-label="Read about the cement blocks"><span class="ring"></span><span class="tag">The cement blocks</span></button>
+      <button class="hot ahead" type="button" id="swimUp" style="left:49.5%;top:22%" aria-label="Swim back up"><span class="ring"></span><span class="tag">Swim up</span></button>
     </section>
 
   </div>
@@ -2887,7 +2902,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   var DOCK_TEXT={
     dawn:['The sun is coming up over the lake','First light on the water. The fog is lifting, and the chain across the dock is wet with dew.'],
     day:['Bright day on the lake','The water is calm and the sun is high. Nobody swims here. The padlock makes sure of it.'],
-    dusk:['The sun is going down','The sky is burning out behind the mountains. Somewhere under that water is the bed he can\u2019t get back to.'],
+    dusk:['The sun is going down','The sky is burning out behind the mountains. Somewhere under that water is the cave he can\u2019t get back to.'],
     night:['The lake is very still tonight','The moon is up, the dock is chained, and 1,300 Claysons are somewhere out in the trees.']
   };
   // After the holidays (George): the sign comes down and the Clayson sinks back to the bottom until Fri Aug 13, 2027.
@@ -2903,7 +2918,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     $('dockLore').textContent='The sign is down and the chain is gone. The holidays are over, and the Clayson has sunk back to the bottom of the lake to rest. He won\u2019t surface again until Friday, August 13, 2027.';
     DOCK_TEXT.dawn[1]='First light on the water. The fog is lifting. Somewhere far below, something is sleeping.';
     DOCK_TEXT.day[1]='The water is calm and the sun is high. Nothing stirs. Not yet.';
-    DOCK_TEXT.dusk[1]='The sky is burning out behind the mountains. The bed at the bottom of the lake is taken again.';
+    DOCK_TEXT.dusk[1]='The sky is burning out behind the mountains. The cave at the bottom of the lake is taken again.';
     DOCK_TEXT.night[1]='The moon is up and the dock is open. The lake is very quiet now that he is home.';
     if(K.st.dockOpen && new Date()<new Date(2027,0,2)) $('dockLore').textContent='You unlocked it. The chain is gone and the sign is down. Whatever was waiting under the dock has gone quiet. For now.';
   }
@@ -4149,12 +4164,16 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   (function(){
     var LAKE_CA='', DEAD='0x0000000000000000000000000000000000000000', dead=[], lost=[], known=false, from='dock';
     var FRONT=[[17.6,65.5,8.4],[34.9,65,8.4],[66.2,59.5,7.2],[80.6,59,7.2],[25.6,51.5,6.2],[38.3,50.5,6.2],[61.2,48.5,5.6],[74.4,48.5,5.8]]; // the eight stones in the picture: x, y, width
-    var BLOCKS=[[26.2,74],[53.4,65.5],[11.9,64.5],[38.8,59.5],[24.8,56.5]]; // the ring on each block in the picture
+    // the ring on each block in the picture: x, y, width of a bubble there. The free blocks fill first; after that a real drowned Clayson takes a figure's block
+    var BLOCKS=[[37.9,59.8,6],[26.6,55.4,5],[71.8,55.2,5],[62.1,59.6,6],[19.4,65.6,7],[77.9,66,7],[49.5,66,7],[31.1,76.8,9],[67.6,77.2,9]];
+    // the made-up figures: block, picture, height, width/height, sway seconds, what happens when you touch the chain
+    var STOCK=[[4,2,43,.425,7.4,'His coat keeps trying to swim away without him.'],[5,5,41,.336,6.3,'One of his eyes follows you. The other one has given up. His hat never quite leaves.'],[6,3,38,.445,8.1,'She looks at you like you’re late.'],[7,1,58,.48,8.8,'He sighs, and one bubble comes out. He’s been down here longer than the dock.'],[8,4,56,.472,7.9,'The button eyes don’t blink. Something behind the sack does.']];
     function pic(id){ return ART+id+'.jpg' }
     function look(id){ return '<a href="'+pic(id)+'" target="_blank" rel="noopener"><img src="'+pic(id)+'" alt="" loading="lazy">#'+id+'</a>' }
     function draw(){
       $('stones').innerHTML=FRONT.map(function(f,i){ var id=dead[i]; return '<button type="button" class="stone" data-id="'+(id||'')+'" style="left:'+f[0]+'%;top:'+f[1]+'%;width:'+f[2]+'%;height:'+(f[2]*2.3)+'%" aria-label="'+(id?'The grave of Clayson #'+id:'A blank headstone')+'">'+(id?'<img src="'+pic(id)+'" alt=""><b>#'+id+'</b>':'')+'</button>' }).join('');
-      $('sunken').innerHTML=lost.slice(0,BLOCKS.length).map(function(id,i){ return '<button type="button" class="sunk" data-id="'+id+'" style="left:'+BLOCKS[i][0]+'%;top:'+(BLOCKS[i][1]-9)+'%;animation-delay:-'+i+'s" aria-label="Drowned Clayson #'+id+'"><img src="'+pic(id)+'" alt=""><b>#'+id+'</b></button>' }).join('');
+      $('sunken').innerHTML=lost.slice(0,BLOCKS.length).map(function(id,i){ return '<button type="button" class="sunk" data-id="'+id+'" style="left:'+BLOCKS[i][0]+'%;top:'+(BLOCKS[i][1]-BLOCKS[i][2])+'%;--w:'+BLOCKS[i][2]+'%;animation-delay:-'+i+'s" aria-label="Drowned Clayson #'+id+'"><img src="'+pic(id)+'" alt=""><b>#'+id+'</b></button>' }).join('');
+      $('stock').innerHTML=STOCK.map(function(f,i){ var b=BLOCKS[f[0]]; return f[0]<lost.length?'':'<button type="button" class="stock" data-i="'+i+'" style="left:'+b[0]+'%;top:'+b[1]+'%;height:'+f[2]+'%;--a:'+f[3]+';--t:'+f[4]+'s;animation-delay:-'+(i*2.3)+'s" aria-label="A clay figure chained to a cement block"><img src="img/lakebed/stock-'+f[1]+'.webp?v=1" alt=""></button>' }).join('');
       var n=known?1300-dead.length-lost.length:null;
       $('gDead').textContent=known?dead.length:'\u2026'; $('gLost').textContent=known?lost.length:'\u2026'; $('gWalk').textContent=known?n.toLocaleString('en-US'):'\u2026';
       $('graveP').textContent=!known?'Reading the chain\u2026':dead.length?'':'Nobody is buried here yet. The stones are blank, and the first grave is already dug.';
@@ -4169,11 +4188,15 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       if(id) K.toast('<b>Here lies Clayson #'+id+'.</b> Sacrificed at the post, and burning in hell ever since.');
       else K.toast('<b>A blank headstone.</b> '+['You run a thumb over the clay. It’s still soft.','No name, no number. Not yet.','Somebody polished this one recently.','The candle in front of it was lit today.'][Math.floor(Math.random()*4)]) });
     $('sunken').addEventListener('click',function(e){ var b=e.target.closest('.sunk'); if(b) K.toast('<b>Clayson #'+b.dataset.id+'</b> is chained to the bottom. It comes back up on Friday, August 13, 2027.') });
+    $('stock').addEventListener('click',function(e){ var b=e.target.closest('.stock'); if(!b) return; e.stopPropagation(); b.classList.remove('tug'); void b.offsetWidth; b.classList.add('tug'); setTimeout(function(){ b.classList.remove('tug') },720);
+      K.toast(STOCK[+b.dataset.i][5]+'<br><small>Nobody’s Clayson. Just lake clay that never got out.</small>') });
     var LOOK={
       crow:function(){ return '<b>The crow</b> tilts its head and counts you. “One,” it says.' },
       bell:function(){ return '<b>The bell rings once.</b> In the cottages, every candle goes out, then comes back.' },
       pillory:function(){ return '<b>The pillory.</b> The hole in the middle is much too small for a head. It’s about right for a hand.' },
-      bed:function(){ return LAKE_OPEN?'<b>The bed.</b> The blanket is warm, and the chain has been pulled tight under the frame. Somebody is home. Keep your voice down.':'<b>An empty bed,</b> neatly made. He’s out for the holidays, and the chain on the dock keeps him from getting back to it.' },
+      cave:function(){ return LAKE_OPEN?'<b>The cave.</b> The eel has moved to one side to make room. Somebody much bigger is asleep in the back. Keep your voice down.':'<b>The cave</b> is his. He’s out for the holidays, and the chain on the dock keeps him from getting back to it. The eel is minding the place.' },
+      bones:function(){ return '<b>The bones</b> of the biggest fish in the lake. The bite marks are bigger than the fish.' },
+      boat:function(){ return '<b>A sunken rowboat.</b> No hole in it anywhere. It just went down.' },
       fish:function(){ return '<b>The fish</b> has seen what goes on down here. It isn’t saying anything.' },
       tape:function(){ return '<b>A waterlogged tape.</b> You hold it to your ear. Bubbles, then breathing.' } };
     document.querySelectorAll('[data-look]').forEach(function(b){ b.addEventListener('click',function(e){ e.stopPropagation(); K.toast(LOOK[b.dataset.look]()) }) });
@@ -4195,7 +4218,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   show(location.hash.slice(1)||'exterior');
   setTimeout(SAVES.start,900);
   // 2026-12-03: players with an old tab open kept playing an old build (the harpoon ending). Check for a newer build and offer a reload.
-  (function(){ var BUILD='2026-12-27-accounts'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
+  (function(){ var BUILD='2026-12-28-lakebed'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
     function check(){ if(told) return; fetch(location.pathname+'?build='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():'' }).then(function(t){ var m=/var BUILD='([^']+)'/.exec(t||''); if(m&&m[1]!==BUILD){ told=true;
       var d=document.createElement('div'); d.setAttribute('role','status'); d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#2a1a12;color:#f4e6c8;border-radius:18px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;font-size:14px;max-width:calc(100vw - 32px)';
       d.innerHTML='<span><b>The cabin has been updated.</b> Your karma and keys are kept.</span>'; var b=document.createElement('button'); b.type='button'; b.className='btn green'; b.textContent='Reload'; b.onclick=function(){ location.reload() }; d.appendChild(b); document.body.appendChild(d) } }).catch(function(){}) }
