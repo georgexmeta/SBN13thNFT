@@ -51,7 +51,7 @@ MASK_RULES = {
 
 
 # Every mask: the wearer must be able to see out.
-EYES = "The mask's eye holes are filled with solid, pure black darkness: no eyes, pupils, irises, whites or skin show through them, and the mask has no solid metal eyeballs or closed sculpted eyes. Masks whose design has lenses over the eyes keep their lenses."
+EYES = "The mask's eye holes are filled with solid, pure black darkness: no eyes, pupils, irises, whites or skin show through them, and the mask has no solid metal eyeballs or closed sculpted eyes. Masks whose design has lenses over the eyes (gas masks, plague doctors) keep their lenses, but the lenses are dark smoky black glass with no eye, pupil, white or skin visible behind them."
 
 
 # George 2026-12-28 ("#31 keep the nail crowns & blood drip above mask"): renders dropped details around the mask.
