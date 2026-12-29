@@ -153,6 +153,25 @@ function muddByToken(drowns, until = END) {
   return out;
 }
 
+// Return list, frozen at END (Aug 13, 00:00 Pacific): token, MUDD, level, and the 13 rare finishes drawn among Deep
+// Claysons with one entry per 130 MUDD, from `seed` (a block hash announced in advance). Same seed, same result.
+const LEVELS = [[1300, "Deep"], [500, "Middle"], [0, "Shallows"]], RARE = 13, MUDD_PER_ENTRY = 130;
+function returns(drowns, seed) {
+  const mudd = muddByToken(drowns, END);
+  const list = Object.entries(mudd).map(([id, m]) => ({ tokenId: Number(id), mudd: Math.floor(m), level: LEVELS.find(([t]) => m >= t)[1], rare: null }));
+  const pool = list.filter(r => r.level === "Deep").map(r => ({ r, n: Math.floor(r.mudd / MUDD_PER_ENTRY) })).filter(x => x.n > 0);
+  let h = seed;
+  for (let k = 1; k <= RARE && pool.length; k++) {
+    h = ethers.keccak256(ethers.concat([h, ethers.toBeHex(k, 32)]));
+    const total = pool.reduce((a, x) => a + x.n, 0);
+    let pick = Number(BigInt(h) % BigInt(total));
+    const i = pool.findIndex(x => (pick -= x.n) < 0);
+    pool[i].r.rare = k;                // rare finish #k
+    pool.splice(i, 1);                 // one rare finish per Clayson
+  }
+  return list.sort((a, b) => a.tokenId - b.tokenId);
+}
+
 // MUDD for drowned Claysons by wallet, for display: MUDD_PER_DAY for each day under, up to `until` (and never past END).
 function lakeMudd(drowns, until) {
   const w = lakeWeights(drowns, until), out = {};
@@ -248,7 +267,7 @@ async function sync(cfg) {
   return out;
 }
 
-module.exports = { simulate, payouts, lakeWeights, lakeMudd, muddByToken, rewardTree, rarities, setBonus, BOUNDS, PAYDAYS };
+module.exports = { simulate, payouts, lakeWeights, lakeMudd, muddByToken, returns, rewardTree, rarities, setBonus, BOUNDS, PAYDAYS };
 
 if (require.main === module) (async () => {
   const [cmd, arg] = process.argv.slice(2);
@@ -280,6 +299,12 @@ if (require.main === module) (async () => {
     const muddTokens = fs.existsSync(lakeFile) ? floor(muddByToken(JSON.parse(fs.readFileSync(lakeFile, "utf8")), t)) : {};
     fs.writeFileSync(path.join(DIR, "clay.json"), JSON.stringify({ asOf: sim.now, clay, mudd, muddTokens }, null, 1));
     return console.log(Object.keys(clay).length, "wallets earning Clay");
+  }
+  if (cmd === "returns") {
+    if (!/^0x[0-9a-fA-F]{64}$/.test(arg || "")) throw new Error("usage: returns <announced block hash>");
+    const list = returns(JSON.parse(fs.readFileSync(path.join(DIR, "lake.json"), "utf8")), arg);
+    fs.writeFileSync(path.join(DIR, "returns.json"), JSON.stringify({ frozenAt: END, seed: arg, list }, null, 1));
+    return console.log(list.length, "drowned Claysons,", list.filter(r => r.rare).length, "rare finishes");
   }
   if (cmd === "payout") {
     const upto = PAYDAYS.indexOf(arg); if (upto < 0) throw new Error("payday must be one of " + PAYDAYS.join(", "));

@@ -85,5 +85,15 @@ console.log("ok  Aug 13: the Finale Chest pays out, all", ethers.formatEther(tot
   const mt = S.muddByToken([{ time: JAN1, type: "drown", wallet: C, id: 7 }, { time: JAN1, type: "drown", wallet: C, id: 8 }], JAN1 + 10 * DAY);
   assert(Math.abs(mt[7] - 80) < 1e-9 && Math.abs(mt[8] - 80) < 1e-9, "MUDD counted per Clayson, not pooled by wallet");
   console.log("ok  drowned Claysons earn 8 MUDD a day each, counted per Clayson");
+  const dr = [];
+  for (let i = 0; i < 20; i++) dr.push({ time: JAN1 + i * 3 * DAY, type: "drown", wallet: C, id: 100 + i });
+  dr.push({ time: END - 10 * DAY, type: "drown", wallet: C, id: 200 });
+  dr.push({ time: END + 5 * DAY, type: "return", wallet: C, id: 100 });   // taken back late: MUDD still frozen at Aug 13
+  const seed = ethers.id("announced block"), r1 = S.returns(dr, seed), r2 = S.returns(dr, seed);
+  assert.deepEqual(r1, r2, "same seed, same draw");
+  assert.equal(r1.filter(r => r.rare).length, 13); assert(r1.every(r => !r.rare || r.level === "Deep"));
+  assert.equal(r1.find(r => r.tokenId === 200).level, "Shallows");
+  assert.equal(r1.find(r => r.tokenId === 100).mudd, Math.floor((END - JAN1) / DAY * 8));
+  console.log("ok  returns frozen at Aug 13: levels by MUDD, 13 rare finishes drawn among Deep from the seed");
 }
 console.log("all staking maths tests passed");

@@ -79,3 +79,11 @@ From November 28 to December 28, 2026, Claysons traded about 0.34 ETH in all: 0.
 couldn't be traced. C1.5 had no sales. At that pace, half the royalties (the Staker Pool) comes to roughly 0.005 to
 0.017 ETH a month, before the 60/20/20 split. So WETH is a bonus with no set amount: points (Clay) and art are the
 rewards that never run dry. The site and game should never promise a WETH amount.
+
+## Returns on August 13
+
+MUDD stops counting at August 13, 00:00 Pacific, even for Claysons taken back later. After that,
+`node tools/staking.js returns <announced block hash>` writes `staking/returns.json`: each drowned Clayson's token, MUDD,
+level (Deep 1,300+, Middle 500 to 1,299, Shallows under 500) and rare finish number, if any. The 13 rare finishes are
+drawn among Deep Claysons with one entry per 130 MUDD, at most one per Clayson; the same hash always gives the same draw.
+The picture job draws every wet and finished picture from this list, and shows the finish 13 hours after TakenBack.
