@@ -40,6 +40,15 @@ const DROWN_KEEP = 0.10;
 // Reward order (George, Dec 28): burning first, drowning second, the cemetery last. Drowned Claysons earn MUDD points
 // (George, Dec 29), not Clay: 8 MUDD a day while under, plus their Lake Pool share in WETH on Aug 13.
 const MUDD_PER_DAY = 8;
+// Bonfire boosts (from the Hooja comparison): Clay spent to raise one staked Clayson's weight for as long as it stays
+// staked. The Clay is gone. Untying ends the boost.
+const BOOSTS = { ember: { cost: 650, mult: 1.25 }, blaze: { cost: 1300, mult: 1.5 } };
+// Games and grave tokens: points only, at most GAME_CLAY_CAP Clay a day per wallet across all of them.
+const GAME_CLAY_CAP = 13;
+// C1.5s earn by being held: weight = rarity of the original x 4, with royalty shares, like a Diamond-Hand stake x 2.
+// Selling one during a month forfeits that month's share for it. Sent to Hell: 1,300 Clay once to the burner, then
+// 65 Clay a day to whoever holds the NFT, and no royalty share.
+const C15_MULT = 4, HELL_BURN_CLAY = 1300, HELL_CLAY_PER_DAY = 65;
 
 const LAKE_ABI = ["event Drowned(address indexed wallet, uint256 indexed tokenId)", "event TakenBack(address indexed wallet, uint256 indexed tokenId)"];
 const VAULT_ABI = [
@@ -64,7 +73,10 @@ function rarities(csvPath = path.join(__dirname, "..", "metadata", "claysons-tra
 
 // Replays the events up to `until` and integrates weight over time.
 // events: [{ time, type: "stake"|"upgrade"|"unstake", wallet, id, lock, broke }] sorted by time (then log order).
-function simulate(events, rarity, until = END) {
+// events: as below. opts.boosts: [{ time, wallet, id, tier: "ember" | "blaze" }] from the boost ledger (server-checked).
+function simulate(events, rarity, until = END, opts = {}) {
+  const boostQ = [...(opts.boosts || [])].sort((a, b) => a.time - b.time), boostLog = [];
+  const spent = {};                  // wallet -> Clay spent on boosts
   const live = new Map();            // id -> { wallet, diamond, since, contrib: [per period], finale }
   const count = new Map();           // wallet -> staked count
   const clay = {};                   // wallet -> Clay
@@ -79,7 +91,7 @@ function simulate(events, rarity, until = END) {
       const p = BOUNDS.findIndex(b => b > now) - 1;
       const step = Math.min(to, BOUNDS[p + 1]) - now;
       for (const [id, s] of live) {
-        const w = rarity[id] * (s.diamond ? 2 : 1) * setBonus(count.get(s.wallet)) * step / 86400;
+        const w = rarity[id] * (s.diamond ? 2 : 1) * (s.boost || 1) * setBonus(count.get(s.wallet)) * step / 86400;
         clay[s.wallet] = (clay[s.wallet] || 0) + w * CLAY_PER_WEIGHT_DAY;
         s.contrib[p] = (s.contrib[p] || 0) + w;
         if (s.diamond) finaleOpen.set(id, (finaleOpen.get(id) || 0) + w);
@@ -100,8 +112,21 @@ function simulate(events, rarity, until = END) {
   };
   const exited = {};                 // wallet -> Finale weight kept by drown exits
 
+  const applyBoosts = t => {
+    while (boostQ.length && boostQ[0].time <= t) {
+      const b = boostQ.shift(), tier = BOOSTS[b.tier], s = live.get(b.id);
+      if (b.time >= until) { boostQ.length = 0; break; }
+      advance(Math.max(b.time, START));
+      const have = (clay[(b.wallet || "").toLowerCase()] || clay[b.wallet] || 0) - (spent[b.wallet] || 0);
+      const ok = tier && s && s.wallet.toLowerCase() === b.wallet.toLowerCase() && !s.boost && have >= tier.cost;
+      if (ok) { s.boost = tier.mult; spent[s.wallet] = (spent[s.wallet] || 0) + tier.cost; }
+      boostLog.push({ ...b, ok });
+    }
+  };
+
   for (const e of events) {
     if (e.time >= until) break;
+    applyBoosts(e.time);
     advance(Math.max(e.time, START));
     if (e.type === "stake") {
       live.set(e.id, { wallet: e.wallet, diamond: e.lock === 1, since: e.time, contrib: [] });
@@ -118,13 +143,70 @@ function simulate(events, rarity, until = END) {
       } else settle(e.id, s, e.time < END, e.time);
     }
   }
+  applyBoosts(until);
   advance(until);
+  for (const w in spent) clay[w] -= spent[w];
+  const rate = {};                   // wallet -> Clay a day right now, for the dock's live counter
+  if (now < END) for (const [id, s] of live) rate[s.wallet] = (rate[s.wallet] || 0) + rarity[id] * (s.diamond ? 2 : 1) * (s.boost || 1) * setBonus(count.get(s.wallet)) * CLAY_PER_WEIGHT_DAY;
   if (until >= END) for (const w in exited) finale[w] = (finale[w] || 0) + exited[w];
   for (const [id, s] of live) {
     settle(id, s, false, now);
     if (until >= END && finaleOpen.has(id)) finale[s.wallet] = (finale[s.wallet] || 0) + finaleOpen.get(id);
   }
-  return { clay, periods, finale, now };
+  return { clay, periods, finale, now, boosts: boostLog, rate };
+}
+
+// Time-held earnings for NFTs that earn by being held (C1.5 and Sent to Hell).
+// transfers: [{ time, from, to, id }] from that collection's Transfer logs, oldest first.
+// rate(id) = weight per day (C1.5) or Clay per day (Sent to Hell). Returns per-wallet totals, and for C1.5s the
+// per-period weights with a month's weight forfeited when a holder sells during it.
+function held(transfers, rate, until = END, from = START) {
+  const owner = new Map(), since = new Map(), contrib = new Map(), total = {};
+  const periods = BOUNDS.slice(1).map(() => ({ weight: {}, forfeit: 0 }));
+  const period = t => BOUNDS.findIndex(b => b > t) - 1;
+  const accrue = (id, t) => {
+    const w = owner.get(id); if (!w) return;
+    let a = Math.max(since.get(id), from); const b = Math.min(t, until, END);
+    const c = contrib.get(id) || {};
+    while (a < b) { const p = period(a), e = Math.min(b, BOUNDS[p + 1]), v = rate(id) * (e - a) / 86400; total[w] = (total[w] || 0) + v; c[p] = (c[p] || 0) + v; a = e; }
+    contrib.set(id, c); since.set(id, t);
+  };
+  const settle = (id, t, sold) => {
+    const w = owner.get(id), c = contrib.get(id) || {};
+    for (const p in c) {
+      if (sold && Number(p) === period(t) && t < END) periods[p].forfeit += c[p];
+      else periods[p].weight[w] = (periods[p].weight[w] || 0) + c[p];
+    }
+    contrib.delete(id);
+  };
+  for (const x of transfers) {
+    if (x.time >= until) break;
+    accrue(x.id, x.time);
+    if (owner.has(x.id)) settle(x.id, x.time, true);
+    if (/^0x0{40}$/.test(x.to)) { owner.delete(x.id); continue; }
+    owner.set(x.id, x.to.toLowerCase()); since.set(x.id, x.time);
+  }
+  const now = {};                    // wallet -> earning rate per day right now
+  for (const id of owner.keys()) { accrue(id, until); settle(id, until, false); if (until < END) now[owner.get(id)] = (now[owner.get(id)] || 0) + rate(id); }
+  return { total, periods, now };
+}
+
+// Game Clay: ledger rows { wallet, day, kind, amount } (kind: "game" or "grave"), capped per wallet per day.
+function gameClay(rows) {
+  const day = {};
+  for (const r of rows) { const k = r.wallet.toLowerCase() + ":" + r.day; day[k] = (day[k] || 0) + Number(r.amount || 0); }
+  const out = {};
+  for (const k in day) { const w = k.split(":")[0]; out[w] = (out[w] || 0) + Math.min(day[k], GAME_CLAY_CAP); }
+  return out;
+}
+
+// Add C1.5 holding weight to a staking simulation, so payouts() pays it with the monthly share.
+function withC15(sim, c15) {
+  for (let p = 0; p < sim.periods.length; p++) {
+    for (const [w, v] of Object.entries(c15.periods[p].weight)) sim.periods[p].weight[w] = (sim.periods[p].weight[w] || 0) + v;
+    sim.periods[p].forfeit += c15.periods[p].forfeit;
+  }
+  return sim;
 }
 
 // WETH owed per wallet through payday `upto` (index into PAYDAYS), cumulative, in wei.
@@ -267,7 +349,7 @@ async function sync(cfg) {
   return out;
 }
 
-module.exports = { simulate, payouts, lakeWeights, lakeMudd, muddByToken, returns, rewardTree, rarities, setBonus, BOUNDS, PAYDAYS };
+module.exports = { simulate, payouts, held, gameClay, withC15, BOOSTS, GAME_CLAY_CAP, C15_MULT, HELL_BURN_CLAY, HELL_CLAY_PER_DAY, lakeWeights, lakeMudd, muddByToken, returns, rewardTree, rarities, setBonus, BOUNDS, PAYDAYS };
 
 if (require.main === module) (async () => {
   const [cmd, arg] = process.argv.slice(2);
@@ -276,6 +358,32 @@ if (require.main === module) (async () => {
   if (cmd === "sync") {
     const ev = await sync(cfg);
     fs.writeFileSync(eventsFile, JSON.stringify(ev, null, 1));
+    {
+      const provider = new ethers.JsonRpcProvider(RPC), TR = ethers.id("Transfer(address,address,uint256)"), head = await provider.getBlockNumber(), times = {};
+      const pull = async (address, fromBlock, topics) => {
+        const out = [];
+        for (let f = fromBlock; f <= head; f += 50000) for (const l of await provider.getLogs({ address, topics, fromBlock: f, toBlock: Math.min(head, f + 49999) })) {
+          const t = times[l.blockNumber] || (times[l.blockNumber] = (await provider.getBlock(l.blockNumber)).timestamp);
+          out.push({ l, t });
+        }
+        return out;
+      };
+      const tr = rows => rows.map(({ l, t }) => ({ time: t, from: "0x" + l.topics[1].slice(26), to: "0x" + l.topics[2].slice(26), id: Number(BigInt(l.topics[3])) }));
+      if (cfg.c15) {
+        const rows = tr(await pull(cfg.c15, cfg.c15FromBlock || 0, [TR]));
+        const c = new ethers.Contract(cfg.c15, ["function c15(uint256) view returns (uint16 clayson, uint8 gift)"], provider), orig = {};
+        for (const id of new Set(rows.map(r => r.id))) orig[id] = Number((await c.c15(id)).clayson);
+        fs.writeFileSync(path.join(DIR, "c15.json"), JSON.stringify({ transfers: rows, original: orig }, null, 1));
+        console.log(rows.length, "C1.5 transfers saved");
+      }
+      if (cfg.hell) {
+        const rows = tr(await pull(cfg.hell, cfg.hellFromBlock || 0, [TR]));
+        const sac = (await pull(cfg.hell, cfg.hellFromBlock || 0, [ethers.id("Sacrificed(address,uint256,uint256)")]))
+          .map(({ l, t }) => ({ time: t, wallet: "0x" + l.topics[1].slice(26), id: Number(BigInt(l.topics[2])), c15Id: Number(BigInt(l.topics[3])) }));
+        fs.writeFileSync(path.join(DIR, "hell.json"), JSON.stringify({ transfers: rows, sacrifices: sac }, null, 1));
+        console.log(sac.length, "sacrifices saved");
+      }
+    }
     if (cfg.lake) {
       const provider = new ethers.JsonRpcProvider(RPC), lake = new ethers.Contract(cfg.lake, LAKE_ABI, provider);
       const head = await provider.getBlockNumber(), out = [], times = {};
@@ -292,12 +400,31 @@ if (require.main === module) (async () => {
     return console.log(ev.length, "vault events saved");
   }
   const events = JSON.parse(fs.readFileSync(eventsFile, "utf8")), rarity = rarities();
+  const read = (f, d) => fs.existsSync(path.join(DIR, f)) ? JSON.parse(fs.readFileSync(path.join(DIR, f), "utf8")) : d;
+  const lines = f => fs.existsSync(path.join(DIR, f)) ? fs.readFileSync(path.join(DIR, f), "utf8").split("\n").filter(Boolean).map(JSON.parse) : [];
+  const boosts = lines("boosts.jsonl"), games = lines("games.jsonl");        // server-checked ledgers, one JSON row per line
+  const c15 = read("c15.json", null), hell = read("hell.json", null);
+  const c15Held = t => c15 ? held(c15.transfers, id => (rarity[c15.original[id]] || 1) * C15_MULT, t) : null;
   if (cmd === "clay") {
-    const t = arg ? Number(arg) : Math.floor(Date.now() / 1000), sim = simulate(events, rarity, t);
+    const t = arg ? Number(arg) : Math.floor(Date.now() / 1000), sim = simulate(events, rarity, t, { boosts });
+    const add = (w, v) => { w = w.toLowerCase(); sim.clay[w] = (sim.clay[w] || 0) + v; };
+    const rate = { ...sim.rate }, addRate = (w, v) => { w = w.toLowerCase(); rate[w] = (rate[w] || 0) + v; };
+    const ch = c15Held(t); if (ch) {
+      for (const [w, v] of Object.entries(ch.total)) add(w, v * CLAY_PER_WEIGHT_DAY);
+      for (const [w, v] of Object.entries(ch.now)) addRate(w, v * CLAY_PER_WEIGHT_DAY);
+    }
+    if (hell) {
+      const hh = held(hell.transfers, () => HELL_CLAY_PER_DAY, t);
+      for (const [w, v] of Object.entries(hh.total)) add(w, v);
+      for (const [w, v] of Object.entries(hh.now)) addRate(w, v);
+      for (const x of hell.sacrifices) if (x.time < t) add(x.wallet, HELL_BURN_CLAY);
+    }
+    for (const [w, v] of Object.entries(gameClay(games))) add(w, v);
     const lakeFile = path.join(DIR, "lake.json"), floor = o => Object.fromEntries(Object.entries(o).map(([w, c]) => [w, Math.floor(c)]));
     const clay = floor(sim.clay), mudd = fs.existsSync(lakeFile) ? floor(lakeMudd(JSON.parse(fs.readFileSync(lakeFile, "utf8")), t)) : {};
     const muddTokens = fs.existsSync(lakeFile) ? floor(muddByToken(JSON.parse(fs.readFileSync(lakeFile, "utf8")), t)) : {};
-    fs.writeFileSync(path.join(DIR, "clay.json"), JSON.stringify({ asOf: sim.now, clay, mudd, muddTokens }, null, 1));
+    const perDay = Object.fromEntries(Object.entries(rate).map(([w, v]) => [w, Math.round(v * 100) / 100]));
+    fs.writeFileSync(path.join(DIR, "clay.json"), JSON.stringify({ asOf: t, clay, rate: perDay, mudd, muddTokens }, null, 1));
     return console.log(Object.keys(clay).length, "wallets earning Clay");
   }
   if (cmd === "returns") {
@@ -308,7 +435,8 @@ if (require.main === module) (async () => {
   }
   if (cmd === "payout") {
     const upto = PAYDAYS.indexOf(arg); if (upto < 0) throw new Error("payday must be one of " + PAYDAYS.join(", "));
-    const sim = simulate(events, rarity, BOUNDS[upto + 1]);
+    const sim = simulate(events, rarity, BOUNDS[upto + 1], { boosts }), ch = c15Held(BOUNDS[upto + 1]);
+    if (ch) withC15(sim, ch);
     const lakeFile = path.join(DIR, "lake.json");
     const lake = fs.existsSync(lakeFile) ? lakeWeights(JSON.parse(fs.readFileSync(lakeFile, "utf8"))) : {};
     const { owed, chest, lakePool } = payouts(sim, cfg.pools, cfg.exclude || [], upto, lake);

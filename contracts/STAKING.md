@@ -87,3 +87,19 @@ MUDD stops counting at August 13, 00:00 Pacific, even for Claysons taken back la
 level (Deep 1,300+, Middle 500 to 1,299, Shallows under 500) and rare finish number, if any. The 13 rare finishes are
 drawn among Deep Claysons with one entry per 130 MUDD, at most one per Clayson; the same hash always gives the same draw.
 The picture job draws every wet and finished picture from this list, and shows the finish 13 hours after TakenBack.
+
+## Earning by holding, boosts and games
+
+- **C1.5s** earn by being held from January 1: weight = the original's rarity x 4, which gets Clay (10 per weight a day)
+  and a monthly royalty share. Selling one during a month forfeits that month's share for it. `sync` saves C1.5
+  transfers and originals to `staking/c15.json` (`c15` in the config).
+- **Sent to Hell** (`hell` in the config): 1,300 Clay once to the burning wallet, from `Sacrificed`, then 65 Clay a day
+  to whoever holds each NFT. No royalty share. Saved to `staking/hell.json`.
+- **Bonfire boosts:** Ember costs 650 Clay for 1.25x, Blaze costs 1,300 Clay for 1.5x, on one staked Clayson while it
+  stays staked. Rows go in `staking/boosts.jsonl` as `{"time","wallet","id","tier"}`. A boost the wallet can't afford at
+  that moment is ignored.
+- **Games and grave tokens:** rows in `staking/games.jsonl` as `{"wallet","day","kind","amount"}`, capped at 13 Clay a
+  day per wallet across all games.
+- Both ledgers must come from a server that checked each row. Nothing in a browser counts.
+- **Live counter:** `clay.json` carries `rate`, each wallet's Clay a day at `asOf`, and the dock ticks the balance up
+  every second from it.

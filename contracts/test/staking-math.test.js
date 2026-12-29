@@ -96,4 +96,41 @@ console.log("ok  Aug 13: the Finale Chest pays out, all", ethers.formatEther(tot
   assert.equal(r1.find(r => r.tokenId === 100).mudd, Math.floor((END - JAN1) / DAY * 8));
   console.log("ok  returns frozen at Aug 13: levels by MUDD, 13 rare finishes drawn among Deep from the seed");
 }
+// C1.5s earn by being held; selling one mid-month forfeits that month's share for it.
+{
+  const Z = "0x0000000000000000000000000000000000000000", X = "0x00000000000000000000000000000000000000e1", Y = "0x00000000000000000000000000000000000000e2";
+  const tr = [
+    { time: JAN1 - DAY, from: Z, to: X, id: 1 },                 // minted before the season: counts from Jan 1
+    { time: MAR13 + 5 * DAY, from: X, to: Y, id: 1 },            // sold mid-March
+  ];
+  const h = S.held(tr, () => 4, S.BOUNDS[3]);
+  assert(Math.abs(h.periods[0].weight[X] - 4 * (FEB13 - JAN1) / DAY) < 1e-9, "Feb weight for the holder");
+  assert(!h.periods[2].weight[X] && h.periods[2].forfeit > 0, "seller forfeits the month of the sale");
+  assert(Math.abs(h.periods[2].weight[Y] - 4 * (S.BOUNDS[3] - MAR13 - 5 * DAY) / DAY) < 1e-9, "buyer earns from the sale");
+  assert(Math.abs(h.total[X] - 4 * (MAR13 + 5 * DAY - JAN1) / DAY) < 1e-9, "Clay is kept for the time held");
+  const sim = S.withC15(S.simulate([], rarity, S.BOUNDS[3]), h);
+  const { owed } = S.payouts(sim, pools, [], 1);
+  assert(Number(ethers.formatEther(owed[X])) > 0.59, "a C1.5 alone takes the whole monthly share");
+  console.log("ok  C1.5s earn by being held; selling mid-month forfeits that month");
+}
+// Bonfire boosts cost Clay, need enough Clay, and raise the weight.
+{
+  const ev3 = [{ time: JAN1, type: "stake", wallet: A, id: 1, lock: 1 }];
+  const early = S.simulate(ev3, rarity, FEB13, { boosts: [{ time: JAN1 + DAY, wallet: A, id: 1, tier: "blaze" }] });
+  assert(!early.boosts[0].ok, "can't boost before having 1,300 Clay");
+  const t = JAN1 + 70 * DAY, base = S.simulate(ev3, rarity, END);
+  const b = S.simulate(ev3, rarity, END, { boosts: [{ time: t, wallet: A, id: 1, tier: "blaze" }] });
+  assert(b.boosts[0].ok);
+  const extra = 2 * 0.5 * (END - t) / DAY * 10;                // Common Diamond weight 2, +50%, 10 Clay per weight
+  assert(Math.abs(b.clay[A] - (base.clay[A] + extra - 1300)) < 1e-6, "boost adds weight and spends 1,300 Clay");
+  console.log("ok  Bonfire boosts spend Clay and raise the weight while staked");
+  assert(Math.abs(base.rate[A] || 0) < 1e-9 && Math.abs(S.simulate(ev3, rarity, FEB13).rate[A] - 20) < 1e-9, "live rate: 20 Clay a day for a Diamond Common, 0 after Aug 13");
+  console.log("ok  the dock's live counter rate matches the staking weight");
+}
+// Game Clay is capped per wallet per day.
+{
+  const g = S.gameClay([{ wallet: A, day: 1, kind: "game", amount: 10 }, { wallet: A, day: 1, kind: "grave", amount: 6 }, { wallet: A, day: 2, kind: "grave", amount: 2 }]);
+  assert.equal(g[A.toLowerCase()], 13 + 2);
+  console.log("ok  game and grave Clay capped at 13 a day per wallet");
+}
 console.log("all staking maths tests passed");
