@@ -1320,7 +1320,8 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
     <li>Only <b>unmasked</b> originals can be drowned: the ones that never made a <b>C1.5</b>.</li>
     <li>The Clayson you choose is the one chained to the block, with its number. Every holder gets their own stretch of lakebed.</li>
     <li>A drowned Clayson leaves your wallet and stays down here until <b>Friday, August 13, 2027</b>. Then you can take it back, and it won&rsquo;t look the same.</li>
-    <li>While it&rsquo;s under, you collect <b>MUDD points</b>, and you hold a picture of it chained to its block.</li>
+    <li>While it&rsquo;s under, you hold a picture of it chained to its block.</li>
+    <li>It gathers <b>MUDD</b> every day down here. The longer it stays under, the more it&rsquo;s re-formed when it comes back. <b>MUDD doesn&rsquo;t buy anything. It forms everything.</b></li>
     <li>It&rsquo;s always your choice. The &ldquo;Sink your Claysons&rdquo; stake at the dock is separate, and nothing leaves your wallet there.</li>
   </ul>
   <p id="downNow" class="eyebrow"></p>
@@ -4519,7 +4520,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   show(location.hash.slice(1)||'exterior');
   setTimeout(SAVES.start,900);
   // 2026-12-03: players with an old tab open kept playing an old build (the harpoon ending). Check for a newer build and offer a reload.
-  (function(){ var BUILD='2026-12-28-mudd'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
+  (function(){ var BUILD='2026-12-28-mudd2'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
     function check(){ if(told) return; fetch(location.pathname+'?build='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():'' }).then(function(t){ var m=/var BUILD='([^']+)'/.exec(t||''); if(m&&m[1]!==BUILD){ told=true;
       var d=document.createElement('div'); d.setAttribute('role','status'); d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#2a1a12;color:#f4e6c8;border-radius:18px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;font-size:14px;max-width:calc(100vw - 32px)';
       d.innerHTML='<span><b>The cabin has been updated.</b> Your karma and keys are kept.</span>'; var b=document.createElement('button'); b.type='button'; b.className='btn green'; b.textContent='Reload'; b.onclick=function(){ location.reload() }; d.appendChild(b); document.body.appendChild(d) } }).catch(function(){}) }
