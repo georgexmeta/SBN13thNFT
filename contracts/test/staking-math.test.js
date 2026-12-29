@@ -82,6 +82,8 @@ console.log("ok  Aug 13: the Finale Chest pays out, all", ethers.formatEther(tot
   console.log("ok  Aug 13: the Lake Pool pays drowned Claysons by time under, capped at Aug 13");
   const lm = S.lakeMudd([{ time: JAN1, type: "drown", wallet: C, id: 7 }], JAN1 + 10 * DAY);
   assert(Math.abs(lm[C] - 80) < 1e-9, "8 MUDD a day while drowned");
-  console.log("ok  drowned Claysons earn 8 MUDD a day");
+  const mt = S.muddByToken([{ time: JAN1, type: "drown", wallet: C, id: 7 }, { time: JAN1, type: "drown", wallet: C, id: 8 }], JAN1 + 10 * DAY);
+  assert(Math.abs(mt[7] - 80) < 1e-9 && Math.abs(mt[8] - 80) < 1e-9, "MUDD counted per Clayson, not pooled by wallet");
+  console.log("ok  drowned Claysons earn 8 MUDD a day each, counted per Clayson");
 }
 console.log("all staking maths tests passed");

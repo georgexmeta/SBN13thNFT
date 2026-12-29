@@ -141,7 +141,19 @@ function lakeWeights(drowns, until = END) {
   return w;
 }
 
-// MUDD for drowned Claysons: MUDD_PER_DAY for each day under, up to `until` (and never past END).
+// MUDD per drowned Clayson (tokenId -> MUDD): this is what sets its return tier and raffle entries.
+// A Clayson taken back and drowned again starts over, matching drownedAt in ClaysonLake.
+function muddByToken(drowns, until = END) {
+  const under = new Map(), out = {};
+  for (const e of [...drowns].sort((a, b) => a.time - b.time)) {
+    if (e.type === "drown") { under.set(e.id, e.time); out[e.id] = 0; }
+    else if (under.has(e.id)) { out[e.id] = Math.max(0, Math.min(e.time, until, END) - under.get(e.id)) / 86400 * MUDD_PER_DAY; under.delete(e.id); }
+  }
+  for (const [id, t] of under) out[id] = Math.max(0, Math.min(until, END) - t) / 86400 * MUDD_PER_DAY;
+  return out;
+}
+
+// MUDD for drowned Claysons by wallet, for display: MUDD_PER_DAY for each day under, up to `until` (and never past END).
 function lakeMudd(drowns, until) {
   const w = lakeWeights(drowns, until), out = {};
   for (const a in w) out[a] = w[a] / 86400 * MUDD_PER_DAY;
@@ -236,7 +248,7 @@ async function sync(cfg) {
   return out;
 }
 
-module.exports = { simulate, payouts, lakeWeights, lakeMudd, rewardTree, rarities, setBonus, BOUNDS, PAYDAYS };
+module.exports = { simulate, payouts, lakeWeights, lakeMudd, muddByToken, rewardTree, rarities, setBonus, BOUNDS, PAYDAYS };
 
 if (require.main === module) (async () => {
   const [cmd, arg] = process.argv.slice(2);
@@ -265,7 +277,8 @@ if (require.main === module) (async () => {
     const t = arg ? Number(arg) : Math.floor(Date.now() / 1000), sim = simulate(events, rarity, t);
     const lakeFile = path.join(DIR, "lake.json"), floor = o => Object.fromEntries(Object.entries(o).map(([w, c]) => [w, Math.floor(c)]));
     const clay = floor(sim.clay), mudd = fs.existsSync(lakeFile) ? floor(lakeMudd(JSON.parse(fs.readFileSync(lakeFile, "utf8")), t)) : {};
-    fs.writeFileSync(path.join(DIR, "clay.json"), JSON.stringify({ asOf: sim.now, clay, mudd }, null, 1));
+    const muddTokens = fs.existsSync(lakeFile) ? floor(muddByToken(JSON.parse(fs.readFileSync(lakeFile, "utf8")), t)) : {};
+    fs.writeFileSync(path.join(DIR, "clay.json"), JSON.stringify({ asOf: sim.now, clay, mudd, muddTokens }, null, 1));
     return console.log(Object.keys(clay).length, "wallets earning Clay");
   }
   if (cmd === "payout") {
