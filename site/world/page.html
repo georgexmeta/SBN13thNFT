@@ -444,6 +444,7 @@ body.infight .kinv{display:none}
 .kprog.bump{animation:bump .5s}
 body.infight .kprog{display:none}
 body:has(.card:not(.off)) .kprog{opacity:0;pointer-events:none}
+@media (max-width:860px){body:has(.card:not(.off):not(#c-inv)) .kinv{opacity:0;pointer-events:none}} /* George 2026-12-28: the keys covered the card's title on phones */
 @media (prefers-reduced-motion:reduce){.kprog u{transition:none}.kprog.bump{animation:none}}
 .invgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:6px 0 10px}
 @media (max-width:460px){.invgrid{grid-template-columns:repeat(2,1fr)}}
@@ -1185,19 +1186,20 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 <!-- Peddler -->
 <div class="card off" id="c-peddler" role="dialog" aria-labelledby="ph">
   <div class="eyebrow">The Melding Peddler</div>
-  <h2 id="ph">How many boxes are yours?</h2>
-  <p class="say" id="psay">&hellip;come closer. Earn me thirteen good karma first. Then show me your wallet. Every six Claysons gets you a Nightmare Box, and every seven gets you something special.</p>
+  <h2 id="ph">What&rsquo;ll it be?</h2>
+  <p class="say" id="psay">&ldquo;The Christmas boxes are done, friend. But my table never closes.&rdquo;</p>
   <p class="say" id="pstory" style="color:#e9c46a;font-size:14px;margin-top:-4px"></p>
+  <div id="pnext"></div>
   <p class="kgate" id="kgate"></p>
   <form class="row" id="pform">
-    <label for="wallet" class="crumb" style="flex-basis:100%">Wallet address</label>
+    <label for="wallet" class="crumb" style="flex-basis:100%">Show him your wallet</label>
     <input id="wallet" placeholder="0x..." autocomplete="off" spellcheck="false">
     <button class="btn red" type="submit">Ask him</button>
   </form>
   <div class="result" id="presult" aria-live="polite"></div>
   <div class="result" id="ptodock" hidden></div>
   <div class="result" id="pbox" hidden></div>
-  <div class="demo">Rule: earn 13 good karma by playing the games and searching the cabin, then check in. 1 Nightmare Box for every 6 Claysons, plus 1 Special Box for every 7 (13 held = 2 + 1). No more than 130 boxes are given in all. Counts follow your wallet live until they lock to an on-chain snapshot at 11:55 PM Pacific on Dec 24 (Christmas Eve). After that, buying or moving Claysons changes nothing. Checking in records your wallet address and karma so the team can see who is testing.</div>
+  <div class="demo">The Christmas box drop is over. You need 13 good karma before he checks a wallet. Checking in records your wallet address and karma so the team can see who is testing.</div>
 </div>
 
 <!-- Late Night Horror Quiz -->
@@ -1912,7 +1914,25 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
       if(top[0]>0) top[0]--; else if(top[1]>0) top[1]--; else break; tot-- }
     allocSrc=H; allocCache=A; return A }
   window.__alloc=function(){ var A=alloc(holders), n=0, s2=0; for(var w in A){ n+=A[w][0]; s2+=A[w][1] } return {nightmare:n,special:s2,total:n+s2,wallets:Object.keys(A).length} };
-  window.__gate=function(){ gate() };
+  window.__gate=function(){ gate(); pnext() };
+  // George 2026-12-28 ("he can't speak with the peddler"): the box drop is over, so the card opens on his games and the player's next step.
+  function pnext(){ var el=$('pnext'), st=K.st, G=window.__G||{}, k=st.keys||[], has=function(x){ return k.indexOf(x)>=0 }, pct=G.storyPct?G.storyPct():100, t='', b=[]; if(!el) return;
+    if(!st.axe) t='Find the <b>copper key</b> in the woodshed. He won\u2019t play his games with you until you have it.';
+    else {
+      if(!st.studioOpen) t='Use your <b>copper key</b> on the artist\u2019s boarded-up studio, down the left-hand trail.';
+      else if(!has('nightmare')&&!st.pplay) t='Play <b>one of his games</b>. It loosens the <b>black and white key</b> buried under the porch steps.';
+      else if(!has('nightmare')&&pct<35) t='Explore more of the story. You know '+pct+'%, and the <b>black and white key</b> under the porch steps comes loose at 35%.';
+      else if(!has('nightmare')){ t='Dig up the <b>black and white key</b>. It\u2019s under the porch steps, out in front of the cabin.'; b.push(['porch','Go to the porch steps']) }
+      else if(!has('special')) t='Find the <b>lavender key</b> in the chest of drawers in the Xmas parlour, under the portrait.';
+      else if(!has('lake')) t='Ask the <b>scarecrow</b> in the woods about the <b>gold key</b>. It\u2019s the last one.';
+      else if(!st.krampusDefeated) t=pct<99?'Learn <b>99%</b> of the story (you know '+pct+'%). Then Krampus will stand and fight at the dock.':'Krampus is waiting. Take the gold key to the <b>dock</b>, out the back door.';
+      else if(!st.peddlerEnd||st.peddlerEnd==='walk') t='He\u2019s waiting for you on the footbridge in the <b>north cove</b>.';
+      b.push(['dice','Roll the bones'],['roulette','Spin the wheel']) }
+    el.innerHTML=(t?'<p class="kgate ok"><span style="color:var(--gold)">Next:</span> '+t+'</p>':'')+(b.length?'<div class="row" style="margin-bottom:12px">'+b.map(function(x,i){ return '<button class="btn '+(x[0]==='porch'||(i===0&&!st.pplay)?'green':'')+'" type="button" data-pn="'+x[0]+'">'+x[1]+'</button>' }).join('')+'</div>':'');
+    Array.prototype.forEach.call(el.querySelectorAll('[data-pn]'),function(x){ x.addEventListener('click',function(e){ e.stopPropagation(); var g=x.getAttribute('data-pn'); closeCard();
+      if(g!=='porch'){ document.querySelector('#s-peddler .hot[data-card="'+g+'"]').click(); return }
+      show('exterior'); setTimeout(function(){ if(cur!=='exterior') return; var h=document.querySelector('#s-exterior .hide'); vp.scrollTo({left:vp.scrollWidth*.445-vp.clientWidth/2,behavior:RM?'auto':'smooth'}); if(h){ h.classList.remove('glint'); void h.offsetWidth; h.classList.add('glint') } },1000) }) }) }
+  function dropOver(){ return !UPG||listOver() }
   function gate(){ var g=K.st.good, ok=g>=KARMA_NEED, el=$('kgate'); if(!el) return; el.className='kgate'+(ok?' ok':'');
     el.innerHTML=ok?'&#9650; '+g+' good karma. The Peddler will see you now'+(K.st.peddlerEnd==='caught'?', lopsided and dripping, but open for business.':'.'):'&#9650; '+g+' of '+KARMA_NEED+' good karma. Play the games and search the cabin to earn the rest.' }
   function setBoxes(n,sp){
@@ -2157,10 +2177,11 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     if(!/^0x[0-9a-f]{40}$/.test(a)){ $('psay').textContent='That is not a wallet. That is a smudge. Try 0x and 40 more.'; out.innerHTML=''; return }
     if(!holders){ $('psay').textContent='My ledger is still drying. Ask again in a moment.'; return }
     var n=holders[a]||0; CHECKIN(a,'peddler',n);
-    if(!n){ setBoxes(0); $('psay').textContent='No Claysons in there. No Claysons, no boxes. Come back with clay on your hands.'; out.innerHTML=''; return }
+    if(!n){ setBoxes(0); $('psay').textContent=dropOver()?'\u201cNo Claysons in there. Doesn\u2019t matter tonight. My table plays anyone.\u201d':'No Claysons in there. No Claysons, no boxes. Come back with clay on your hands.'; out.innerHTML=''; return }
     $('psay').textContent=Q[Math.floor(Math.random()*Q.length)]; K.done('peddler');
     var al=alloc(holders)[a]||[0,0], boxes=al[0], sp=al[1];
     setBoxes(boxes,sp);
+    if(!boxes&&dropOver()){ $('psay').textContent='\u201cI know your clay. The box drop is over, but you\u2019re welcome at my table.\u201d'; out.innerHTML=''; return }
     if(!boxes){ $('psay').textContent='Only '+n+'? Bring me six and we\u2019ll talk. One box for every six.'; out.innerHTML='<b>0 Nightmare Boxes</b>You hold '+n+' Clayson'+(n===1?'':'s')+'. Hold 6 or more to qualify.'; return }
     if(sp) $('psay').textContent='Seven or more\u2026 these are not for everyone. I keep the special ones for you.';
     var html='<b>'+boxes+' Nightmare Box'+(boxes===1?'':'es')+(sp?' + '+sp+' Special Box'+(sp===1?'':'es'):'')+'</b>You hold '+n+' Clayson'+(n===1?'':'s')+'. The Peddler has set aside:<div class="boxes">';
@@ -4466,7 +4487,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   show(location.hash.slice(1)||'exterior');
   setTimeout(SAVES.start,900);
   // 2026-12-03: players with an old tab open kept playing an old build (the harpoon ending). Check for a newer build and offer a reload.
-  (function(){ var BUILD='2026-12-28-caught'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
+  (function(){ var BUILD='2026-12-28-peddler'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
     function check(){ if(told) return; fetch(location.pathname+'?build='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():'' }).then(function(t){ var m=/var BUILD='([^']+)'/.exec(t||''); if(m&&m[1]!==BUILD){ told=true;
       var d=document.createElement('div'); d.setAttribute('role','status'); d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#2a1a12;color:#f4e6c8;border-radius:18px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;font-size:14px;max-width:calc(100vw - 32px)';
       d.innerHTML='<span><b>The cabin has been updated.</b> Your karma and keys are kept.</span>'; var b=document.createElement('button'); b.type='button'; b.className='btn green'; b.textContent='Reload'; b.onclick=function(){ location.reload() }; d.appendChild(b); document.body.appendChild(d) } }).catch(function(){}) }
