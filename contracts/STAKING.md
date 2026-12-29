@@ -67,8 +67,8 @@ and earn nothing.
 
 ## Reward order
 
-Burning first, drowning second, the cemetery last (George, December 28). Drowned Claysons earn MUD points, not Clay
-(George, December 29): 8 MUD a day while under, written by `clay` to `staking/clay.json` under `mud`, from
+Burning first, drowning second, the cemetery last (George, December 28). Drowned Claysons earn MUDD points, not Clay
+(George, December 29): 8 MUDD a day while under, written by `clay` to `staking/clay.json` under `mudd`, from
 `staking/lake.json`. They also get their Lake Pool share in WETH on August 13. Burial earns grave tokens and never WETH.
 It isn't in this script yet, because no trustworthy record of a tended grave exists.
 
