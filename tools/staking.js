@@ -37,9 +37,9 @@ const CLAY_PER_WEIGHT_DAY = 10, MONTHLY_SHARE = 0.60, LAKE_SHARE = 0.20;
 // Untying to drown (George, Dec 28): a 90% fee on what a normal early exit would forfeit, so the holder keeps 10% of that
 // month's share and of the Finale Chest weight earned so far. The 90% goes to the Finale Chest like any forfeit.
 const DROWN_KEEP = 0.10;
-// Reward order (George, Dec 28): C1.5s earn the most, then drowning, then burial. Drowned Claysons earn 8 Clay a day while
-// under (above burial's 5 a day, below a Campfire Common's 10) plus their Lake Pool share in WETH on Aug 13.
-const DROWN_CLAY_PER_DAY = 8;
+// Reward order (George, Dec 28): burning first, drowning second, the cemetery last. Drowned Claysons earn MUD points
+// (George, Dec 29), not Clay: 8 MUD a day while under, plus their Lake Pool share in WETH on Aug 13.
+const MUD_PER_DAY = 8;
 
 const LAKE_ABI = ["event Drowned(address indexed wallet, uint256 indexed tokenId)", "event TakenBack(address indexed wallet, uint256 indexed tokenId)"];
 const VAULT_ABI = [
@@ -141,10 +141,10 @@ function lakeWeights(drowns, until = END) {
   return w;
 }
 
-// Clay for drowned Claysons: DROWN_CLAY_PER_DAY for each day under, up to `until` (and never past END).
-function lakeClay(drowns, until) {
+// MUD for drowned Claysons: MUD_PER_DAY for each day under, up to `until` (and never past END).
+function lakeMud(drowns, until) {
   const w = lakeWeights(drowns, until), out = {};
-  for (const a in w) out[a] = w[a] / 86400 * DROWN_CLAY_PER_DAY;
+  for (const a in w) out[a] = w[a] / 86400 * MUD_PER_DAY;
   return out;
 }
 
@@ -236,7 +236,7 @@ async function sync(cfg) {
   return out;
 }
 
-module.exports = { simulate, payouts, lakeWeights, lakeClay, rewardTree, rarities, setBonus, BOUNDS, PAYDAYS };
+module.exports = { simulate, payouts, lakeWeights, lakeMud, rewardTree, rarities, setBonus, BOUNDS, PAYDAYS };
 
 if (require.main === module) (async () => {
   const [cmd, arg] = process.argv.slice(2);
@@ -263,10 +263,9 @@ if (require.main === module) (async () => {
   const events = JSON.parse(fs.readFileSync(eventsFile, "utf8")), rarity = rarities();
   if (cmd === "clay") {
     const t = arg ? Number(arg) : Math.floor(Date.now() / 1000), sim = simulate(events, rarity, t);
-    const lakeFile = path.join(DIR, "lake.json"), all = { ...sim.clay };
-    if (fs.existsSync(lakeFile)) for (const [w, c] of Object.entries(lakeClay(JSON.parse(fs.readFileSync(lakeFile, "utf8")), t))) all[w] = (all[w] || 0) + c;
-    const clay = Object.fromEntries(Object.entries(all).map(([w, c]) => [w, Math.floor(c)]));
-    fs.writeFileSync(path.join(DIR, "clay.json"), JSON.stringify({ asOf: sim.now, clay }, null, 1));
+    const lakeFile = path.join(DIR, "lake.json"), floor = o => Object.fromEntries(Object.entries(o).map(([w, c]) => [w, Math.floor(c)]));
+    const clay = floor(sim.clay), mud = fs.existsSync(lakeFile) ? floor(lakeMud(JSON.parse(fs.readFileSync(lakeFile, "utf8")), t)) : {};
+    fs.writeFileSync(path.join(DIR, "clay.json"), JSON.stringify({ asOf: sim.now, clay, mud }, null, 1));
     return console.log(Object.keys(clay).length, "wallets earning Clay");
   }
   if (cmd === "payout") {

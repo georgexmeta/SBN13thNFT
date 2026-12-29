@@ -67,9 +67,10 @@ and earn nothing.
 
 ## Reward order
 
-C1.5s earn the most, then drowning, then burial (George, December 28). Drowned Claysons earn 8 Clay a day while under,
-added by `clay` from `staking/lake.json`, plus their Lake Pool share in WETH on August 13. Burial earns up to 5 Clay a day
-and never WETH; it isn't in this script yet, because no trustworthy record of a tended grave exists.
+Burning first, drowning second, the cemetery last (George, December 28). Drowned Claysons earn MUD points, not Clay
+(George, December 29): 8 MUD a day while under, written by `clay` to `staking/clay.json` under `mud`, from
+`staking/lake.json`. They also get their Lake Pool share in WETH on August 13. Burial earns grave tokens and never WETH.
+It isn't in this script yet, because no trustworthy record of a tended grave exists.
 
 ## What the royalties actually pay
 
