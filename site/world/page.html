@@ -3763,8 +3763,8 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
         autoT=setInterval(function(){ n--; if(n<=0){ clearInterval(autoT); startOver(); return } $('restartIn').textContent='Starting over by itself in '+n+'…' },1000) },2500) }
     function startOver(){ var keep={cseed:st.cseed,rolls:st.rolls,owned:st.owned,gv:1,runs:(st.runs||0)+1};
       // George 2026-12-21 (playtest): block every later save, so a late save (scene change, sync) can't write old search flags back
-      // George 2026-12-19: a reset must not hand back opened boxes or wipe gifts, the lake stake or the connected wallet
-      ['gifts','opened','openedBy','boxN','boxS','stake','wallet','verified','wkind','gw','advm'].forEach(function(k){ if(st[k]!=null) keep[k]=st[k] });
+      // George 2026-12-19: a reset must not hand back opened boxes or wipe gifts, the lake stake, the connected wallet or anybody's graves
+      ['gifts','opened','openedBy','boxN','boxS','stake','wallet','verified','wkind','gw','advm','graves','coffin'].forEach(function(k){ if(st[k]!=null) keep[k]=st[k] });
       window.__noSave=1;
       try{ localStorage.setItem(window.SAVE_KEY,JSON.stringify(keep)); localStorage.removeItem('claysons:gameState') }catch(e){} location.replace(location.pathname+location.search+'#exterior'); location.reload() }
     $('restart').addEventListener('click',function(e){ e.stopPropagation(); if(Date.now()<readyAt) return; startOver() });
