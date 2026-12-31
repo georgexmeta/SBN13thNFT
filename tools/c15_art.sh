@@ -6,6 +6,8 @@
 set -euo pipefail
 CA="$1"; SUB="$2"; DIR="docs/$SUB"
 tools/drop_switch.sh || true
+# Sent to Hell and Down the Lake pictures and info (does nothing until HELL_CA and LAKE_CA are in the live page).
+if [[ "$SUB" == c15 ]]; then timeout 240 python3 tools/endgame_art.py || echo "endgame art: failed this round"; fi
 # George 2026-12-23 ("NO LEAKS ANYWHERE"): test C1.5 pictures stay unpublished until the Christmas Day mint opens (12:15 AM Pacific).
 if [[ "$SUB" == c15test && $(date -u +%s) -lt 1798186500 ]]; then echo "holding test C1.5 pictures until Christmas Day"; exit 0; fi
 mkdir -p "$DIR"
