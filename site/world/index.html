@@ -4660,8 +4660,8 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     function mined(tx,n){ n=n||0; return new Promise(function(res){ setTimeout(res,2000) }).then(function(){ return upgRpc('eth_getTransactionReceipt',[tx]).catch(function(){ return null }) }).then(function(q){ if(q&&q.result) return q.result; if(n>45) return null; return mined(tx,n+1) }) }
     // ---- drowning one: choose it, look at it again, send it, then check with the chain that this exact number is at the bottom ----
     var free={}, pickId=0, step=0, busy=false;
-    var NO={'the lake is closed':'The lake isn\u2019t taking anyone right now.','the lake is paused':'The lake is paused. Try again later.','it made a C1.5, so it can\'t drown':'That one made a C1.5, so it can\u2019t be drowned.'};
-    // George 2026-12-31: bury or drown, never both, and either one holds until August 13. The cemetery keeps its graves in this browser's save, so this stops honest mix-ups only
+    var NO={'the lake is closed':'The lake isn\u2019t taking anyone right now.','the lake is paused':'The lake is paused. Try again later.','it made a C1.5, so it can\'t drown':'That one made a C1.5, so it can\u2019t be drowned.','it\'s buried':'That one is buried, so it can\u2019t be drowned.'};
+    // George 2026-12-31: bury or drown, never both, and either one holds until August 13. This reads the graves in this browser's save; the lake contract refuses every Clayson on the cemetery's list by itself
     function inGrave(id){ var g=K.st.graves; return !!(g&&g.w===wkey()&&g.ids&&g.ids.indexOf(id)>=0) }
     function say(t){ var e=$('drownSay'); e.textContent=t||''; e.hidden=!t }
     function pickUI(){ if(!isOpen(LAKE_CA)||busy) return; var w=wkey(), box=$('drownBox'), go=$('drownGo'), ids=w&&mineNow[w]||[];
@@ -4822,7 +4822,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   show(location.hash.slice(1)||'exterior');
   setTimeout(SAVES.start,900);
   // 2026-12-03: players with an old tab open kept playing an old build (the harpoon ending). Check for a newer build and offer a reload.
-  (function(){ var BUILD='2026-12-31-coffin'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
+  (function(){ var BUILD='2026-12-31-lake-list'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
     function check(){ if(told) return; fetch(location.pathname+'?build='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():'' }).then(function(t){ var m=/var BUILD='([^']+)'/.exec(t||''); if(m&&m[1]!==BUILD){ told=true;
       var d=document.createElement('div'); d.setAttribute('role','status'); d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#2a1a12;color:#f4e6c8;border-radius:18px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;font-size:14px;max-width:calc(100vw - 32px)';
       d.innerHTML='<span><b>The cabin has been updated.</b> Your karma and keys are kept.</span>'; var b=document.createElement('button'); b.type='button'; b.className='btn green'; b.textContent='Reload'; b.onclick=function(){ location.reload() }; d.appendChild(b); document.body.appendChild(d) } }).catch(function(){}) }
