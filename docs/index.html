@@ -2193,7 +2193,8 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     function send(tx){ return resume().then(function(p){ if(!p){ open(); throw 'connect' }
       return (chain===4663?Promise.resolve():switchTo(4663)).then(function(){ if(chain!==4663) throw 'chain';
         return p.request({method:'eth_sendTransaction',params:[tx.value?{from:K.st.verified,to:tx.to,data:tx.data,value:tx.value}:{from:K.st.verified,to:tx.to,data:tx.data}]}) }) }) }
-    return {sign:sign,send:send,ok:ok,label:label,open:open,__out:out,swap:swap,short:short,on:function(){ return WALLET_ON },chains:CHAINS} })();
+    var asks=0; function hold(f){ return function(a,b){ asks++; return f(a,b).finally(function(){ asks-- }) } }
+    return {sign:hold(sign),send:hold(send),asking:function(){ return asks>0 },ok:ok,label:label,open:open,__out:out,swap:swap,short:short,on:function(){ return WALLET_ON },chains:CHAINS} })();
   $('wbtn').addEventListener('click',function(e){ e.stopPropagation(); if(openCard===$('c-wallet')){ closeCard(); return } WALLET.open() });
   $('ch00w').addEventListener('click',function(e){ e.stopPropagation(); WALLET.open() });
   $('wswap').addEventListener('click',function(e){ e.stopPropagation(); WALLET.swap() });
@@ -2210,7 +2211,11 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     function keep(){ try{ localStorage.setItem(KEY,JSON.stringify(c)) }catch(e){} }
     function active(){ return ON&&!!c.sig&&!!K.st.verified&&c.w===K.st.verified }
     function snap(){ var o={}; for(var k in K.st) if(LOCAL.indexOf(k)<0) o[k]=K.st[k]; return o }
-    function hash(o){ var t=JSON.stringify(o), h=5381; for(var i=0;i<t.length;i++) h=(h*33^t.charCodeAt(i))>>>0; return h+':'+t.length }
+    function hash(o){ var t=flat(plain(o)), h=5381; for(var i=0;i<t.length;i++) h=(h*33^t.charCodeAt(i))>>>0; return h+':'+t.length }
+    // Two saves are the same game whatever order their parts were written in. Opening the page notes "0 boxes opened" for the wallet, which isn't progress.
+    function plain(o){ o=JSON.parse(JSON.stringify(o)); var b=o.openedBy; if(b){ Object.keys(b).forEach(function(w){ if(!b[w].n&&!b[w].s) delete b[w] }); if(!Object.keys(b).length) delete o.openedBy } return o }
+    function flat(x){ return x&&typeof x==='object'?Array.isArray(x)?'['+x.map(flat).join()+']':'{'+Object.keys(x).sort().map(function(k){ return k+':'+flat(x[k]) }).join()+'}':JSON.stringify(x) }
+    function same(d){ var o={}; for(var k in d) if(LOCAL.indexOf(k)<0) o[k]=d[k]; return flat(plain(o))===flat(plain(snap())) }
     function pct(){ return window.__G&&__G.storyPct?__G.storyPct():0 }
     function keysN(){ return (K.st.axe?1:0)+(K.st.keys||[]).length }
     function sum(){ return {pct:pct(),done:Object.keys(K.st.done||{}).length,good:K.st.good,bad:K.st.bad,keys:keysN(),won:!!K.st.krampusDefeated} }
@@ -2232,6 +2237,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       return call({op:'load'}).then(function(r){ busy=false; if(c.w!==w) return; if(!r.ok){ bad(r); return } ready=true; state='ok';
         if(!r.data){ c.id=''; delete c.h; keep(); return push() }
         c.t=r.at; if(settle(r.id)){ if(!c.h) c.h=hash(snap()); keep(); ui(); return push() }
+        if(same(r.data)){ c.id=r.id; c.h=hash(snap()); delete c.pend; pick=null; keep(); ui(); return }
         if(blank()||(c.h&&hash(snap())===c.h)){ apply(r); return }
         ask(r) }).catch(function(){ busy=false; if(c.w===w){ state='err'; ui() } }) }
     function ask(r){ if(blank()){ apply(r); return } pick=r; state='ask'; WALLET.open(true) }
@@ -2260,7 +2266,10 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       window.__noSave=1; c=t&&t.c||{}; keep();
       try{ localStorage.removeItem('claysons:gameState'); sessionStorage.setItem('cabin:swapped',t?'back':'new') }catch(e){}
       location.replace(location.pathname+location.search+'#exterior'); location.reload(); return true }
-    function keepMine(){ var r=pick; if(!r) return; merge(K.st,r.data); K.save(); push(true).then(function(){ if(state==='ok'){ pick=null; ui(); closeCard(); K.toast('<b>Saved.</b> This game is the one on your wallet now.') } }) }
+    // The question can sit open while another device plays on, so look again before acting on the answer.
+    function newest(go){ if(!pick||busy) return; busy=true; var w=c.w; call({op:'load'}).then(function(r){ busy=false; if(c.w!==w||!pick) return; if(!r.ok){ bad(r); return } var old=pick; if(r.data) pick=r; go(pick.id!==old.id) })
+      .catch(function(){ busy=false; K.toast('Couldn\u2019t reach your save. Try again in a moment.',true) }) }
+    function keepMine(moved){ var r=pick; if(!r) return; if(moved){ ui(); K.toast('Your wallet\u2019s game just moved on somewhere else. Take another look, then pick.',true); return } merge(K.st,r.data); K.save(); push(true).then(function(){ if(state==='ok'){ pick=null; ui(); closeCard(); K.toast('<b>Saved.</b> This game is the one on your wallet now.') } }) }
     // ask for the one signature, or just carry on if this browser already has it
     function enable(){ if(!ON||!K.st.verified) return Promise.resolve(); if(active()) return pull();
       return WALLET.sign('save progress','Free, no gas. Lets claysons.xyz save and load this wallet\u2019s game.').then(function(R){ c={w:R.w,msg:R.msg,sig:R.sig}; keep(); ready=false; pick=null; return pull() })
@@ -2268,14 +2277,14 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
         .catch(function(e){ if(e!=='connect'){ state='nosign'; ui() } }) }
     function off(){ push(false,true); c={}; keep(); pick=null; ready=false; state='' }
     function ago(t){ var m=Math.floor((Date.now()-t)/60000); return m<1?'just now':m<60?m+' min ago':new Date(t).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}) }
-    function game(p,k){ return Number(p||0)+'% of the story, '+Number(k||0)+' key'+(+k===1?'':'s') }
+    function game(p,k,g){ return Number(p||0)+'% of the story, '+Number(k||0)+' key'+(+k===1?'':'s')+', '+Number(g||0)+' good karma' }
     function ui(){ var el=$('wsave'), v=K.st.verified, ks=$('ksaved'); if(!el) return; if(ks) ks.textContent=active()&&state!=='err'&&!pick?'Your game saves to your wallet.':ON?'Karma is saved in this browser. Connect your wallet to take it with you.':'Karma is saved in this browser for now.';
       el.hidden=!ON||!v; if(el.hidden){ el.innerHTML=''; return }
-      if(pick&&active()){ el.innerHTML='<b>Two games found. Which one do you want?</b><br>On your wallet: '+game(pick.sum&&pick.sum.pct,pick.sum&&pick.sum.keys)+' (saved '+ago(pick.at)+')<br>In this browser: '+game(pct(),keysN())+'<br><small>The one you don\u2019t pick is replaced.</small><div class="row"><button class="btn green" type="button" data-s="load">Load my wallet\u2019s game</button><button class="btn" type="button" data-s="mine">Keep this one</button></div>' }
+      if(pick&&active()){ el.innerHTML='<b>Two games found. Which one do you want?</b><br>On your wallet: '+game(pick.sum&&pick.sum.pct,pick.sum&&pick.sum.keys,pick.data.good)+' (saved '+ago(pick.at)+')<br>In this browser: '+game(pct(),keysN(),K.st.good)+'<br><small>The one you don\u2019t pick is replaced.</small><div class="row"><button class="btn green" type="button" data-s="load">Load my wallet\u2019s game</button><button class="btn" type="button" data-s="mine">Keep this one</button></div>' }
       else if(active()) el.innerHTML=state==='err'?'<b>Couldn\u2019t reach your save.</b> Your game is safe in this browser and will try again by itself.':state==='load'?'Looking for your saved game\u2026':'<b>\u2713 Your game saves to this wallet.</b>'+(c.t?' Last saved '+ago(c.t)+'.':'');
       else if(c.no===v) el.innerHTML='<b>This wallet type can\u2019t save yet.</b> Your game stays in this browser.';
       else el.innerHTML='<b>'+(state==='nosign'?'Saving is off.':'Save your game to this wallet?')+'</b> Sign once. It\u2019s free, with no gas.<div class="row"><button class="btn green" type="button" data-s="on">Turn on saving</button></div>';
-      Array.prototype.forEach.call(el.querySelectorAll('[data-s]'),function(b){ b.addEventListener('click',function(e){ e.stopPropagation(); var k=b.getAttribute('data-s'); if(k==='on') enable(); else if(k==='load'){ if(pick) apply(pick) } else keepMine() }) }) }
+      Array.prototype.forEach.call(el.querySelectorAll('[data-s]'),function(b){ b.addEventListener('click',function(e){ e.stopPropagation(); var k=b.getAttribute('data-s'); if(k==='on') enable(); else if(k==='load') newest(function(){ apply(pick) }); else newest(keepMine) }) }) }
     // First thing on the front path: offer the wallet before any progress is made. Once per visit, and always skippable.
     function start(){ var seen=null, sw=null; if(K.st.verified&&!K.st.gw){ K.st.gw=K.st.verified; K.save() }
       try{ sw=sessionStorage.getItem('cabin:swapped'); sessionStorage.removeItem('cabin:swapped') }catch(e){}
@@ -2286,7 +2295,9 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       if(seen||!WALLET.on()||openCard||cur!=='exterior'||(K.st.verified&&(!ON||c.no===K.st.verified))) return;
       try{ sessionStorage.setItem('cabin:start','1') }catch(e){} WALLET.open(true) }
     if(ON){ setInterval(function(){ if(!active()) return; if(!ready){ if(state==='err'&&Date.now()-lastPush>60000){ lastPush=Date.now(); pull() } return } if(Date.now()-lastPush>45000) push() },5000);
-      document.addEventListener('visibilitychange',function(){ if(document.hidden) push(false,true) }) }
+      // Phones keep the page open in the background, so coming back to it checks for a newer game from another device. Not while the wallet is being asked something.
+      var left=0; document.addEventListener('visibilitychange',function(){ if(document.hidden){ left=Date.now(); push(false,true); return }
+        var d=$('okpop'); if(left&&Date.now()-left>20000&&active()&&!window.__noSave&&!WALLET.asking()&&!(d&&!d.hidden)) pull() }) }
     return {on:ON,ui:ui,enable:enable,off:off,start:start,push:push,use:use} })();
   $('wskipB').addEventListener('click',function(){ closeCard() });
   WALLET.label(); SAVES.ui();
