@@ -191,12 +191,28 @@ function held(transfers, rate, until = END, from = START) {
   return { total, periods, now };
 }
 
-// Game Clay: ledger rows { wallet, day, kind, amount } (kind: "game" or "grave"), capped per wallet per day.
+// Game Clay: ledger rows { wallet, day, kind, amount } (kind: "tend", "dig" or a game's name), capped per wallet per day.
+// "candle" rows (Tomb of Remembrance, Dec 31) are MUDD, not Clay: see candleMudd.
 function gameClay(rows) {
   const day = {};
-  for (const r of rows) { const k = r.wallet.toLowerCase() + ":" + r.day; day[k] = (day[k] || 0) + Number(r.amount || 0); }
+  for (const r of rows) {
+    if (r.kind === "candle") continue; const k = r.wallet.toLowerCase() + ":" + r.day; day[k] = (day[k] || 0) + Number(r.amount || 0); }
   const out = {};
   for (const k in day) { const w = k.split(":")[0]; out[w] = (out[w] || 0) + Math.min(day[k], GAME_CLAY_CAP); }
+  return out;
+}
+
+// Candle MUDD: 1 per wallet per Pacific day, until the Aug 13 freeze. A wallet total only: it never changes a drowned
+// Clayson's finish level or its entries for the 13 rare finishes.
+const CANDLE_MUDD = 1, FREEZE_DAY = Math.floor((END - 7 * 3600) / 86400);
+function candleMudd(rows) {
+  const seen = new Set(), out = {};
+  for (const r of rows) {
+    if (r.kind !== "candle" || r.day >= FREEZE_DAY) continue;
+    const w = r.wallet.toLowerCase(), k = w + ":" + r.day;
+    if (seen.has(k)) continue;
+    seen.add(k); out[w] = (out[w] || 0) + CANDLE_MUDD;
+  }
   return out;
 }
 
@@ -349,7 +365,7 @@ async function sync(cfg) {
   return out;
 }
 
-module.exports = { simulate, payouts, held, gameClay, withC15, BOOSTS, GAME_CLAY_CAP, C15_MULT, HELL_BURN_CLAY, HELL_CLAY_PER_DAY, lakeWeights, lakeMudd, muddByToken, returns, rewardTree, rarities, setBonus, BOUNDS, PAYDAYS };
+module.exports = { simulate, payouts, held, gameClay, candleMudd, withC15, BOOSTS, GAME_CLAY_CAP, C15_MULT, HELL_BURN_CLAY, HELL_CLAY_PER_DAY, lakeWeights, lakeMudd, muddByToken, returns, rewardTree, rarities, setBonus, BOUNDS, PAYDAYS };
 
 if (require.main === module) (async () => {
   const [cmd, arg] = process.argv.slice(2);
@@ -422,6 +438,7 @@ if (require.main === module) (async () => {
     for (const [w, v] of Object.entries(gameClay(games))) add(w, v);
     const lakeFile = path.join(DIR, "lake.json"), floor = o => Object.fromEntries(Object.entries(o).map(([w, c]) => [w, Math.floor(c)]));
     const clay = floor(sim.clay), mudd = fs.existsSync(lakeFile) ? floor(lakeMudd(JSON.parse(fs.readFileSync(lakeFile, "utf8")), t)) : {};
+    for (const [w, v] of Object.entries(candleMudd(games))) mudd[w] = (mudd[w] || 0) + v;    // wallet MUDD only, never muddTokens
     const muddTokens = fs.existsSync(lakeFile) ? floor(muddByToken(JSON.parse(fs.readFileSync(lakeFile, "utf8")), t)) : {};
     const perDay = Object.fromEntries(Object.entries(rate).map(([w, v]) => [w, Math.round(v * 100) / 100]));
     fs.writeFileSync(path.join(DIR, "clay.json"), JSON.stringify({ asOf: t, clay, rate: perDay, mudd, muddTokens }, null, 1));
