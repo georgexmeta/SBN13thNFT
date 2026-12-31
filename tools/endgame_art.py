@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
-"""Pictures and NFT info for the two January 1 collections. Run by the C1.5 art job (tools/c15_art.sh) every round.
+"""Pictures and NFT info for the three endgame collections. Run by the C1.5 art job (tools/c15_art.sh) every round.
 
   python3 tools/endgame_art.py                 read the chain, then make whatever is missing
   python3 tools/endgame_art.py hell NUMBER...  only draw these Sent to Hell pictures
   python3 tools/endgame_art.py under NUMBER... only draw these Down the Lake pictures
+  python3 tools/endgame_art.py grave NUMBER... only make these Laid to Rest pictures (no Gemini credit)
 
 Sent to Hell (HELL_CA in docs/index.html): every Clayson burned at the post gets docs/hell/<number>.jpg and .json.
 Down the Lake (LAKE_CA): every drowned Clayson gets docs/under/<number>.jpg and .json, and its floating figure in docs/lake.
-Does nothing while those two addresses are empty. Needs GEMINI_API_KEY to draw; OPENSEA_API_KEY makes OpenSea look again.
+Laid to Rest (GRAVE_CA): every buried Clayson gets docs/grave/<number>.jpg and .json, its coffin in the plot with its number on the lid.
+Does nothing while those addresses are empty. Needs GEMINI_API_KEY to draw; OPENSEA_API_KEY makes OpenSea look again.
 Until a picture is drawn the Clayson's own art stands in, marked by <number>.fallback, and the next round tries again.
 """
 import base64, io, json, os, re, subprocess, sys, tempfile, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
-from PIL import Image, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 DOCS, SITE = os.path.join(ROOT, 'docs'), 'https://claysons.xyz/'
@@ -20,6 +22,7 @@ RPC = os.environ.get('RPC', 'https://rpc.mainnet.chain.robinhood.com')
 FIRST = int(os.environ.get('FROM_BLOCK', 148000000))    # the public RPC refuses scans that start at block 0
 SACRIFICED = '0x5775dd722bdea6d49ec629b1cf3f2c28dc060a6bb4f2313aad40a4ab7321e674'                                    # Sacrificed(address,uint256,uint256)
 DROWNED = '0x538f03872f7072fb2241ec74a3d93e9b7b506968f80fdf4cdaf8c640b26c604e'                                       # Drowned(address,uint256)
+BURIED = '0x7172a0afbfba9fa78d43e7d79023dc8bd376557f691e23acb5e8527dbe2295a9'                                        # Buried(address,uint256)
 AT_ONCE = 6                                             # new pictures a round, so the C1.5 pictures never wait long
 HELL = ("This exact claymation character has been sent to hell and is burning there. Keep the same character: same head, face, wounds, clothes, gear, weapons, pose, framing and size in the picture, fully recognisable, no mask added and no horns added. "
         "The character itself is ON FIRE: bright chunky orange and yellow plasticine flames rise from the top of the head, the shoulders, the back, the sleeves, the hands and the gear, but the face stays clear. Replace the whole backdrop with a hand-made plasticine underworld cavern: jagged dark red clay rock pillars, drips of molten clay hanging from the roof, glowing orange clay lava swirling behind and below, faint smoke. "
@@ -88,11 +91,28 @@ def under(n):
     return pic
 
 
+def grave(n):
+    """The sealed coffin in its plot (George 2026-12-31), with the number in green clay on the lid."""
+    pic = Image.open(f'{ROOT}/site/tools/coffin_plate.jpg').convert('RGB')
+    font = ImageFont.truetype(f'{ROOT}/site/tools/fredoka/Fredoka.ttf', 84); font.set_variation_by_name('Bold')
+    face = Image.new('L', pic.size, 0); ImageDraw.Draw(face).text((506, 672), f'#{n}', font=font, fill=255, anchor='mm')
+    face = face.filter(ImageFilter.GaussianBlur(.8)); soft = face.filter(ImageFilter.GaussianBlur(4))
+    part = lambda mask, share: mask.point(lambda v: int(v * share))
+    edge = lambda x, y: part(ImageChops.multiply(ImageChops.subtract(face, ImageChops.offset(soft, x, y)), face), .8)
+    pic.paste((20, 8, 14), mask=part(ImageChops.offset(face, 4, 6).filter(ImageFilter.GaussianBlur(4)), .8))
+    pic.paste((116, 178, 24), mask=face)
+    pic.paste((186, 230, 90), mask=edge(3, 4)); pic.paste((56, 94, 12), mask=edge(-3, -4))
+    return pic
+
+
 def info(kind, n, c15=None):
     pairs = [('Clayson', f'#{n}')]
     if kind == 'hell':
         name, text = f'Sent to Hell #{n}', f'Claysons #{n}, burned at the Sacrificial Post by its own C1.5 and sent to hell. The original is gone forever.'
         pairs += [('Fate', 'Burned at the post'), ('Lit by', f'C1.5 #{c15}')]
+    elif kind == 'grave':
+        name, text = f'Laid to Rest #{n}', f'Claysons #{n}, sealed in its coffin in the cemetery. It can be dug up from Friday, August 13, 2027. This picture can\'t be sold or moved.'
+        pairs += [('Fate', 'Buried'), ('Comes back', 'August 13, 2027')]
     else:
         name, text = f'Down the Lake #{n}', f'Claysons #{n}, chained by the neck to a cement block at the bottom of the lake. It comes back up on Friday, August 13, 2027. This picture can\'t be sold or moved.'
         pairs += [('Fate', 'Drowned'), ('Comes back', 'August 13, 2027')]
@@ -105,7 +125,7 @@ def make(kind, n):
     out = f'{DOCS}/{kind}/{n}'
     os.makedirs(os.path.dirname(out), exist_ok=True)
     try:
-        {'hell': hell, 'under': under}[kind](n).resize((1024, 1024), 1).save(out + '.jpg', quality=88)
+        {'hell': hell, 'under': under, 'grave': grave}[kind](n).resize((1024, 1024), 1).save(out + '.jpg', quality=88)
         if os.path.exists(out + '.fallback'): os.remove(out + '.fallback')
         return True
     except Exception as e:
@@ -130,7 +150,7 @@ def nudge(ca, kind, n):
 def main():
     page = open(f'{DOCS}/index.html', encoding='utf-8').read()
     todo, seen = [], []
-    for kind, name, topic in (('hell', 'HELL_CA', SACRIFICED), ('under', 'LAKE_CA', DROWNED)):
+    for kind, name, topic in (('hell', 'HELL_CA', SACRIFICED), ('under', 'LAKE_CA', DROWNED), ('grave', 'GRAVE_CA', BURIED)):
         found = re.search(rf"\b{name}='(0x[0-9a-fA-F]{{40}})'", page)
         if not found: continue
         for e in events(found[1], topic):
@@ -145,7 +165,7 @@ def main():
         path, new = f'{DOCS}/{kind}/{n}.json', json.dumps(info(kind, n, c15), indent=1)
         if not os.path.exists(path) or open(path).read() != new: open(path, 'w').write(new)
     # stage it for the job's own publish step
-    subprocess.run(['git', 'add'] + [d for d in ('docs/hell', 'docs/under', 'docs/lake') if os.path.isdir(f'{ROOT}/{d}')], cwd=ROOT, check=False)
+    subprocess.run(['git', 'add'] + [d for d in ('docs/hell', 'docs/under', 'docs/grave', 'docs/lake') if os.path.isdir(f'{ROOT}/{d}')], cwd=ROOT, check=False)
     head = int(rpc('eth_blockNumber', []), 16)
     for kind, n, _, ca, block in seen:
         if head - block < 200000 and os.path.exists(f'{DOCS}/{kind}/{n}.json'): nudge(ca, kind, n)
