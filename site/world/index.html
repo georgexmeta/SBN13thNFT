@@ -1327,6 +1327,7 @@ body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
   <div class="epics" id="drownSample"><figure><img src="img/endgame/under-7.jpg?v=1" alt="Clayson #7 sinking in the lake with a chain around its neck tied to a cement block" width="480" height="480" loading="lazy"><figcaption>Sample: #7, going under</figcaption></figure></div>
   <ul class="erules">
     <li>Only <b>unmasked</b> originals can be drowned: the ones that never made a <b>C1.5</b>.</li>
+    <li><b>Bury it or drown it, never both.</b> Either way, you&rsquo;re locked in until Friday, August 13, 2027.</li>
     <li>The Clayson you choose is the one chained to the block, with its number. Every holder gets their own stretch of lakebed.</li>
     <li>A drowned Clayson leaves your wallet and stays down here until <b>Friday, August 13, 2027</b>. Then you can take it back, and it won&rsquo;t look the same.</li>
     <li>While it&rsquo;s under, you hold a picture of it chained to its block.</li>
@@ -4411,6 +4412,8 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     // ---- drowning one: choose it, look at it again, send it, then check with the chain that this exact number is at the bottom ----
     var free={}, pickId=0, step=0, busy=false;
     var NO={'the lake is closed':'The lake isn\u2019t taking anyone right now.','the lake is paused':'The lake is paused. Try again later.','it made a C1.5, so it can\'t drown':'That one made a C1.5, so it can\u2019t be drowned.'};
+    // George 2026-12-31: bury or drown, never both, and either one holds until August 13. The cemetery keeps its graves in this browser's save, so this stops honest mix-ups only
+    function inGrave(id){ var g=K.st.graves; return !!(g&&g.w===wkey()&&g.ids&&g.ids.indexOf(id)>=0) }
     function say(t){ var e=$('drownSay'); e.textContent=t||''; e.hidden=!t }
     function pickUI(){ if(!isOpen(LAKE_CA)||busy) return; var w=wkey(), box=$('drownBox'), go=$('drownGo'), ids=w&&mineNow[w]||[];
       $('drownNot').hidden=true; $('drownSample').hidden=true; box.hidden=false; go.disabled=false;
@@ -4418,11 +4421,11 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       var ask=ids.filter(function(id){ return free[id]===undefined });
       if(ask.length){ box.innerHTML='<p>Looking through your Claysons\u2026</p>'; go.disabled=true; go.textContent='Choose a Clayson';
         if(!pickUI.on){ pickUI.on=true; many(ask.map(function(id){ return {to:UPGRADES_CA,data:'0x4a7fc7ad'+w32(id)} })).then(function(r){ ask.forEach(function(id,i){ if(!r[i]||!r[i].result) throw 0; free[id]=/^0xf{256}$/.test(r[i].result) }); pickUI.on=false; pickUI() }).catch(function(){ setTimeout(function(){ pickUI.on=false },5000); box.innerHTML='<p>The chain isn\u2019t answering. Try again in a minute.</p>' }) } return }
-      if(ids.indexOf(pickId)<0||!free[pickId]){ pickId=0; step=0 }
-      if(step&&pickId){ box.innerHTML='<div class="sure"><img src="'+pic(pickId)+'" alt="Clayson #'+pickId+'"><div><h3>Drown #'+pickId+'?</h3><p>This exact Clayson leaves your wallet and goes to the bottom. You can take it back from <b>Friday, August 13, 2027</b>.</p></div></div><div class="row"><button class="btn" type="button" id="drownBack">Choose another</button></div>'; go.textContent='Drown #'+pickId; return }
+      if(ids.indexOf(pickId)<0||!free[pickId]||inGrave(pickId)){ pickId=0; step=0 }
+      if(step&&pickId){ box.innerHTML='<div class="sure"><img src="'+pic(pickId)+'" alt="Clayson #'+pickId+'"><div><h3>Drown #'+pickId+'?</h3><p>This exact Clayson leaves your wallet and goes to the bottom. It&rsquo;s <b>locked down there until Friday, August 13, 2027</b>. You can&rsquo;t change your mind before then.</p></div></div><div class="row"><button class="btn" type="button" id="drownBack">Choose another</button></div>'; go.textContent='Drown #'+pickId; return }
       if(!ids.length){ box.innerHTML='<p>No Claysons in this wallet.</p>'; go.disabled=true; go.textContent='Choose a Clayson'; return }
       var top=box.querySelector('.pick'), at=top?top.scrollTop:0;
-      box.innerHTML='<p>Choose the one to drown. Masked ones stay dry.</p><div class="pick">'+ids.slice().sort(function(a,b){ return free[b]-free[a]||a-b }).map(function(id){ return '<button type="button" data-pick="'+id+'" aria-pressed="'+(id===pickId)+'"'+(free[id]?'':' disabled')+'><img src="'+pic(id)+'" alt="" loading="lazy">#'+id+(free[id]?'':'<small>made a C1.5</small>')+'</button>' }).join('')+'</div>';
+      box.innerHTML='<p>Choose the one to drown. Masked and buried ones stay dry.</p><div class="pick">'+ids.slice().sort(function(a,b){ return (free[b]&&!inGrave(b))-(free[a]&&!inGrave(a))||a-b }).map(function(id){ return '<button type="button" data-pick="'+id+'" aria-pressed="'+(id===pickId)+'"'+(free[id]&&!inGrave(id)?'':' disabled')+'><img src="'+pic(id)+'" alt="" loading="lazy">#'+id+(!free[id]?'<small>made a C1.5</small>':inGrave(id)?'<small>buried</small>':'')+'</button>' }).join('')+'</div>';
       box.querySelector('.pick').scrollTop=at; go.disabled=!pickId; go.textContent=pickId?'Next: #'+pickId:'Choose a Clayson' }
     $('drownBox').addEventListener('click',function(e){ var b=e.target.closest('[data-pick]'); if(b){ pickId=+b.dataset.pick; say(''); pickUI() } else if(e.target.closest('#drownBack')){ step=0; say(''); pickUI() } });
     $('drownGo').addEventListener('click',function(){ if(!isOpen(LAKE_CA)||busy) return; var w=wkey(), id=pickId; if(!w){ WALLET.open(); return } if(!id) return; if(!step){ step=1; pickUI(); return }
@@ -4433,6 +4436,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
         if(addr(r[0])!==w) throw {say:'#'+id+' isn\u2019t in this wallet any more. Nothing was sent.'};
         if(!r[1].result) throw {say:'The chain isn\u2019t answering. Nothing was sent. Try again in a minute.'};
         if(!/^0xf{256}$/.test(r[1].result)){ free[id]=false; throw {say:'#'+id+' made a C1.5, so it can\u2019t be drowned. Nothing was sent.'} }
+        if(inGrave(id)) throw {say:'#'+id+' is buried, so it can\u2019t be drowned. Nothing was sent.'};
         if(r[2].error) throw {say:NO[revertMsg(r[2].error)]||'The lake won\u2019t take #'+id+' right now. Nothing was sent.'};
         if(wkey()!==w) throw {say:'You switched wallets. Nothing was sent.'};
         say('Confirm it in your wallet. Check that it says #'+id+'.'); return WALLET.send({to:CLAYSONS_CA,data:data}) })
@@ -4561,7 +4565,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   show(location.hash.slice(1)||'exterior');
   setTimeout(SAVES.start,900);
   // 2026-12-03: players with an old tab open kept playing an old build (the harpoon ending). Check for a newer build and offer a reload.
-  (function(){ var BUILD='2026-12-31-endgame'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
+  (function(){ var BUILD='2026-12-31-either'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
     function check(){ if(told) return; fetch(location.pathname+'?build='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():'' }).then(function(t){ var m=/var BUILD='([^']+)'/.exec(t||''); if(m&&m[1]!==BUILD){ told=true;
       var d=document.createElement('div'); d.setAttribute('role','status'); d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#2a1a12;color:#f4e6c8;border-radius:18px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;font-size:14px;max-width:calc(100vw - 32px)';
       d.innerHTML='<span><b>The cabin has been updated.</b> Your karma and keys are kept.</span>'; var b=document.createElement('button'); b.type='button'; b.className='btn green'; b.textContent='Reload'; b.onclick=function(){ location.reload() }; d.appendChild(b); document.body.appendChild(d) } }).catch(function(){}) }
