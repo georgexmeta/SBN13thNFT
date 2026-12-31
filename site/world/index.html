@@ -255,6 +255,7 @@ button{font:inherit;color:inherit}
 .btn{appearance:none;cursor:pointer;border:1px solid var(--rule);background:var(--panel-2);padding:11px 16px;border-radius:3px;font-family:var(--mono);font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
 .btn:hover{border-color:var(--ash)}
 .btn.red{background:linear-gradient(180deg,#e8242a,var(--blood) 55%,var(--blood-dk));border-color:#0000;color:#fff}
+.btn.sharex{display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;color:var(--bone)}.btn.sharex[hidden]{display:none}.btn.sharex svg{width:1.05em;height:1.05em;fill:currentColor;flex:none}.sharerow{margin-top:10px}.sharerow:empty{display:none}
 .btn.green{background:#173118;border-color:#3d6b2f;color:var(--ooze)}
 .result{margin-top:12px;font-family:var(--mono);font-size:13px;color:var(--bone);line-height:1.5}
 .result b{font-family:var(--display);font-weight:400;font-size:40px;color:var(--gold);letter-spacing:.02em;display:block;line-height:1}
@@ -1180,7 +1181,7 @@ body.plotting .mmap,body.plotting #mmap{display:none}
   <div class="advbar"><div class="advst"><span class="mid">Pairs <b id="advn">0/15</b></span><span class="mid">Turns <b id="advt">0</b></span><span id="advbw" hidden>Best <b id="advb"></b></span><span title="13 wins = +1 good karma">Wins <b id="advw13">0/13</b></span></div><button class="btn green" type="button" id="advagain" hidden>Play again</button><button class="btn" type="button" id="advx">Close</button></div>
 </div>
 <div class="overlay" id="death" hidden role="dialog" aria-labelledby="deathh"><span class="deathrun" id="deathrun"></span><img src="img/krampus.png?v=1" alt="Krampus, a gaunt clay goat-demon with curled horns"><h2 id="deathh">Krampus found you.</h2><p id="deathp"></p><button class="btn red tryagain" type="button" id="restart">Keep going</button><p class="deathtip" id="deathtip"></p><p id="restartIn" style="font-size:12px;opacity:.6"></p></div>
-<div class="overlay gold" id="milestone" hidden role="dialog" aria-labelledby="mileh"><img id="mileimg" src="img/key.png?v=1" alt=""><h2 id="mileh"></h2><p id="milep"></p><div class="row" style="justify-content:center;gap:10px"><button class="btn green" type="button" id="mileok">Keep going</button><button class="btn" type="button" id="mileno" hidden>Not now</button></div></div>
+<div class="overlay gold" id="milestone" hidden role="dialog" aria-labelledby="mileh"><img id="mileimg" src="img/key.png?v=1" alt=""><h2 id="mileh"></h2><p id="milep"></p><div class="row" style="justify-content:center;gap:10px"><button class="btn green" type="button" id="mileok">Keep going</button><button class="btn" type="button" id="mileno" hidden>Not now</button></div><div id="mileshare"></div></div>
 <div class="vign" id="vign"></div>
 
 <!-- Karma -->
@@ -1208,6 +1209,7 @@ body.plotting .mmap,body.plotting #mmap{display:none}
   <div class="kbar"><span style="color:#9be06f">Good karma<b id="kgood">0</b></span><span style="color:#ff6b5e">Bad karma<b id="kbad">0</b></span><span style="color:var(--gold)">Objectives<b id="kdone">0/13</b></span><span style="color:#8fd3ff">Story<b id="kstory">0%</b></span></div>
   <div style="font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:#9fc6ff;margin-top:10px">THE WALK ROUND CAMP DIAMOND-HAND LAKE</div><div class="shorewalk" id="kshore" aria-label="How much of the walk round the lake is open"></div>
   <p id="kmissing" style="font-size:12px;line-height:1.45;margin:8px 0 0;color:#cfe8ff"></p>
+  <div class="sharerow" id="kshare"></div>
   <div class="badge13" id="badge13">All 13 done. The cabin knows your name.</div>
   <ul class="objs" id="objs"></ul>
   <div class="demo">Exploring may count toward future surprises from the artist. <span id="ksaved">Karma is saved in this browser for now.</span></div>
@@ -1429,6 +1431,12 @@ body.plotting .mmap,body.plotting #mmap{display:none}
 
 <script>
 // George 2026-12-22: claysons.xyz/world/?c15test runs the C1.5 mint against the test contracts (TEST_UPGRADES_CA below) with its own save.
+// George 2026-12-31: Share to X when a key is found, a mask is minted and the game is finished at 100%. Opens X with the post written; the player sends it.
+window.shareX=function(text){ return '<a class="btn sharex" target="_blank" rel="noopener" href="https://x.com/intent/tweet?text='+encodeURIComponent(text).replace(/'/g,'%27')+'&amp;url='+encodeURIComponent('https://claysons.xyz/')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z"/></svg>Share to X</a>' };
+window.SHARE={
+  key:function(n,name){ return n<4?'I found '+name+' in the Claysons cabin. That\u2019s key '+n+' of 4. \uD83D\uDDDD\uFE0F\n\nCome search Camp Diamond-Hand Lake with me. @Clayson13th':'I found '+name+' in the Claysons cabin. That\u2019s all 4 keys. \uD83D\uDDDD\uFE0F\n\nNext stop, the dock on Camp Diamond-Hand Lake. @Clayson13th' },
+  mint:function(token,mask,c15){ return 'Clayson #'+token+' just put on '+mask+' and became Claysons C1.5'+(c15!=null?' #'+c15:'')+'. \uD83C\uDFAD\n\nOnly 130 will ever wear a mask. @Clayson13th' },
+  done:function(){ return 'I finished the Claysons cabin at 100%. Every key, every clue, and the murder on Camp Diamond-Hand Lake is solved. \uD83E\uDE93\n\nCan you work out who did it? @Clayson13th' } };
 window.C15TEST=/[?&]c15test\b/.test(location.search); window.SAVE_KEY=window.C15TEST?'cabin:karma:c15test':'cabin:karma';
 
 // George 2026-12-19: every key unlock plays a clay padlock film (media/unlock3d.js). then() always runs, even if 3D can't load.
@@ -2760,13 +2768,14 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
         // George 2026-12-23: once the mint is signed and confirmed, the film of the mask going on plays, then the result shows.
         var G=giftById(T[0]), kind=it.box||'n';
         var c15=tokenFrom(rc,UPGRADES_CA); okHide();
-        function showMinted(){ okPop(giftImg(G)+'<h3>Claysons C1.5'+(c15!=null?' #'+c15:'')+'</h3><p><b>It\u2019s in your wallet:</b> #'+token+' wearing '+escH(T[1])+'. Your original #'+token+' stays in your wallet too. Its masked picture shows up on OpenSea shortly.</p><div class="row">'+replayBtn(G,kind)+'<button class="btn green" type="button" data-okclose="1">Close</button></div>'); SAY().innerHTML=escH(T[4].replace(/One of yours|One of your( Commons| Claysons)?/,'#'+token))+replayBtn(G,kind); goldOffer(); sealedUI() }
+        function showMinted(){ okPop(giftImg(G)+'<h3>Claysons C1.5'+(c15!=null?' #'+c15:'')+'</h3><p><b>It\u2019s in your wallet:</b> #'+token+' wearing '+escH(T[1])+'. Your original #'+token+' stays in your wallet too. Its masked picture shows up on OpenSea shortly.</p><div class="row">'+replayBtn(G,kind)+(/^mask-/.test(T[0])?shareX(SHARE.mint(token,shMask(T[1]),c15)):'')+'<button class="btn green" type="button" data-okclose="1">Close</button></div>'); SAY().innerHTML=escH(T[4].replace(/One of yours|One of your( Commons| Claysons)?/,'#'+token))+replayBtn(G,kind); goldOffer(); sealedUI() }
         if(G) giftFilm(G,kind,showMinted); else showMinted() }) })
     .catch(function(e){ okHide(); if(e&&e.code===4001) fail('Cold feet? Keep it, then. Come back when you\u2019re sure.'); else if(e==='chain') fail('Switch your wallet to Robinhood Chain, then try again.'); else if(e==='connect') fail('Connect your wallet first.'); else fail((e&&e.say)||'Something slipped. Try again.') }) }
   // George 2026-12-22: "mint the box, reveal later". An unopened box can be minted as a sealed Claysons Gift Box NFT (BOXES_CA), which can be
   // sold or kept, and revealed later onto a Clayson its holder picks: a mask becomes a C1.5 of that Clayson, cat parts just crumble.
   // The gift inside was fixed by the wallet that earned the box; the revealer's story gate sets the odds, as when opening a box here.
   var BOXMINTED_T='0x1f856853281a8128e423f15b37e9907cbaeae87fb15009afd7481b1b5038bc6f', BOXREVEALED_T='0xdd530a4884543ec620a676fbe61bd2d328a096b0a263bde1b6574bf212f596e4', MINTBOX_SEL='0x03350a91', REVEAL_SEL='0x279578d5', BOXESOF_SEL='0xcb524594', BOXOF_SEL='0x6ab33a3c', BOXNAME=['Nightmare Box','Special Box'];
+  function shMask(n){ return String(n).split(',')[0].replace(/^The /,'the ') } // 'The Golden Owl, a gold clay mask' reads as 'the Golden Owl' in a post
   function catGift(id){ return /^cat|^schrodinger/.test(id) }
   // George 2026-12-23: success has to be unmissable. A pop-up while the chain confirms, then one with the result.
   function okPop(html){ var d=$('okpop'); if(!d){ d=document.createElement('div'); d.id='okpop'; d.className='okpop'; d.setAttribute('role','dialog'); d.setAttribute('aria-live','polite'); document.body.appendChild(d);
@@ -2847,7 +2856,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
             if(catGift(g[0])) SAY().innerHTML='<b>'+g[1]+'.</b> '+g[3]+' The box crumbles to clay. #'+token+' keeps its face.'+owe+replayBtn(g,kind);
             else { var T=TRADES.filter(function(t){ return t[0]===g[0] })[0]; SAY().innerHTML='<b>'+g[1]+'.</b> '+escH(T?T[4].replace(/One of yours|One of your( Commons| Claysons)?/,'#'+token):'#'+token+' wears it now.')+' Your C1.5 is in your wallet.'+replayBtn(g,kind) }
             okPop(giftImg(g)+'<h3>'+g[1]+'</h3>'+(catGift(g[0])?'<p>'+g[3]+'</p><p>The box crumbled to clay. Nothing was minted, and #'+token+' keeps its face.</p>'+(owe?'<p>'+owe+'</p>':''):'<p><b>Claysons C1.5'+(c15!=null?' #'+c15:'')+' is in your wallet:</b> #'+token+' wearing it. Your original #'+token+' stays in your wallet too. Its masked picture shows up on OpenSea shortly.</p>')
-              +'<div class="row">'+replayBtn(g,kind)+'<button class="btn green" type="button" data-okclose="1">Close</button></div>');
+              +'<div class="row">'+replayBtn(g,kind)+(/^mask-/.test(g[0])?shareX(SHARE.mint(token,shMask(g[1]),c15)):'')+'<button class="btn green" type="button" data-okclose="1">Close</button></div>');
             goldOffer(); sealedUI() }) }) }) })
     .catch(function(e){ okHide(); if(e&&e.code===4001) fail('Changed your mind? It stays sealed.'); else if(e==='chain') fail('Switch your wallet to Robinhood Chain, then try again.'); else if(e==='connect') fail('Connect your wallet first.'); else fail((e&&e.say)||'Something slipped. Try again.') }) }
 
@@ -3733,11 +3742,12 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
 
     // ---------- milestones ----------
     var mq=[];
-    function milestone(img,h,p,btn,fn,no){ mq.push([img,h,p,btn,fn,no]); if(mq.length===1) showM() }
+    // A 7th argument is a ready-written post: the card then gets a Share to X button, which leaves the card open.
+    function milestone(img,h,p,btn,fn,no,post){ mq.push([img,h,p,btn,fn,no,post]); if(mq.length===1) showM() }
     G.milestone=milestone;
     // George 2026-12-21 (playtest): text can be a function, worked out when the card shows, so the story % always matches the toasts.
     // A 6th argument adds a second button ("Not now") that just closes the card.
-    function showM(){ var m=mq[0]; if(!m) return; $('mileimg').src=m[0]; $('mileh').innerHTML=m[1]; $('milep').innerHTML=typeof m[2]==='function'?m[2]():m[2]; $('mileok').textContent=m[3]||'Keep going'; $('mileno').hidden=!m[5]; if(m[5]) $('mileno').textContent=m[5]===true?'Not now':m[5]; $('milestone').hidden=false; setTimeout(function(){ $('mileok').focus() },60) }
+    function showM(){ var m=mq[0]; if(!m) return; $('mileimg').src=m[0]; $('mileh').innerHTML=m[1]; $('milep').innerHTML=typeof m[2]==='function'?m[2]():m[2]; $('mileok').textContent=m[3]||'Keep going'; $('mileno').hidden=!m[5]; if(m[5]) $('mileno').textContent=m[5]===true?'Not now':m[5]; $('mileshare').innerHTML=m[6]?shareX(m[6]):''; $('milestone').hidden=false; setTimeout(function(){ $('mileok').focus() },60) }
     $('mileok').addEventListener('click',function(e){ e.stopPropagation(); $('milestone').hidden=true; var m=mq.shift(); if(m&&m[4]) m[4](); setTimeout(showM,250) });
     $('mileno').addEventListener('click',function(e){ e.stopPropagation(); $('milestone').hidden=true; mq.shift(); setTimeout(showM,250) });
 
@@ -3750,8 +3760,9 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       var WHERE={nightmare:'the Nightmare Box key is buried under the porch steps out front (play the Peddler’s games first)',lake:'the gold Lake key comes last, somewhere in the woods',special:'the Special Box key is in a drawer in the Xmas parlour, under the portrait'};
       var left=['nightmare','special','lake'].filter(function(k){ return st.keys.indexOf(k)<0 }).map(function(k){ return WHERE[k] });
       var USE={nightmare:'It opens the black and white Nightmare Boxes under the tree, and the gifts inside, when they open on Christmas Day.',lake:'It opens one lock: the padlock on the dock behind the cabin. With 13 good karma you can try it now, but Krampus only fights someone who knows the whole story.',special:'It opens the lavender Special Boxes under the tree, and the gifts inside, when they open on Christmas Day.'};
-      if(n<3) milestone('img/key-'+KEYIMG[id]+'.png?v=1','Key '+(n+1)+' of 4',KEYN[id]+'. <small>'+USE[id]+'</small><br>'+(left.length===1?'One left: ':'Still out there: ')+left.join('; and ')+'.');
-      else milestone('img/key-'+KEYIMG[id]+'.png?v=1','All 4 keys',function(){ return 'Copper for the studio. Black and white for the Nightmare Boxes. Lavender for the Special Boxes. <b>Gold for the dock.</b> '+(st.good>=13?'When you’re ready, go to the back door and try the padlock.':'Come back with <b>13 good karma</b> (you have '+st.good+') and try the padlock.')+'<br><small>Whatever waits past the dock only stands and fights someone who knows <b>99%</b> of the story. You know '+storyPct()+'%.</small>' },'To the dock',function(){ show('dock') },cur==='path'||cur==='woods'?'Stay in the woods':true);
+      var SHKEY={nightmare:'the Nightmare Box key',lake:'the gold Lake key',special:'the Special Box key'};
+      if(n<3) milestone('img/key-'+KEYIMG[id]+'.png?v=1','Key '+(n+1)+' of 4',KEYN[id]+'. <small>'+USE[id]+'</small><br>'+(left.length===1?'One left: ':'Still out there: ')+left.join('; and ')+'.',0,0,0,SHARE.key(n+1,SHKEY[id]));
+      else milestone('img/key-'+KEYIMG[id]+'.png?v=1','All 4 keys',function(){ return 'Copper for the studio. Black and white for the Nightmare Boxes. Lavender for the Special Boxes. <b>Gold for the dock.</b> '+(st.good>=13?'When you’re ready, go to the back door and try the padlock.':'Come back with <b>13 good karma</b> (you have '+st.good+') and try the padlock.')+'<br><small>Whatever waits past the dock only stands and fights someone who knows <b>99%</b> of the story. You know '+storyPct()+'%.</small>' },'To the dock',function(){ show('dock') },cur==='path'||cur==='woods'?'Stay in the woods':true,SHARE.key(4,SHKEY[id]));
       changed() };
     G.tryKey3=function(){
       if(st.spKey||st.keys.indexOf('special')>=0){ K.toast('You already have the Special Box key.'); return }
@@ -3925,7 +3936,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
         var cx=R.left+R.width/2-A.left, cy=R.top+R.height*.45-A.top; c.style.left=cx+'px'; c.style.top=cy+'px'; $('s-dock').appendChild(c);
         var a=Math.random()*6.28, v=60+Math.random()*220; c.animate([{transform:'none'},{transform:'translate('+(Math.cos(a)*v)+'px,'+(Math.sin(a)*v*.6+220)+'px) rotate('+(Math.random()*500)+'deg)'}],{duration:1300,easing:'steps(10)',fill:'forwards'}).onfinish=function(){ c.remove() } })() }
       setTimeout(function(){ if(kr){ kr.remove(); kr=null } st.krampusDefeated=Date.now(); st.solved=1; fighting=false; document.body.classList.remove('infight'); $('s-dock').classList.remove('fight'); K.save(); K.add(13,0); changed();
-        milestone('img/krampus.png?v=1','Krampus shattered','Thirteen blue-flame slashes. He came apart the way he was put together: stolen pieces of clay, a horn here, a hoof there, pressed together by someone who knew what they were doing.<br><b>The murder of the artist is solved. Who made him isn’t.</b> The north cove is open. Somebody is waiting on the footbridge.<br><small>+13 good karma</small>','Back to the cabin',function(){ show('inside') }) },1300) }
+        milestone('img/krampus.png?v=1','Krampus shattered','Thirteen blue-flame slashes. He came apart the way he was put together: stolen pieces of clay, a horn here, a hoof there, pressed together by someone who knew what they were doing.<br><b>The murder of the artist is solved. Who made him isn’t.</b> The north cove is open. Somebody is waiting on the footbridge.<br><small>+13 good karma</small>','Back to the cabin',function(){ show('inside') },0,storyPct()>=100?SHARE.done():'') },1300) }
 
     // ---------- story %, the forks in the path and the three endings (George 2026-12-02) ----------
     // George 2026-12-02: two cobblestone paths leave the woods. Each splits in 2, then 2 again (8 routes).
@@ -4032,7 +4043,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     function storyMissing(){ var out=[]; storyParts().forEach(function(x){ if(!x[0]&&out.indexOf(x[1])<0) out.push(x[1]) }); return out }
     G.storyMissing=storyMissing;
     G.storyPct=storyPct;
-    var ks=$('kstory'); var oldSync=sync; sync=function(){ var g=oldSync(); g.storyPercent=storyPct(); g.pathTaken=st.route.p; g.pathEnding=st.route.end; g.rightTurns=rightTurns(st.route.p); g.wrongTurns=st.wrongTurns||0; if(ks) ks.textContent=g.storyPercent+'%'; var km=$('kmissing'); if(km){ var m=storyMissing(); km.innerHTML=st.krampusDefeated||!m.length?'':'<b>Still to explore for 99%:</b> '+m.join('; ')+'.' } return g }; G.sync=sync;
+    var ks=$('kstory'); var oldSync=sync; sync=function(){ var g=oldSync(); g.storyPercent=storyPct(); g.pathTaken=st.route.p; g.pathEnding=st.route.end; g.rightTurns=rightTurns(st.route.p); g.wrongTurns=st.wrongTurns||0; if(ks) ks.textContent=g.storyPercent+'%'; var kx=$('kshare'); if(kx&&!!kx.firstChild!==(g.storyPercent>=100&&!!st.krampusDefeated)) kx.innerHTML=kx.firstChild?'':shareX(SHARE.done()); var km=$('kmissing'); if(km){ var m=storyMissing(); km.innerHTML=st.krampusDefeated||!m.length?'':'<b>Still to explore for 99%:</b> '+m.join('; ')+'.' } return g }; G.sync=sync;
     // ---------- George 2026-12-24: story progress bar. Shows storyPct() and nothing else, so it always matches the karma card; tap it for what's still missing ----------
     (function(){
       var last=-1, s0=sync, p=$('kprog');
@@ -4097,7 +4108,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       var need=[]; if(st.visited.indexOf('inside')<0) need.push('go inside his cabin'); if(!st.pbio) need.push('read his story behind the portrait in the cabin'); if(st.visited.indexOf('door')<0) need.push('find his boarded-up studio through the dead trees, left of the cabin');
       if(need.length){ thud(); K.toast('<b>The drawer.</b> It’s jammed shut, swollen with damp. Whoever owns this place doesn’t trust strangers. First '+need.join(', ')+'.',true); return }
       st.axe=1; K.save(); K.add(1,0); squish(1); thud(); axeTag();
-      milestone('img/key-copper.png?v=1','Key 1 of 4','The Studio key. You tug the stiff drawer open. Under the wood shavings, at the very back: a green-flecked copper key on a loop of twine. The tag reads <b>STUDIO</b>.<br><b>His studio is locked up tight.</b> Go back past the cabin and take the left trail through the dead trees.<br><small>+1 good karma</small>','Keep going') });
+      milestone('img/key-copper.png?v=1','Key 1 of 4','The Studio key. You tug the stiff drawer open. Under the wood shavings, at the very back: a green-flecked copper key on a loop of twine. The tag reads <b>STUDIO</b>.<br><b>His studio is locked up tight.</b> Go back past the cabin and take the left trail through the dead trees.<br><small>+1 good karma</small>','Keep going',0,0,SHARE.key(1,'the Studio key')) });
     $('chop').addEventListener('click',function(e){ e.stopPropagation(); if(st.studioOpen){ show('shed'); return }
       if(!st.axe){ crack(.4); K.toast('<b>Boarded shut.</b> Planks nailed across the door, a chain and a padlock. You’ll need <b>Key 1, the Studio key</b>. There’s an old woodshed in the middle of the woods, down the right trail.'); return }
       UNLOCKFX({keys:['copper'],lock:'iron',title:'Key 1, the Studio key',done:'The chain drops and the rotten planks pull away.'},function(){
