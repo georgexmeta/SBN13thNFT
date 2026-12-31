@@ -861,7 +861,7 @@ body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
 .pick img{display:block;width:100%;aspect-ratio:1;border-radius:7px;margin-bottom:4px}
 .pick button[aria-pressed=true]{border-color:#7fd8ff;background:rgba(127,216,255,.22)}
 .pick button:disabled{cursor:not-allowed;opacity:.5}.pick button:disabled img{filter:grayscale(1)}.pick small{display:block;font-size:10px;font-weight:600}
-.sure{display:flex;gap:14px;align-items:center;margin:0 0 12px}.sure img{width:132px;border-radius:12px;flex:none}.sure h3{margin:0 0 6px}.sure p{margin:0}
+.sure{display:flex;gap:14px;align-items:center;margin:0 0 12px}.sure img{width:132px;border-radius:12px;flex:none}.sure h3{margin:0 0 6px}.sure p{margin:0}.sure p+p{margin-top:8px}.warnme{color:#ffc9a3}
 /* the made-up figures: each one hangs from the ring of its block and sways on the chain */
 .stock:focus-visible{outline:2px solid var(--candle);outline-offset:-4px;border-radius:12px}
 
@@ -1362,7 +1362,7 @@ body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
   <div class="row"><button class="btn green" type="button" id="swapGo">Trade masks</button></div>
 </div>
 
-<!-- George 2026-12-28: burning and drowning open January 1. Until the two contract addresses are filled in (LAKE_CA, HELL_CA) and that day comes, these cards only explain them -->
+<!-- George 2026-12-31: burning and drowning open Friday, January 1, 2027, at 1 PM Pacific. Until the two contract addresses are filled in (LAKE_CA, HELL_CA) and that time comes, these cards only explain them -->
 <div class="card off" id="c-post" role="dialog" aria-labelledby="posth" style="--glow:#ff8a4a">
   <div class="eyebrow">The Sacrificial Post</div>
   <h2 id="posth">Burn the old self</h2>
@@ -4555,12 +4555,14 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   // ---- George 2026-12-27: the Sacrificial Post, the Bottom of the Lake and the cemetery ----
   // Burning and drowning open on January 1, 2027, midnight Pacific (George 2026-12-28), and only once LAKE_CA and HELL_CA hold the live contracts. Either one works without the other.
   (function(){
-    var ash=[], CLAY_ON=false, LAKE_CA='', HELL_CA='', GRAVE_CA='', OPENS=1798790400000, CLAYSONS_CA='0xebeea5e9b5483d53df59da10dd753ee5a33baa19', DEAD='0x0000000000000000000000000000000000000000', dead=[], lost=[], known=false, from='dock';
+    var ash=[], CLAY_ON=false, LAKE_CA='', HELL_CA='', GRAVE_CA='', OPENS=1798837200000, EARLY=/[?&]early\b/.test(location.search), CHECKED=false, CLAYSONS_CA='0xebeea5e9b5483d53df59da10dd753ee5a33baa19', DEAD='0x0000000000000000000000000000000000000000', dead=[], lost=[], known=false, from='dock';
     var FRONT=[[17.6,65.5,8.4],[34.9,65,8.4],[66.2,59.5,7.2],[80.6,59,7.2],[25.6,51.5,6.2],[38.3,50.5,6.2],[61.2,48.5,5.6],[74.4,48.5,5.8]]; // the eight stones in the picture: x, y, width
     var row=0;
     // the made-up figures: spot, picture, what happens when you touch the chain
     var STOCK=[[4,2,'His coat keeps trying to swim away without him.'],[5,5,'One of his eyes follows you. The other one has given up. His hat never quite leaves.'],[6,3,'She looks at you like you’re late.'],[7,1,'He sighs, and one bubble comes out. He’s been down here longer than the dock.'],[8,4,'The button eyes don’t blink. Something behind the sack does.']];
-    function isOpen(ca){ return !!ca&&Date.now()>=OPENS }
+    // ?early lets George try both for real in the hour before they open. CHECKED turns true once an outside reviewer has cleared both contracts
+    function isOpen(ca){ return !!ca&&Date.now()>=OPENS-(EARLY?36e5:0) }
+    var WARN=CHECKED?'':'<p class="warnme"><b>Know this first:</b> nobody outside the team has reviewed this contract yet.</p>';
     function pic(id){ return ART+id+'.jpg' }
     // ---- the lakebed. George 2026-12-28: the Clayson a holder drowns is the one on the block, and a holder of 40+ has to fit ----
     // lake/f<number>.webp is the real Clayson redrawn adrift with empty hands, its collar always at the same point; lake/w<number>.webp is the weapon it dropped (site/tools/lake_float.py).
@@ -4665,7 +4667,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       if(ask.length){ box.innerHTML='<p>Looking through your Claysons\u2026</p>'; go.disabled=true; go.textContent='Choose a Clayson';
         if(!pickUI.on){ pickUI.on=true; many(ask.map(function(id){ return {to:UPGRADES_CA,data:'0x4a7fc7ad'+w32(id)} })).then(function(r){ ask.forEach(function(id,i){ if(!r[i]||!r[i].result) throw 0; free[id]=/^0xf{256}$/.test(r[i].result) }); pickUI.on=false; pickUI() }).catch(function(){ setTimeout(function(){ pickUI.on=false },5000); box.innerHTML='<p>The chain isn\u2019t answering. Try again in a minute.</p>' }) } return }
       if(ids.indexOf(pickId)<0||!free[pickId]||inGrave(pickId)){ pickId=0; step=0 }
-      if(step&&pickId){ box.innerHTML='<div class="sure"><img src="'+pic(pickId)+'" alt="Clayson #'+pickId+'"><div><h3>Drown #'+pickId+'?</h3><p>This exact Clayson leaves your wallet and goes to the bottom. It&rsquo;s <b>locked down there until Friday, August 13, 2027</b>. You can&rsquo;t change your mind before then.</p></div></div><div class="row"><button class="btn" type="button" id="drownBack">Choose another</button></div>'; go.textContent='Drown #'+pickId; return }
+      if(step&&pickId){ box.innerHTML='<div class="sure"><img src="'+pic(pickId)+'" alt="Clayson #'+pickId+'"><div><h3>Drown #'+pickId+'?</h3><p>This exact Clayson leaves your wallet and goes to the bottom. It&rsquo;s <b>locked down there until Friday, August 13, 2027</b>. You can&rsquo;t change your mind before then, and you can&rsquo;t sell or move it.</p><p><b>Only this wallet can take it back.</b> If you lose the wallet, you lose the Clayson.</p>'+WARN+'</div></div><div class="row"><button class="btn" type="button" id="drownBack">Choose another</button></div>'; go.textContent='Drown #'+pickId; return }
       if(!ids.length){ box.innerHTML='<p>No Claysons in this wallet.</p>'; go.disabled=true; go.textContent='Choose a Clayson'; return }
       var top=box.querySelector('.pick'), at=top?top.scrollTop:0;
       box.innerHTML='<p>Choose the one to drown. Masked and buried ones stay dry.</p><div class="pick">'+ids.slice().sort(function(a,b){ return (free[b]&&!inGrave(b))-(free[a]&&!inGrave(a))||a-b }).map(function(id){ return '<button type="button" data-pick="'+id+'" aria-pressed="'+(id===pickId)+'"'+(free[id]&&!inGrave(id)?'':' disabled')+'><img src="'+pic(id)+'" alt="" loading="lazy">#'+id+(!free[id]?'<small>made a C1.5</small>':inGrave(id)?'<small>buried</small>':'')+'</button>' }).join('')+'</div>';
@@ -4776,7 +4778,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       if(!left){ box.innerHTML='<p><b>All 130 are burned.</b> The fire is out for good.</p>'; go.disabled=true; go.textContent='The post is closed'; burnPick=null; burnStep=0; rules.hidden=false; return }
       if(!duo.length){ box.innerHTML='<p>No pair in this wallet. You need an original <b>and</b> the C1.5 made from it. A staked Clayson has to be untied first.</p>'; go.disabled=true; go.textContent='Choose a Clayson'; return }
       if(burnStep&&burnPick){ var had=$('burnType'), typed=had?had.value:'', p=burnPick;
-        if(!had||+had.dataset.id!==p.id){ box.innerHTML='<div class="sure"><img src="'+pic(p.id)+'" alt="Clayson #'+p.id+'"><div><h3>Burn #'+p.id+' forever?</h3><p>This original is destroyed on the chain. <b>Nobody can bring it back.</b> C1.5 #'+p.c15+' stays in your wallet, and you get #'+p.id+' burning in hell.</p><label>Type '+p.id+' to burn it<input id="burnType" data-id="'+p.id+'" inputmode="numeric" autocomplete="off" maxlength="4"></label></div></div><div class="row"><button class="btn" type="button" id="burnBack">Choose another</button></div>'; typed='' }
+        if(!had||+had.dataset.id!==p.id){ box.innerHTML='<div class="sure"><img src="'+pic(p.id)+'" alt="Clayson #'+p.id+'"><div><h3>Burn #'+p.id+' forever?</h3><p>This original is destroyed on the chain. <b>Nobody can bring it back.</b> C1.5 #'+p.c15+' stays in your wallet, and you get #'+p.id+' burning in hell.</p>'+WARN+'<label>Type '+p.id+' to burn it<input id="burnType" data-id="'+p.id+'" inputmode="numeric" autocomplete="off" maxlength="4"></label></div></div><div class="row"><button class="btn" type="button" id="burnBack">Choose another</button></div>'; typed='' }
         go.textContent='Burn #'+p.id+' forever'; go.disabled=typed.trim()!==String(p.id); return }
       box.innerHTML='<p>Choose the original to burn. Its own C1.5 lights the fire. <b>'+left+' of 130</b> '+(left===1?'place':'places')+' left.</p>'+(CLAY_ON?'<p>Whoever holds the Sent to Hell NFT earns <b>65 Clay a day</b>. You get <b>1,300 Clay</b> once, for the sacrifice.</p>':'')+'<div class="pick">'+duo.map(function(p,i){ return '<button type="button" data-duo="'+i+'" aria-pressed="'+!!(burnPick&&burnPick.id===p.id&&burnPick.c15===p.c15)+'"><img src="'+pic(p.id)+'" alt="" loading="lazy">#'+p.id+'<small>lit by C1.5 #'+p.c15+'</small></button>' }).join('')+'</div>';
       go.disabled=!burnPick; go.textContent=burnPick?'Next: #'+burnPick.id:'Choose a Clayson' }
@@ -4816,7 +4818,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   show(location.hash.slice(1)||'exterior');
   setTimeout(SAVES.start,900);
   // 2026-12-03: players with an old tab open kept playing an old build (the harpoon ending). Check for a newer build and offer a reload.
-  (function(){ var BUILD='2026-12-31-lake-list'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
+  (function(){ var BUILD='2026-12-31-one-pm'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
     function check(){ if(told) return; fetch(location.pathname+'?build='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():'' }).then(function(t){ var m=/var BUILD='([^']+)'/.exec(t||''); if(m&&m[1]!==BUILD){ told=true;
       var d=document.createElement('div'); d.setAttribute('role','status'); d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#2a1a12;color:#f4e6c8;border-radius:18px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;font-size:14px;max-width:calc(100vw - 32px)';
       d.innerHTML='<span><b>The cabin has been updated.</b> Your karma and keys are kept.</span>'; var b=document.createElement('button'); b.type='button'; b.className='btn green'; b.textContent='Reload'; b.onclick=function(){ location.reload() }; d.appendChild(b); document.body.appendChild(d) } }).catch(function(){}) }
