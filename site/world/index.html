@@ -1988,7 +1988,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
   // Boxes under the tree only open for a connected wallet, and trades, lake stakes and claims are signed (free, no gas).
   // The signature goes to the check-in sheet (msg + sig) so George can verify claims. WALLET_ON=false switches it all off.
   var WALLET_ON=true;
-  var WC_PROJECT_ID=''; // George: paste the free Project ID from cloud.reown.com here to turn on WalletConnect (QR for phone wallets)
+  var WC_PROJECT_ID='9331a002b8becc4bd20b272f17ec9edc'; // George's Reown project (dashboard.reown.com), for the phone wallet QR. Public by design. Empty turns the QR off.
   var CHAINS=[
     {id:4663,name:'Robinhood Chain',rpc:'https://rpc.mainnet.chain.robinhood.com',cur:'ETH'},
     {id:1,name:'Ethereum',rpc:'https://ethereum-rpc.publicnode.com',cur:'ETH',x:'https://etherscan.io'},
