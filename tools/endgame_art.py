@@ -120,13 +120,15 @@ def marks(n):
 def must(keep): return ' THIS CHARACTER MUST KEEP, clearly visible and in the same place: ' + '; '.join(keep) + '.'
 
 
-def alike(n, pic, what, keep):
+def alike(n, pic, what, keep, chain=False):
     small = io.BytesIO(); pic.convert('RGB').resize((1024, round(1024 * pic.height / pic.width))).save(small, 'JPEG', quality=90)
     words = CHECK.replace('@WHAT@', what).replace('@KEEP@', ' '.join(f'({i}) {k}' for i, k in enumerate(keep, 1)))
+    if chain: words += ' chained: true only if the second picture shows both a cement block and an unbroken chain running from the neck all the way down to it.'
     say = lambda *a: {'type': 'STRING', 'enum': list(a)}
-    try: said = look([original(n), seen(small.getvalue()), {'text': words}], {**{k: say('same', 'different') for k in PARTS}, 'kept': {'type': 'ARRAY', 'items': say('kept', 'missing', 'hidden')}, 'weapon': {'type': 'BOOLEAN'}, 'why': {'type': 'STRING'}})
+    try: said = look([original(n), seen(small.getvalue()), {'text': words}], {**{k: say('same', 'different') for k in PARTS}, 'kept': {'type': 'ARRAY', 'items': say('kept', 'missing', 'hidden')}, 'weapon': {'type': 'BOOLEAN'}, 'why': {'type': 'STRING'}, **({'chained': {'type': 'BOOLEAN'}} if chain else {})})
     except Exception as e: raise Unlike(e)                       # the drawing was paid for, so this counts as a try too
     off, gone = [k for k in PARTS if said[k] == 'different'], [k for k, v in zip(keep, said['kept']) if v == 'missing']
+    if chain and not said['chained']: raise Unlike('turned down: not chained to its block')
     if said['weapon'] or set(off) - {'hair'} or len(said['kept']) != len(keep) or len(gone) + len(off) > 1 or said['kept'].count('hidden') > 3:
         raise Unlike(f"turned down: different {off}, missing {gone}, weapon {said['weapon']}, {said['why']}")
     return said
@@ -139,36 +141,34 @@ def hell(n):
     return pic
 
 
+# George 2026-12-31: "I like the middle row for the style of art, just remove the weapons"
+LAKE = ("This exact claymation zombie puppet has been thrown in the haunted lake and is sinking. Keep the same character: same head, face, wounds, skin colour, clothes, backpack and worn gear, fully recognisable, shown full length from head to boots and centred in the picture, no mask added. "
+        "REMOVE EVERY WEAPON AND TOOL: both hands are EMPTY and open, nothing on the shoulder or sticking out behind the back, nothing floating in the water, no shovel, axe, blade, syringe, saw, hammer, fork or handle anywhere. If a hand was a hook, it becomes an ordinary clay hand. "
+        "Change the scene to deep underwater in a hand-made plasticine lake at night: dark murky green-teal water, pale moonlight rays from the rippling surface far above, a few clay bubbles, clay lake weed rising from the dim silty floor, silt drifting. The character is lit by the same dim green water light, with deep shadows. "
+        "A thick rusty clay chain is wrapped around the character's neck like a heavy collar and runs straight down, taut, in front of the body to one big square grey cement block hanging at the bottom of the picture, clearly visible, dragging the character down. Hair, straps and torn cloth float upward, arms drift out loosely, feet hang in the water above the block and never touch it. "
+        "The whole head, the chain and the whole cement block are inside the frame. Same detailed claymation look, spooky and stylised. No blood in the water, no text, no other characters.")
+
+
 def under(n):
-    """The floating figure from the lake scene, chained by the neck to its cement block."""
-    # figures drawn before January 2027 only drift. They are drawn again, in agony, the first time one of them drowns for real
-    done = f'{DOCS}/lake/f{n}.v2'
-    if not os.path.exists(done):
+    keep = marks(n)
+    pic = paint(LAKE + must(keep), f'{DOCS}/art/{n}.jpg')
+    alike(n, pic, 'sinking in a dark green lake with empty hands, chained to a cement block', keep, chain=True)
+    return pic
+
+
+def adrift(n):
+    """The floating figure for the lake in the game. Tried once: without it the page shows the Clayson's own cut-out."""
+    if os.path.exists(f'{DOCS}/lake/f{n}.webp') or os.path.exists(f'{DOCS}/lake/f{n}.tried'): return
+    try:
         try: import numpy, scipy  # noqa: F401
         except ImportError: subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'numpy', 'scipy'], check=True)
         sys.path.insert(0, f'{ROOT}/site/tools'); import lake_float
         with tempfile.TemporaryDirectory() as d:
-            keep = marks(n); lake_float.draw(d, n, must(keep)); raw = f'{d}/{n}.png'
-            if not os.path.exists(raw): raise RuntimeError('no picture came back')
-            whole = Image.open(raw).convert('RGB')
-            alike(n, whole.crop((0, 0, whole.width, round(whole.height * .84))), 'drowning, drawn full length on plain magenta with empty hands', keep)
-            try: lake_float.finish(d, n)
-            except Exception as e: raise Unlike(f'could not be cut out: {e}')
-        open(done, 'w').close()
-    fig = Image.open(f'{DOCS}/lake/f{n}.webp').convert('RGBA')
-    block, chain = (Image.open(f'{DOCS}/img/lakebed/{x}.webp').convert('RGBA') for x in ('block', 'chain'))
-    pic = Image.open(f'{ROOT}/site/tools/lake_plate.jpg').convert('RGB')
-    shade = Image.new('L', pic.size, 0); shade.paste(170, (372, 950, 650, 985))
-    pic.paste((3, 16, 16), mask=shade.filter(ImageFilter.GaussianBlur(16)))
-    block = block.resize((230, 250), 1); pic.paste(block, (397, 730), block)
-    # George 2026-12-31: no weapons in these pictures. The one it dropped lies on the floor of the lake in the game only
-    # the collar sits at 340, 270 in every figure
-    # small and high enough that no boot ever stands on the block
-    k = .92; fig = fig.resize((round(fig.width * k), round(fig.height * k)), 1)
-    x, y = 512, 275; pic.paste(fig, (round(x - 340 * k), round(y - 270 * k)), fig)
-    links = Image.new('RGBA', (chain.width, chain.height * 4)); [links.paste(chain, (0, i * chain.height)) for i in range(4)]
-    links = links.crop((0, links.height - (750 - y), links.width, links.height)); pic.paste(links, (x - links.width // 2, y + 2), links)
-    return pic
+            keep = marks(n); lake_float.draw(d, n, must(keep))
+            whole = Image.open(f'{d}/{n}.png').convert('RGB')
+            alike(n, whole.crop((0, 0, whole.width, round(whole.height * .84))), 'floating, drawn full length on plain magenta with empty hands', keep)
+            lake_float.finish(d, n)
+    except Exception as e: print(f'lake figure #{n}: {e}'); open(f'{DOCS}/lake/f{n}.tried', 'w').close()
 
 
 def grave(n):
@@ -247,6 +247,7 @@ def main():
             if not old and (kind, n) not in todo and turned_down(kind, n) < TRIES: todo.append((kind, n))
     if not seen: return
     with ThreadPoolExecutor(3) as pool: list(pool.map(lambda t: make(*t), todo[:AT_ONCE]))
+    if len(todo) < AT_ONCE: [adrift(n) for n in [s[1] for s in seen if s[0] == 'under' and not os.path.exists(f'{DOCS}/lake/f{s[1]}.webp') and not os.path.exists(f'{DOCS}/lake/f{s[1]}.tried')][:2]]
     for kind, n, c15, *_ in seen:
         if not os.path.exists(f'{DOCS}/{kind}/{n}.jpg'): continue
         path, new = f'{DOCS}/{kind}/{n}.json', json.dumps(info(kind, n, c15), indent=1)

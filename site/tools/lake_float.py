@@ -17,19 +17,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ART, OUT = HERE + '/../../docs/art/', HERE + '/../../docs/lake/'
 MODEL = os.environ.get('GEMINI_IMAGE_MODEL', 'gemini-2.5-flash-image')
 NECKS = {228: (350, 268), 1231: (255, 295), 320: (190, 232), 322: (291, 218), 591: (301, 284), 799: (302, 320)}                                         # number: (x, y) in the cut-out figure, for any collar the search below gets wrong
-PROMPT = """Redraw this exact clay character as a full-body figure drowning underwater, in agony, fighting the chain that drags it down. Keep the same face and head shape (if it is bald it stays bald, if it wears something on the head it keeps it), skin colour, hair, hat, wounds, clothes, backpack and accessories so it is instantly recognisable as the same character, in the same hand-made plasticine stop-motion look. POSE: weightless underwater, NOT standing, NOT squatting, NOT jumping: @POSE@. @FACE@ EMPTY hands with spread, clawing fingers, feet pointing down and touching nothing. Hair and loose cloth drift upwards. Oversized head as in the original, about one third of the whole height. The figure wears chunky brown clay work boots and fills most of the picture, from the top of the head to the toes. A thick rusty clay chain is wrapped once around the neck like a collar, close to the neck, with nothing hanging from it. WEAPON: whatever weapon or tool the character holds in the original is NOT in the hands and not on the body any more. Draw it once, separately, lying flat on its side at the very bottom of the picture, well below the feet, with a clear empty gap between it and the figure. If the character holds nothing, draw nothing there. BACKGROUND: one perfectly flat, even, solid bright magenta colour (#FF00FF) everywhere, no water, no floor, no shadow, no bubbles, no gradient. Neutral cool light on the figure, no magenta light on it. No text."""
+PROMPT = """Redraw this exact clay character as a full-body figure sinking underwater, trying to float back up. Keep the same face and head shape (if it is bald it stays bald, if it wears something on the head it keeps it), skin colour, hair, hat, wounds, clothes, backpack and accessories so it is instantly recognisable as the same character, in the same hand-made plasticine stop-motion look. POSE: weightless underwater, NOT standing, NOT squatting, NOT jumping: @POSE@. Open EMPTY hands with loose fingers, feet pointing down and touching nothing. Hair and loose cloth drift upwards. Oversized head as in the original, about one third of the whole height. The figure wears chunky brown clay work boots and fills most of the picture, from the top of the head to the toes. A thick rusty clay chain is wrapped once around the neck like a collar, close to the neck, with nothing hanging from it. WEAPON: whatever weapon or tool the character holds in the original is NOT in the hands and not on the body any more. Draw it once, separately, lying flat on its side at the very bottom of the picture, well below the feet, with a clear empty gap between it and the figure. If the character holds nothing, draw nothing there. BACKGROUND: one perfectly flat, even, solid bright magenta colour (#FF00FF) everywhere, no water, no floor, no shadow, no bubbles, no gradient. Neutral cool light on the figure, no magenta light on it. No text."""
 
-# George 2026-12-31: drowned ones suffer like the Sent to Hell ones. A jaw that is bare bone still gapes, and a mask stays on
-FACE = 'FACE: drowning, eyes bulging wide with terror (empty sockets stay empty), brow twisted in pain, mouth gaping open in a silent scream. If the face is covered by a mask, respirator or bandages, keep them exactly as they are and let the body show the agony. Do not add or remove any wound, tooth, eye, hair or piece of clothing, and keep every odd feature of the body, like an extra eye on a shoulder or bare bones. Belts and pouches are empty, with no tools in them.'
-POSES = ['the whole body twists to one side, one arm claws straight up towards the surface with spread fingers, the other hand grips the chain at the throat, one knee is jerked up and the other leg trails far behind',
-         'thrashing in panic, both arms flung out wide at different heights with clawing fingers, head thrown back, legs kicking far apart',
-         'the whole body arches at a steep diagonal, head thrown back at the upper left and feet at the lower right, both hands clutching at the chain collar around the neck, legs swept away to the side',
-         'straining upwards against the chain, chin lifted, both arms stretched up begging towards the surface, both legs kicked back behind the body with bent knees']
+POSES = ['the whole body leans to one side, one arm stretches straight up towards the surface, the other drifts out low, one knee is pulled up and the other leg trails far behind',
+         'treading water in panic, both arms sweep out wide at different heights, legs scissor apart like a swimmer, one forward and one far back',
+         'the whole body hangs at a steep diagonal, head at the upper left and feet at the lower right, both arms float limply up above the head, knees softly bent, legs swept away to the side by the current',
+         'swimming upwards, chin lifted, one arm reaching up and the other pushing down, both legs kicked back behind the body with bent knees']
 
 
 def draw(folder, n, more=''):
     art = base64.b64encode(open(f'{ART}{n}.jpg', 'rb').read()).decode()
-    ask = {'contents': [{'parts': [{'inline_data': {'mime_type': 'image/jpeg', 'data': art}}, {'text': PROMPT.replace('@POSE@', POSES[n % 4]).replace('@FACE@', FACE) + more}]}],
+    ask = {'contents': [{'parts': [{'inline_data': {'mime_type': 'image/jpeg', 'data': art}}, {'text': PROMPT.replace('@POSE@', POSES[n % 4]) + more}]}],
            'generationConfig': {'responseModalities': ['IMAGE'], 'imageConfig': {'aspectRatio': '3:4'}}}
     problem = 'no picture came back'
     for _ in range(4):
@@ -113,9 +111,6 @@ WW, WH = 360, 120                                  # the weapon's picture, on th
 
 def finish(folder, n):
     fig, weapon = parts(*lift(Image.open(f'{folder}/{n}.png')))
-    v = np.array(fig)                                # the boots are always brown, so any pink on them is light from the backdrop
-    low = v[int(len(v) * .84):].astype('float32'); low[..., 2] = np.minimum(low[..., 2], low[..., 1] * .95); low[..., 0] = np.minimum(low[..., 0], low[..., 1] * 1.35)
-    v[int(len(v) * .84):] = low.astype('uint8'); fig = Image.fromarray(v, 'RGBA')
     x, y = NECKS.get(n) or neck(fig)
     s = min((NY - 4) / y, (H - NY - 4) / (fig.height - y), (NX - 4) / x, (W - NX - 4) / (fig.width - x))
     out = Image.new('RGBA', (W, H))
