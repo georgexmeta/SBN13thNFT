@@ -202,7 +202,7 @@ function gameClay(rows) {
   return out;
 }
 
-// Candle MUDD: 1 per wallet per Pacific day, until the Aug 13 freeze. A wallet total only: it never changes a drowned
+// Candle MUDD (not paid: George chose MUDD for drowning only on Jan 1): 1 per wallet per Pacific day, until the Aug 13 freeze. A wallet total only: it never changes a drowned
 // Clayson's finish level or its entries for the 13 rare finishes.
 const CANDLE_MUDD = 1, FREEZE_DAY = Math.floor((END - 7 * 3600) / 86400);
 function candleMudd(rows) {
@@ -438,7 +438,7 @@ if (require.main === module) (async () => {
     for (const [w, v] of Object.entries(gameClay(games))) add(w, v);
     const lakeFile = path.join(DIR, "lake.json"), floor = o => Object.fromEntries(Object.entries(o).map(([w, c]) => [w, Math.floor(c)]));
     const clay = floor(sim.clay), mudd = fs.existsSync(lakeFile) ? floor(lakeMudd(JSON.parse(fs.readFileSync(lakeFile, "utf8")), t)) : {};
-    for (const [w, v] of Object.entries(candleMudd(games))) mudd[w] = (mudd[w] || 0) + v;    // wallet MUDD only, never muddTokens
+    // MUDD is for drowning only (George, Jan 1), so candle rows add nothing. candleMudd stays for if that changes.
     const muddTokens = fs.existsSync(lakeFile) ? floor(muddByToken(JSON.parse(fs.readFileSync(lakeFile, "utf8")), t)) : {};
     const perDay = Object.fromEntries(Object.entries(rate).map(([w, v]) => [w, Math.round(v * 100) / 100]));
     fs.writeFileSync(path.join(DIR, "clay.json"), JSON.stringify({ asOf: t, clay, rate: perDay, mudd, muddTokens }, null, 1));

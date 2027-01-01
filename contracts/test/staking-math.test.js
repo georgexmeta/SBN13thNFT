@@ -134,6 +134,6 @@ console.log("ok  Aug 13: the Finale Chest pays out, all", ethers.formatEther(tot
   console.log("ok  game and grave Clay capped at 13 a day per wallet");
   const rows = [{ wallet: A, day: 20000, kind: "candle", amount: 1 }, { wallet: A, day: 20000, kind: "candle", amount: 1 }, { wallet: A, day: 20001, kind: "candle", amount: 1 }];
   assert.equal(S.candleMudd(rows)[A.toLowerCase()], 2); assert.equal(S.gameClay(rows)[A.toLowerCase()], undefined);
-  console.log("ok  the candle gives 1 MUDD a day per wallet, never Clay");
+  console.log("ok  candle rows never count as Clay (candle MUDD is switched off)");
 }
 console.log("all staking maths tests passed");
