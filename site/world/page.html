@@ -4738,6 +4738,12 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
         if(!/^0xf{256}$/.test(r[1].result)){ free[id]=false; throw {say:'#'+id+' made a C1.5, so it can\u2019t be drowned. Nothing was sent.'} }
         if(inGrave(id)) throw {say:'#'+id+' is buried, so it can\u2019t be drowned. Nothing was sent.'};
         if(r[2].error) throw {say:NO[revertMsg(r[2].error)]||'The lake won\u2019t take #'+id+' right now. Nothing was sent.'};
+        if(!PLOT.buriedAnywhere) return false;
+        // the wallet's saved game knows graves dug on its other devices. No answer, no drowning
+        say('Checking your graves\u2026 If your wallet asks for a signature, it\u2019s free.');
+        return Promise.resolve().then(function(){ return PLOT.buriedAnywhere(id) }).catch(function(){ throw {say:'We couldn\u2019t check whether #'+id+' is buried. Nothing was sent. Try again in a minute.'} }) })
+      .then(function(grave){
+        if(grave) throw {say:'#'+id+' is buried, so it can\u2019t be drowned. Nothing was sent.'};
         if(wkey()!==w) throw {say:'You switched wallets. Nothing was sent.'};
         say('Confirm it in your wallet. Check that it says #'+id+'.'); return WALLET.send({to:CLAYSONS_CA,data:data}) })
       .then(function(tx){ say('#'+id+' is sinking\u2026');
@@ -4873,7 +4879,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   show(location.hash.slice(1)||'exterior');
   setTimeout(SAVES.start,900);
   // 2026-12-03: players with an old tab open kept playing an old build (the harpoon ending). Check for a newer build and offer a reload.
-  (function(){ var BUILD='2027-01-01-seven-c'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
+  (function(){ var BUILD='2027-01-01-seven-d'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
     function check(){ if(told) return; fetch(location.pathname+'?build='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():'' }).then(function(t){ var m=/var BUILD='([^']+)'/.exec(t||''); if(m&&m[1]!==BUILD){ told=true;
       var d=document.createElement('div'); d.setAttribute('role','status'); d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#2a1a12;color:#f4e6c8;border-radius:18px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;font-size:14px;max-width:calc(100vw - 32px)';
       d.innerHTML='<span><b>The cabin has been updated.</b> Your karma and keys are kept.</span>'; var b=document.createElement('button'); b.type='button'; b.className='btn green'; b.textContent='Reload'; b.onclick=function(){ location.reload() }; d.appendChild(b); document.body.appendChild(d) } }).catch(function(){}) }
