@@ -2764,7 +2764,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     .catch(function(e){ sendTx.wait=null; okHide(); SAY().textContent=(e&&e.code===4001)?'Changed your mind? It keeps.':e==='chain'?'Switch your wallet to Robinhood Chain, then try again.':e==='connect'?'Connect your wallet first.':((e&&e.say)||'Something slipped. Try again.'); sealedUI() }) }
   // George 2026-12-27 11:31 PM ("guarentee their masks in their special boxes"): Special Boxes sent to ten players at 100%. A Special Box can only hold a
   // mask at the top story gate, so these always open at that gate, whatever the story % in this browser. Each is known by the address recorded in it.
-  var SURE=['0x67e82366401d4b5961c5104d9c6b512ed516cd69','0x5ba2efe965fa9fbe5f7b7e907da5f2dd8cba94c2','0xc5d4ce6a16f8a066ec372f3833c6903a51164726','0x2d374d54ddbb26b7bb65cfefe7ba4cbb5a6222ef','0xa410f66892a71fb70127eabe6442d19bd2594736','0x37aa6f6765f7a98242e01d398df65c413a557491','0xa559db2cbfbb2c82198975626a0d6be7e2c8003b','0xeb9d3d4524c130bb8d4db912a408eb9d60c02e8d','0xe1c3e5a04ec4b27b0d92bf3d63ee7a1abaa49ee0','0x5d627a043c1ee16f8a42124bbe4fb700f54a5a18'];
+  var SURE=['0x67e82366401d4b5961c5104d9c6b512ed516cd69','0x5ba2efe965fa9fbe5f7b7e907da5f2dd8cba94c2','0xc5d4ce6a16f8a066ec372f3833c6903a51164726','0x2d374d54ddbb26b7bb65cfefe7ba4cbb5a6222ef','0xa410f66892a71fb70127eabe6442d19bd2594736','0x37aa6f6765f7a98242e01d398df65c413a557491','0xa559db2cbfbb2c82198975626a0d6be7e2c8003b','0xeb9d3d4524c130bb8d4db912a408eb9d60c02e8d','0xe1c3e5a04ec4b27b0d92bf3d63ee7a1abaa49ee0','0x5d627a043c1ee16f8a42124bbe4fb700f54a5a18','0x166a7b7c1b014def704f0642ace9f609d5f9ed20','0xdcc27677f252e58f86189550c357d115cffc341f'];   // last two: George 2026-12-31, the late finishers holding 17 and 11
   function sealedUI(){ var el=$('pbox'), w=K.st.verified; if(!el) return;
     if(!UPGRADES_CA||!BOXES_CA||!UPG||!w){ el.hidden=$('tbox').hidden=$('dbox').hidden=true; return }
     var A=UPG.wallets&&UPG.wallets[w], o=opened(), left=A&&!listOver()?[Math.max(0,A[0]-o.n),Math.max(0,A[1]-o.s)]:[0,0];
@@ -4400,12 +4400,12 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   })();
 
   // ---- George 2026-12-28: your own graves. Any original with no mask that wasn't drowned or burned
-  // can be laid to rest here, and its holder comes back daily to tend the plot for grave tokens. Only for wallets with 2 or more Claysons, checked when they bury and
+  // can be laid to rest here, and its holder comes back daily to tend the plot for grave tokens. George 2026-12-31: holders of just one can bury it too. Holdings are checked when they bury and
   // every day they earn. Later, once everything is over, a wallet with just one finds it in a coffin instead, and gets it back the day it holds a second ----
   // Nothing on chain yet, and the holder keeps the Clayson. George 2026-12-31: burial is one weekend only, and goes on the chain later for whoever buried, so each burial is signed
   // (free, the Claysons' numbers are in the signed text) and kept in K.st.graves.sigs, which the wallet's save carries to George's sheet. No record, no burial. One visit a day looks after all of a wallet's graves. The day turns over at midnight Pacific.
   // George 2026-12-28: burial opens January 1, 2027. It opens by itself at midnight Pacific; to hold it back, set GRAVES_FROM to Infinity.
-  // The lone coffin has its own switch and stays OFF until George says so: set COFFIN_OPEN to true. Until then a wallet with just one can't bury or earn, and sees no coffin.
+  // The lone coffin has its own switch and stays OFF until George says so: set COFFIN_OPEN to true. Until then a wallet with just one sees no coffin. A lone Clayson that was buried never gets it.
   // ?grave=93,81#plot previews the game and ?grave=93#plot the lone coffin; neither saves anything.
   var GRAVES_FROM=Date.parse('2027-01-01T00:00:00-08:00'), COFFIN_OPEN=false, LOCK_END=Date.parse('2027-08-13T00:00:00-07:00');
   // George 2026-12-28: burial has no liquidity and earns less than drowning. Grave tokens are points only, never WETH, and nothing here may suggest they are worth money.
@@ -4423,9 +4423,9 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     // how many Claysons the wallet has: originals, C1.5s and the ones it drowned (George 2026-12-28), which the lake counts once LAKE_CA is set.
     // CHAIN credits staked ones to their staker once VAULT_CA is set, so publish both addresses the moment those contracts open
     function count(){ return held().length+(PV?0:(masks[wkey()]||{}).n||0) }
-    // just one: no burying and no earning
+    // the wallet's only one
     function single(){ return known()&&count()===1&&held().length===1?held()[0]:0 }
-    function alone(){ return PV||COFFIN_OPEN?single():0 }
+    function alone(){ return (PV||COFFIN_OPEN)&&!buried().length?single():0 }
     // a coffin this browser has shown the holder, and there is company now: time to let it out
     function rising(){ var id=PV?pg&&pg.lone:COFFIN_OPEN&&K.st.coffin; return id&&known()&&count()>1&&held().indexOf(id)>=0?id:0 }
     function rec(){ if(PV) return pg; var g=K.st.graves; return OPEN&&g&&g.w===wkey()?g:null }
@@ -4443,7 +4443,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       function add(k){ if(m.indexOf(k)<0) m.push(k) }
       if(miss>=1){ add('candle'); add('leaves') } if(miss>=3){ add('weeds'); add('flowers'); g.wilt=1 } if(miss>=7){ add('moss'); add('crow') } if(miss>=13) g.lean=g.hand=1;
       shuffle(KINDS,(g.ids[0]||1)*31+t*7).forEach(function(k){ if(m.length<3) add(k) }); g.did=[]; g.miss=miss; g.seen=t; save() }
-    function finish(k){ var g=rec(); if(!g||count()<2||g.mess.indexOf(k)<0) return; g.mess.splice(g.mess.indexOf(k),1); g.did.push(k); if(k==='flowers') g.wilt=0;
+    function finish(k){ var g=rec(); if(!g||!buried().length||g.mess.indexOf(k)<0) return; g.mess.splice(g.mess.indexOf(k),1); g.did.push(k); if(k==='flowers') g.wilt=0;
       if(g.did.length>=3&&g.last<day()){ g.streak=g.miss?1:g.streak+1; g.best=Math.max(g.best,g.streak); g.n++; g.last=day(); g.lean=0; var e=TOKENS.visit+(TOKENS[g.streak]||0); g.pts=(g.pts||0)+e; $('pStone').classList.remove('lean');
         if(GRAVE_REWARD&&!PV) try{ GRAVE_REWARD({wallet:g.w,ids:buried(),day:g.last,streak:g.streak,visits:g.n,earned:e,tokens:g.pts}) }catch(e){}
         K.toast((TOKENS[g.streak]?'<b>'+g.streak+' days in a row.</b> The crow is starting to respect you.':'<b>'+name()+' easy tonight.</b> Come back tomorrow.')+'<br><small>+'+e+' grave token'+(e===1?'':'s')+'</small>') }
@@ -4472,9 +4472,11 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     // one free signature with the numbers in it, and saving switched on so the record reaches the server
     function oath(ids,w,then){ hud.querySelectorAll('button').forEach(function(b){ b.disabled=true });
       (SAVES.mine()||SAVES.never()?Promise.resolve():SAVES.enable()).then(function(){ if(SAVES.never()) throw 'never'; if(window.__noSave) throw 'connect'; if(!SAVES.mine()) throw 'save'; return WALLET.sign('bury','#'+ids.join(' #')) })
+        // the chain has the last word: one that was drowned, burned or sold a moment ago can't be buried
+        .then(function(R){ return GRAVES.owners(ids).then(function(o){ if(o.some(function(a){ return !a })) throw 'chain'; if(o.some(function(a){ return a!==w })) throw 'gone'; return R }) })
         .then(function(R){ if(cur!=='plot'||R.w!==w||wkey()!==w) return; then({ids:ids,msg:R.msg,sig:R.sig}) })
         .catch(function(e){ if(e==='never'&&window.CHECKIN) CHECKIN(w,'bury blocked',ids.length);
-          if(e!=='connect') K.toast('<b>Nothing was recorded.</b> '+(e==='never'?'This wallet type can\u2019t sign a burial record yet.':e==='save'?'Turn on saving for this wallet first. It\u2019s free.':e&&e.code===4001?'You can sign whenever you\u2019re ready.':'Your wallet didn\u2019t sign. Try again.'),true); if(cur==='plot') say() }) }
+          if(e!=='connect') K.toast('<b>Nothing was recorded.</b> '+(e==='chain'?'We couldn\u2019t check your Claysons just now. Try again in a minute.':e==='gone'?(ids.length>1?'One of these isn\u2019t':'#'+ids[0]+' isn\u2019t')+' in your wallet any more.':e==='never'?'This wallet type can\u2019t sign a burial record yet.':e==='save'?'Turn on saving for this wallet first. It\u2019s free.':e&&e.code===4001?'You can sign whenever you\u2019re ready.':'Your wallet didn\u2019t sign. Try again.'),true); if(cur==='plot') say() }) }
     // buried before the signing was added: still needs its signature
     function unsigned(){ var g=rec(), done=[]; if(PV||!g||over()) return []; (g.sigs||[]).forEach(function(q){ done=done.concat(q.ids) }); return buried().filter(function(id){ return done.indexOf(id)<0 }) }
     function post(){ SAVES.push().then(function(){ if(cur==='plot') say() }) }
@@ -4483,7 +4485,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       if(step===1) $('coffin').classList.add('shut'); if(step===2) $('coffin').classList.add('down');
       if(step>2) for(var i=0;i<33;i++) if(i%3===step-3){ var d=new Image(); d.src=IMG+'mound.webp?v=1'; d.alt=''; d.style.cssText='left:'+(-8+(i*7%5-2)*4)+'%;top:'+(i*2.75-3)+'%;scale:'+(i*5%7<3?-1:1)+' 1;z-index:'+i+';animation-delay:'+(i/80)+'s'; $('soil').appendChild(d) }
       if(step<5){ say(); return } hud.querySelectorAll('button').forEach(function(b){ b.disabled=true });
-      setTimeout(function(){ if(wkey()!==w||count()<2||ids.some(function(x){ return above().indexOf(x)<0 })){ enter(); return } var t=day(), g=rec(), first=!buried().length;
+      setTimeout(function(){ if(wkey()!==w||ids.some(function(x){ return above().indexOf(x)<0 })){ enter(); return } var t=day(), g=rec(), first=!buried().length;
         if(!g) g={w:w,ids:[],at:{},best:1,n:0,pts:0}; if(first&&g.last!==t){ g.last=g.seen=t; g.streak=1; g.n++; g.pts+=TOKENS.visit; g.mess=[]; g.did=[]; g.miss=g.lean=g.hand=g.wilt=0 }
         ids.forEach(function(x){ if(g.ids.indexOf(x)<0) g.ids.push(x); g.at[x]=t }); if(PV) pg=g; else { K.st.graves=g; (g.sigs=g.sigs||[]).push(sworn) } save(); if(!PV){ if(window.CHECKIN) CHECKIN(w,'bury #'+id+(ids.length>1?' +'+(ids.length-1):''),ids.length); post() } sworn=null; step=0; chosen=[]; pick=null; at=buried().indexOf(id); $('s-plot').classList.remove('bury'); draw(true); if(window.GRAVES) GRAVES.draw();
         if(cur==='plot') K.toast('<b>Here '+(ids.length>1?'lie '+ids.length+' Claysons':'lies Clayson #'+id)+'.</b> '+(ids.length>1?'Their graves are':'The grave is')+' yours to look after.') },calm?300:1500) }
@@ -4499,8 +4501,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       else if(!OPEN) h='<h3>The ground is still frozen</h3><p>Nobody can be laid to rest yet. Come back soon.</p>';
       else if(over()&&!b.length) h='<h3>Burial is over</h3><p>The last Claysons were laid to rest on Sunday, January 3, 2027.</p>';
       else if(r) h='<h3>Something is knocking</h3><p>You hold more than one Clayson now. #'+r+' wants out.</p>'+row(bt('rise','Let it out',' green'));
-      else if(alone()) h='<h3>#'+alone()+' is all alone</h3><p>One Clayson on its own gets a coffin. Bring it a second one and it climbs back out. Holders of two or more can choose who is laid to rest, and earn grave tokens by looking after the graves.</p>';
-      else if(single()&&!PV) h=b.length?'<h3>#'+b[0]+' could use some company</h3><p>Only holders of two or more Claysons can tend graves and earn grave tokens. Your grave and your tokens are safe. Get a second Clayson to pick up where you left off.</p>':'<h3>One isn\u2019t enough</h3><p>Only holders of two or more Claysons can lay one to rest and earn grave tokens, which are points in this game.</p>';
+      else if(alone()) h='<h3>#'+alone()+' is all alone</h3><p>One Clayson on its own gets a coffin. Bring it a second one and it climbs back out. </p>';
       else if(chosen.length&&!pick){ var s=STEPS[Math.min(step,4)]; h='<h3>Lay '+who()+' to rest</h3><p>'+s[1]+'</p>'+row(bt('next',s[0],' green')) }
       else if(pick) h='<h3>Who goes in the ground?</h3><p>Buried Claysons can\u2019t be drowned. They\u2019re locked in until Friday, August 13, 2027. <b>Burial ends Sunday, January 3, at 11:59 PM Pacific.</b></p><div class="ppick">'+up.map(function(id){ return '<button type="button" data-id="'+id+'" aria-pressed="'+(chosen.indexOf(id)>=0)+'"><img src="'+ART+id+'.jpg" alt="" loading="lazy">#'+id+'</button>' }).join('')+'</div>'+row((chosen.length?bt('dig','Bury '+who(),' green'):'')+bt('all','Pick all '+up.length)+(b.length?bt('no','Not now'):''));
       else if(!g) h=!wkey()&&!PV?'<h3>Lay a Clayson to rest</h3><p>Connect your wallet to bury a Clayson and look after its grave.</p>'+row(bt('wallet','Connect wallet')):!known()?'<h3>Looking through your Claysons\u2026</h3>':'<h3>Nobody to bury</h3><p>Only originals that never got a mask, and weren\u2019t drowned or burned, are laid to rest here.</p>';
@@ -4515,8 +4516,8 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     function enter(){ document.body.classList.toggle('plotting',cur==='plot'); hud.hidden=cur!=='plot'; if(cur!=='plot') return; ask();
       var b=buried(), up=above(); one=alone(), r=rising(); step=out=0; sworn=null; chosen=[]; pick=null; $('s-plot').classList.toggle('bury',!!(one||r));
       if(one){ if(PV){ pg=pg||{w:'',ids:[],at:{},best:1,n:0,pts:0}; pg.lone=one } else if(K.st.coffin!==one){ K.st.coffin=one; save() } } if(one||r){ coffin(one||r,true,true); say(); return }
-      if(b.length) roll(rec()); box.inert=!!single()&&!PV;
-      if(known()&&!b.length&&up.length&&!box.inert) pick=1; draw() }
+      if(b.length) roll(rec());
+      if(known()&&!b.length&&up.length&&!one) pick=1; draw() }
     hud.addEventListener('click',function(e){ e.stopPropagation(); var b=e.target.closest('button'); if(!b||b.disabled) return; var p=b.dataset.p, id=+b.dataset.id;
       if(id){ var i=chosen.indexOf(id); if(i<0) chosen.push(id); else chosen.splice(i,1); say() } else if(p==='all'){ chosen=above(); say() } else if(p==='dig') dig(); else if(p==='no'){ pick=null; chosen=[]; draw() } else if(p==='more'){ chosen=[]; pick=1; draw() }
       else if(b.dataset.turn){ at+=+b.dataset.turn; draw() } else if(p==='rise') rise(); else if(p==='back') enter(); else if(p==='buy'){ pv=pv.concat(pv[0]===81?93:81); enter() } else if(p==='sell'){ pv=pv.slice(0,1); enter() } else if(p==='next') onward(); else if(p==='record') record(); else if(p==='saving') SAVES.enable().then(post); else if(p==='wallet') WALLET.open(); else if(b.dataset.skip){ skip+=+b.dataset.skip; enter() } });
@@ -4543,7 +4544,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     // the keyboard (and screen readers) do each one with a single press
     box.addEventListener('click',function(e){ var el=e.target.closest('.it'); if(!el||e.detail!==0||el.classList.contains('gone')) return; var k=el.dataset.k; if(k==='candle') light(); else if(k==='moss'||k==='leaves'||k==='weeds') gone(el,60,-80,60); else tap(el) });
     var sc=window.__scene; window.__scene=function(n){ if(sc) sc(n); enter() };
-    var last=''; function refresh(){ if(!OPEN&&Date.now()>=GRAVES_FROM) OPEN=true; ask(); var k=wkey()+held().join()+'|'+buried().length+day()+known()+count()+OPEN+over()+SAVES.kept(); if(k===last) return; last=k; if(window.GRAVES) GRAVES.draw(); if(cur==='plot'&&!step&&!chosen.length&&!out) enter() }
+    var last='', was; function refresh(){ if(!OPEN&&Date.now()>=GRAVES_FROM) OPEN=true; ask(); var k=wkey()+held().join()+'|'+buried().length+day()+known()+count()+OPEN+over(), y=SAVES.kept(); if(k===last){ if(y!==was&&cur==='plot'&&!out) say(); was=y; return } was=y; last=k; if(window.GRAVES) GRAVES.draw(); if(cur==='plot'&&!step&&!chosen.length&&!out) enter() }
     CHAIN.on(function(o){ own=o; ready=Object.keys(o).length>0; refresh() }); setInterval(refresh,3000);
     window.addEventListener('resize',function(){ setTimeout(fit,60) });
     if(cur==='plot') setTimeout(enter,0);
@@ -4702,7 +4703,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       $('stones').innerHTML=FRONT.map(function(f,i){ var id=all[row*8+i], burnt=row*8+i>=me.length; return '<button type="button" class="stone'+(!id?'':burnt?' burnt':' mine')+'" data-id="'+(id||'')+'" style="left:'+f[0]+'%;top:'+f[1]+'%;width:'+f[2]+'%;height:'+(f[2]*2.3)+'%" aria-label="'+(id?'The grave of Clayson #'+id:'A blank headstone')+'">'+(id?'<img src="'+pic(id)+'" alt=""><b>#'+id+'</b>':'')+'</button>' }).join('');
       $('rowHot').hidden=$('rowBack').hidden=rows<2; $('rowHot').querySelector('.tag').textContent='Next row ('+(row+1)+' of '+rows+')';
       $('plotHot').hidden=!PLOT.open()||PLOT.over()&&!me.length; $('plotHot').querySelector('.tag').textContent=me.length?'Look after '+(me.length>1?'your '+me.length+' graves':'#'+me[0]):'Lay a Clayson to rest';
-      $('plotP').hidden=!PLOT.open(); $('plotP').innerHTML=PLOT.over()&&!me.length?'<b>Burial is over.</b> The last Claysons were laid to rest on Sunday, January 3, 2027.':me.length?'<b>'+(me.length>1?me.length+' graves here are':'One grave here is')+' yours.</b> Come by every day to look after '+(me.length>1?'them.':'it.'):'<b>Originals that never got a mask, and weren\u2019t drowned or burned, can be laid to rest here, by holders of two or more Claysons.</b> You can bury a Clayson or drown it, not both, and your choice is locked in until Friday, August 13, 2027. Burial ends Sunday, January 3, at 11:59 PM Pacific. You sign for it, which is free, and confirm it on the chain later. They stay in your wallet for now, and you get graves to look after. Daily visits earn grave tokens, which are points in this game.'; $('plotList').hidden=!me.length; $('plotList').innerHTML=me.map(look).join('');
+      $('plotP').hidden=!PLOT.open(); $('plotP').innerHTML=PLOT.over()&&!me.length?'<b>Burial is over.</b> The last Claysons were laid to rest on Sunday, January 3, 2027.':me.length?'<b>'+(me.length>1?me.length+' graves here are':'One grave here is')+' yours.</b> Come by every day to look after '+(me.length>1?'them.':'it.'):'<b>Originals that never got a mask, and weren\u2019t drowned or burned, can be laid to rest here, even if it\u2019s the only one you hold.</b> You can bury a Clayson or drown it, not both, and your choice is locked in until Friday, August 13, 2027. Burial ends Sunday, January 3, at 11:59 PM Pacific. You sign for it, which is free, and confirm it on the chain later. They stay in your wallet for now, and you get graves to look after. Daily visits earn grave tokens, which are points in this game.'; $('plotList').hidden=!me.length; $('plotList').innerHTML=me.map(look).join('');
       bed();
       var n=known?1300-dead.length-lost.length:null;
       $('gDead').textContent=known?dead.length:'\u2026'; $('gLost').textContent=known?lost.length:'\u2026'; $('gWalk').textContent=known?n.toLocaleString('en-US'):'\u2026';
@@ -4715,7 +4716,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     CHAIN.on(function(own,hold,sales,live){ var d=own[DEAD]||[]; d=d.concat(ash.filter(function(id){ return d.indexOf(id)<0 })); var l=LAKE_CA&&own[LAKE_CA.toLowerCase()]||[]; mineNow=own; l=l.concat(sent.filter(function(id){ return l.indexOf(id)<0 }));
       if(openCard===$('c-bottom')) pickUI(); if(openCard===$('c-post')) burnUI();
       if(known&&d.join()===dead.join()&&l.join()===raw.join()) return; raw=l; whoDrowned(l).then(function(){ if(raw!==l) return; dead=d; lost=l.filter(function(id){ return who[id]!=='' }); known=true; draw() }) });
-    draw(); window.GRAVES={draw:draw,lake:function(){ return LAKE_CA },unmasked:function(ids){ var q=ids.filter(function(id){ return free[id]===undefined }); return (q.length?many(q.map(function(id){ return {to:UPGRADES_CA,data:'0x4a7fc7ad'+w32(id)} })):Promise.resolve([])).then(function(r){ q.forEach(function(id,i){ if(!r[i]||!r[i].result) throw 0; free[id]=/^0xf{256}$/.test(r[i].result) }); return free }) }}; $('rowHot').addEventListener('click',function(){ row++; draw() }); $('rowBack').addEventListener('click',function(){ row--; draw() });
+    draw(); window.GRAVES={draw:draw,lake:function(){ return LAKE_CA },owners:function(ids){ return many(ids.map(function(id){ return {to:CLAYSONS_CA,data:'0x6352211e'+w32(id)} })).then(function(r){ return r.map(addr) }) }, unmasked:function(ids){ var q=ids.filter(function(id){ return free[id]===undefined }); return (q.length?many(q.map(function(id){ return {to:UPGRADES_CA,data:'0x4a7fc7ad'+w32(id)} })):Promise.resolve([])).then(function(r){ q.forEach(function(id,i){ if(!r[i]||!r[i].result) throw 0; free[id]=/^0xf{256}$/.test(r[i].result) }); return free }) }}; $('rowHot').addEventListener('click',function(){ row++; draw() }); $('rowBack').addEventListener('click',function(){ row--; draw() });
     $('stones').addEventListener('click',function(e){ var b=e.target.closest('.stone'); if(!b) return; var id=b.dataset.id;
       if(id&&PLOT.buried().indexOf(+id)>=0){ show('plot'); PLOT.see(+id) }
       else if(id) K.toast('<b>Here lies Clayson #'+id+'.</b> Sacrificed at the post, and burning in hell ever since.');
