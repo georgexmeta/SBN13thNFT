@@ -320,6 +320,8 @@ button{font:inherit;color:inherit}
 .shelf .it .gimg{width:56px;height:56px;margin:0 auto 4px;border-radius:10px}
 .shelf .it.miss .gimg{filter:grayscale(1) brightness(.35)}
 .shelf .it em{font-style:normal;color:var(--bone)}
+#shelfRow[hidden],#toShelf[hidden]{display:none}#c-gifts .shelf{border-top:0;margin-top:0;padding-top:0}#c-gifts .shelf .grid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:12px 8px}
+#c-gifts .it{font-size:12.5px}#c-gifts .it .gimg{width:76px;height:76px;border-radius:14px}#c-gifts .it.miss{opacity:.55}
 .stakeIds{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .stakeIds button{font:700 12px var(--mono);padding:5px 8px;border-radius:6px;border:1px solid var(--rule);background:#0e0a0a;color:var(--ash);cursor:pointer}
 .stakeIds button[aria-pressed=true]{background:#1d3550;border-color:#9fc6ff;color:#dff0ff}
@@ -943,6 +945,7 @@ body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
       <button class="hot" style="left:33.5%;top:50%;--glow:#ff9a4d" data-go="tv" aria-label="Go to the old TV"><span class="ring"></span><span class="tag">The TV</span></button>
       <button class="hot ahead" style="left:49%;top:61%;--glow:#9fc6ff" data-go="dock" aria-label="Go through the back door to the dock"><span class="ring"></span><span class="tag">Back door</span></button>
       <button class="hot right" style="left:82%;top:50%;--glow:#9be06f" data-go="tree" aria-label="Go right to the Nightmare Xmas tree"><span class="ring"></span><span class="tag">The tree</span></button>
+      <button class="hot" style="left:65%;top:33%;--glow:#e9c46a" id="giftsHot" data-card="gifts" aria-label="Your gift shelf, over the fire: everything your boxes gave you"><span class="ring"></span><span class="tag">Your gifts</span></button>
     </section>
 
     <section class="scene" id="s-peddler" data-crumb="The Peddler" data-back="inside">
@@ -1328,8 +1331,8 @@ body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
     <button class="btn" type="button" id="keep">Leave it chained</button>
   </div>
   </div>
-  <div class="shelf" id="shelf" hidden><div class="crumb">Your gift shelf &middot; <span id="shelfN"></span></div><div class="grid" id="shelfG"></div></div>
-  <div class="demo" id="xmasDemo">Each box holds one clay gift. Special Boxes hold rarer ones. Leftover boxes open Dec 26 only, 12:30 am to 11:59 pm (Pacific time), first come, first served. Leave one chained and the next chance is Friday the 13th, August 2027. Your shelf is kept in this browser.</div>
+  <div class="row" id="toShelf" hidden><button class="btn" type="button" data-gifts="1">See your gift shelf &rarr;</button></div>
+  <div class="demo" id="xmasDemo">Each box holds one clay gift. Special Boxes hold rarer ones. Leftover boxes open Dec 26 only, 12:30 am to 11:59 pm (Pacific time), first come, first served. Leave one chained and the next chance is Friday the 13th, August 2027. Everything you open goes on your gift shelf, over the fire in the living room.</div>
 </div>
 
 <!-- Dock -->
@@ -1348,6 +1351,14 @@ body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
   <p class="standleft" id="standLeft" aria-live="polite"></p>
   <p class="say" id="standSay" hidden aria-live="polite"></p>
   <div class="row"><button class="btn green" type="button" id="standGo">Take a free box</button><button class="btn" type="button" id="standDock" data-godock="1" hidden>Open it at the dock &rarr;</button></div>
+</div>
+
+<!-- The gift shelf (George 2027-01-01) -->
+<div class="card off" id="c-gifts" role="dialog" aria-labelledby="gfh" style="--glow:#e9c46a">
+  <h2 id="gfh">Your gift shelf</h2>
+  <p id="shelfSay" aria-live="polite"></p>
+  <div class="row" id="shelfRow" hidden><button class="btn green" type="button" id="shelfGo">Connect wallet</button></div>
+  <div class="shelf" id="shelf" hidden><div class="crumb" id="shelfN"></div><div class="grid" id="shelfG"></div></div>
 </div>
 
 <div class="card off" id="c-swap" role="dialog" aria-labelledby="swaph" style="--glow:#e9c46a">
@@ -2601,11 +2612,50 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     $('openSp').textContent='Open a Special Box'+(sp>1?' ('+ls+' left)':'');
     if(n+sp>0&&!ln&&!ls){ $('keep').hidden=true; $('th').textContent='Every box is open. The tree is quiet now.' }
     shelf() }
-  function shelf(){ var got=K.st.gifts||[]; $('shelf').hidden=!got.length; if(!got.length) return;
-    var c={}; got.forEach(function(x){ c[x.id]=(c[x.id]||0)+1 });
+  // George 2027-01-01: "turn on that shelf you created so people can see what they've received thus far in gifts". It hangs over the fire in the living room
+  // (share link: claysons.xyz/#gifts) and shows every gift this wallet has had out of a box, masks and cat parts. The chain is the record: masks minted
+  // straight onto a Clayson, and sealed boxes this wallet opened (whoever held the C1.5 since). Boxes opened under the tree at Christmas only live in the
+  // saved game, so those are added from there. What a sealed box holds is never shown, only how many are still shut.
+  var GS={w:'',got:null,sealed:0,err:false,busy:false,back:0}, MOVED_T='0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
+  function gsRpc(method,params,n){ return upgRpc(method,params).then(function(r){ if(!r||r.error||r.result==null) throw 0; return r.result }).catch(function(e){ if((n||0)>=3) throw e;
+    return new Promise(function(res){ setTimeout(res,1200*((n||0)+1)) }).then(function(){ return gsRpc(method,params,(n||0)+1) }) }) }
+  function gsRead(){ var w=wkey(); if(GS.w!==w){ GS.w=w; GS.got=null; GS.sealed=0; GS.err=GS.busy=false } if(!w||GS.busy||!UPGRADES_CA||!BOXES_CA){ shelf(); return }
+    GS.busy=true; GS.err=false; shelf();
+    var me='0x'+w32(w), logs=function(a,t){ return gsRpc('eth_getLogs',[{address:a,fromBlock:'0x'+UPG_FROM.toString(16),toBlock:'latest',topics:t}]) }, masks, cats=[];
+    logs(UPGRADES_CA,[UPGRADED_T,null,null,me]).then(function(r){ masks=r; return logs(BOXES_CA,[MOVED_T,me,'0x'+w32(0)]) })
+      .then(function(r){ var mine={}; r.forEach(function(x){ mine[x.topics[3]]=1 }); // the chain won't search a list of box numbers over this many blocks, so read every reveal and keep ours
+        return r.length?logs(UPGRADES_CA,[BOXREVEALED_T]).then(function(a){ return a.filter(function(x){ return mine[x.topics[1]] }) }):[] })
+      .then(function(r){ cats=r; return gsRpc('eth_call',[{to:BOXES_CA,data:BOXESOF_SEL+w32(w)},'latest']).catch(function(){ return '' }) })
+      .then(function(r){ if(GS.w!==w) return; var box={}; cats.forEach(function(x){ box[x.transactionHash]=1 });
+        // a mask out of a sealed box is in both lists, so it's counted from the box's own record
+        GS.got=cats.map(function(x){ return {id:parseInt(x.topics[2],16)} }).concat(masks.filter(function(x){ return !box[x.transactionHash] }).map(function(x){ var d=x.data.slice(2);
+          return {id:parseInt(x.topics[2],16),box:parseInt(d.slice(64,128),16)?'s':'n',i:parseInt(d.slice(128,192),16)} }));
+        GS.sealed=r.length>=130?parseInt(r.slice(66,130),16):0; GS.busy=false; shelf() })
+      .catch(function(){ if(GS.w!==w) return; GS.busy=false; GS.err=true; shelf() }) }
+  // gifts from the saved game that the chain has no record of: cat parts from the tree, and masks that were opened but never put on a Clayson.
+  // A 100% prize is skipped: claimed ones are on the chain already (minted, or sealed and then opened), and unclaimed ones were never received.
+  function gsSaved(w,chain){ var used=(chain||[]).filter(function(x){ return x.box }).slice();
+    return (K.st.gifts||[]).filter(function(g){ if(g.w&&g.w!==w||g.prize) return false;
+      for(var k=0;k<used.length;k++) if(GIFTS13[used[k].id]&&GIFTS13[used[k].id][0]===g.id&&used[k].box===g.box&&(g.i==null||g.i===used[k].i)){ used.splice(k,1); return false }
+      return true }) }
+  function shelf(){ var t=$('toShelf'); if(t) t.hidden=!(K.st.gifts||[]).length; if(openCard!==$('c-gifts')) return;
+    var w=wkey(), on=GS.w===w, chain=w&&on?GS.got:null, c={}, n=0, add=function(id){ c[id]=(c[id]||0)+1; n++ };
+    (chain||[]).forEach(function(x){ if(GIFTS13[x.id]) add(GIFTS13[x.id][0]) }); if(!w||chain||GS.err) gsSaved(w,chain).forEach(function(g){ if(giftById(g.id)) add(g.id) });
+    var wait=w&&!chain&&!GS.err, shut=chain?GS.sealed:0, left=shut?' You still have '+shut+' sealed box'+(shut>1?'es':'')+'. Open '+(shut>1?'them':'it')+' at the dock.':'';
+    $('shelfSay').textContent=!w?'Connect your wallet to see every gift your boxes gave you.':wait?'Dusting off your shelf\u2026':GS.err?'Couldn\u2019t read your gifts from the chain.'+(n?' These are the ones in your saved game.':''):
+      n?n+(n>1?' gifts':' gift')+' out of your boxes so far, masks and cat parts.'+left:'Nothing on your shelf yet.'+(left||' Gifts land here when you open a box.');
+    $('shelfRow').hidden=!!w&&!GS.err; $('shelfGo').textContent=w?'Try again':'Connect wallet';
+    $('shelf').hidden=!n; if(!n) return;
     $('shelfN').textContent=Object.keys(c).length+' of '+GIFTS13.length+' found';
-    $('shelfG').innerHTML=GIFTS13.map(function(g){ var k=c[g[0]];
-      return '<div class="it'+(k?'':' miss')+'" title="'+(k?g[1]:'Not found yet')+'">'+gimg(g)+(k?'<em>'+g[1]+'</em>'+(k>1?' &times;'+k:''):'???')+'</div>' }).join('') }
+    $('shelfG').innerHTML=GIFTS13.filter(function(g){ return c[g[0]] }).concat(GIFTS13.filter(function(g){ return !c[g[0]] })).map(function(g){ var k=c[g[0]], nm=g[1].replace(/, a .*$/,'');
+      return '<div class="it'+(k?'':' miss')+'">'+gimg(g)+(k?'<em>'+nm+'</em>'+(k>1?' &times;'+k:''):'???')+'</div>' }).join('') }
+  function giftsOpen(){ closeCard(); openCard=$('c-gifts'); openCard.classList.remove('off'); gsRead() }
+  $('giftsHot').addEventListener('click',giftsOpen);
+  $('shelfGo').addEventListener('click',function(){ if(wkey()) gsRead(); else { GS.back=Date.now(); WALLET.open() } });
+  document.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('[data-gifts]')) setTimeout(function(){ show('inside'); giftsOpen() },0) });
+  // back to the shelf once the wallet they went off to connect is connected; and follow a wallet change while it's open
+  setInterval(function(){ if(openCard===$('c-gifts')&&GS.w!==wkey()) gsRead(); if(!GS.back) return; if(Date.now()-GS.back>300000){ GS.back=0; return } if(wkey()&&!openCard){ GS.back=0; giftsOpen() } },700);
+  var giftsLink=function(){ if(location.hash==='#gifts') setTimeout(function(){ show('inside'); giftsOpen() },60) }; window.addEventListener('hashchange',giftsLink);
   // George 2026-12-13: boxes open and gifts are traded only inside these windows, Pacific time (George's zone).
   // Christmas Day 2026 (12:15 am to 11:59 pm Dec 25, the same window as the C1.5 and Gift Box contracts). Boxes left unopened wait for the next one: Friday the 13th, August 2027.
   var WINDOWS=[
@@ -2818,7 +2868,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
             if(catGift(g[0])) SAY().innerHTML='<b>'+g[1]+'.</b> '+g[3]+' The box crumbles to clay. #'+token+' keeps its face.'+owe+replayBtn(g,kind);
             else { var T=TRADES.filter(function(t){ return t[0]===g[0] })[0]; SAY().innerHTML='<b>'+g[1]+'.</b> '+escH(T?T[4].replace(/One of yours|One of your( Commons| Claysons)?/,'#'+token):'#'+token+' wears it now.')+' Your C1.5 is in your wallet.'+replayBtn(g,kind) }
             okPop(giftImg(g)+'<h3>'+g[1]+'</h3>'+(catGift(g[0])?'<p>'+g[3]+'</p><p>The box crumbled to clay. Nothing was minted, and #'+token+' keeps its face.</p>'+(owe?'<p>'+owe+'</p>':''):'<p><b>Claysons C1.5'+(c15!=null?' #'+c15:'')+' is in your wallet:</b> #'+token+' wearing it. Your original #'+token+' stays in your wallet too. Its masked picture shows up on OpenSea shortly.</p>')
-              +'<div class="row">'+replayBtn(g,kind)+(/^mask-/.test(g[0])?shareX(SHARE.mint(token,shMask(g[1]),c15)):'')+'<button class="btn green" type="button" data-okclose="1">Close</button></div>');
+              +'<div class="row">'+replayBtn(g,kind)+(/^mask-/.test(g[0])?shareX(SHARE.mint(token,shMask(g[1]),c15)):'')+'<button class="btn" type="button" data-gifts="1" data-okclose="1">See your gift shelf</button><button class="btn green" type="button" data-okclose="1">Close</button></div>');
             goldOffer(); sealedUI() }) }) }) })
     .catch(function(e){ okHide(); if(e&&e.code===4001) fail('Changed your mind? It stays sealed.'); else if(e==='chain') fail('Switch your wallet to Robinhood Chain, then try again.'); else if(e==='connect') fail('Connect your wallet first.'); else fail((e&&e.say)||'Something slipped. Try again.') }) }
 
@@ -3005,7 +3055,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   }
   $('open').addEventListener('click',function(){ tryOpen(false) });
   $('openSp').addEventListener('click',function(){ tryOpen(true) });
-  shelf(); goldOffer();
+  shelf(); goldOffer(); giftsLink();
   $('keep').addEventListener('click',function(){ gift.classList.remove('open','shake'); $('reveal').hidden=true; gift.hidden=false; $('tsay').textContent='Wise. It stays chained under the tree. For now.'; K.done('patience') });
 
   // ---- Lake stake (George 2026-12-13): a soft stake, nothing leaves the wallet ----
