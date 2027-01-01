@@ -1344,7 +1344,7 @@ body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
   <p>Take home a sealed Nightmare Box. <b style="color:var(--bone)">Free if you hold a Clayson, about $5<span id="standEth"></span> if you don&rsquo;t.</b></p>
   <ul class="standrules">
     <li>Inside: a gold mask or cat parts, which mint nothing. About 1 in 5 holds a mask, 2 in 5 past 70% of the story.</li>
-    <li><b style="color:#ffd94a">100% secures a mask.</b> Finish the story before you open your box. If you still get cat parts, we check your save and send a box that holds a mask, while masks last.</li>
+    <li><b style="color:#ffd94a">All 4 keys secure a mask.</b> Find all 4 keys in the game before you open your box. If you still get cat parts, we check your save and send a box that holds a mask, while masks last. One per player.</li>
     <li>To open it, dig up the box key in the game (35% of the story) and bring a Clayson to the dock.</li>
     <li><b style="color:var(--bone)">Boxes don&rsquo;t run out, but masks do.</b> After 130 C1.5s, unopened boxes stay sealed for good.</li>
     <li>One box per wallet.</li>
@@ -2566,6 +2566,8 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   // 92% and up (or Krampus beaten): cat parts, gold or platinum. Tiers: 0 cat parts, 2 gold mask, 3 platinum mask. Odds are the box's ODDS, kept only for the allowed tiers.
   var GATE=[[0,70,[0,2],3],[70,92,[0,2],1],[92,101,[0,2,3],1]], GATE_DONE=[0,2,3];
   function storyNow(){ return window.__G&&__G.storyPct?__G.storyPct():0 }
+  // George 2026-12-31: "If they get all 4 keys it's a 100% mask". Copper (studio), black and white, lavender and gold; 100% of the story needs all four too.
+  function keyCount(){ var k=K.st.keys||[]; return (K.st.axe?1:0)+['nightmare','special','lake'].filter(function(x){ return k.indexOf(x)>=0 }).length }
   // George 2026-12-21: his team and personal wallets always get a mask (no cat parts), whatever the story %. They mint first to test everything.
   var TEAM_WALLETS=['0xc3d6a3f1e0a8b875287de4da44fe3af37a95dc58','0xe7d8a2c008a24c9877447df0876af436ab217041'], GATE_TEAM=[0,0,[2,3],1];
   function isTeam(){ return TEAM_WALLETS.indexOf(String(K.st.wallet||'').toLowerCase())>=0 }
@@ -2846,9 +2848,9 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
         // and any other failure gets the same message.
         var kind=b.kind?'s':'n', T0=['sealed','whatever is inside','','sealed box','',''];
         SAY().innerHTML='Pick the Clayson for this box. If a mask comes out, this one wears it.<span id="secure"></span>';
-        fromStand(b.id,K.st.verified).then(function(y){ var e=$('secure'), p=storyNow(); if(!y||!e) return; e.innerHTML=p>=100?' <b>You\u2019re at 100%, so a mask is secured while masks last.</b> If this box holds cat parts, we check your save and send you one that holds a mask.':' <b>You\u2019re at '+p+'% of the story. Reach 100% before you open it to secure a mask</b>, while masks last.' });
+        fromStand(b.id,K.st.verified).then(function(y){ var e=$('secure'), n=keyCount(); if(!y||!e) return; e.innerHTML=n>=4?' <b>You have all 4 keys, so a mask is secured while masks last.</b> If this box holds cat parts, we check your save and send you one that holds a mask. One per player.':' <b>You have '+n+' of 4 keys. Find all 4 before you open it to secure a mask</b>, while masks last.' });
         stakedOf(w).then(function(st){ btn.disabled=false; pickerShow(T0,{box:kind,i:b.index},st,function(T2,it,token,bb){ revealOnto(b,kind,gi,token,bb) }) }) }) }) }) }
-  // George 2026-12-26 10:49 PM: "100% secures a mask", and the stand should say so. The live contracts can't tell who is at 100%, so a stand box can still
+  // George 2026-12-26 10:49 PM: "100% secures a mask", and since 2026-12-31 all 4 keys do. The live contracts can't tell who has them, so a stand box can still
   // hold cat parts for them; George then sends a make-up box that holds a mask. This finds out whether wallet w took box `id` from the stand itself.
   var POURED_T='0x3f93e47c991fc479b867ae5d14d3a60d3ad1666d56ec0c971cbd26a4be77cecc';
   function fromStand(id,w){ if(!STAND_CA||!w) return Promise.resolve(false);
@@ -2868,7 +2870,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
         if(rc&&rc.status!=='0x1') throw {say:'It failed on the chain. Nothing was used up. Try again.'};
         // only now work out what was inside, the same way the contract did (George's wallets always get a mask)
         var c15=tokenFrom(rc,UPGRADES_CA);
-        return Promise.all([rollGiftFor(b.w,kind,b.index,gi,CREATOR_WALLETS.indexOf(w)>=0),pct>=100?fromStand(b.id,w):false]).then(function(Q){ var R=Q[0], g=R[0], owed=Q[1]&&catGift(g[0]), owe=owed?' <b>You were at 100%, so a mask is still yours.</b> We\u2019ll check your save and send a box that holds one to this wallet, while masks last.':''; okHide();
+        return Promise.all([rollGiftFor(b.w,kind,b.index,gi,CREATOR_WALLETS.indexOf(w)>=0),keyCount()>=4?fromStand(b.id,w):false]).then(function(Q){ var R=Q[0], g=R[0], owed=Q[1]&&catGift(g[0]), owe=owed?' <b>You had all 4 keys, so a mask is still yours.</b> We\u2019ll check your save and send a box that holds one to this wallet, while masks last. One per player.':''; okHide();
           if(window.CHECKIN) CHECKIN(w,'reveal sealed '+BOXNAME[b.kind]+' #'+b.id+' @'+pct+'%'+(owed?' MASK OWED':''),0,g[1]+(catGift(g[0])?'':' on #'+token));
           giftFilm(g,kind,function(){
             if(catGift(g[0])) SAY().innerHTML='<b>'+g[1]+'.</b> '+g[3]+' The box crumbles to clay. #'+token+' keeps its face.'+owe+replayBtn(g,kind);
@@ -2956,7 +2958,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     .then(function(rc){ if(!rc) throw {say:'The chain is slow tonight. Check your wallet in a minute before trying again.'};
       if(rc.status!=='0x1') throw {say:'It failed on the chain. Somebody may have taken the last one. Try again.'};
       var id=tokenFrom(rc,BOXES_CA); STAND.busy=false; STAND.served[w]=true; standSay('It\u2019s yours. No returns.'); if(window.CHECKIN) CHECKIN(w,free?'gift stand free box':'gift stand paid box',0,id!=null?'box #'+id:''); standRead(); sealedUI();
-      okPop(boxImg(0)+'<h3>Sealed Nightmare Box'+(id!=null?' #'+id:'')+'</h3><p><b>It\u2019s in your wallet, still sealed.</b> Keep it, sell it, or open it at <b>the dock</b> behind the cabin. You\u2019ll need the box key from the game and a Clayson to wear the mask.</p><p><b>100% secures a mask.</b> '+(storyNow()>=100?'You\u2019re there. If this box holds cat parts, we check your save and send you one that holds a mask, while masks last.':'You\u2019re at '+storyNow()+'% of the story. Reach 100% before you open it, while masks last.')+'</p><div class="row"><button class="btn green" type="button" data-godock="1" data-okclose="1">Go to the dock &rarr;</button><button class="btn" type="button" data-okclose="1">Close</button></div>') })
+      okPop(boxImg(0)+'<h3>Sealed Nightmare Box'+(id!=null?' #'+id:'')+'</h3><p><b>It\u2019s in your wallet, still sealed.</b> Keep it, sell it, or open it at <b>the dock</b> behind the cabin. You\u2019ll need the box key from the game and a Clayson to wear the mask.</p><p><b>All 4 keys secure a mask.</b> '+(keyCount()>=4?'You have them all. If this box holds cat parts, we check your save and send you one that holds a mask, while masks last. One per player.':'You have '+keyCount()+' of 4. Find them all before you open it, while masks last.')+'</p><div class="row"><button class="btn green" type="button" data-godock="1" data-okclose="1">Go to the dock &rarr;</button><button class="btn" type="button" data-okclose="1">Close</button></div>') })
     .catch(function(e){ STAND.busy=false; okHide(); standUI(); standSay(e&&e.code===4001?'Changed your mind? It\u2019ll be here while they last.':e==='chain'?'Switch your wallet to Robinhood Chain, then try again.':e==='connect'?'Connect your wallet first.':(e&&e.say)||'Something slipped. Try again.'); standRead() }) }
   if(STAND_CA){ standUI(); standRead(); setInterval(function(){ if(!document.hidden&&(cur==='exterior'||openCard===$('c-stand'))) standRead() },20000);
     $('standHot').addEventListener('click',function(){ standOpen() });
