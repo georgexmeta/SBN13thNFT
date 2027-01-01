@@ -10,7 +10,8 @@ Sent to Hell (HELL_CA in docs/index.html): every Clayson burned at the post gets
 Down the Lake (LAKE_CA): every drowned Clayson gets docs/under/<number>.jpg and .json, and its floating figure in docs/lake.
 Laid to Rest (GRAVE_CA): every buried Clayson gets docs/grave/<number>.jpg and .json, its coffin in the plot with its number on the lid.
 Does nothing while those addresses are empty. Needs GEMINI_API_KEY to draw; OPENSEA_API_KEY makes OpenSea look again.
-Until a picture is drawn the Clayson's own art stands in, marked by <number>.fallback, and the next round tries again.
+Each picture starts from that number's original. Its marks are listed first (marks), and the drawing is checked against the original for them before it is used (alike). Until one passes, the Clayson's own art stands in, marked by
+<number>.fallback. That file counts the drawings that were turned down: after TRIES of them it waits for a person, so it never eats the credit.
 """
 import base64, io, json, os, re, subprocess, sys, tempfile, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -23,10 +24,27 @@ FIRST = int(os.environ.get('FROM_BLOCK', 148000000))    # the public RPC refuses
 SACRIFICED = '0x5775dd722bdea6d49ec629b1cf3f2c28dc060a6bb4f2313aad40a4ab7321e674'                                    # Sacrificed(address,uint256,uint256)
 DROWNED = '0x538f03872f7072fb2241ec74a3d93e9b7b506968f80fdf4cdaf8c640b26c604e'                                       # Drowned(address,uint256)
 BURIED = '0x7172a0afbfba9fa78d43e7d79023dc8bd376557f691e23acb5e8527dbe2295a9'                                        # Buried(address,uint256)
+TRIES = 4                                               # drawings turned down before a person has to look
 AT_ONCE = 6                                             # new pictures a round, so the C1.5 pictures never wait long
-HELL = ("This exact claymation character has been sent to hell and is burning there. Keep the same character: same head, face, wounds, clothes, gear, weapons, pose, framing and size in the picture, fully recognisable, no mask added and no horns added. "
-        "The character itself is ON FIRE: bright chunky orange and yellow plasticine flames rise from the top of the head, the shoulders, the back, the sleeves, the hands and the gear, but the face stays clear. Replace the whole backdrop with a hand-made plasticine underworld cavern: jagged dark red clay rock pillars, drips of molten clay hanging from the roof, glowing orange clay lava swirling behind and below, faint smoke. "
-        "Lit from below by orange lava glow with a deep crimson rim light; the clothes are singed and smouldering. Same detailed, sharp claymation look as the original. No text, no symbols, no other characters.")
+# George 2026-12-31: "yes on the bottom row": no weapons, burning in agony. Three poses, so a wall of them doesn't look the same
+HELL = ('Redraw this exact claymation character burning in agony in hell. '
+        'It must stay instantly recognisable as the same character: same head shape, skin, face, wounds, stitches, veins, hair, teeth, clothes, backpack or worn gear, close-up from the waist up with the big head filling the upper half of the picture. '
+        'Do not add scars or wounds the original does not have. '
+        'REMOVE EVERY WEAPON AND TOOL: nothing in the hands, nothing on the shoulder, nothing on the back or sticking out behind it, no shovel, bat, saw, blade, hook, hammer, mallet, sickle, axe or handle anywhere. '
+        'Pouches and belts are empty, with no wrench or tool in them. '
+        'If a hand was a hook, it becomes an ordinary clay hand. '
+        'Both hands are EMPTY and fully visible. '
+        '@POSE@ If the character wears a gas mask, respirator, hood or helmet, keep it on, with its hose and air tank: then the agony shows in the bulging eyes, the twisted brow and the hands. '
+        'The character is ON FIRE: engulfed: tall chunky orange and yellow plasticine flames roar up from the head, back, shoulders, sleeves, chest and fingers and lick around the body, but the face stays clearly visible. '
+        'The clay is softening and dripping like wax at the chin, sleeves and fingertips; clothes singed and smouldering. '
+        'No blood, no gore. '
+        'BACKGROUND: a hand-made plasticine underworld cavern, jagged dark red rock pillars, molten clay dripping from the roof, glowing orange lava swirling behind and below, smoke. '
+        'Lit from below by orange lava with a deep crimson rim light. '
+        'Detailed, sharp claymation look like the original. '
+        'No horns, no text, no symbols, no other characters.')
+POSES = ('POSE: writhing in agony, the body twisted to one side, head thrown far back, howling at the roof with the mouth stretched wide open, one hand clutching the side of the head, the other clawing up at the air with spread fingers.',
+         'POSE: doubled over in agony, shoulders hunched up to the ears, both hands gripping the sides of the head with fingers digging in, eyes bulging wide with terror and pain, brows twisted up, mouth stretched in a scream.',
+         'POSE: reaching out of the fire for help, one burning arm stretched straight towards the viewer with a big open grasping hand, the other hand clutching the chest, head tilted, eyes wide and pleading, mouth wide open in a scream.')
 
 
 def post(url, body, head, wait=120):
@@ -65,29 +83,91 @@ def paint(prompt, art):
     raise RuntimeError(problem)
 
 
+class Unlike(Exception): pass
+
+
+PARTS = ('head', 'skin', 'face', 'hair', 'clothes')
+LIST = ("List what makes this claymation character recognisable to its owner, so that an artist can draw it again in another pose. Up to 9 short lines, the most striking first, each with its colour and place: marks on the skin such as stitches, veins, cuts and holes; odd body parts; eyes and teeth; hair or hat; mask; jewellery or chain; clothes; backpack and what hangs on it. "
+        "Name only things big enough to see at a glance, never splashes of blood or dirt, tiny spots or drawstrings. Leave out every weapon and tool, any tool belt or sheath and anything else that only belongs to them, the background, the pose and the expression.")
+CHECK = ("The first picture is the original claymation character. The second is a new drawing that must show the SAME character, now @WHAT@. "
+         "These changes are wanted, so never count them: pose, expression, an open mouth, lighting and colour cast, flames and singeing, drips, a chain round the neck, legs and boots that the original does not show, the whole background, and every missing weapon, tool or tool belt (a syringe, blade, hook or hook hand too). "
+         "First compare: head (shape of head and ears), skin (base colour, or bare bone), face (eyes, nose, teeth, mask), hair (hair or hat), clothes (kind and colour): same or different. Something covered by a hand, a flame or the angle is the same, and so is missing blood or dirt. "
+         "Then go through this numbered list of the original's features and look closely for each one in the second picture: @KEEP@. Answer in the same order, one word each: kept, missing, or hidden. Kept if the main thing is there, even when a small detail of it changed. Hidden only if a hand, flame, hood or the angle really covers the place where it should be. "
+         "weapon: true if the character in the second picture holds or carries a weapon. why: a few words on whatever is different or missing.")
+
+
+def look(parts, schema):
+    """Ask a model that only looks, never draws. Costs a small part of a cent."""
+    ask = {'contents': [{'parts': parts}], 'generationConfig': {'responseMimeType': 'application/json', 'temperature': 0, 'responseSchema': {'type': 'OBJECT', 'required': list(schema), 'properties': schema}}}
+    model = os.environ.get('GEMINI_LOOK_MODEL', 'gemini-3.8-flash')
+    for i in range(3):
+        try:
+            r = post(f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent', ask, {'x-goog-api-key': os.environ['GEMINI_API_KEY']}, 40)
+            return json.loads(r['candidates'][0]['content']['parts'][-1]['text'])
+        except Exception as e: problem = e; time.sleep(2 * i)
+    raise RuntimeError(f'could not look: {problem}')
+
+
+def seen(data): return {'inline_data': {'mime_type': 'image/jpeg', 'data': base64.b64encode(data).decode()}}
+def original(n): return seen(open(f'{DOCS}/art/{n}.jpg', 'rb').read())
+
+
+def marks(n):
+    """What the owner would know this Clayson by. It goes into the drawing order, and the drawing is checked for it afterwards."""
+    return look([original(n), {'text': LIST}], {'keep': {'type': 'ARRAY', 'items': {'type': 'STRING'}}})['keep'][:9]
+
+
+def must(keep): return ' THIS CHARACTER MUST KEEP, clearly visible and in the same place: ' + '; '.join(keep) + '.'
+
+
+def alike(n, pic, what, keep):
+    small = io.BytesIO(); pic.convert('RGB').resize((1024, round(1024 * pic.height / pic.width))).save(small, 'JPEG', quality=90)
+    words = CHECK.replace('@WHAT@', what).replace('@KEEP@', ' '.join(f'({i}) {k}' for i, k in enumerate(keep, 1)))
+    say = lambda *a: {'type': 'STRING', 'enum': list(a)}
+    try: said = look([original(n), seen(small.getvalue()), {'text': words}], {**{k: say('same', 'different') for k in PARTS}, 'kept': {'type': 'ARRAY', 'items': say('kept', 'missing', 'hidden')}, 'weapon': {'type': 'BOOLEAN'}, 'why': {'type': 'STRING'}})
+    except Exception as e: raise Unlike(e)                       # the drawing was paid for, so this counts as a try too
+    off, gone = [k for k in PARTS if said[k] == 'different'], [k for k, v in zip(keep, said['kept']) if v == 'missing']
+    if said['weapon'] or set(off) - {'hair'} or len(said['kept']) != len(keep) or len(gone) + len(off) > 1 or said['kept'].count('hidden') > 3:
+        raise Unlike(f"turned down: different {off}, missing {gone}, weapon {said['weapon']}, {said['why']}")
+    return said
+
+
 def hell(n):
-    return paint(HELL, f'{DOCS}/art/{n}.jpg')
+    keep = marks(n)
+    pic = paint(HELL.replace('@POSE@', POSES[n % 3]) + must(keep), f'{DOCS}/art/{n}.jpg')
+    alike(n, pic, 'burning in hell with empty hands', keep)
+    return pic
 
 
 def under(n):
     """The floating figure from the lake scene, chained by the neck to its cement block."""
-    if not os.path.exists(f'{DOCS}/lake/f{n}.webp'):
+    # figures drawn before January 2027 only drift. They are drawn again, in agony, the first time one of them drowns for real
+    done = f'{DOCS}/lake/f{n}.v2'
+    if not os.path.exists(done):
         try: import numpy, scipy  # noqa: F401
         except ImportError: subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'numpy', 'scipy'], check=True)
-        with tempfile.TemporaryDirectory() as d: subprocess.run([sys.executable, f'{ROOT}/site/tools/lake_float.py', d, str(n)], check=True)
+        sys.path.insert(0, f'{ROOT}/site/tools'); import lake_float
+        with tempfile.TemporaryDirectory() as d:
+            keep = marks(n); lake_float.draw(d, n, must(keep)); raw = f'{d}/{n}.png'
+            if not os.path.exists(raw): raise RuntimeError('no picture came back')
+            whole = Image.open(raw).convert('RGB')
+            alike(n, whole.crop((0, 0, whole.width, round(whole.height * .84))), 'drowning, drawn full length on plain magenta with empty hands', keep)
+            try: lake_float.finish(d, n)
+            except Exception as e: raise Unlike(f'could not be cut out: {e}')
+        open(done, 'w').close()
     fig = Image.open(f'{DOCS}/lake/f{n}.webp').convert('RGBA')
     block, chain = (Image.open(f'{DOCS}/img/lakebed/{x}.webp').convert('RGBA') for x in ('block', 'chain'))
     pic = Image.open(f'{ROOT}/site/tools/lake_plate.jpg').convert('RGB')
     shade = Image.new('L', pic.size, 0); shade.paste(170, (372, 950, 650, 985))
     pic.paste((3, 16, 16), mask=shade.filter(ImageFilter.GaussianBlur(16)))
     block = block.resize((230, 250), 1); pic.paste(block, (397, 730), block)
-    if os.path.exists(f'{DOCS}/lake/w{n}.webp'):          # the weapon it let go of, on the lake floor
-        w = Image.open(f'{DOCS}/lake/w{n}.webp').convert('RGBA'); pic.paste(w, (655, 965 - w.height + 25), w)
+    # George 2026-12-31: no weapons in these pictures. The one it dropped lies on the floor of the lake in the game only
     # the collar sits at 340, 270 in every figure
-    k = 1.12; fig = fig.resize((round(fig.width * k), round(fig.height * k)), 1)
-    x, y = 512, 330; pic.paste(fig, (round(x - 340 * k), round(y - 270 * k)), fig)
-    links = Image.new('RGBA', chain.size[:1] + (chain.height * 3,)); [links.paste(chain, (0, i * chain.height)) for i in range(3)]
-    links = links.crop((0, links.height - 420, links.width, links.height)); pic.paste(links, (x - links.width // 2, 752 - 420), links)
+    # small and high enough that no boot ever stands on the block
+    k = .92; fig = fig.resize((round(fig.width * k), round(fig.height * k)), 1)
+    x, y = 512, 275; pic.paste(fig, (round(x - 340 * k), round(y - 270 * k)), fig)
+    links = Image.new('RGBA', (chain.width, chain.height * 4)); [links.paste(chain, (0, i * chain.height)) for i in range(4)]
+    links = links.crop((0, links.height - (750 - y), links.width, links.height)); pic.paste(links, (x - links.width // 2, y + 2), links)
     return pic
 
 
@@ -121,6 +201,11 @@ def info(kind, n, c15=None):
             'attributes': [{'trait_type': a, 'value': b} for a, b in pairs]}
 
 
+def turned_down(kind, n):
+    try: return int(open(f'{DOCS}/{kind}/{n}.fallback').read() or 0)
+    except (OSError, ValueError): return 0
+
+
 def make(kind, n):
     out = f'{DOCS}/{kind}/{n}'
     os.makedirs(os.path.dirname(out), exist_ok=True)
@@ -129,9 +214,11 @@ def make(kind, n):
         if os.path.exists(out + '.fallback'): os.remove(out + '.fallback')
         return True
     except Exception as e:
-        print(f'{kind} #{n} not drawn yet: {e}')
+        bad = turned_down(kind, n) + isinstance(e, Unlike)
+        print(f'{kind} #{n} not drawn yet: {e}' + (f'. {bad} turned down, so a person has to look at this one' if bad >= TRIES else ''))
         if not os.path.exists(out + '.jpg'):
             Image.open(f'{DOCS}/art/{n}.jpg').convert('RGB').save(out + '.jpg', quality=88); open(out + '.fallback', 'w').close()
+        if os.path.exists(out + '.fallback'): open(out + '.fallback', 'w').write(str(bad))
 
 
 def nudge(ca, kind, n):
@@ -157,7 +244,7 @@ def main():
             n, c15 = int(e['topics'][2], 16), int(e['topics'][3], 16) if kind == 'hell' else None
             old = os.path.exists(f'{DOCS}/{kind}/{n}.jpg') and not os.path.exists(f'{DOCS}/{kind}/{n}.fallback')
             seen.append((kind, n, c15, found[1], int(e['blockNumber'], 16)))
-            if not old and (kind, n) not in todo: todo.append((kind, n))
+            if not old and (kind, n) not in todo and turned_down(kind, n) < TRIES: todo.append((kind, n))
     if not seen: return
     with ThreadPoolExecutor(3) as pool: list(pool.map(lambda t: make(*t), todo[:AT_ONCE]))
     for kind, n, c15, *_ in seen:

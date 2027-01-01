@@ -1372,7 +1372,7 @@ body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
   <div class="eyebrow">The Sacrificial Post</div>
   <h2 id="posth">Burn the old self</h2>
   <span class="notyet" id="burnNot">Not open yet</span>
-  <div class="epics" id="burnSample"><figure><img src="img/endgame/hell-81.jpg?v=1" alt="Clayson #81 on fire in a cavern of clay lava" width="480" height="480" loading="lazy"><figcaption>Sample: #81, sent to hell</figcaption></figure><figure><img src="img/endgame/hell-1086.jpg?v=1" alt="Clayson #1086 on fire in a cavern of clay lava" width="480" height="480" loading="lazy"><figcaption>Sample: #1086, sent to hell</figcaption></figure></div>
+  <div class="epics" id="burnSample"><figure><img src="img/endgame/hell-81.jpg?v=2" alt="Clayson #81 on fire in a cavern of clay lava" width="480" height="480" loading="lazy"><figcaption>Sample: #81, sent to hell</figcaption></figure><figure><img src="img/endgame/hell-1086.jpg?v=2" alt="Clayson #1086 on fire in a cavern of clay lava" width="480" height="480" loading="lazy"><figcaption>Sample: #1086, sent to hell</figcaption></figure></div>
   <ul class="erules">
     <li>The original is tied to the post, and the C1.5 made from that same Clayson lights the fire.</li>
     <li>Only an original Clayson that was masked up into a <b>C1.5</b> can be sacrificed. Every other Clayson belongs to the lake.</li>
@@ -1390,7 +1390,7 @@ body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
   <div class="eyebrow">The Bottom of the Lake</div>
   <h2 id="both">Drown the others</h2>
   <span class="notyet" id="drownNot">Not open yet</span>
-  <div class="epics" id="drownSample"><figure><img src="img/endgame/under-7.jpg?v=1" alt="Clayson #7 sinking in the lake with a chain around its neck tied to a cement block" width="480" height="480" loading="lazy"><figcaption>Sample: #7, going under</figcaption></figure></div>
+  <div class="epics" id="drownSample"><figure><img src="img/endgame/under-7.jpg?v=2" alt="Clayson #7 sinking in the lake with a chain around its neck tied to a cement block" width="480" height="480" loading="lazy"><figcaption>Sample: #7, going under</figcaption></figure></div>
   <ul class="erules">
     <li>Only <b>unmasked</b> originals can be drowned: the ones that never made a <b>C1.5</b>.</li>
     <li><b>Bury it or drown it, never both.</b> Either way, you&rsquo;re locked in until Friday, August 13, 2027.</li>
@@ -4747,7 +4747,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       .then(function(){ return after(2600,function(){ rite.classList.add('gone') }) })
       .then(function(){ return after(3400,function(){ post.classList.remove('busy');
         if(real){ real(); return }
-        okPop((sample?'<img class="okimg" src="img/endgame/hell-'+p.id+'.jpg?v=1" alt="Clayson #'+p.id+' burning in hell">':'')+'<h3>#'+p.id+', Sent to Hell</h3><p>'+(sample?'<b>This is what comes back:</b> a new NFT of that same Clayson, burning in hell. Its C1.5 stays as it was.':'If you ever burn it for real, you get a new NFT of #'+p.id+' burning in hell. Its C1.5 stays as it was.')+'</p><p><small>Only a rehearsal. Nothing was burned.</small></p><div class="row"><button class="btn" type="button" data-okclose="1">Close</button></div>') }) })
+        okPop((sample?'<img class="okimg" src="img/endgame/hell-'+p.id+'.jpg?v=2" alt="Clayson #'+p.id+' burning in hell">':'')+'<h3>#'+p.id+', Sent to Hell</h3><p>'+(sample?'<b>This is what comes back:</b> a new NFT of that same Clayson, burning in hell. Its C1.5 stays as it was.':'If you ever burn it for real, you get a new NFT of #'+p.id+' burning in hell. Its C1.5 stays as it was.')+'</p><p><small>Only a rehearsal. Nothing was burned.</small></p><div class="row"><button class="btn" type="button" data-okclose="1">Close</button></div>') }) })
       .catch(function(e){ if(real){ post.classList.remove('busy'); real(); return } if(e!=='left'&&on()){ out(); light() } }) }
     function light(){ var me=++run; load(fire,'img/post-lit.jpg?v=2').then(function(){ if(me!==run||cur!=='post') return; flames(); K.toast('<b>The fire catches, and every mask turns gold.</b> Nobody is tied to the post. Not yet.<br><small>Hold an original and its C1.5, and it’s your Clayson you’ll see up here.</small>') }).catch(function(){}) }
     btn.addEventListener('click',function(e){ e.stopPropagation(); if(post.classList.contains('lit')){ out(); return } if(post.classList.contains('busy')) return; var me=++run; post.classList.add('busy');
@@ -4806,7 +4806,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   show(location.hash.slice(1)||'exterior');
   setTimeout(SAVES.start,900);
   // 2026-12-03: players with an old tab open kept playing an old build (the harpoon ending). Check for a newer build and offer a reload.
-  (function(){ var BUILD='2026-12-31-one-pm'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
+  (function(){ var BUILD='2027-01-01-drowned'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
     function check(){ if(told) return; fetch(location.pathname+'?build='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():'' }).then(function(t){ var m=/var BUILD='([^']+)'/.exec(t||''); if(m&&m[1]!==BUILD){ told=true;
       var d=document.createElement('div'); d.setAttribute('role','status'); d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#2a1a12;color:#f4e6c8;border-radius:18px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;font-size:14px;max-width:calc(100vw - 32px)';
       d.innerHTML='<span><b>The cabin has been updated.</b> Your karma and keys are kept.</span>'; var b=document.createElement('button'); b.type='button'; b.className='btn green'; b.textContent='Reload'; b.onclick=function(){ location.reload() }; d.appendChild(b); document.body.appendChild(d) } }).catch(function(){}) }
