@@ -1943,7 +1943,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
 
   function closeCard(){ if(openCard){openCard.classList.add('off');openCard=null} }
   // where a narrow screen starts looking: the middle, or on the front path a little right of it, so the door and the gifts stand both show
-  function midX(){ return Math.max(0,vp.scrollWidth*(cur==='exterior'?.573:.5)-vp.clientWidth/2) }
+  function midX(){ return Math.max(0,vp.scrollWidth*(cur==='exterior'?window.MIDX||.573:.5)-vp.clientWidth/2) }
   function center(){ vp.scrollLeft=midX(); $('hint').hidden=vp.scrollWidth<=vp.clientWidth+4; if(window.__edges) setTimeout(__edges,50) }
   function show(name, from){
     if(name==='peddler'&&window.DICE3D) DICE3D.load($('dz')).catch(function(){});
@@ -4826,6 +4826,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     setTimeout(check,20000); setInterval(check,5*60000); document.addEventListener('visibilitychange',function(){ if(!document.hidden) check() }) })();
 })();
 </script>
+<script src="media/newyear.js?v=2"></script>
 <script type="module">import * as R3 from "./media/roulette3d.js?v=1"; window.ROUL3D=R3; document.addEventListener("click",function(e){ var b=e.target.closest&&e.target.closest("[data-card=roulette]"); if(b) R3.load(document.querySelector("#c-roulette .rwrap")).catch(function(){}) },true); if(location.hash==="#peddler") R3.load(document.querySelector("#c-roulette .rwrap")).catch(function(){});</script>
 <script type="module">import * as U3 from "./media/unlock3d.js?v=4"; window.UNLOCK3D=U3; try{ var s=JSON.parse(localStorage.getItem("cabin:karma")||"{}"); if(s.axe||(s.keys&&s.keys.length)) setTimeout(U3.preload,4000) }catch(e){}</script>
 <script type="module">import * as D from "./media/dice3d.js?v=5"; window.DICE3D=D; if(location.hash==="#peddler") D.load(document.getElementById("dz")).catch(function(){});</script>
