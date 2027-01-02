@@ -103,3 +103,11 @@ The picture job draws every wet and finished picture from this list, and shows t
 - Both ledgers must come from a server that checked each row. Nothing in a browser counts.
 - **Live counter:** `clay.json` carries `rate`, each wallet's Clay a day at `asOf`, and the dock ticks the balance up
   every second from it.
+
+## Grave MUDD
+
+Each buried Clayson gathers up to 3 MUDD a day from the tending game (candle, flowers, cleaning), until August 13
+(George, January 2). It replaces grave tokens. `staking/graves.json` holds `[{wallet, id, buriedAt, mudd}]`, built from the
+saves (`graves.sigs` for the signed burial, `graves.mudd` for the count). The script caps each grave at 3 x the days since
+its burial and counts it only while that wallet still owns the Clayson. It's written to `clay.json` as `graveMudd` and
+`graveMuddTokens`, never into a drowned Clayson's MUDD or depth.

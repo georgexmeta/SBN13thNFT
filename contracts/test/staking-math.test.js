@@ -136,4 +136,9 @@ console.log("ok  Aug 13: the Finale Chest pays out, all", ethers.formatEther(tot
   assert.equal(S.candleMudd(rows)[A.toLowerCase()], 2); assert.equal(S.gameClay(rows)[A.toLowerCase()], undefined);
   console.log("ok  candle rows never count as Clay (candle MUDD is switched off)");
 }
+{
+  const g = S.graveMudd([{ wallet: A, id: 5, buriedAt: JAN1, mudd: 999 }, { wallet: B, id: 6, buriedAt: JAN1, mudd: 10 }, { wallet: B, id: 7, buriedAt: JAN1, mudd: 30 }], JAN1 + 10 * DAY, id => id === 7 ? "0xsold" : (id === 5 ? A : B));
+  assert.equal(g.byGrave[5], 30); assert.equal(g.byGrave[6], 10); assert.equal(g.byGrave[7], undefined);
+  console.log("ok  grave MUDD capped at 3 a day since burial, only while the wallet still owns the Clayson");
+}
 console.log("all staking maths tests passed");

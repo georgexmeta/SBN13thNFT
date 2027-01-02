@@ -216,6 +216,24 @@ function candleMudd(rows) {
   return out;
 }
 
+// Grave MUDD (George, Jan 2): each buried Clayson gathers up to 3 MUDD a day (candle, flowers, cleaning), until Aug 13.
+// The page's count is only a claim, so it's capped at 3 x the days since the signed burial, and counts only while the
+// burying wallet still owns that Clayson. It stays with the grave: never in a drowned Clayson's MUDD or depth.
+// rows: [{ wallet, id, buriedAt (unix s, from the signed burial), mudd (the save's graves.mudd[id]) }]
+// owner(id) -> current owner address (lowercase), or undefined to skip the check.
+const GRAVE_MUDD_PER_DAY = 3;
+function graveMudd(rows, until = END, owner) {
+  const byGrave = {}, byWallet = {};
+  for (const r of rows) {
+    const w = r.wallet.toLowerCase();
+    if (owner && owner(r.id) !== w) continue;
+    const days = Math.max(0, Math.ceil((Math.min(until, END) - r.buriedAt) / 86400));
+    const v = Math.min(Number(r.mudd || 0), GRAVE_MUDD_PER_DAY * days);
+    byGrave[r.id] = v; byWallet[w] = (byWallet[w] || 0) + v;
+  }
+  return { byGrave, byWallet };
+}
+
 // Add C1.5 holding weight to a staking simulation, so payouts() pays it with the monthly share.
 function withC15(sim, c15) {
   for (let p = 0; p < sim.periods.length; p++) {
@@ -366,7 +384,7 @@ async function sync(cfg) {
   return out;
 }
 
-module.exports = { simulate, payouts, held, gameClay, candleMudd, withC15, BOOSTS, GAME_CLAY_CAP, C15_MULT, HELL_BURN_CLAY, HELL_CLAY_PER_DAY, lakeWeights, lakeMudd, muddByToken, returns, rewardTree, rarities, setBonus, BOUNDS, PAYDAYS };
+module.exports = { simulate, payouts, held, gameClay, candleMudd, graveMudd, withC15, BOOSTS, GAME_CLAY_CAP, C15_MULT, HELL_BURN_CLAY, HELL_CLAY_PER_DAY, lakeWeights, lakeMudd, muddByToken, returns, rewardTree, rarities, setBonus, BOUNDS, PAYDAYS };
 
 if (require.main === module) (async () => {
   const [cmd, arg] = process.argv.slice(2);
@@ -439,10 +457,11 @@ if (require.main === module) (async () => {
     for (const [w, v] of Object.entries(gameClay(games))) add(w, v);
     const lakeFile = path.join(DIR, "lake.json"), floor = o => Object.fromEntries(Object.entries(o).map(([w, c]) => [w, Math.floor(c)]));
     const clay = floor(sim.clay), mudd = fs.existsSync(lakeFile) ? floor(lakeMudd(JSON.parse(fs.readFileSync(lakeFile, "utf8")), t)) : {};
-    // MUDD is for drowning only (George, Jan 1), so candle rows add nothing. candleMudd stays for if that changes.
+    // Candle MUDD as its own row type stays off; grave MUDD (candle, flowers, cleaning) comes from graves.json.
+    const graves = read("graves.json", null), gm = graves ? graveMudd(graves, t) : null;
     const muddTokens = fs.existsSync(lakeFile) ? floor(muddByToken(JSON.parse(fs.readFileSync(lakeFile, "utf8")), t)) : {};
     const perDay = Object.fromEntries(Object.entries(rate).map(([w, v]) => [w, Math.round(v * 100) / 100]));
-    fs.writeFileSync(path.join(DIR, "clay.json"), JSON.stringify({ asOf: t, clay, rate: perDay, mudd, muddTokens }, null, 1));
+    fs.writeFileSync(path.join(DIR, "clay.json"), JSON.stringify({ asOf: t, clay, rate: perDay, mudd, muddTokens, graveMudd: gm ? floor(gm.byWallet) : {}, graveMuddTokens: gm ? floor(gm.byGrave) : {} }, null, 1));
     return console.log(Object.keys(clay).length, "wallets earning Clay");
   }
   if (cmd === "returns") {
