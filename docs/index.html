@@ -1093,7 +1093,7 @@ body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
       <button class="hot right" style="left:93%;top:70%" data-go="woods" aria-label="Cross the footbridge into the woods clearing"><span class="ring"></span><span class="tag">Into the woods</span></button>
     </section>
 
-    <!-- George 2026-12-27: the cemetery behind the woods. Every Clayson burned on chain gets a headstone here on its own; drowned ones are only listed as missing. -->
+    <!-- George 2026-12-27: the cemetery behind the woods. The plots are for buried Claysons; the burned belong in the Tomb of Remembrance (George 2027-01-01). Drowned ones are only listed as missing. -->
     <section class="scene" id="s-graves" data-crumb="The cemetery" data-back="woods">
       <img class="bg" src="img/graves.jpg?v=1" alt="A clay hillside cemetery in the pine woods at night: eight rounded grey headstones on mounds of earth, an iron fence with an open gate and a crow on it, a dead tree with a lantern, candles, and one freshly dug empty grave with a shovel" width="1344" height="768">
       <div class="fog"></div>
@@ -1390,7 +1390,7 @@ body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
     <li>You&rsquo;ll need both in your wallet: the original and its C1.5. Your C1.5 stays untouched.</li>
     <li>You get one <b>Sent to Hell</b> NFT: that same Clayson, burning in hell.</li>
     <li>Only <b>130</b> can ever burn here, one in ten. After the last one, the fire goes out for good.</li>
-    <li>It&rsquo;s always your choice, and it&rsquo;s forever. A burned Clayson gets a headstone in the cemetery and never comes back.</li>
+    <li>It&rsquo;s always your choice, and it&rsquo;s forever. A burned Clayson never comes back. It&rsquo;s remembered at the Tomb of Remembrance.</li>
   </ul>
   <div id="burnBox" hidden></div>
   <p id="burnSay" role="status" hidden></p>
@@ -1426,12 +1426,12 @@ body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
 <div class="card off" id="c-graves" role="dialog" aria-labelledby="gravesh" style="--glow:#e9c46a">
   <div class="eyebrow">The cemetery</div>
   <h2 id="gravesh">The register</h2>
-  <div class="gcount"><span><b id="gDead">&hellip;</b>laid to rest</span><span><b id="gLost">&hellip;</b>lost to the lake</span><span><b id="gWalk">&hellip;</b>still walking</span></div>
+  <div class="gcount"><span><b id="gDead">&hellip;</b>burned</span><span><b id="gLost">&hellip;</b>lost to the lake</span><span><b id="gWalk">&hellip;</b>still walking</span></div>
   <p id="graveP"></p>
   <div class="glist" id="graveList" hidden></div>
   <p id="plotP"></p>
   <div class="glist" id="plotList" hidden></div>
-  <p>Every burned Clayson gets a scorched headstone with its number, read live from the chain. Drowned ones don&rsquo;t get a grave. They&rsquo;re listed as lost, because they come back on Friday, August 13, 2027.</p>
+  <p>Burned Claysons don&rsquo;t lie in these plots. They belong to the Tomb of Remembrance, and they&rsquo;re listed here straight from the chain. Drowned ones don&rsquo;t get a grave. They&rsquo;re listed as lost, because they come back on Friday, August 13, 2027.</p>
   <div class="row"><button class="btn" type="button" data-visit="post">The Sacrificial Post</button></div>
 </div>
 
@@ -4748,10 +4748,10 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     document.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('[data-card="bottom"]')) setTimeout(function(){ step=0; say(''); pickUI(); muddLoad() },0) });
     function look(id){ return '<a href="'+pic(id)+'" target="_blank" rel="noopener"><img src="'+pic(id)+'" alt="" loading="lazy">#'+id+'</a>' }
     function draw(){
-      // your own graves first, then a scorched headstone for every Clayson sacrificed at the stake, eight to a row and as many rows as it takes (up to 130 can burn).
-      // `dead` needs no contract address: a sacrifice burns the original, so the chain hands it to the zero address and its stone appears on the next poll. They are memorials, with no tending
+      // the plots hold your own graves, eight to a row. George 2027-01-01: the burned belong in the Tomb of Remembrance, never on the public plots; the register lists them.
+      // `dead` needs no contract address: a sacrifice burns the original, so the chain hands it to the zero address and it is listed on the next poll. They are memorials, with no tending
       // and no tokens. Drowned ones never get a stone, because they come back.
-      var me=PLOT.buried(), all=me.concat(dead), rows=Math.max(1,Math.ceil(all.length/8)); row=(row+rows)%rows;
+      var me=PLOT.buried(), all=me, rows=Math.max(1,Math.ceil(all.length/8)); row=(row+rows)%rows;
       $('stones').innerHTML=FRONT.map(function(f,i){ var id=all[row*8+i], burnt=row*8+i>=me.length; return '<button type="button" class="stone'+(!id?'':burnt?' burnt':' mine')+'" data-id="'+(id||'')+'" style="left:'+f[0]+'%;top:'+f[1]+'%;width:'+f[2]+'%;height:'+(f[2]*2.3)+'%" aria-label="'+(id?'The grave of Clayson #'+id:'A blank headstone')+'">'+(id?'<img src="'+pic(id)+'" alt=""><b>#'+id+'</b>':'')+'</button>' }).join('');
       $('rowHot').hidden=$('rowBack').hidden=rows<2; $('rowHot').querySelector('.tag').textContent='Next row ('+(row+1)+' of '+rows+')';
       $('plotHot').hidden=!PLOT.open()||PLOT.over()&&!me.length; $('plotHot').querySelector('.tag').textContent=me.length?'Look after '+(me.length>1?'your '+me.length+' graves':'#'+me[0]):'Lay a Clayson to rest';
@@ -4871,7 +4871,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   show(location.hash.slice(1)||'exterior');
   setTimeout(SAVES.start,900);
   // 2026-12-03: players with an old tab open kept playing an old build (the harpoon ending). Check for a newer build and offer a reload.
-  (function(){ var BUILD='2027-01-01-seven-f'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
+  (function(){ var BUILD='2027-01-01-tomb'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
     function check(){ if(told) return; fetch(location.pathname+'?build='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():'' }).then(function(t){ var m=/var BUILD='([^']+)'/.exec(t||''); if(m&&m[1]!==BUILD){ told=true;
       var d=document.createElement('div'); d.setAttribute('role','status'); d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#2a1a12;color:#f4e6c8;border-radius:18px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;font-size:14px;max-width:calc(100vw - 32px)';
       d.innerHTML='<span><b>The cabin has been updated.</b> Your karma and keys are kept.</span>'; var b=document.createElement('button'); b.type='button'; b.className='btn green'; b.textContent='Reload'; b.onclick=function(){ location.reload() }; d.appendChild(b); document.body.appendChild(d) } }).catch(function(){}) }
