@@ -848,6 +848,9 @@ body.plotting .mmap,body.plotting #mmap{display:none}
 .sunk i,.stock i{position:absolute;left:50%;top:0;bottom:-1.5%;margin-top:2%;width:7%;translate:-50% 0;background:url(img/lakebed/chain.webp?v=1) 50% 100%/100% auto repeat-y}
 
 .sunk.far img,.stock.far img{opacity:.86}
+#lakeWho em{font-style:normal;color:#9fe3ee}
+/* the deeper it has sunk (--sink, 0 to 1), the darker and greener it gets */
+.sunk img{filter:brightness(calc(1 - .38*var(--sink,0))) hue-rotate(calc(14deg*var(--sink,0)))}
 #sunken .drop{position:absolute;translate:-50% -100%;pointer-events:none}
 .sunk.old img{left:50%;top:auto;bottom:0;width:auto;height:134%;aspect-ratio:560/1040;translate:-50% 0;transform:none!important}.sunk.old i{display:none}
 .sunk.plain b{margin-top:-90%}.sunk.plain img{left:10%;width:80%;aspect-ratio:1;translate:0 -78%;object-fit:cover;border-radius:50%;filter:saturate(.6) brightness(.85) hue-rotate(-12deg);box-shadow:0 0 0 2px rgba(190,240,255,.55)}
@@ -893,6 +896,7 @@ body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
 .gcount{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 12px;font-size:13px;color:var(--ash)}.gcount b{display:block;font-family:var(--display);font-weight:400;font-size:30px;line-height:1.1;color:var(--gold)}
 .glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;max-height:230px;overflow:auto;margin:0 0 12px}
 .glist a{color:var(--bone);text-decoration:none;font-size:12px;text-align:center}.glist img{display:block;width:100%;aspect-ratio:1;border-radius:8px 8px 3px 3px;filter:grayscale(1)}
+.glist.wet em{display:block;width:max-content;max-width:100%;margin:2px auto;padding:1px 6px;border-radius:9px;font-style:normal;font-weight:700;font-size:11px;line-height:1.35;color:#06222c;background:#9fe3ee}.glist.wet em.lv1{background:#3f9db5;color:#041a22}.glist.wet em.lv2{background:#123c52;color:#d9f6ff;box-shadow:inset 0 0 0 1px #5fc8ff}
 .glist.wet img{filter:saturate(.6) brightness(.85) hue-rotate(-12deg);border-radius:50%}
 .fight #dockDive{display:none}
 @media (prefers-reduced-motion:reduce){.lbshade,.bolt{display:none}.rite .new,.rite .cfire{animation:none!important;transition:none!important}.bubs i,#s-post.lit .glowfire{animation:none}#s-post.lit .glowfire{opacity:.7}}
@@ -1427,6 +1431,7 @@ body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
     <li>A drowned Clayson leaves your wallet and stays down here until <b>Friday, August 13, 2027</b>. Then you can take it back, and it won&rsquo;t look the same.</li>
     <li>While it&rsquo;s under, you hold a picture of it chained to its block.</li>
     <li>It gathers <b>MUDD</b> every day down here. The longer it stays under, the more it&rsquo;s re-formed when it comes back. <b>MUDD doesn&rsquo;t buy anything. It forms everything.</b></li>
+    <li><b>The longer it stays under, the further it sinks:</b> first the Shallows, then the Middle, then the Deep trenches. Only Claysons drowned by <b>Wednesday, January 6, at 7 PM Pacific</b> have time to reach the Deep trenches. Later ones get as far as the Middle. Open this card to see how deep each one is.</li>
     <li>It comes back soaking wet. Give it <b>13 hours</b> to dry, and then it gets the look its MUDD formed.</li>
     <li>It&rsquo;s always your choice. The &ldquo;Sink your Claysons&rdquo; stake at the dock is separate, and nothing leaves your wallet there.</li>
   </ul>
@@ -4680,7 +4685,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       $('blocks').innerHTML=at.map(function(q){ return '<div class="cblock" style="left:'+q[0]+'%;top:'+q[1]+'%;width:'+q[4]+'%;z-index:'+layer(q)+'"><img src="img/lakebed/block.webp?v=2" alt=""></div>' }).join('');
       $('sunken').innerHTML=p.ids.map(function(id,i){ return fig(id,at[!big&&p.a?OWN[i]:i],i) }).join(''); $('blocksHot').hidden=big;
       $('stock').innerHTML=p.a?'':STOCK.map(function(f,i){ var q=SPOTS[f[0]]; return f[0]<p.ids.length?'':'<button type="button" class="stock'+(q[1]<65?' far':'')+'" data-i="'+i+'" style="'+hang(q)+'" aria-label="A clay figure chained to a cement block"><img src="img/lakebed/float-'+f[1]+'.webp?v=1" alt=""><i></i></button>' }).join('');
-      moor(); $('lakeNav').hidden=pages.length<2; $('lakeWho').innerHTML=(p.a?nice(p.a):'The shallow end')+'<small>'+(p.n?p.n+' under':'Nobody\u2019s Claysons')+(p.k>1?', part '+(p.i+1)+' of '+p.k:'')+'</small>' }
+      moor(); $('lakeNav').hidden=pages.length<2; $('lakeWho').innerHTML=(p.a?nice(p.a):'The shallow end')+'<small>'+(p.n?p.n+' under':'Nobody\u2019s Claysons')+(p.k>1?', part '+(p.i+1)+' of '+p.k:'')+'</small><small><em></em></small>'; gloom(); if(cur==='bottom') whenDrowned(p.ids).then(gloom) }
     // ---- the current. Every body swings on its chain around the ring (a, degrees) and trails behind it (b). George 2026-12-28: a slow drift from side to side, and you can move them ----
     var sea=$('s-bottom'), calm=matchMedia('(prefers-reduced-motion:reduce)'), bodies=[], tide=0, last=0, grip=null, flung=0, SWAY=6.5, MOST=42;
     function moor(){ grip=null; sea.classList.remove('held'); var was={}; bodies.forEach(function(o){ was[o.key]=o });
@@ -4736,11 +4741,18 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     // MUDD: 8 a day for each drowned Clayson from the second it went under, and it stops growing on August 13 (George 2026-12-28)
     function whenDrowned(ids){ var ask=ids.filter(function(id){ return !since[id] }); if(!LAKE_CA||!ask.length) return Promise.resolve();
       return many(ask.map(function(id){ return {to:LAKE_CA,data:'0xd2332f02'+w32(id)} })).then(function(r){ ask.forEach(function(id,i){ var t=r[i]&&r[i].result?parseInt(r[i].result,16):0; if(t) since[id]=t }) }).catch(function(){}) }
+    // George 2027-01-01: "the longer the time spent in the lake the further it sinks". Each level starts at this much MUDD; to move a level, change its number here and nowhere else on the page
+    var DEPTHS=[[0,'the Shallows'],[500,'the Middle'],[1745,'the Deep trenches']];
+    function level(m){ var k=0; DEPTHS.forEach(function(d,i){ if(m>=d[0]) k=i }); return k }
+    function cap(t){ return t.replace(/^the /,'') }
+    // what comes next and when, or nothing if it gets no further before August 13
+    function sinks(id){ var m=mudd(id), d=m===null?null:DEPTHS[level(m)+1]; if(!d) return ''; var at=since[id]+d[0]/MUDD_DAY*86400, n=Math.ceil((at-Date.now()/1000)/86400); return at>MUDD_END?'':'It sinks to '+d[1]+' in '+(n===1?'1 day':n+' days')+'.' }
+    function gloom(){ var k=-1, w=$('lakeWho').querySelector('em'); [].forEach.call($('sunken').querySelectorAll('.sunk'),function(e){ var m=mudd(+e.dataset.id); if(m!==null) k=Math.max(k,level(m)); e.style.setProperty('--sink',m===null?0:Math.min(1,m/DEPTHS[2][0]).toFixed(3)) }); if(w) w.textContent=k<0?'':(k?'Deepest: '+cap(DEPTHS[k][1]):'In the Shallows') }
     function mudd(id){ return since[id]?Math.max(0,Math.min(Date.now()/1000,MUDD_END)-since[id])/86400*MUDD_DAY:null }
-    function muddTick(){ if(openCard!==$('c-bottom')||!lost.length) return; var me=wkey(), n=0, sum=0;
-      lost.forEach(function(id){ var m=mudd(id); if(m!==null&&me&&who[id]===me){ n++; sum+=m } });
-      [].forEach.call($('downList').querySelectorAll('[data-mudd]'),function(e){ var m=mudd(+e.dataset.mudd); e.textContent=m===null?'':m.toFixed(2)+' MUDD' });
-      $('muddMine').hidden=!n; if(n) $('muddMine').innerHTML='Your '+(n===1?'Clayson has':n+' Claysons have')+' gathered <b>'+sum.toFixed(4)+' MUDD</b>.' }
+    function muddTick(){ if(openCard!==$('c-bottom')||!lost.length) return; var me=wkey(), n=0, sum=0, at=[0,0,0], next='', soon=Infinity;
+      lost.forEach(function(id){ var m=mudd(id); if(m!==null&&me&&who[id]===me){ n++; sum+=m; at[level(m)]++; var t=sinks(id), d=t&&parseInt(t.match(/\d+/)[0],10); if(t&&d<soon){ soon=d; next=t } } });
+      [].forEach.call($('downList').querySelectorAll('[data-mudd]'),function(e){ var m=mudd(+e.dataset.mudd); e.innerHTML=m===null?'':'<em class="lv'+level(m)+'">'+cap(DEPTHS[level(m)][1])+'</em>'+m.toFixed(2)+' MUDD' });
+      $('muddMine').hidden=!n; if(n) $('muddMine').innerHTML='Your '+(n===1?'Clayson has':n+' Claysons have')+' gathered <b>'+sum.toFixed(4)+' MUDD</b>.<br>'+(n===1?'It\u2019s in <b>'+DEPTHS[at.indexOf(1)][1]+'</b>.':'In '+DEPTHS.map(function(d,i){ return at[i]?d[1]+': <b>'+at[i]+'</b>':'' }).filter(Boolean).join(', ')+'.')+(next?' '+(n>1?next.replace(/^It sinks/,'The next one sinks'):next):'') }
     function muddLoad(){ return whenDrowned(lost.slice()).then(muddTick) }
     setInterval(muddTick,1000);
     function mined(tx,n){ n=n||0; return new Promise(function(res){ setTimeout(res,2000) }).then(function(){ return upgRpc('eth_getTransactionReceipt',[tx]).catch(function(){ return null }) }).then(function(q){ if(q&&q.result) return q.result; if(n>45) return null; return mined(tx,n+1) }) }
@@ -4758,7 +4770,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       if(ask.length){ box.innerHTML='<p>Looking through your Claysons\u2026</p>'; go.disabled=true; go.textContent='Choose a Clayson';
         if(!pickUI.on){ pickUI.on=true; many(ask.map(function(id){ return {to:UPGRADES_CA,data:'0x4a7fc7ad'+w32(id)} })).then(function(r){ ask.forEach(function(id,i){ if(!r[i]||!r[i].result) throw 0; free[id]=/^0xf{256}$/.test(r[i].result) }); pickUI.on=false; pickUI() }).catch(function(){ setTimeout(function(){ pickUI.on=false },5000); box.innerHTML='<p>The chain isn\u2019t answering. Try again in a minute.</p>' }) } return }
       if(ids.indexOf(pickId)<0||!free[pickId]||inGrave(pickId)){ pickId=0; step=0 }
-      if(step&&pickId){ box.innerHTML='<div class="sure"><img src="'+pic(pickId)+'" alt="Clayson #'+pickId+'"><div><h3>Drown #'+pickId+'?</h3><p>This exact Clayson leaves your wallet and goes to the bottom. It&rsquo;s <b>locked down there until Friday, August 13, 2027</b>. You can&rsquo;t change your mind before then, and you can&rsquo;t sell or move it.</p><p><b>Only this wallet can take it back.</b> If you lose the wallet, you lose the Clayson.</p>'+WARN+'</div></div><div class="row"><button class="btn" type="button" id="drownBack">Choose another</button></div>'; go.textContent='Drown #'+pickId; return }
+      if(step&&pickId){ box.innerHTML='<div class="sure"><img src="'+pic(pickId)+'" alt="Clayson #'+pickId+'"><div><h3>Drown #'+pickId+'?</h3><p>This exact Clayson leaves your wallet and goes to the bottom. It&rsquo;s <b>locked down there until Friday, August 13, 2027</b>. You can&rsquo;t change your mind before then, and you can&rsquo;t sell or move it.</p><p>'+((MUDD_END-Date.now()/1000)/86400*MUDD_DAY>=DEPTHS[2][0]+.33?'Drowned now, it has time to sink to <b>the Deep trenches</b>.':'Drowned now, it sinks as far as <b>the Middle</b>.')+'</p><p><b>Only this wallet can take it back.</b> If you lose the wallet, you lose the Clayson.</p>'+WARN+'</div></div><div class="row"><button class="btn" type="button" id="drownBack">Choose another</button></div>'; go.textContent='Drown #'+pickId; return }
       if(!ids.length){ box.innerHTML='<p>No Claysons in this wallet.</p>'; go.disabled=true; go.textContent='Choose a Clayson'; return }
       var top=box.querySelector('.pick'), at=top?top.scrollTop:0;
       box.innerHTML='<p>Choose the one to drown. Masked and buried ones stay dry.</p><div class="pick">'+ids.slice().sort(function(a,b){ return (free[b]&&!inGrave(b))-(free[a]&&!inGrave(a))||a-b }).map(function(id){ return '<button type="button" data-pick="'+id+'" aria-pressed="'+(id===pickId)+'"'+(free[id]&&!inGrave(id)?'':' disabled')+'><img src="'+pic(id)+'" alt="" loading="lazy">#'+id+(!free[id]?'<small>made a C1.5</small>':inGrave(id)?'<small>buried</small>':'')+'</button>' }).join('')+'</div>';
@@ -4832,7 +4844,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       else if(id) K.toast('<b>Here lies Clayson #'+id+'.</b> Sacrificed at the post, and burning in hell ever since.');
       else K.toast('<b>A blank headstone.</b> '+['You run a thumb over the clay. It’s still soft.','No name, no number. Not yet.','Somebody polished this one recently.','The candle in front of it was lit today.'][Math.floor(Math.random()*4)]) });
     $('sunken').addEventListener('click',function(e){ tell(touched(e,'.sunk')) });
-    function tell(b){ if(!b) return; if(b.dataset.id) K.toast('<b>Clayson #'+b.dataset.id+'</b> is chained to the bottom'+(who[b.dataset.id]?who[b.dataset.id]===wkey()?', and it\u2019s yours':', drowned by '+nice(who[b.dataset.id]):'')+'. It comes back up on Friday, August 13, 2027.<br><small>Pull it any way you like. The chain always wins.</small>');
+    function tell(b){ if(!b) return; var id=+b.dataset.id; if(id) whenDrowned([id]).then(function(){ var m=mudd(id), nx=sinks(id); K.toast('<b>Clayson #'+id+'</b> is '+(m===null?'chained to the bottom':'in <b>'+DEPTHS[level(m)][1]+'</b>, with '+m.toFixed(2)+' MUDD')+(who[id]?who[id]===wkey()?', and it\u2019s yours':', drowned by '+nice(who[id]):'')+'. '+(nx?nx+' ':'')+'It comes back up on Friday, August 13, 2027.<br><small>Pull it any way you like. The chain always wins.</small>') });
       else K.toast(STOCK[+b.dataset.i][2]+'<br><small>Nobody’s Clayson. Just lake clay that never got out. Pull it any way you like.</small>') }
     $('stock').addEventListener('click',function(e){ tell(touched(e,'.stock')) });
     var LOOK={
@@ -4929,7 +4941,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   show(location.hash.slice(1)||'exterior');
   setTimeout(SAVES.start,900);
   // 2026-12-03: players with an old tab open kept playing an old build (the harpoon ending). Check for a newer build and offer a reload.
-  (function(){ var BUILD='2027-01-01-tomb'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
+  (function(){ var BUILD='2027-01-01-sink'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
     function check(){ if(told) return; fetch(location.pathname+'?build='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():'' }).then(function(t){ var m=/var BUILD='([^']+)'/.exec(t||''); if(m&&m[1]!==BUILD){ told=true;
       var d=document.createElement('div'); d.setAttribute('role','status'); d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#2a1a12;color:#f4e6c8;border-radius:18px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;font-size:14px;max-width:calc(100vw - 32px)';
       d.innerHTML='<span><b>The cabin has been updated.</b> Your karma and keys are kept.</span>'; var b=document.createElement('button'); b.type='button'; b.className='btn green'; b.textContent='Reload'; b.onclick=function(){ location.reload() }; d.appendChild(b); document.body.appendChild(d) } }).catch(function(){}) }
