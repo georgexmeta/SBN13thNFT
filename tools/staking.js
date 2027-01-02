@@ -230,7 +230,7 @@ const lastDay = until => pacificDay(Math.min(until, END) - 1);
 function visitDays(visits, until) {
   const last = lastDay(until), out = {};                  // wallet -> day -> Set(game)
   for (const v of visits || []) {
-    const w = String(v.wallet).toLowerCase(), d = String(v.day).slice(0, 10), g = String(v.game).trim().toLowerCase();
+    const w = String(v.wallet).toLowerCase(), d = String(v.day || v["day (Pacific)"]).slice(0, 10), g = String(v.game).trim().toLowerCase();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d > last) continue;
     ((out[w] = out[w] || {})[d] = out[w][d] || new Set()).add(g);
   }
