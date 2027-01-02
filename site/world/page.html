@@ -782,6 +782,17 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 /* ---------- the cemetery: scorched stones for the burned, and a grave of your own to look after ---------- */
 .stone.burnt::before{content:"";position:absolute;inset:-16% -17% -6%;z-index:-1;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(13,8,6,.95) 52%,rgba(24,14,9,.72) 74%,rgba(60,30,14,.28) 90%,transparent);filter:blur(1.5px)}
 .stone.burnt b{color:#c9b9a6;text-shadow:0 -1px 1px #000}
+/* George 2026-12-28: a tomb of remembrance on the cemetery grounds, "something honorable for the burnt". The first burn lights its candles and lays the wreath; each of the sacrificed has a headstone before it */
+#rest,#wreath,.tfl{position:absolute}#rest{inset:0;z-index:4}
+#wreath{z-index:3;left:49.9%;top:47.5%;width:5.2%;translate:-50% -50%;pointer-events:none}
+.tfl{z-index:3;width:1.9%;height:6.4%;translate:-50% -88%;pointer-events:none;background:url(img/clay-candle.webp?v=1) 0 0/400% 100% no-repeat;animation:cfire 2s steps(4) infinite;filter:drop-shadow(0 0 .6vw rgba(255,170,60,.8))}
+#s-tomb:not(.kept) :is(#wreath,.tfl){display:none}
+.soul{position:absolute;appearance:none;border:0;padding:0;cursor:pointer;translate:-50% -97%;aspect-ratio:200/250;background:url(img/tomb/stone.webp?v=1) 0 0/100% 100% no-repeat;container-type:inline-size;filter:drop-shadow(0 .2vw .15vw rgba(10,25,12,.5))}
+.soul img{position:absolute;left:24%;top:10%;width:52%;aspect-ratio:1;object-fit:cover;border-radius:50%;filter:grayscale(1) contrast(.95) brightness(.95);box-shadow:0 1px 0 rgba(255,255,255,.4),0 -1px 2px rgba(0,0,0,.6)}
+.soul b{position:absolute;left:0;right:0;top:56%;text-align:center;font-family:var(--clay);font-weight:700;font-size:25cqw;line-height:1;color:#2b2a30;text-shadow:0 1px 0 rgba(255,255,255,.4)}
+.soul:hover,.soul:focus-visible{z-index:400!important;filter:brightness(1.18) drop-shadow(0 0 5px #ffe2a0);outline:none}
+#tombPv{position:absolute;z-index:6;left:50%;top:22.5%;translate:-50% -50%;font-size:12px;background:rgba(20,12,9,.8);padding:3px 10px;border-radius:9px;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.tfl{animation:none}}
 .stone.mine img{filter:grayscale(.55);box-shadow:0 0 0 2px #e9c46a,0 0 14px rgba(233,196,106,.7)}
 body.plotting .mmap,body.plotting #mmap{display:none}
 #s-plot .pit{opacity:0;transition:opacity .8s}
@@ -1013,6 +1024,7 @@ body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
       <button class="hot ahead" type="button" id="toWoodshed" style="left:64%;top:33%" aria-label="Go to the old woodshed"><span class="ring"></span><span class="tag">The woodshed</span></button>
       <button class="hot left" style="left:6%;top:54%" data-go="cove" aria-label="Follow the grassy shore round the lake to the north cove"><span class="ring"></span><span class="tag">Along the shore</span></button>
       <button class="hot right" style="left:91%;top:49%" data-go="graves" aria-label="Follow the trees to the cemetery"><span class="ring"></span><span class="tag">The cemetery</span></button>
+      <button class="hot right" style="left:88%;top:34%;--glow:#fff1c9" data-go="tomb" aria-label="Take the quiet path to the Tomb of Remembrance"><span class="ring"></span><span class="tag">Tomb of Remembrance</span></button>
       <button class="hot right" id="woodsPost" hidden style="left:90%;top:20%;--glow:#ff8a4a" data-go="post" aria-label="Climb the ridge to the Sacrificial Post"><span class="ring"></span><span class="tag">The Sacrificial Post</span></button>
       <button class="hot left" type="button" id="cobL" style="left:35%;top:83%" aria-label="Take the left cobblestone path"><span class="ring"></span><span class="tag">Left path</span></button>
       <button class="hot right" type="button" id="cobR" style="left:86%;top:74%" aria-label="Take the right cobblestone path"><span class="ring"></span><span class="tag">Right path</span></button>
@@ -1097,6 +1109,7 @@ body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
       <button class="hot ahead" style="left:52%;top:47%" data-go="post" aria-label="Go through the gate to the Sacrificial Post"><span class="ring"></span><span class="tag">The Sacrificial Post</span></button>
       <button class="hot" style="left:76%;top:86%;--glow:#e9c46a" data-card="graves" aria-label="Read the cemetery register"><span class="ring"></span><span class="tag">The register</span></button>
       <button class="hot left" style="left:7%;top:86%" data-go="woods" aria-label="Back to the woods"><span class="ring"></span><span class="tag">The woods</span></button>
+      <button class="hot left" style="left:10%;top:52%;--glow:#fff1c9" data-go="tomb" aria-label="Leave for the Tomb of Remembrance, where the sacrificed are honored"><span class="ring"></span><span class="tag">Tomb of Remembrance</span></button>
       <button class="hot" id="plotHot" hidden style="left:50%;top:70%;--glow:#e9c46a" data-go="plot"><span class="ring"></span><span class="tag">Your grave</span></button>
       <button class="hot" id="rowBack" hidden style="left:19%;top:93%;--glow:#cfc6d8" aria-label="Walk back to the row before"><span class="ring"></span><span class="tag">Row before</span></button>
       <button class="hot" id="rowHot" hidden style="left:33%;top:93%;--glow:#cfc6d8" aria-label="Walk to the next row of graves"><span class="ring"></span><span class="tag">Next row</span></button>
@@ -1109,6 +1122,15 @@ body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
       <div class="fog"></div>
       <div id="coffin"></div><div id="soil" aria-hidden="true"></div>
       <div id="plot"></div>
+    </section>
+    <!-- George 2026-12-28: "an altar/tomb of remembrance for the Sacrificed souls located on the cemetery grounds, something honorable for the burnt". Nothing like the sacrificial site: the cemetery's own lawn, fence and sky, a quiet stone tomb, and a headstone before it for every Clayson burned (up to all 130 at once) -->
+    <section class="scene" id="s-tomb" data-crumb="The Tomb of Remembrance" data-back="woods">
+      <img class="bg" src="img/tomb.jpg?v=2" alt="A quiet lawn in the clay cemetery at night: a small pale stone tomb with two columns, the words IN REMEMBRANCE carved over its door, a sleeping stone angel on the roof, a candle on each side, and a stone altar at the end of a cobblestone path" width="1920" height="1072" loading="lazy">
+      <img id="wreath" src="img/tomb/wreath.webp?v=1" alt="A wreath of clay daisies on the door" loading="lazy"><i class="tfl" style="left:38.15%;top:49%"></i><i class="tfl" style="left:62%;top:49%"></i>
+      <div id="rest"></div>
+      <button class="hot" style="left:50%;top:41%;--glow:#fff1c9" data-card="tomb" aria-label="Read the names of the sacrificed"><span class="ring"></span><span class="tag" id="tombTag">In remembrance</span></button>
+      <button class="hot left" style="left:7%;top:50%" data-go="graves" aria-label="Go to the cemetery"><span class="ring"></span><span class="tag">The cemetery</span></button>
+      <button class="hot right" style="left:93%;top:50%" data-go="woods" aria-label="Back to the woods"><span class="ring"></span><span class="tag">The woods</span></button>
     </section>
 
     <!-- George 2026-12-28: the post stands on the mountain ridge over the lake, inside the rune circle, with the C1.5 cult around it. It is always night and always storming up here -->
@@ -1385,7 +1407,7 @@ body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
     <li>You&rsquo;ll need both in your wallet: the original and its C1.5. Your C1.5 stays untouched.</li>
     <li>You get one <b>Sent to Hell</b> NFT: that same Clayson, burning in hell.</li>
     <li>Only <b>130</b> can ever burn here, one in ten. After the last one, the fire goes out for good.</li>
-    <li>It&rsquo;s always your choice, and it&rsquo;s forever. A burned Clayson gets a headstone in the cemetery and never comes back.</li>
+    <li>It&rsquo;s always your choice, and it&rsquo;s forever. A burned Clayson gets a headstone at the Tomb of Remembrance and never comes back.</li>
   </ul>
   <div id="burnBox" hidden></div>
   <p id="burnSay" role="status" hidden></p>
@@ -1417,6 +1439,15 @@ body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
 </div>
 
 <div id="pHud" hidden aria-live="polite"></div>
+
+<div class="card off" id="c-tomb" role="dialog" aria-labelledby="tombh" style="--glow:#fff1c9">
+  <div class="eyebrow">The Tomb of Remembrance</div>
+  <h2 id="tombh">The sacrificed</h2>
+  <p id="tombP"></p>
+  <div class="glist" id="tombList" hidden></div>
+  <p>Every Clayson given to the fire is honored here with its own headstone, read live from the chain.</p>
+  <div class="row"><button class="btn" type="button" data-visit="graves">The cemetery</button></div>
+</div>
 
 <div class="card off" id="c-graves" role="dialog" aria-labelledby="gravesh" style="--glow:#e9c46a">
   <div class="eyebrow">The cemetery</div>
@@ -1951,7 +1982,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
   });
   // keep the dice on the felt until the next throw; clear when leaving the room
   var vp=$('vp'), cur=null, openCard=null;
-  var SCENES=['exterior','inside','peddler','tree','parlour','dock','tv','woods','path','woodshed','door','shed','camp','boathouse','reeds','shack','cove','graves','plot','post','bottom'];
+  var SCENES=['exterior','inside','peddler','tree','parlour','dock','tv','woods','path','woodshed','door','shed','camp','boathouse','reeds','shack','cove','graves','plot','tomb','post','bottom'];
 
   function closeCard(){ if(openCard){openCard.classList.add('off');openCard=null} }
   // where a narrow screen starts looking: the middle, or on the front path a little right of it, so the door and the gifts stand both show
@@ -3213,7 +3244,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   function SN(u){ if(!SNOW) return u; var m=/^img\/((?:exterior|dock|woods(?!hed)|door|shed|camp|boathouse|reeds)[a-z0-9-]*)\.jpg/.exec(u); return m?'img/snow/'+m[1]+'.jpg?v='+(/^(shed|woods)/.test(m[1])?4:/^(reeds|exterior|boathouse)/.test(m[1])?2:1):u }
   window.SNOW=SNOW;
   if(SNOW){ document.body.classList.add('snow'); var ii=document.querySelector('#s-inside img.bg'); if(ii) ii.setAttribute('src',SN(ii.getAttribute('src')));
-    ['exterior','dock','woods','path','door','shed','camp','boathouse','reeds','shack','cove','graves','plot'].forEach(function(n){ var sc=document.getElementById('s-'+n); if(sc){ var f=document.createElement('div'); f.className='snowfall'; f.setAttribute('aria-hidden','true'); sc.appendChild(f) } }) }
+    ['exterior','dock','woods','path','door','shed','camp','boathouse','reeds','shack','cove','graves','plot','tomb'].forEach(function(n){ var sc=document.getElementById('s-'+n); if(sc){ var f=document.createElement('div'); f.className='snowfall'; f.setAttribute('aria-hidden','true'); sc.appendChild(f) } }) }
   function dockPhase(){
     var d=new Date(), now=d.getHours()*60+d.getMinutes(), t=sunTimes(d), ph;
     if(now>=t.rise-40 && now<t.rise+60) ph='dawn';
@@ -3228,8 +3259,8 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     var eph=(/[?&]lake=(dawn|day|dusk|night)/.exec(location.search)||[])[1]||ph, ex=$('extImg'), esrc=eph==='night'?'img/exterior.jpg?v=9':'img/exterior-'+eph+'.jpg?v=2';
     esrc=SN(esrc); if(ex.getAttribute('src')!==esrc) ex.setAttribute('src',esrc);
     // George 2026-12-01: every location around the lake follows the visitor's time of day too
-    ['woods','door','shed','camp','boathouse','reeds','woodshed','shack','cove','graves','plot'].forEach(function(n){ var im=document.querySelector('#s-'+n+' img.bg'); if(!im) return; if(!im.dataset.night) im.dataset.night=im.getAttribute('src');
-      var want=eph==='night'?im.dataset.night:'img/'+n+'-'+eph+'.jpg?v='+(n==='shed'?4:n==='woods'?3:n==='reeds'?2:n==='woodshed'&&eph==='dusk'?2:1); want=SN(want); if(im.getAttribute('src')!==want) im.setAttribute('src',want) });
+    ['woods','door','shed','camp','boathouse','reeds','woodshed','shack','cove','graves','plot','tomb'].forEach(function(n){ var im=document.querySelector('#s-'+n+' img.bg'); if(!im) return; if(!im.dataset.night) im.dataset.night=im.getAttribute('src');
+      var want=eph==='night'?im.dataset.night:'img/'+n+'-'+eph+'.jpg?v='+(n==='shed'?4:n==='woods'?3:n==='reeds'||n==='tomb'?2:n==='woodshed'&&eph==='dusk'?2:1); want=SN(want); if(im.getAttribute('src')!==want) im.setAttribute('src',want) });
     window.__eph=eph; $('standHot').dataset.ph=eph; document.querySelectorAll('.pumpkin img').forEach(function(i){ var w='img/pumpkin-'+eph+'.png?v=1'; if(i.getAttribute('src')!==w) i.setAttribute('src',w) });
     var after=now>=t.set, before=now<t.rise;
     $('dockClock').innerHTML=fmt(now)+'<small>'+(before?'Sunrise at '+fmt(t.rise):after?'Sun set at '+fmt(t.set):'Sunset at '+fmt(t.set))+'</small>';
@@ -3797,7 +3828,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       return true };
 
     // ---------- first visits ----------
-    var NAMES={exterior:'Camp Diamond-Hand Lake',inside:'The cabin',peddler:'The Peddler',tv:'The TV',tree:'The tree',parlour:'The parlour',dock:'The dock',woods:'The woods',path:'The deeper woods',woodshed:'The woodshed',door:'The studio door',shed:'The art studio',camp:'The campsite',boathouse:'The boathouse',reeds:'The reeds',shack:'The ice shack',cove:'The north cove',graves:'The cemetery',plot:'Your graves',post:'The Sacrificial Post',bottom:'The Bottom of the Lake'};
+    var NAMES={exterior:'Camp Diamond-Hand Lake',inside:'The cabin',peddler:'The Peddler',tv:'The TV',tree:'The tree',parlour:'The parlour',dock:'The dock',woods:'The woods',path:'The deeper woods',woodshed:'The woodshed',door:'The studio door',shed:'The art studio',camp:'The campsite',boathouse:'The boathouse',reeds:'The reeds',shack:'The ice shack',cove:'The north cove',graves:'The cemetery',tomb:'The Tomb of Remembrance',plot:'Your graves',post:'The Sacrificial Post',bottom:'The Bottom of the Lake'};
     G.visit=function(n){
       if(n!=='dock'&&fighting) endFight();
       if(st.visited.indexOf(n)<0){ st.visited.push(n); st.good+=1; K.save(); K.add(0,0);
@@ -4395,8 +4426,8 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     // clockwise from the cabin's front: studio, campsite, boathouse, reeds, ice shack, north cove, woods
     var A={door:140,camp:180,boathouse:225,reeds:270,shack:315,cove:360,woods:400};
     var P={door:ring(140),camp:ring(180),boathouse:ring(225),reeds:ring(270),shack:ring(315),cove:ring(0),woods:ring(40),
-      cabin:[100,95],dock:[100,85],exterior:[100,105],woodshed:[180,134],path:[138,140],graves:[187,96],post:[193,117],bottom:[100,58]};
-    var NAME={exterior:'The front path',cabin:'The cabin',dock:'The dock',door:'The art studio',camp:'The campsite',boathouse:'The boathouse',reeds:'The reeds',shack:'The ice shack',cove:'The north cove',woods:'The woods',woodshed:'The woodshed',path:'The deeper woods',graves:'The cemetery',post:'The Post',bottom:'The lake bottom'};
+      cabin:[100,95],dock:[100,85],exterior:[100,105],woodshed:[180,134],path:[138,140],graves:[185,90],tomb:[194,105],post:[190,122],bottom:[100,58]};
+    var NAME={exterior:'The front path',cabin:'The cabin',dock:'The dock',door:'The art studio',camp:'The campsite',boathouse:'The boathouse',reeds:'The reeds',shack:'The ice shack',cove:'The north cove',woods:'The woods',woodshed:'The woodshed',path:'The deeper woods',graves:'The cemetery',tomb:'The tomb',post:'The Post',bottom:'The lake bottom'};
     function node(sc){ return ({inside:'cabin',peddler:'cabin',tv:'cabin',tree:'cabin',parlour:'cabin',shed:'door',plot:'graves'})[sc]||sc }
     function seen(n){ var v=st.visited||[]; if(n==='cabin') return v.indexOf('inside')>=0; if(n==='door') return v.indexOf('door')>=0||v.indexOf('shed')>=0; return v.indexOf(n)>=0 }
     function open(n){ if(n==='path') return !!st.studioOpen; return !window.SHORE||SHORE.ok(n) }
@@ -4415,7 +4446,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       h.push('<path d="M100 105 Q70 116 '+P.door.join(' ')+'" fill="none" stroke="#cdb48a" stroke-width="2" stroke-dasharray="3 3"/>');
       h.push('<path d="M100 105 Q130 116 '+P.woods.join(' ')+'" fill="none" stroke="#cdb48a" stroke-width="2" stroke-dasharray="3 3"/>');
       h.push('<path d="M'+P.woods.join(' ')+' L'+P.woodshed.join(' ')+' M'+P.woods.join(' ')+' L'+P.path.join(' ')+'" fill="none" stroke="#cdb48a" stroke-width="1.5" stroke-dasharray="2 3" opacity="'+(open('path')?'.9':'.35')+'"/>');
-      h.push('<path d="M'+P.woods.join(' ')+' L'+P.graves.join(' ')+' L'+P.post.join(' ')+' M'+P.dock.join(' ')+' L'+P.bottom.join(' ')+'" fill="none" stroke="#cdb48a" stroke-width="1.5" stroke-dasharray="2 3" opacity=".9"/>');
+      h.push('<path d="M'+P.woods.join(' ')+' L'+P.graves.join(' ')+' L'+P.post.join(' ')+' M'+P.woods.join(' ')+' L'+P.tomb.join(' ')+' M'+P.dock.join(' ')+' L'+P.bottom.join(' ')+'" fill="none" stroke="#cdb48a" stroke-width="1.5" stroke-dasharray="2 3" opacity=".9"/>');
       // the shore walk, stretch by stretch: lit when open, faint when locked
       for(var i=0;i<ORDER.length-1;i++){ var a=ORDER[i], b=ORDER[i+1], ok=open(a)&&open(b);
         h.push('<path d="'+arc(a,b)+'" fill="none" stroke="'+(ok?'#9fc6ff':'#6d6478')+'" stroke-width="'+(ok?2.5:1.5)+'" stroke-dasharray="'+(ok?'0':'2 4')+'" stroke-linecap="round" opacity="'+(ok?.95:.6)+'"/>') }
@@ -4760,7 +4791,20 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       .catch(function(e){ busy=false; pickUI(); say(e&&e.code===4001?'Changed your mind? #'+id+' is still in your wallet.':e==='chain'?'Switch your wallet to Robinhood Chain, then try again.':e==='connect'?'Connect your wallet first.':(e&&e.say)||'Something slipped. Check your wallet before you try again.') }) });
     document.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('[data-card="bottom"]')) setTimeout(function(){ step=0; say(''); pickUI(); muddLoad() },0) });
     function look(id){ return '<a href="'+pic(id)+'" target="_blank" rel="noopener"><img src="'+pic(id)+'" alt="" loading="lazy">#'+id+'</a>' }
-    function draw(){
+    // ---- the Tomb of Remembrance ----
+    // where n headstones stand: gently curved rows on both sides of the path, the row nearest the tomb first, as big as still leaves room for all of them. x, y (its foot) and width, in % of the scene
+    function rows(n){ for(var w=5.2;;w-=.1){ var a=[], gap=w*1.79*1.25*(w>4?.86:.64);
+      for(var y=70+w*.9,k=0;y<98.5;y+=gap,k++) for(var x=(y-66)*.1+5.2+w*.55+(k%2?w*.5:0);x<47-w/2;x+=w*1.12){ var f=y-Math.pow(x/47,2)*3.5; if(f<79&&x>37) break; a.push([50+x,f,w,k],[50-x,f,w,k]) }
+      if(a.length>=n||w<2.4) return a.slice(0,n) } }
+    // ?burned=12#tomb fills it with made-up sacrifices, to see how it looks. Nothing is burned and nothing is saved
+    var PRE=Math.min(130,+(/[?&]burned=(\d+)/.exec(location.search)||[])[1]||0), shown=null;
+    function tomb(){ var ids=dead, n; if(PRE) for(ids=[],n=0;n<PRE;n++) ids.push((n*137+80)%1300+1); var on=ids.length>0, key=ids.join(); if(key===shown) return; shown=key;
+      $('s-tomb').classList.toggle('kept',on);
+      $('rest').innerHTML=rows(ids.length).map(function(p,i){ var id=ids[i]; return '<button type="button" class="soul" data-id="'+id+'" style="left:'+p[0].toFixed(2)+'%;top:'+p[1].toFixed(2)+'%;width:'+p[2].toFixed(2)+'%;z-index:'+Math.round(p[1]*2)+'" aria-label="The headstone of Clayson #'+id+'"><img src="'+ART.replace('art/','t/')+id+'.jpg" alt="" loading="lazy"><b>'+id+'</b></button>' }).join('')+(PRE?'<div id="tombPv">Preview: made-up sacrifices. Nobody was burned.</div>':'');
+      $('tombTag').textContent=on?ids.length+' remembered':'In remembrance';
+      $('tombP').innerHTML=on?'<b>'+(ids.length>1?ids.length+' Claysons gave themselves':'One Clayson gave itself')+' to the fire.</b> The candles burn for '+(ids.length>1?'them.':'it.'):'<b>Nobody has been sacrificed yet.</b> The lawn is kept ready, and the candles wait.';
+      $('tombList').hidden=!on; $('tombList').innerHTML=ids.map(look).join('') }
+    function draw(){ tomb();
       // your own graves first, then a scorched headstone for every Clayson sacrificed at the stake, eight to a row and as many rows as it takes (up to 130 can burn).
       // `dead` needs no contract address: a sacrifice burns the original, so the chain hands it to the zero address and its stone appears on the next poll. They are memorials, with no tending
       // and no tokens. Drowned ones never get a stone, because they come back.
@@ -4782,6 +4826,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       if(openCard===$('c-bottom')) pickUI(); if(openCard===$('c-post')) burnUI();
       if(known&&d.join()===dead.join()&&l.join()===raw.join()) return; raw=l; whoDrowned(l).then(function(){ if(raw!==l) return; dead=d; lost=l.filter(function(id){ return who[id]!=='' }); known=true; draw() }) });
     draw(); window.GRAVES={draw:draw,lake:function(){ return LAKE_CA },owners:function(ids){ return many(ids.map(function(id){ return {to:CLAYSONS_CA,data:'0x6352211e'+w32(id)} })).then(function(r){ return r.map(addr) }) }, unmasked:function(ids){ var q=ids.filter(function(id){ return free[id]===undefined }); return (q.length?many(q.map(function(id){ return {to:UPGRADES_CA,data:'0x4a7fc7ad'+w32(id)} })):Promise.resolve([])).then(function(r){ q.forEach(function(id,i){ if(!r[i]||!r[i].result) throw 0; free[id]=/^0xf{256}$/.test(r[i].result) }); return free }) }}; $('rowHot').addEventListener('click',function(){ row++; draw() }); $('rowBack').addEventListener('click',function(){ row--; draw() });
+    $('rest').addEventListener('click',function(e){ var b=e.target.closest('.soul'); if(!b) return; e.stopPropagation(); K.toast('<b>In memory of Clayson #'+b.dataset.id+'.</b> Given to the fire. Not forgotten.') });
     $('stones').addEventListener('click',function(e){ var b=e.target.closest('.stone'); if(!b) return; var id=b.dataset.id;
       if(id&&PLOT.buried().indexOf(+id)>=0){ show('plot'); PLOT.see(+id) }
       else if(id) K.toast('<b>Here lies Clayson #'+id+'.</b> Sacrificed at the post, and burning in hell ever since.');
