@@ -253,7 +253,8 @@ function muddByToken(drowns, until = END) {
 
 // Return list, frozen at END (Aug 13, 00:00 Pacific): token, MUDD, level, and the 13 rare finishes drawn among Deep
 // Claysons with one entry per 130 MUDD, from `seed` (a block hash announced in advance). Same seed, same result.
-const LEVELS = [[1745, "Deep"], [500, "Middle"], [0, "Shallows"]]   // same as DEPTHS on the page; working numbers until George confirms, RARE = 13, MUDD_PER_ENTRY = 130;
+// Depths match DEPTHS on the page (working numbers until George confirms).
+const LEVELS = [[1745, "Deep"], [500, "Middle"], [0, "Shallows"]], RARE = 13, MUDD_PER_ENTRY = 130;
 function returns(drowns, seed) {
   const mudd = muddByToken(drowns, END);
   const list = Object.entries(mudd).map(([id, m]) => ({ tokenId: Number(id), mudd: Math.floor(m), level: LEVELS.find(([t]) => m >= t)[1], rare: null }));
