@@ -141,4 +141,15 @@ console.log("ok  Aug 13: the Finale Chest pays out, all", ethers.formatEther(tot
   assert.equal(g.byGrave[5], 130); assert.equal(g.byGrave[6], 10); assert.equal(g.byGrave[7], undefined);
   console.log("ok  grave MUDD capped at 13 a day since burial, only while the wallet still owns the Clayson");
 }
+{
+  // A buried Jan 1; visits Jan 1 (candle + candle again + flowers), Jan 3 (clean), and a row before burial day that doesn't count.
+  const tends = [
+    { wallet: A, where: "tend candle", time: "2027-01-01 10:00:00" }, { wallet: A, where: "tend candle", time: "2027-01-01 11:00:00" },
+    { wallet: A, where: "tend flowers", time: "1/1/2027 10:05:00" }, { wallet: A, where: "tend clean", time: "2027-01-03 09:00:00" },
+    { wallet: A, where: "tend clean", time: "2026-12-31 09:00:00" }, { wallet: A, where: "lake", time: "2027-01-02 09:00:00" },
+  ];
+  const g = S.graveMudd([{ wallet: A, id: 5, buriedAt: JAN1 + 3600, mudd: 999 }, { wallet: B, id: 6, buriedAt: JAN1, mudd: 50 }], JAN1 + 10 * DAY, undefined, tends);
+  assert.equal(g.byGrave[5], 3 + 5 + 5); assert.equal(g.byGrave[6], 0);
+  console.log("ok  grave MUDD pays only the jobs the Check-ins tab shows, each once a day, from the burial day");
+}
 console.log("all staking maths tests passed");

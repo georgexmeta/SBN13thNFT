@@ -109,5 +109,8 @@ The picture job draws every wet and finished picture from this list, and shows t
 Each buried Clayson gathers up to 13 MUDD a day from the tending game (candle 3, flowers 5, cleaning 5), until August 13
 (George, January 2). It replaces grave tokens. `staking/graves.json` holds `[{wallet, id, buriedAt, mudd}]`, built from the
 saves (`graves.sigs` for the signed burial, `graves.mudd` for the count). The script caps each grave at 13 x the days since
-its burial and counts it only while that wallet still owns the Clayson. It's written to `clay.json` as `graveMudd` and
+its burial and counts it only while that wallet still owns the Clayson. With `staking/tends.json` (`[{wallet, where, time}]` from the
+Check-ins tab), it also caps each grave at 3, 5 and 5 for each "tend candle", "tend flowers" and "tend clean" job with a row on a
+Pacific day from the burial day on, each job once a day. The rows aren't signed, so a bot can still post one daily, and a lost
+row leaves a holder short; a signed tending step in the save script would close both. It's written to `clay.json` as `graveMudd` and
 `graveMuddTokens`, never into a drowned Clayson's MUDD or depth.

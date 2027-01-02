@@ -217,18 +217,44 @@ function candleMudd(rows) {
 }
 
 // Grave MUDD (George, Jan 2): each buried Clayson gathers up to 13 MUDD a day (candle 3, flowers 5, cleaning 5), until Aug 13.
-// The page's count is only a claim, so it's capped at 13 x the days since the signed burial, and counts only while the
-// burying wallet still owns that Clayson. It stays with the grave: never in a drowned Clayson's MUDD or depth.
-// rows: [{ wallet, id, buriedAt (unix s, from the signed burial), mudd (the save's graves.mudd[id]) }]
-// owner(id) -> current owner address (lowercase), or undefined to skip the check.
-const GRAVE_MUDD_PER_DAY = 13;
-function graveMudd(rows, until = END, owner) {
-  const byGrave = {}, byWallet = {};
+// The page's count (graves.mudd) is only a claim. Each grave is paid the lowest of: that claim; 13 x the days since its signed
+// burial; and, when check-in rows are given, the sum over the wallet's visited Pacific days (on or after the burial day) of
+// 3, 5 and 5 for each job with a "tend candle" / "tend flowers" / "tend clean" row that day, each job once a day. One visit
+// tends all of a wallet's graves. It counts only while the burying wallet still owns that Clayson, and never goes into a
+// drowned Clayson's MUDD or depth. The sheet's "Time (UTC)" column really holds Pacific time, so its date is used as written.
+// rows:  [{ wallet, id, buriedAt (unix s, from the signed burial), mudd }]
+// tends: [{ wallet, where, time }] from the Check-ins tab, or undefined to skip that check.
+// owner(id) -> current owner address (lowercase), or undefined to skip the ownership check.
+const GRAVE_MUDD_PER_DAY = 13, TEND_JOBS = { "tend candle": 3, "tend flowers": 5, "tend clean": 5 };
+const pacificDay = unix => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date(unix * 1000));
+function sheetDay(t) {
+  t = String(t).trim(); let m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+  m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  return m ? `${m[3]}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}` : null;
+}
+function graveMudd(rows, until = END, owner, tends) {
+  const byGrave = {}, byWallet = {}, last = pacificDay(Math.min(until, END));
+  let visits = null;                                   // wallet -> day -> Set of jobs
+  if (tends) {
+    visits = {};
+    for (const r of tends) {
+      const job = String(r.where || "").trim().toLowerCase(), d = sheetDay(r.time);
+      if (!TEND_JOBS[job] || !d || d > last) continue;
+      const w = String(r.wallet).toLowerCase();
+      ((visits[w] = visits[w] || {})[d] = visits[w][d] || new Set()).add(job);
+    }
+  }
   for (const r of rows) {
     const w = r.wallet.toLowerCase();
     if (owner && owner(r.id) !== w) continue;
     const days = Math.max(0, Math.ceil((Math.min(until, END) - r.buriedAt) / 86400));
-    const v = Math.min(Number(r.mudd || 0), GRAVE_MUDD_PER_DAY * days);
+    let v = Math.min(Number(r.mudd || 0), GRAVE_MUDD_PER_DAY * days);
+    if (visits) {
+      const from = pacificDay(r.buriedAt); let earned = 0;
+      for (const [d, jobs] of Object.entries(visits[w] || {})) if (d >= from) for (const j of jobs) earned += TEND_JOBS[j];
+      v = Math.min(v, earned);
+    }
     byGrave[r.id] = v; byWallet[w] = (byWallet[w] || 0) + v;
   }
   return { byGrave, byWallet };
@@ -458,7 +484,7 @@ if (require.main === module) (async () => {
     const lakeFile = path.join(DIR, "lake.json"), floor = o => Object.fromEntries(Object.entries(o).map(([w, c]) => [w, Math.floor(c)]));
     const clay = floor(sim.clay), mudd = fs.existsSync(lakeFile) ? floor(lakeMudd(JSON.parse(fs.readFileSync(lakeFile, "utf8")), t)) : {};
     // Candle MUDD as its own row type stays off; grave MUDD (candle, flowers, cleaning) comes from graves.json.
-    const graves = read("graves.json", null), gm = graves ? graveMudd(graves, t) : null;
+    const graves = read("graves.json", null), tends = read("tends.json", null), gm = graves ? graveMudd(graves, t, undefined, tends || undefined) : null;
     const muddTokens = fs.existsSync(lakeFile) ? floor(muddByToken(JSON.parse(fs.readFileSync(lakeFile, "utf8")), t)) : {};
     const perDay = Object.fromEntries(Object.entries(rate).map(([w, v]) => [w, Math.round(v * 100) / 100]));
     fs.writeFileSync(path.join(DIR, "clay.json"), JSON.stringify({ asOf: t, clay, rate: perDay, mudd, muddTokens, graveMudd: gm ? floor(gm.byWallet) : {}, graveMuddTokens: gm ? floor(gm.byGrave) : {} }, null, 1));
