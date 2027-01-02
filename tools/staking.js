@@ -253,7 +253,7 @@ function muddByToken(drowns, until = END) {
 
 // Return list, frozen at END (Aug 13, 00:00 Pacific): token, MUDD, level, and the 13 rare finishes drawn among Deep
 // Claysons with one entry per 130 MUDD, from `seed` (a block hash announced in advance). Same seed, same result.
-// Depths match DEPTHS on the page (working numbers until George confirms).
+// Depths match DEPTHS on the page (George, Jan 2: only Claysons drowned by Jan 6, 7 PM Pacific reach Deep).
 const LEVELS = [[1745, "Deep"], [500, "Middle"], [0, "Shallows"]], RARE = 13, MUDD_PER_ENTRY = 130;
 function returns(drowns, seed) {
   const mudd = muddByToken(drowns, END);
