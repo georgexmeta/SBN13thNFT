@@ -83,7 +83,15 @@ def paint(prompt, art):
     raise RuntimeError(problem)
 
 
-class Unlike(Exception): pass
+class Unlike(Exception):
+    def __init__(self, why, pic=None): super().__init__(why); self.pic = pic
+
+
+# What to insist on for a Clayson whose drawings kept being turned down.
+INSIST = {24: ('Show it turned three-quarters to the right like the original, so the gear on its back is in view. '
+               'Its pale cream mask with fine cracks covers ONLY the upper half of the face, from forehead to nose, held by a brown strap. The mask has FOUR openings: two dark mesh eyes with black streaks running down from them, and two slanted mesh openings above them like eyebrows. '
+               'Below the mask the green chin, cheeks and closed mouth are bare skin. The head is lumpy green with dark stitches on top and one tuft of grey hair behind the ear. '
+               'On its back are two big rusty metal batteries, one above the other, wound with cables. One sleeve is torn off at the elbow and that forearm is bare bone down to the green hand. The green hoodie has a hole in the chest that shows pale ribs.')}
 
 
 PARTS = ('head', 'skin', 'face', 'hair', 'clothes')
@@ -126,11 +134,11 @@ def alike(n, pic, what, keep, chain=False):
     if chain: words += ' chained: true only if the second picture shows both a cement block and an unbroken chain running from the neck all the way down to it.'
     say = lambda *a: {'type': 'STRING', 'enum': list(a)}
     try: said = look([original(n), seen(small.getvalue()), {'text': words}], {**{k: say('same', 'different') for k in PARTS}, 'kept': {'type': 'ARRAY', 'items': say('kept', 'missing', 'hidden')}, 'weapon': {'type': 'BOOLEAN'}, 'why': {'type': 'STRING'}, **({'chained': {'type': 'BOOLEAN'}} if chain else {})})
-    except Exception as e: raise Unlike(e)                       # the drawing was paid for, so this counts as a try too
+    except Exception as e: raise Unlike(e, pic)                       # the drawing was paid for, so this counts as a try too
     off, gone = [k for k in PARTS if said[k] == 'different'], [k for k, v in zip(keep, said['kept']) if v == 'missing']
-    if chain and not said['chained']: raise Unlike('turned down: not chained to its block')
+    if chain and not said['chained']: raise Unlike(f"turned down: not chained to its block, different {off}, missing {gone}", pic)
     if said['weapon'] or set(off) - {'hair'} or len(said['kept']) != len(keep) or len(gone) + len(off) > 1 or said['kept'].count('hidden') > 3:
-        raise Unlike(f"turned down: different {off}, missing {gone}, weapon {said['weapon']}, {said['why']}")
+        raise Unlike(f"turned down: different {off}, missing {gone}, weapon {said['weapon']}, {said['why']}", pic)
     return said
 
 
@@ -142,7 +150,7 @@ def hell(n):
 
 
 # George 2026-12-31: "I like the middle row for the style of art, just remove the weapons"
-LAKE = ("This exact claymation zombie puppet has been thrown in the haunted lake and is sinking. Keep the same character: same head, face, wounds, skin colour, clothes, backpack and worn gear, fully recognisable, shown full length from head to boots and centred in the picture, no mask added. "
+LAKE = ("This exact claymation zombie puppet has been thrown in the haunted lake and is sinking. Keep the same character: same head, face, wounds, skin colour, clothes, backpack and worn gear, fully recognisable, shown full length from head to boots and centred in the picture. A mask it already wears stays on exactly as it is, and no other mask is added. "
         "REMOVE EVERY WEAPON AND TOOL: both hands are EMPTY and open, nothing on the shoulder or sticking out behind the back, nothing floating in the water, no shovel, axe, blade, syringe, saw, hammer, fork or handle anywhere. If a hand was a hook, it becomes an ordinary clay hand. "
         "Change the scene to deep underwater in a hand-made plasticine lake at night: dark murky green-teal water, pale moonlight rays from the rippling surface far above, a few clay bubbles, clay lake weed rising from the dim silty floor, silt drifting. The character is lit by the same dim green water light, with deep shadows. "
         "A thick rusty clay chain is wrapped around the character's neck like a heavy collar and runs straight down, taut, in front of the body to one big square grey cement block hanging at the bottom of the picture, clearly visible, dragging the character down. Hair, straps and torn cloth float upward, arms drift out loosely, feet hang in the water above the block and never touch it. "
@@ -151,7 +159,7 @@ LAKE = ("This exact claymation zombie puppet has been thrown in the haunted lake
 
 def under(n):
     keep = marks(n)
-    pic = paint(LAKE + must(keep), f'{DOCS}/art/{n}.jpg')
+    pic = paint(LAKE + must(keep) + ' ' + INSIST.get(n, ''), f'{DOCS}/art/{n}.jpg')
     alike(n, pic, 'sinking in a dark green lake with empty hands, chained to a cement block', keep, chain=True)
     return pic
 
@@ -202,8 +210,8 @@ def info(kind, n, c15=None):
 
 
 def turned_down(kind, n):
-    try: return int(open(f'{DOCS}/{kind}/{n}.fallback').read() or 0)
-    except (OSError, ValueError): return 0
+    try: return int(open(f'{DOCS}/{kind}/{n}.fallback').read().split()[0])
+    except (OSError, ValueError, IndexError): return 0
 
 
 def make(kind, n):
@@ -211,6 +219,8 @@ def make(kind, n):
     os.makedirs(os.path.dirname(out), exist_ok=True)
     try:
         {'hell': hell, 'under': under, 'grave': grave}[kind](n).resize((1024, 1024), 1).save(out + '.jpg', quality=88)
+        for i in range(1, TRIES + 1):
+            if os.path.exists(f'{out}.try{i}.jpg'): os.remove(f'{out}.try{i}.jpg')
         if os.path.exists(out + '.fallback'): os.remove(out + '.fallback')
         return True
     except Exception as e:
@@ -218,7 +228,12 @@ def make(kind, n):
         print(f'{kind} #{n} not drawn yet: {e}' + (f'. {bad} turned down, so a person has to look at this one' if bad >= TRIES else ''))
         if not os.path.exists(out + '.jpg'):
             Image.open(f'{DOCS}/art/{n}.jpg').convert('RGB').save(out + '.jpg', quality=88); open(out + '.fallback', 'w').close()
-        if os.path.exists(out + '.fallback'): open(out + '.fallback', 'w').write(str(bad))
+        if os.path.exists(out + '.fallback'):
+            why = open(out + '.fallback').read().split('\n')[1:]                     # keep each reason and drawing, for the person who has to look
+            if isinstance(e, Unlike):
+                why = [w for w in why if w] + [f'{bad}: {e}'.replace('\n', ' ')]
+                if e.pic: e.pic.resize((1024, 1024), 1).save(f'{out}.try{bad}.jpg', quality=85)
+            open(out + '.fallback', 'w').write('\n'.join([str(bad)] + why))
 
 
 def nudge(ca, kind, n):
