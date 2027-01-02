@@ -4668,7 +4668,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   // ---- George 2026-12-27: the Sacrificial Post, the Bottom of the Lake and the cemetery ----
   // Burning and drowning open on January 1, 2027, at 7 PM Pacific (OPENS, George 2027-01-01), and only once LAKE_CA and HELL_CA hold the live contracts. Either one works without the other.
   (function(){
-    var ash=[], CLAY_ON=false, LAKE_CA='', HELL_CA='', GRAVE_CA='', OPENS=1798858800000, SHUT=1800068400000, EARLY=/[?&]early\b/.test(location.search), CHECKED=false, CLAYSONS_CA='0xebeea5e9b5483d53df59da10dd753ee5a33baa19', DEAD='0x0000000000000000000000000000000000000000', dead=[], lost=[], known=false, from='dock';
+    var ash=[], CLAY_ON=false, LAKE_CA='0x10465a6138ae185848626db3c1f9c9c2c2fa0ca1', HELL_CA='0x1c047686c6fd6e42f3ea583536a327662f99c168', GRAVE_CA='', OPENS=1798858800000, SHUT=1800068400000, EARLY=/[?&]early\b/.test(location.search), CHECKED=false, CLAYSONS_CA='0xebeea5e9b5483d53df59da10dd753ee5a33baa19', DEAD='0x0000000000000000000000000000000000000000', dead=[], lost=[], known=false, from='dock';
     var FRONT=[[17.6,65.5,8.4],[34.9,65,8.4],[66.2,59.5,7.2],[80.6,59,7.2],[25.6,51.5,6.2],[38.3,50.5,6.2],[61.2,48.5,5.6],[74.4,48.5,5.8]]; // the eight stones in the picture: x, y, width
     var row=0;
     // the made-up figures: spot, picture, what happens when you touch the chain
@@ -4940,7 +4940,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   show(location.hash.slice(1)||'exterior');
   setTimeout(SAVES.start,900);
   // 2026-12-03: players with an old tab open kept playing an old build (the harpoon ending). Check for a newer build and offer a reload.
-  (function(){ var BUILD='2027-01-01-seven-d'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
+  (function(){ var BUILD='2027-01-01-seven-f'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
     function check(){ if(told) return; fetch(location.pathname+'?build='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():'' }).then(function(t){ var m=/var BUILD='([^']+)'/.exec(t||''); if(m&&m[1]!==BUILD){ told=true;
       var d=document.createElement('div'); d.setAttribute('role','status'); d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#2a1a12;color:#f4e6c8;border-radius:18px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;font-size:14px;max-width:calc(100vw - 32px)';
       d.innerHTML='<span><b>The cabin has been updated.</b> Your karma and keys are kept.</span>'; var b=document.createElement('button'); b.type='button'; b.className='btn green'; b.textContent='Reload'; b.onclick=function(){ location.reload() }; d.appendChild(b); document.body.appendChild(d) } }).catch(function(){}) }
