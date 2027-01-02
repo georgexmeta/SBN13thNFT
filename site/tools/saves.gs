@@ -19,6 +19,8 @@ function doPost(e) {
     if (!allowed(w, String(q.msg || ''), String(q.sig || ''))) return out({ ok: false, err: 'sig' });
     if (q.op === 'load') return out(load(w));
     if (q.op === 'save') return out(save(w, q));
+    if (q.op === 'visit') return out(visit(w, String(q.game || '')));
+    if (q.op === 'grave') return out(grave(w, q.oath || {}));
     return out({ ok: false, err: 'op' });
   } catch (x) { return out({ ok: false, err: 'server' }) }
 }
@@ -66,6 +68,45 @@ function save(w, q) {
     return { ok: true, id: id, at: row[1].getTime() };
   } finally { lock.releaseLock() }
 }
+
+// ---- Daily visits and graves (George 2027-01-02). MUDD counts toward a mint, so what earned it is written here with this server's clock
+// and never read out of a save. A visit can't be claimed for a day that has passed, or twice. What this can't tell is a person from a
+// script that turns up every day, so whatever pays from it still has to check who owns the Clayson on chain.
+// "Visits": one row per wallet, game and Pacific day. Add a game by adding its name to GAMES.
+var GAMES = ['candle', 'flowers', 'clean', 'lake'], LAST_DAY = '2027-08-12';
+function tab(name, head) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), s = ss.getSheetByName(name);
+  if (!s) { s = ss.insertSheet(name); s.appendRow(head); s.setFrozenRows(1) }
+  return s;
+}
+function visit(w, game) {
+  if (GAMES.indexOf(game) < 0) return { ok: false, err: 'game' };
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var now = new Date(), day = Utilities.formatDate(now, 'America/Los_Angeles', 'yyyy-MM-dd'), key = [w, day, game].join(' ');
+    if (day > LAST_DAY) return { ok: false, err: 'over' };
+    var cache = CacheService.getScriptCache(), s = tab('Visits', ['visit', 'wallet', 'day (Pacific)', 'game', 'at']);
+    if (!cache.get(key)) { if (!rowOf(s, key)) { s.appendRow([key, w, day, game, now]); SpreadsheetApp.flush() } cache.put(key, '1', 21600) }
+    return { ok: true, day: day, game: game };
+  } finally { lock.releaseLock() }
+}
+// "Graves": one row per signed burial or dig-up. The newest row for a Clayson says whether it is in the ground. Sending the same one again changes nothing.
+function grave(w, o) {
+  var msg = String(o.msg || ''), sig = String(o.sig || '').toLowerCase(), L = msg.split('\n'), what = (String(L[1]).match(/^Action: (bury|dig up)$/) || [])[1];
+  var ids = (String(L[3]).match(/^Detail: (#\d{1,4}(?: #\d{1,4})*)$/) || [])[1], t = Date.parse((String(L[4]).match(/^Time: (.+)$/) || [])[1]), now = new Date();
+  if (msg.length > 9000 || L.length !== 5 || L[0] !== 'Claysons cabin' || L[2] !== 'Wallet: ' + w || !what || !ids) return { ok: false, err: 'oath' };
+  // burials signed before this script knew about them are sent in late; a dig-up is always fresh
+  if (!(t < now.getTime() + 864e5 && t > (what === 'bury' ? Date.parse('2027-01-01T08:00:00Z') : now.getTime() - 864e5))) return { ok: false, err: 'oath' };
+  if (!/^0x[0-9a-f]{130}$/.test(sig) || signer(msg, sig) !== w) return { ok: false, err: 'oath' };
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    // the signed text, not the signature, is what makes a row new: one text can be signed in more than one valid way
+    var key = hex(keccak(utf8(msg))), s = tab('Graves', ['record', 'at', 'wallet', 'what', 'claysons', 'signed text', 'signature']);
+    if (!rowOf(s, key)) { s.appendRow([key, now, w, what, ids.replace(/#/g, 'no. '), msg, sig]); SpreadsheetApp.flush() }
+    return { ok: true, what: what };
+  } finally { lock.releaseLock() }
+}
+
 function num(n) { n = Math.floor(Number(n)); return n >= 0 && n < 1e6 ? n : 0 }
 
 // ---- Signature check: the message must be the site's own save message for this wallet, signed by this wallet ----
