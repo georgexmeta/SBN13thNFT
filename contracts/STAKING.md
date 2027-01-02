@@ -64,3 +64,58 @@ counted only up to August 13. Set `lake` in `staking/config.json` to the Clayson
 `lakeFromBlock` to its deploy block); `sync` then saves its Drowned and TakenBack events to `staking/lake.json`. If
 nobody drowned anything, the Lake Pool joins the Finale Chest. Strays sent with a plain transfer emit no Drowned event
 and earn nothing.
+
+## Reward order
+
+Burning first, drowning second, the cemetery last (George, December 28). Drowned Claysons earn MUDD points, not Clay
+(George, December 29; rate set January 2): 4,000 MUDD a day while under, written by `clay` to `staking/clay.json` under `mudd`, from
+`staking/lake.json`. They also get their Lake Pool share in WETH on August 13. Burial earns grave tokens and never WETH.
+It isn't in this script yet, because no trustworthy record of a tended grave exists.
+
+## What the royalties actually pay
+
+From November 28 to December 28, 2026, Claysons traded about 0.34 ETH in all: 0.172 WETH across 179 Claysons and about
+0.167 ETH across 139 more. The team wallet received 0.0093 WETH in creator fees from the WETH sales, and the ETH sales
+couldn't be traced. C1.5 had no sales. At that pace, half the royalties (the Staker Pool) comes to roughly 0.005 to
+0.017 ETH a month, before the 60/20/20 split. So WETH is a bonus with no set amount: points (Clay) and art are the
+rewards that never run dry. The site and game should never promise a WETH amount.
+
+## Returns on August 13
+
+MUDD stops counting at August 13, 00:00 Pacific, even for Claysons taken back later. After that,
+`node tools/staking.js returns <announced block hash>` writes `staking/returns.json`: each drowned Clayson's token, MUDD,
+level (Deep 872,500+, Middle 250,000 to 872,499, Shallows under 250,000, matching DEPTHS on the page; George, January 2) and rare finish number, if any. The 13 rare finishes are
+drawn among Deep Claysons with one entry per 65,000 lake MUDD (lake-game MUDD never counts), at most one per Clayson; the same hash always gives the same draw.
+The picture job draws every wet and finished picture from this list, and shows the finish 13 hours after TakenBack.
+
+## Earning by holding, boosts and games
+
+- **C1.5s** earn by being held from January 1: weight = the original's rarity x 4, which gets Clay (10 per weight a day)
+  and a monthly royalty share. Selling one during a month forfeits that month's share for it. `sync` saves C1.5
+  transfers and originals to `staking/c15.json` (`c15` in the config).
+- **Sent to Hell** (`hell` in the config): 1,300 Clay once to the burning wallet, from `Sacrificed`, then 65 Clay a day
+  to whoever holds each NFT. No royalty share. Saved to `staking/hell.json`.
+- **Bonfire boosts:** Ember costs 650 Clay for 1.25x, Blaze costs 1,300 Clay for 1.5x, on one staked Clayson while it
+  stays staked. Rows go in `staking/boosts.jsonl` as `{"time","wallet","id","tier"}`. A boost the wallet can't afford at
+  that moment is ignored.
+- **Games and grave tokens:** rows in `staking/games.jsonl` as `{"wallet","day","kind","amount"}`, capped at 13 Clay a
+  day per wallet across all games.
+- Both ledgers must come from a server that checked each row. Nothing in a browser counts.
+- **Live counter:** `clay.json` carries `rate`, each wallet's Clay a day at `asOf`, and the dock ticks the balance up
+  every second from it.
+
+## Game MUDD and the Clayson 2.0 freeze list
+
+George, January 2: a Clayson 2.0 needs 1,300,000 MUDD, gathered by that one Clayson (no pooling by wallet), one 2.0 at most.
+Game MUDD comes only from the save script's server-stamped Visits tab (`staking/visits.json`, `[{wallet, day, game}]`) and
+its Graves tab (`staking/graves.json`, the tab's rows as written, dated by its server-written `at` column, never the signed Time line). Nothing is read from a save.
+
+- **Graves:** candle 1,300, flowers 2,600, clean 2,600 for each Pacific day the wallet did that job, from the burial day
+  (at most 6,500 a day). One visit tends all of a wallet's graves; a grave counts only while that wallet owns the Clayson.
+- **Lake game:** 3,000 a day for each drowned Clayson, on each day its drowner played `lake` while it was under. It counts
+  toward the 2.0, never toward depth or the rare entries.
+- Both stop after August 12, the last Pacific day before the freeze.
+
+`node tools/staking.js mint` writes `staking/mint.json` at the freeze: token, wallet, source, lake, lakeGame, grave, total,
+and whether it reached 1,300,000. A later time can be passed for a preview. The Visits rows prove a wallet showed up on a day,
+not that a person did: a bot that posts every day is still counted.

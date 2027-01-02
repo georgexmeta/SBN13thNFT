@@ -3160,7 +3160,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     ]).then(function(a){ var ids=a[0]||[];
       return Promise.all(ids.map(function(id){ return upgRpc('eth_call',[{to:VAULT_CA,data:'0x24a66539'+w32(id)},'latest']).then(function(r){ var d=(r&&r.result||'0x').slice(2);
         return {id:id,lock:parseInt(d.slice(64,128)||'0',16),since:parseInt(d.slice(128,192)||'0',16)*1e3} }) })).then(function(info){
-        VS={w:w,staked:ids,info:{},approved:a[1],clay:a[2]&&a[2].clay?Math.floor(a[2].clay[w]||0):null,rew:null};
+        VS={w:w,staked:ids,info:{},approved:a[1],clay:a[2]&&a[2].clay?Math.floor(a[2].clay[w]||0):null,rate:a[2]&&a[2].rate?+(a[2].rate[w]||0):0,asOf:a[2]&&a[2].asOf?a[2].asOf*1e3:Date.now(),rew:null};
         info.forEach(function(x){ VS.info[x.id]=x });
         var c=a[3]&&a[3].claims&&a[3].claims[w]; if(c){ var due=BigInt(c.cumulative)-a[4]; VS.rew={cumulative:c.cumulative,proof:c.proof,due:due>0n?due:0n} } }) }) }
   function eth(v){ var s=(Number(v)/1e18).toFixed(6).replace(/0+$/,'').replace(/\.$/,''); return s+' WETH' }
@@ -3168,12 +3168,12 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     .catch(function(e){ if(e==='connect') return; var m=revertMsg(e); K.toast(e&&e.code===4001?'Cancelled.':(m||'The dock refused that. Try again.'),true) }) }
   function vaultUI(){ var el=$('vaultBox'); if(!el) return; var now=Date.now(), w=K.st.verified||K.st.wallet;
     el.hidden=false;
-    if(!VAULT_CA||now<VAULT_START){ el.innerHTML='<b>The Diamond-Hand Dock opens Friday, January 1</b>Lock your Claysons at the dock until Friday the 13th, August 2027. Stakers earn Clay to spend at the Peddler and a monthly share of the creator royalties, paid on the 13th. Diamond-Hand stakers earn double and split the Finale Chest.'; return }
+    if(!VAULT_CA||now<VAULT_START){ el.innerHTML='<b>The Diamond-Hand Dock opens Friday, January 1</b>Lock your Claysons at the dock until Friday the 13th, August 2027. Stakers earn Clay to spend at the Peddler. On the 13th of each month, stakers also share whatever creator royalties came in, paid in WETH, with no set amount. Diamond-Hand stakers earn double and split the Finale Chest.'; return }
     if(!w){ el.innerHTML='<b>The Diamond-Hand Dock</b>Show the Peddler your wallet to stake your Claysons.'; return }
     if(VS.w!==w||!VS.staked){ el.innerHTML='<b>The Diamond-Hand Dock</b>Checking the dock for your Claysons…'; vaultLoad(w).then(vaultUI); return }
     var over=now>=VAULT_END, own=(owners&&owners[w]||[]).filter(function(id){ return VS.staked.indexOf(id)<0 });
     var html='<b>The Diamond-Hand Dock</b>';
-    if(VS.clay!=null) html+='You have <span style="color:#e9c46a;font-weight:700">'+VS.clay.toLocaleString()+' Clay</span>. ';
+    if(VS.clay!=null) html+='You have <span id="vClay" style="color:#e9c46a;font-weight:700">'+clayNow().toLocaleString()+' Clay</span>'+(VS.rate?', growing by '+(Math.round(VS.rate*10)/10).toLocaleString()+' a day':'')+'. ';
     html+=VS.staked.length?VS.staked.length+' Clayson'+(VS.staked.length===1?' is':'s are')+' tied to the dock.':'Nothing tied to the dock yet.';
     if(VS.rew&&VS.rew.due>0n) html+='<div class="row" style="margin-top:8px"><button class="btn green" type="button" id="vClaim">Claim '+eth(VS.rew.due)+'</button></div>';
     if(VS.staked.length){ html+='<div class="stakeIds">'+VS.staked.map(function(id){ var x=VS.info[id]||{}, d=x.lock===1, free=over||(!d&&now>=x.since+CAMPFIRE_MIN);
@@ -3203,6 +3203,9 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
         .then(function(){ setTimeout(function(){ vaultLoad(VS.w).then(vaultUI) },6000); vaultUI() }) });
     var up=$('vUp'); if(up) up.addEventListener('click',function(){ var camp=VS.staked.filter(function(id){ return (VS.info[id]||{}).lock===0 }); vaultTx('0x6c0daecb'+w32(32)+idsData(camp),'Diamond-Hand now. Locked until Friday the 13th.') });
     var cl=$('vClaim'); if(cl) cl.addEventListener('click',function(){ var R=VS.rew; vaultTx('0x2f52ebb7'+w32(BigInt(R.cumulative))+w32(64)+w32(R.proof.length)+R.proof.map(function(x){ return x.replace(/^0x/,'') }).join(''),'Claimed '+eth(R.due)+'.',REWARDS_CA) }) }
+  // Live counter (Hooja-style daily growth): the last Clay snapshot plus its daily rate, ticking every second.
+  function clayNow(){ var end=Math.min(Date.now(),VAULT_END); return Math.floor((VS.clay||0)+(VS.rate||0)*Math.max(0,end-(VS.asOf||end))/864e5) }
+  setInterval(function(){ var e=$('vClay'); if(e&&VS.clay!=null&&VS.rate) e.textContent=clayNow().toLocaleString()+' Clay' },1000);
   CHAIN.on(function(){ vaultUI() });
   document.addEventListener('click',function(e){ var h=e.target.closest&&e.target.closest('[data-card="dock"]'); if(h){ VS.staked=null; setTimeout(vaultUI,0) } });
   setTimeout(vaultUI,0);
