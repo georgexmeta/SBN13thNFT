@@ -597,6 +597,9 @@ body:has(.card:not(.off)) .kprog{opacity:0;pointer-events:none}
 /* ---------- The lake opens up (George 2026-12-13): locked stretches of shore ---------- */
 .hot.locked .ring{filter:grayscale(1) brightness(.7);animation:none}
 .hot.locked .tag{opacity:.75}
+/* George 2027-01-02: everybody can walk the full circle, but a place keeps its items until the story gets there */
+.scene.frozen .hot:not([data-go]) .ring,.scene.frozen :is(.hide,.pumpkin){filter:grayscale(1) brightness(.7)}
+.scene.frozen .hot:not([data-go]) .tag::before{content:"\1F512\00A0"}
 .shorewalk{display:flex;gap:4px;margin:8px 0 2px}.shorewalk i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.12)}.shorewalk i.on{background:#9fc6ff}
 /* ---------- Lake map (George 2026-12-19): top-down view of the lake, bottom-left ---------- */
 .mmap{position:fixed;z-index:15;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));width:clamp(150px,15vw,210px);background:rgba(18,11,8,.94);border:1px solid rgba(233,196,106,.35);border-radius:14px;box-shadow:0 8px 22px rgba(0,0,0,.55);padding:6px 6px 4px;font-family:var(--mono);color:var(--bone);transition:opacity .3s}
@@ -866,7 +869,7 @@ body.plotting .mmap,body.plotting #mmap{display:none}
 .lakenav button{appearance:none;border:0;border-radius:999px;min-width:44px;min-height:40px;background:rgba(150,230,255,.16);color:inherit;font:inherit;font-size:19px;cursor:pointer}
 .lakenav button:hover{background:rgba(150,230,255,.32)}
 .lakenav .who{background:none;padding:0 10px;font-size:13px;text-align:center;line-height:1.25}.lakenav small{display:block;font-size:11px;font-weight:600;opacity:.75}
-@media (max-width:700px){.lakenav{bottom:62px}#swimUp{top:20.2%!important}}
+@media (max-width:700px){.lakenav{bottom:62px}#swimUp,#swimAlt{top:20.2%!important}}
 #c-bottom [hidden],#c-post [hidden]{display:none!important}
 .sure label{display:block;margin-top:10px;font-weight:700}.sure input{display:block;width:120px;margin-top:4px;padding:8px 10px;border-radius:8px;border:2px solid #ff8a4a;background:#1a0f0a;color:var(--bone);font:700 16px var(--mono)}
 body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
@@ -1029,9 +1032,6 @@ body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
       <div class="bubble" id="bub-woods" aria-live="polite"></div>
       <button class="hot ahead" type="button" id="toWoodshed" style="left:64%;top:33%" aria-label="Go to the old woodshed"><span class="ring"></span><span class="tag">The woodshed</span></button>
       <button class="hot left" style="left:6%;top:54%" data-go="cove" aria-label="Follow the grassy shore round the lake to the north cove"><span class="ring"></span><span class="tag">Along the shore</span></button>
-      <button class="hot right" style="left:91%;top:49%" data-go="graves" aria-label="Follow the trees to the cemetery"><span class="ring"></span><span class="tag">The cemetery</span></button>
-      <button class="hot right" style="left:88%;top:34%;--glow:#fff1c9" data-go="tomb" aria-label="Take the quiet path to the Tomb of Remembrance"><span class="ring"></span><span class="tag">Tomb of Remembrance</span></button>
-      <button class="hot right" id="woodsPost" hidden style="left:90%;top:20%;--glow:#ff8a4a" data-go="post" aria-label="Climb the ridge to the Sacrificial Post"><span class="ring"></span><span class="tag">The Sacrificial Post</span></button>
       <button class="hot left" type="button" id="cobL" style="left:35%;top:83%" aria-label="Take the left cobblestone path"><span class="ring"></span><span class="tag">Left path</span></button>
       <button class="hot right" type="button" id="cobR" style="left:86%;top:74%" aria-label="Take the right cobblestone path"><span class="ring"></span><span class="tag">Right path</span></button>
     </section>
@@ -1050,12 +1050,15 @@ body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
       <img class="bg" src="img/door.jpg?v=1" alt="The outside of the artist's small clay art studio among dead trees, its walls splattered with green, purple and mustard paint, the front door boarded shut with planks nailed in an X and a rusty chain and padlock" width="1344" height="768">
       <div class="fog"></div>
       <button class="hot ahead" type="button" id="chop" style="left:52%;top:52%" aria-label="Unlock the boarded studio door"><span class="ring"></span><span class="tag">The locked door</span></button>
+      <button class="hot left" style="left:8%;top:56%" data-go="camp" aria-label="Follow the shore round the lake to the campsite"><span class="ring"></span><span class="tag">The campsite</span></button>
+      <button class="hot right" style="left:93%;top:70%" data-go="exterior" aria-label="Back to the front path"><span class="ring"></span><span class="tag">The front path</span></button>
     </section>
 
     <section class="scene" id="s-woodshed" data-crumb="The woodshed" data-back="woods">
       <img class="bg" src="img/woodshed.jpg?v=2" alt="Inside an old clay woodshed in the snowy woods: stacked firewood, a saw, hanging tools and rope, a lantern, and a rough little workbench with one drawer and a scatter of wood shavings, the door open to the snow" width="1344" height="768">
       <button class="hot" type="button" id="takeAxe" style="left:50.5%;top:73%" aria-label="Search the workbench drawer"><span class="ring"></span><span class="tag">The drawer</span></button>
       <button class="hot" type="button" id="axeTrain" style="left:84%;top:58%" aria-label="Axe practice: throw the axe at the log pile"><span class="ring"></span><span class="tag">Axe practice</span></button>
+      <button class="hot ahead" style="left:56%;top:38%" data-go="exterior" aria-label="Out of the door and down to the front path"><span class="ring"></span><span class="tag">The front path</span></button>
     </section>
 
     <section class="scene" id="s-shed" data-crumb="The art studio" data-back="exterior">
@@ -1070,6 +1073,7 @@ body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
     <section class="scene" id="s-camp" data-crumb="The campsite" data-back="shed">
       <img class="bg" src="img/camp.jpg?v=2" alt="An abandoned clay campsite on the lake shore: a sagging tent, a fire ring with dying embers and an iron poker, an overturned cooler of hot dogs, a torn plaid scrap snagged on a branch, and across the water the back of the cabin, its boarded-up back door and the dock chained shut with a padlock" width="1344" height="768">
       <button class="hot right" style="left:93%;top:62%" data-go="boathouse" aria-label="Walk along the shore to the boathouse"><span class="ring"></span><span class="tag">The boathouse</span></button>
+      <button class="hot left" style="left:7%;top:42%" data-go="door" aria-label="Back along the shore to the art studio"><span class="ring"></span><span class="tag">The art studio</span></button>
       <button class="hot" type="button" id="machTrain" style="left:68%;top:70%" aria-label="Machete practice by the fire"><span class="ring"></span><span class="tag">Machete practice</span></button>
       <button class="npc narr" type="button" data-npc="camp" aria-label="Talk to the old hermit"><img src="img/narrator.png?v=1" alt="" width="390" height="520"></button>
       <div class="bubble" id="bub-camp" aria-live="polite"></div>
@@ -1078,6 +1082,8 @@ body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
     <section class="scene" id="s-boathouse" data-crumb="The boathouse" data-back="camp">
       <img class="bg" src="img/boathouse.jpg?v=1" alt="Inside an old clay boathouse lit by one lantern: a rack of canoe paddles, an upturned canoe, a fishing gaff hanging on nails over tangled nets, an open tackle box, a coil of rope and deep boot prints in the mud out back" width="1344" height="768">
       <button class="hot right" style="left:93%;top:78%" data-go="reeds" aria-label="Wade out to the reeds on the far shore"><span class="ring"></span><span class="tag">The reeds</span></button>
+      <button class="hot left" style="left:7%;top:42%" data-go="camp" aria-label="Back along the shore to the campsite"><span class="ring"></span><span class="tag">The campsite</span></button>
+      <button class="hot right" style="left:93%;top:40%;--glow:#ff8a4a" data-go="post" aria-label="Climb the ridge to the Sacrificial Post"><span class="ring"></span><span class="tag">The Sacrificial Post</span></button>
       <button class="npc narr" type="button" data-npc="boathouse" aria-label="Talk to the old hermit"><img src="img/narrator.png?v=1" alt="" width="390" height="520"></button>
       <div class="bubble" id="bub-boathouse" aria-live="polite"></div>
     </section>
@@ -1085,6 +1091,8 @@ body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
     <section class="scene" id="s-reeds" data-crumb="The reeds" data-back="boathouse">
       <img class="bg" src="img/reeds.jpg?v=2" alt="The far shore of the clay lake at night: tall reeds and cattails, a rusty boat anchor half buried in the mud, a half-sunk rowboat, lily pads with a fat frog, the chained dock and the back of the cabin across the misty water, its front facing away toward the woods" width="1344" height="768">
       <button class="hot" style="left:50%;top:86%" data-go="shed" aria-label="Go back to the art studio"><span class="ring"></span><span class="tag">Back to the studio</span></button>
+      <button class="hot left" style="left:7%;top:46%" data-go="boathouse" aria-label="Back along the shore to the boathouse"><span class="ring"></span><span class="tag">The boathouse</span></button>
+      <button class="hot left" style="left:10%;top:26%;--glow:#ff8a4a" data-go="post" aria-label="Climb the ridge to the Sacrificial Post"><span class="ring"></span><span class="tag">The Sacrificial Post</span></button>
       <button class="hot right" style="left:93%;top:70%" data-go="shack" aria-label="Follow the shore further round the lake to the ice-fishing shack"><span class="ring"></span><span class="tag">Further round the shore</span></button>
       <button class="npc narr" type="button" data-npc="reeds" aria-label="Talk to the old hermit"><img src="img/narrator.png?v=1" alt="" width="390" height="520"></button>
       <div class="bubble" id="bub-reeds" aria-live="polite"></div>
@@ -1097,6 +1105,7 @@ body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
       <button class="hot left" style="left:7%;top:72%" data-go="reeds" aria-label="Back along the shore to the reeds"><span class="ring"></span><span class="tag">The reeds</span></button>
       <button class="hot right" style="left:93%;top:66%" data-go="cove" aria-label="Keep following the shore to the north cove"><span class="ring"></span><span class="tag">The north cove</span></button>
       <button class="hot" style="left:42.4%;top:57%;--glow:#7fd8ff" data-go="bottom" aria-label="Look down the hole in the ice"><span class="ring"></span><span class="tag">The hole in the ice</span></button>
+      <button class="hot right" style="left:93%;top:40%" data-go="graves" aria-label="Take the path through the pines to the cemetery"><span class="ring"></span><span class="tag">The cemetery</span></button>
     </section>
 
     <section class="scene" id="s-cove" data-crumb="The north cove" data-back="shack">
@@ -1104,18 +1113,20 @@ body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
       <div class="fog"></div>
       <button class="hot left" style="left:7%;top:72%" data-go="shack" aria-label="Back along the shore to the ice shack"><span class="ring"></span><span class="tag">The ice shack</span></button>
       <button class="hot right" style="left:93%;top:70%" data-go="woods" aria-label="Cross the footbridge into the woods clearing"><span class="ring"></span><span class="tag">Into the woods</span></button>
+      <button class="hot right" style="left:93%;top:42%" data-go="graves" aria-label="Take the path through the pines to the cemetery"><span class="ring"></span><span class="tag">The cemetery</span></button>
+      <button class="hot left" style="left:8%;top:42%;--glow:#fff1c9" data-go="tomb" aria-label="Take the quiet path to the Tomb of Remembrance"><span class="ring"></span><span class="tag">Tomb of Remembrance</span></button>
     </section>
 
-    <!-- George 2026-12-27: the cemetery behind the woods. The plots are for buried Claysons; the burned belong in the Tomb of Remembrance (George 2027-01-01). Drowned ones are only listed as missing. -->
-    <section class="scene" id="s-graves" data-crumb="The cemetery" data-back="woods">
+    <!-- George 2026-12-27: the cemetery, in its own corner of the map between the ice shack and the north cove (George 2027-01-02). The plots are for buried Claysons; the burned belong in the Tomb of Remembrance (George 2027-01-01). Drowned ones are only listed as missing. -->
+    <section class="scene" id="s-graves" data-crumb="The cemetery" data-back="cove">
       <img class="bg" src="img/graves.jpg?v=1" alt="A clay hillside cemetery in the pine woods at night: eight rounded grey headstones on mounds of earth, an iron fence with an open gate and a crow on it, a dead tree with a lantern, candles, and one freshly dug empty grave with a shovel" width="1344" height="768">
       <div class="fog"></div>
       <div id="stones"></div>
       <button class="secret" type="button" data-look="crow" style="left:54%;top:29%;width:7%;height:9%;cursor:pointer" aria-label="The crow"></button>
-      <button class="hot ahead" style="left:52%;top:47%" data-go="post" aria-label="Go through the gate to the Sacrificial Post"><span class="ring"></span><span class="tag">The Sacrificial Post</span></button>
+      <button class="hot ahead" style="left:52%;top:47%" data-go="tomb" aria-label="Go through the gate to the Tomb of Remembrance, where the sacrificed are honored"><span class="ring"></span><span class="tag">Tomb of Remembrance</span></button>
       <button class="hot" style="left:76%;top:86%;--glow:#e9c46a" data-card="graves" aria-label="Read the cemetery register"><span class="ring"></span><span class="tag">The register</span></button>
-      <button class="hot left" style="left:7%;top:86%" data-go="woods" aria-label="Back to the woods"><span class="ring"></span><span class="tag">The woods</span></button>
-      <button class="hot left" style="left:10%;top:52%;--glow:#fff1c9" data-go="tomb" aria-label="Leave for the Tomb of Remembrance, where the sacrificed are honored"><span class="ring"></span><span class="tag">Tomb of Remembrance</span></button>
+      <button class="hot left" style="left:10%;top:52%" data-go="shack" aria-label="Down through the pines to the ice shack"><span class="ring"></span><span class="tag">The ice shack</span></button>
+      <button class="hot right" style="left:93%;top:50%" data-go="cove" aria-label="Down through the pines to the north cove"><span class="ring"></span><span class="tag">The north cove</span></button>
       <button class="hot" id="plotHot" hidden style="left:50%;top:70%;--glow:#e9c46a" data-go="plot"><span class="ring"></span><span class="tag">Your grave</span></button>
       <button class="hot" id="rowBack" hidden style="left:19%;top:93%;--glow:#cfc6d8" aria-label="Walk back to the row before"><span class="ring"></span><span class="tag">Row before</span></button>
       <button class="hot" id="rowHot" hidden style="left:33%;top:93%;--glow:#cfc6d8" aria-label="Walk to the next row of graves"><span class="ring"></span><span class="tag">Next row</span></button>
@@ -1130,17 +1141,17 @@ body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
       <div id="plot"></div>
     </section>
     <!-- George 2026-12-28: "an altar/tomb of remembrance for the Sacrificed souls located on the cemetery grounds, something honorable for the burnt". Nothing like the sacrificial site: the cemetery's own lawn, fence and sky, a quiet stone tomb, and a headstone before it for every Clayson burned (up to all 130 at once) -->
-    <section class="scene" id="s-tomb" data-crumb="The Tomb of Remembrance" data-back="woods">
+    <section class="scene" id="s-tomb" data-crumb="The Tomb of Remembrance" data-back="graves">
       <img class="bg" src="img/tomb.jpg?v=2" alt="A quiet lawn in the clay cemetery at night: a small pale stone tomb with two columns, the words IN REMEMBRANCE carved over its door, a sleeping stone angel on the roof, a candle on each side, and a stone altar at the end of a cobblestone path" width="1920" height="1072" loading="lazy">
       <img id="wreath" src="img/tomb/wreath.webp?v=1" alt="A wreath of clay daisies on the door" loading="lazy"><i class="tfl" style="left:38.15%;top:49%"></i><i class="tfl" style="left:62%;top:49%"></i>
       <div id="rest"></div>
       <button class="hot" style="left:50%;top:41%;--glow:#fff1c9" data-card="tomb" aria-label="Read the names of the sacrificed"><span class="ring"></span><span class="tag" id="tombTag">In remembrance</span></button>
       <button class="hot left" style="left:7%;top:50%" data-go="graves" aria-label="Go to the cemetery"><span class="ring"></span><span class="tag">The cemetery</span></button>
-      <button class="hot right" style="left:93%;top:50%" data-go="woods" aria-label="Back to the woods"><span class="ring"></span><span class="tag">The woods</span></button>
+      <button class="hot right" style="left:93%;top:50%" data-go="cove" aria-label="Down the quiet path to the north cove"><span class="ring"></span><span class="tag">The north cove</span></button>
     </section>
 
     <!-- George 2026-12-28: the post stands on the mountain ridge over the lake, inside the rune circle, with the C1.5 cult around it. It is always night and always storming up here -->
-    <section class="scene" id="s-post" data-crumb="The Sacrificial Post" data-back="graves">
+    <section class="scene" id="s-post" data-crumb="The Sacrificial Post" data-back="boathouse">
       <img class="bg" src="img/post.jpg?v=2" alt="A stormy mountain ridge at night, high above the clay lake and its dark pine forest. A tall wooden post stands on a pile of logs and straw in the middle of a circle of carved runes, and dozens of Claysons in gold and platinum masks stand around it" width="1920" height="1097">
       <img id="postFire" alt="" aria-hidden="true">
       <div class="bolt" aria-hidden="true"></div>
@@ -1152,7 +1163,8 @@ body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
       <div class="rite" id="rite" aria-hidden="true"><img class="old" id="riteOld" alt=""><i class="cfire f1"></i><i class="cfire f2"></i><i class="cfire f3"></i><div class="new" id="riteNew"><img alt=""><i class="cfire"></i></div></div>
       <button class="hot" style="left:49.6%;top:66%;--glow:#ff8a4a" data-card="post" aria-label="Read about the Sacrificial Post"><span class="ring"></span><span class="tag">The post</span></button>
       <button class="hot" type="button" id="postLight" style="left:60%;top:50%" aria-label="Light the fire"><span class="ring"></span><span class="tag">Light the fire</span></button>
-      <button class="hot left" style="left:43.5%;top:86%" data-go="graves" aria-label="Back to the cemetery"><span class="ring"></span><span class="tag">The cemetery</span></button>
+      <button class="hot left" style="left:41.5%;top:87%" data-go="boathouse" aria-label="Down the ridge to the boathouse"><span class="ring"></span><span class="tag">The boathouse</span></button>
+      <button class="hot right" style="left:58%;top:87%" data-go="reeds" aria-label="Down the ridge to the reeds"><span class="ring"></span><span class="tag">The reeds</span></button>
     </section>
 
     <!-- George 2026-12-28: no bed, a much bigger lakebed with its own creatures, and made-up clay figures (not minted Claysons) chained to the blocks. Then: deep green water like the Down the Lake pictures, everyone adrift with empty hands and their weapons on the floor -->
@@ -1170,6 +1182,7 @@ body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
       <button class="secret" type="button" data-look="fish" style="left:57.5%;top:67.5%;width:6.5%;height:6%;z-index:12;cursor:pointer" aria-label="The fish"></button>
       <button class="hot" style="left:55.8%;top:76%;z-index:12;--glow:#7fd8ff" id="blocksHot" data-card="bottom" aria-label="Read about the cement blocks"><span class="ring"></span><span class="tag">The cement blocks</span></button>
       <button class="hot ahead" type="button" id="swimUp" style="left:49.5%;top:17.5%;z-index:12" aria-label="Swim back up"><span class="ring"></span><span class="tag">Swim up</span></button>
+      <button class="hot ahead" id="swimAlt" style="left:63%;top:17.5%;z-index:12" data-go="shack" aria-label="Swim up through the hole in the ice"><span class="ring"></span><span class="tag">The hole in the ice</span></button>
     </section>
 
   </div>
@@ -1237,7 +1250,7 @@ body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
   <div class="eyebrow">13 haunted objectives</div>
   <h2 id="kh">Your karma</h2>
   <div class="kbar"><span style="color:#9be06f">Good karma<b id="kgood">0</b></span><span style="color:#ff6b5e">Bad karma<b id="kbad">0</b></span><span style="color:var(--gold)">Objectives<b id="kdone">0/13</b></span><span style="color:#8fd3ff">Story<b id="kstory">0%</b></span></div>
-  <div style="font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:#9fc6ff;margin-top:10px">THE WALK ROUND CAMP DIAMOND-HAND LAKE</div><div class="shorewalk" id="kshore" aria-label="How much of the walk round the lake is open"></div>
+  <div style="font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:#9fc6ff;margin-top:10px">PLACES YOU CAN SEARCH ROUND THE LAKE</div><div class="shorewalk" id="kshore" aria-label="How many of the places round the lake are ready to search"></div>
   <p id="kmissing" style="font-size:12px;line-height:1.45;margin:8px 0 0;color:#cfe8ff"></p>
   <div class="sharerow" id="kshare"></div>
   <div class="badge13" id="badge13">All 13 done. The cabin knows your name.</div>
@@ -2001,6 +2014,7 @@ window.UNLOCKFX=function(o,then){ if(UNLOCKFX.on) return; if(!window.UNLOCK3D){ 
     if(name!=='tree' && window.TRIM) TRIM.leave();
     if(name==='altar') name='tv';
     if(SCENES.indexOf(name)<0) name='exterior';
+    if(name==='shed' && cur && !K.st.studioOpen) name='door'; // every way round the lake still meets the boarded-up door
     if(window.SHORE && !SHORE.ok(name)){ if(cur){ SHORE.deny(name); return } name='exterior' }
     if(window.SHORE && cur && SHORE.gate(name,function(){ show(name,from) })) return;
     closeCard();
@@ -3298,10 +3312,12 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     // George 2026-12-19 (player notes): the hermit notices what you've done. Once the body is found he stops asking if you're looking for him,
     // and if you keep tearing his woods apart he turns on you (st.hermitMad). If you have him arrested he's gone from every scene.
     var NARR_FOUND={woods:['Heh. So you found him. In his own studio, all this time. I told you the woods see everything. The <b>cobblestone paths</b> are clear now, if you’ve the nerve.','Ask the one who <b>never blinks</b>. The scarecrow saw who hid the key.','The trees don’t talk. The scarecrow does. Heh heh heh.','Mind the trap, friend. It bites.']};
-    var NARR_DONE={woods:['He’s gone, then. Bits of him bobbing by the dock. The woods are breathing easier.','You can walk the whole shore now. Go on, see what he left behind.']};
+    var NARR_DONE={woods:['He’s gone, then. Bits of him bobbing by the dock. The woods are breathing easier.','Walk the whole shore. Go on, see what he left behind.']};
     var NARR_MAD=['Get out of my woods. You rip everything apart like <b>he</b> did.','I’m not telling you anything. Find your own keys.','Tear it all apart, go on. See what it gets you.','I liked the artist. I don’t like you.'];
     function hermitMad(){ return !!K.st.hermitMad }
-    function narrLines(k){ if(hermitMad()) return NARR_MAD; if(K.st.krampusDefeated&&NARR_DONE[k]) return NARR_DONE[k]; if(K.st.studioOpen&&NARR_FOUND[k]) return NARR_FOUND[k]; return NARR[k] }
+    // somebody out walking before the story gets there: no clues, and nothing about the artist
+    var NARR_EARLY=['Out for a walk round the lake, are you? Look all you like. It won’t let go of its things until it’s ready.','Keep to the shore and you’ll end up back where you started. Everybody does. Heh.'];
+    function narrLines(k){ if(hermitMad()) return NARR_MAD; if(window.SHORE&&!SHORE.story(k)) return NARR_EARLY; if(K.st.krampusDefeated&&NARR_DONE[k]) return NARR_DONE[k]; if(K.st.studioOpen&&NARR_FOUND[k]) return NARR_FOUND[k]; return NARR[k] }
     function hermitGone(){ return K.st.accused==='hermit' }
     function hermitShow(){ document.querySelectorAll('.npc.narr').forEach(function(n){ n.hidden=hermitGone() }) }
     hermitShow();
@@ -3563,7 +3579,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     $('casepill').addEventListener('click',function(e){ e.stopPropagation(); if(openCard===$('c-case')){ closeCard(); return } openCase() });
     var MYSTERY=['shed','camp','boathouse','reeds'], greeted={};
     window.__scene=function(name){
-      $('casepill').hidden=MYSTERY.indexOf(name)<0;
+      $('casepill').hidden=MYSTERY.indexOf(name)<0||!!window.SHORE&&!SHORE.story(name);
       if(NARR[name] && !greeted[name] && !hermitGone()){ greeted[name]=1; setTimeout(function(){ if(cur===name){ nIdx[name]=0; say(name,narrLines(name)[0],10000) } },900) }
       if(name==='woods' && W.step>=3 && !hermitGone() && !hermitMad() && !K.st.krampusDefeated) setTimeout(function(){ if(cur==='woods') say('woods','You found it! Now go on, the <b>dock</b> is waiting. Heh.') },900);
     };
@@ -3837,7 +3853,9 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     var NAMES={exterior:'Camp Diamond-Hand Lake',inside:'The cabin',peddler:'The Peddler',tv:'The TV',tree:'The tree',parlour:'The parlour',dock:'The dock',woods:'The woods',path:'The deeper woods',woodshed:'The woodshed',door:'The studio door',shed:'The art studio',camp:'The campsite',boathouse:'The boathouse',reeds:'The reeds',shack:'The ice shack',cove:'The north cove',graves:'The cemetery',tomb:'The Tomb of Remembrance',plot:'Your graves',post:'The Sacrificial Post',bottom:'The Bottom of the Lake'};
     G.visit=function(n){
       if(n!=='dock'&&fighting) endFight();
-      if(st.visited.indexOf(n)<0){ st.visited.push(n); st.good+=1; K.save(); K.add(0,0);
+      // George 2027-01-02: walking somewhere before the story opens it is only a walk. It counts as a visit, with its karma, once the story gets there
+      var early=window.SHORE&&!SHORE.story(n); if(early){ st.walked=st.walked||[]; if(st.walked.indexOf(n)<0){ st.walked.push(n); K.save() } }
+      if(!early&&st.visited.indexOf(n)<0){ st.visited.push(n); st.good+=1; K.save(); K.add(0,0);
         if(OUT.indexOf(n)>0&&!$('toast').classList.contains('on')) K.toast('First time at <b>'+NAMES[n].toLowerCase()+'</b>.<br><small>+1 good karma</small>') }
       setTimeout(function(){ changed(); if(n==='dock'&&st.dockOpen&&!st.krampusDefeated&&!fighting&&$('milestone').hidden) setTimeout(function(){ if(cur==='dock') G.fight() },900) },0);
       sync() };
@@ -4057,10 +4075,10 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       if(R.end==='dark'){ crack(1.1); thud(); stutter(); setTimeout(function(){ if(!$('death').hidden) return; st.bad=Math.max(st.bad,13); K.save(); K.add(0,0); changed() },1800);
         pathCard('Ending 3 · '+E[1],'He found you first',E[2],[],''); return }
       // George 2026-12-28 (a player thought the +3 bad karma walk was the only way out): every ending card has a free way back
-      var other=R.end==='true'?'past':'true', free=['Back to the woods (free)',function(){ show('woods') }], again=st.ends[other]?[]:[['Walk the woods again (+3 bad karma)',walkAgain]];
+      var other=R.end==='true'?'past':'true', free=['Back to the woods (free)',function(){ show('woods') }], studio=['The trail to the studio (free)',function(){ show('shed') }], again=st.ends[other]?[]:[['Walk the woods again (+3 bad karma)',walkAgain]];
       if(R.end==='true'){ var pct=storyPct(); if(firstEnd) K.add(3,0);
-        var gone=!!st.krampusDefeated; pathCard('Ending · '+E[1],'The way to the dock',gone?'You followed his old trail the whole way. The trees open onto the lake and the chains under the ice lead straight to the dock, where chunks of grey clay still bob against the posts. <b>He’s already in pieces.</b>':E[2],[['To the dock',function(){ show('dock') },'red'],free].concat(again),(firstEnd?'+3 good karma for following him all the way. ':'')+(gone?'':pct>=99?'You know '+pct+'% of the story. Open the dock and take up the Blue Flame Machete.':'You know <b>'+pct+'%</b> of the story. He only stands and fights once you know 99% or more, so find the rest, then meet him on the dock.')+(again.length?' Walk the woods again to follow the artist’s past instead.':'')); return }
-      pathCard('Ending · '+E[1],'A box in the snow',E[2],[[st.pastBox&&R.end==='past'?'Look in the box again':'Open the box',openGift,'red'],free].concat(again),'The more of the story you know, the better the box.'+(again.length&&R.end==='past'?' Walk the woods again to follow Krampus to the lake instead.':'')) }
+        var gone=!!st.krampusDefeated; pathCard('Ending · '+E[1],'The way to the dock',gone?'You followed his old trail the whole way. The trees open onto the lake and the chains under the ice lead straight to the dock, where chunks of grey clay still bob against the posts. <b>He’s already in pieces.</b>':E[2],[['To the dock',function(){ show('dock') },'red'],free,studio].concat(again),(firstEnd?'+3 good karma for following him all the way. ':'')+(gone?'':pct>=99?'You know '+pct+'% of the story. Open the dock and take up the Blue Flame Machete.':'You know <b>'+pct+'%</b> of the story. He only stands and fights once you know 99% or more, so find the rest, then meet him on the dock.')+(again.length?' Walk the woods again to follow the artist’s past instead.':'')); return }
+      pathCard('Ending · '+E[1],'A box in the snow',E[2],[[st.pastBox&&R.end==='past'?'Look in the box again':'Open the box',openGift,'red'],free,studio].concat(again),'The more of the story you know, the better the box.'+(again.length&&R.end==='past'?' Walk the woods again to follow Krampus to the lake instead.':'')) }
     function openGift(){ var past=st.route.end==='past';
       // George 2026-12-19 (playtest): the artist's box records the story % when you open it, not the dock box's old number
       if(past){ if(!st.pastBox){ var pp=storyPct(); st.pastBox={at:Date.now(),pct:pp,gifts:rollGifts(pp)}; crack(.6) } st.sketchbook=1; if(window.__evid) __evid('d_book') }
@@ -4377,6 +4395,8 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   })();
 
   // ---- George 2026-12-13: the walk round the lake opens up as you progress, until you can circle the whole lake ----
+  // George 2027-01-02: "no dead ends, make the full circle around the map easier to access, but not the items". The whole circle can be walked from the start.
+  // What's in each place (clues, pumpkins, machete practice, the shack, the footbridge) still waits for the same step of the story as before.
   // Clockwise from the front door: the dead trees and studio, then the campsite, boathouse, reeds, ice shack and north cove, and back into the woods.
   // George 2027-01-01: "maybe we should close the lake by a certain time & cemetary can be visited anytime?" So the cemetery has no closing date and no locked gate.
   // To end burial and lock the gate behind the gold key after all, set a date here: both follow it by themselves.
@@ -4386,30 +4406,34 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     // Whoever has a grave here can always walk in to look after it, but the tomb needs the gold key from everybody
     var YARD={graves:1,plot:1};
     function barred(n){ var g=st.graves; return (n==='tomb'||!!YARD[n]&&Date.now()>=BURIAL_END)&&(st.keys||[]).indexOf('lake')<0&&!(n!=='tomb'&&(/[?&]grave=/.test(location.search)||g&&g.w===wkey()&&g.ids.length)) }
-    var RING=[ // [scene, opens when, what blocks it, how to open it]
-      ['camp',function(){ return !!st.studioOpen },'Fallen dead trees block the shore past the studio.','Open the <b>art studio</b> with Key 1 first.'],
+    var RING=[ // [scene, its items open when, what holds them, how to free them]
+      ['camp',function(){ return !!st.studioOpen },'Everything in this camp is frozen to the ground.','Open the <b>art studio</b> with Key 1 first.'],
       // George 2026-12-19: each key opens only its own lock, so the shore opens with the story instead of with keys
-      ['boathouse',function(){ return (st.visited||[]).indexOf('camp')>=0 },'The shore path to the boathouse is iced over and slick as glass.','Follow the prints to the <b>campsite</b> first. They lead on from there.'],
-      ['reeds',function(){ return !!(st.case&&st.case.clues&&st.case.clues.length)||!!st.caseWon },'The water is too high to wade out to the reeds.','Find your first <b>clue</b> for the detective, and the lake will drop.'],
-      ['shack',function(){ return !!st.caseWon||!!(st.case&&st.case.res==='win') },'A rusted gate and a sign: <b>KEEP OFF THE ICE</b>.','Name the <b>murder weapon</b> and the detective will cut the padlock.'],
-      ['cove',function(){ return !!st.krampusDefeated },'Something huge is breathing in the dark of the north cove. You back away.','Beat <b>Krampus</b> on the dock and the far shore is yours.']];
+      ['boathouse',function(){ return (st.visited||[]).indexOf('camp')>=0 },'Everything in the boathouse is iced over and slick as glass.','Find the artist, then follow the prints to the <b>campsite</b> first.'],
+      ['reeds',function(){ return !!(st.case&&st.case.clues&&st.case.clues.length)||!!st.caseWon },'The water is too high to reach anything in the reeds.','Find your first <b>clue</b> for the detective, and the lake will drop.'],
+      ['shack',function(){ return !!st.caseWon||!!(st.case&&st.case.res==='win') },'A rusted gate and a sign: <b>KEEP OFF THE ICE</b>.','Name the <b>murder weapon</b> and the detective will let you near the shack.'],
+      ['cove',function(){ return !!st.krampusDefeated },'Something huge is breathing in the dark of the north cove. You back away.','Beat <b>Krampus</b> on the dock and the footbridge is yours.']];
     function row(n){ for(var i=0;i<RING.length;i++) if(RING[i][0]===n) return RING[i]; return null }
-    // players who already walked a stretch keep it open
-    function ok(n){ if(barred(n)) return false; var r=row(n); return !r || r[1]() || (st.visited||[]).indexOf(n)>=0 }
-    function opened(){ return RING.filter(function(r){ return ok(r[0]) }).length }
-    function deny(n){ if(barred(n)){ K.toast((n==='tomb'?'<b>The way to the Tomb of Remembrance is locked.</b>':'<b>The cemetery gate is locked.</b>')+' It takes the gold Lake key.<br><small>The scarecrow in the woods knows about the gold key.</small>',true); return } var r=row(n); K.toast(r[2]+'<br><small>'+r[3]+' &middot; Lake walked: '+opened()+' of '+RING.length+' stretches open</small>',true) }
+    // can you walk in?
+    function ok(n){ return !barred(n) }
+    // has the story got there, so its items can be used? Players who already got there keep it
+    function story(n){ var r=row(n); return !r || r[1]() || (st.visited||[]).indexOf(n)>=0 }
+    function opened(){ return RING.filter(function(r){ return story(r[0]) }).length }
+    // before every other click handler, or the search menu would open first
+    window.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('.scene.frozen :is(.hide,.pumpkin,.hot:not([data-go]))'); if(!b) return;
+      e.preventDefault(); e.stopImmediatePropagation(); var r=row(b.closest('.scene').id.slice(2)); K.toast(r[2]+'<br><small>'+r[3]+' &middot; You can still walk on round the lake.</small>',true) },true);
+    function deny(n){ if(barred(n)){ K.toast((n==='tomb'?'<b>The way to the Tomb of Remembrance is locked.</b>':'<b>The cemetery gate is locked.</b>')+' It takes the gold Lake key.<br><small>The scarecrow in the woods knows about the gold key.</small>',true); return }}
     // locked spots show a padlock so players know there's more out there
-    var hots=[].slice.call(document.querySelectorAll('.hot[data-go]')).filter(function(h){ return row(h.dataset.go)||h.dataset.go==='graves'||h.dataset.go==='tomb' });
+    var hots=[].slice.call(document.querySelectorAll('.hot[data-go]')).filter(function(h){ return h.dataset.go==='graves'||h.dataset.go==='tomb' });
     hots.forEach(function(h){ var t=h.querySelector('.tag'); h.dataset.tag=t.textContent });
     var LABEL={camp:'The campsite',boathouse:'The boathouse',reeds:'The reeds',shack:'The ice shack',cove:'The north cove'};
-    // the Sacrificial Post is past the cemetery, so a locked gate gets it a path of its own
-    function paint(){ var shut=!ok('graves'); $('woodsPost').hidden=!shut; $('s-post').dataset.back=shut?'woods':'graves'; hots.forEach(function(h){ var lk=!ok(h.dataset.go); h.classList.toggle('locked',lk); h.querySelector('.tag').textContent=(lk?'\uD83D\uDD12 ':'')+h.dataset.tag });
-      var w=$('kshore'); if(w) w.innerHTML=RING.map(function(r){ return '<i class="'+(ok(r[0])?'on':'')+'" title="'+LABEL[r[0]]+'"></i>' }).join('') }
+    function paint(){ RING.forEach(function(r){ $('s-'+r[0]).classList.toggle('frozen',!story(r[0])) }); $('s-camp').dataset.back=st.studioOpen?'shed':'door'; if(cur==='camp') $('back').dataset.go=$('s-camp').dataset.back; hots.forEach(function(h){ var lk=!ok(h.dataset.go); h.classList.toggle('locked',lk); h.querySelector('.tag').textContent=(lk?'\uD83D\uDD12 ':'')+h.dataset.tag });
+      var w=$('kshore'); if(w) w.innerHTML=RING.map(function(r){ return '<i class="'+(story(r[0])?'on':'')+'" title="'+LABEL[r[0]]+'"></i>' }).join('') }
     // announce each stretch as it opens
     function check(){ var was=st.shoreOpen||0, now=opened(); paint(); if(now<=was){ if(now<was){ st.shoreOpen=now; K.save() } return }
       st.shoreOpen=now; K.save(); if(!was) return; // first run: just remember where they are
-      var r=RING.filter(function(x){ return ok(x[0]) })[now-1];
-      K.toast(now===RING.length?'<b>All of Camp Diamond-Hand Lake is open.</b> Walk all the way round, from the cabin to the north cove and back through the woods.':'<b>More of the lake opens up:</b> '+LABEL[r[0]].toLowerCase()+'.<br><small>Lake walked: '+now+' of '+RING.length+' stretches open</small>') }
+      var r=RING.filter(function(x){ return story(x[0]) })[now-1];
+      K.toast(now===RING.length?'<b>The whole lake gives up its secrets.</b> Everything round Camp Diamond-Hand Lake can be searched now, all the way to the north cove.':'<b>Something has come loose at '+LABEL[r[0]].toLowerCase()+'.</b> You can search it now.<br><small>'+now+' of '+RING.length+' places round the lake ready to search</small>') }
     if(window.__G){ var ch=__G.changed; __G.changed=function(){ ch.apply(this,arguments); check() } }
     var sh=window.__scene; window.__scene=function(n){ if(sh) sh(n); check();
       if(n==='woods'&&st.visited.indexOf('cove')>=0&&!st.circled){ st.circled=Date.now(); K.save(); K.add(3,0); setTimeout(function(){ __G.milestone('img/key.png?v=1','Full circle','You walked the whole way round Camp Diamond-Hand Lake: the dead trees, the campsite, the boathouse, the reeds, the ice shack, the north cove and back through the woods.<br><small>+3 good karma</small>','Keep exploring') },700) } };
@@ -4422,7 +4446,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       var id=(st.keys||[])[g[0]]; if(!KCOL[id]) return false;
       (st.gates=st.gates||{})[n]=1; K.save(); UNLOCKFX({keys:[KCOL[id]],lock:'gate',title:KT[id],done:g[1]},then); return true }
     setInterval(paint,20000);
-    return {ok:ok,deny:deny,opened:opened,total:RING.length,gate:gate};
+    return {ok:ok,story:story,deny:deny,opened:opened,total:RING.length,gate:gate};
   })();
 
   // ---- George 2026-12-19: top-down lake map in the bottom-left. Shows where you are, where you've been and which stretches of shore are still locked ----
@@ -4432,10 +4456,12 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     // clockwise from the cabin's front: studio, campsite, boathouse, reeds, ice shack, north cove, woods
     var A={door:140,camp:180,boathouse:225,reeds:270,shack:315,cove:360,woods:400};
     var P={door:ring(140),camp:ring(180),boathouse:ring(225),reeds:ring(270),shack:ring(315),cove:ring(0),woods:ring(40),
-      cabin:[100,95],dock:[100,85],exterior:[100,105],woodshed:[180,134],path:[138,140],graves:[185,90],tomb:[194,105],post:[190,122],bottom:[100,58]};
+      cabin:[100,95],dock:[100,85],exterior:[100,105],
+      // George 2027-01-02: every corner has something: the Post top left, the cemetery and the tomb top right, the woodshed bottom right, the deeper woods bottom left
+      post:[17,15],graves:[178,13],tomb:[191,33],woodshed:[184,134],path:[18,134],bottom:[100,58]};
     var NAME={exterior:'The front path',cabin:'The cabin',dock:'The dock',door:'The art studio',camp:'The campsite',boathouse:'The boathouse',reeds:'The reeds',shack:'The ice shack',cove:'The north cove',woods:'The woods',woodshed:'The woodshed',path:'The deeper woods',graves:'The cemetery',tomb:'The tomb',post:'The Post',bottom:'The lake bottom'};
     function node(sc){ return ({inside:'cabin',peddler:'cabin',tv:'cabin',tree:'cabin',parlour:'cabin',shed:'door',plot:'graves'})[sc]||sc }
-    function seen(n){ var v=st.visited||[]; if(n==='cabin') return v.indexOf('inside')>=0; if(n==='door') return v.indexOf('door')>=0||v.indexOf('shed')>=0; return v.indexOf(n)>=0 }
+    function seen(n){ var v=st.visited||[]; if(n==='cabin') return v.indexOf('inside')>=0; if(n==='door') return v.indexOf('door')>=0||v.indexOf('shed')>=0; return v.indexOf(n)>=0||(st.walked||[]).indexOf(n)>=0 }
     function open(n){ if(n==='path') return !!st.studioOpen; return !window.SHORE||SHORE.ok(n) }
     var ORDER=['door','camp','boathouse','reeds','shack','cove','woods'];
     function arc(a,b){ var p=ring(A[a]), q=ring(A[b]); return 'M'+p[0].toFixed(1)+' '+p[1].toFixed(1)+' A'+rx+' '+ry+' 0 0 1 '+q[0].toFixed(1)+' '+q[1].toFixed(1) }
@@ -4444,15 +4470,20 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       h.push('<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(rx+16)+'" ry="'+(ry+14)+'" fill="#2a3a2a" opacity=".55"/>');
       h.push('<ellipse cx="'+cx+'" cy="'+(cy+2)+'" rx="64" ry="41" fill="url(#mlk)" stroke="#e9e3f5" stroke-opacity=".35" stroke-width="1.5"/>');
       // pines round the edge
-      [[18,20],[30,12],[170,14],[184,26],[10,60],[192,58],[12,120],[60,142],[92,146]].forEach(function(t){ h.push('<path d="M'+t[0]+' '+(t[1]-6)+' l4 8 h-8z" fill="#3f6b45"/>') });
+      [[6,32],[158,9],[194,14],[8,58],[193,60],[8,112],[34,146],[166,146],[194,116]].forEach(function(t){ h.push('<path d="M'+t[0]+' '+(t[1]-6)+' l4 8 h-8z" fill="#3f6b45"/>') });
       // the island and the cabin
       h.push('<ellipse cx="100" cy="96" rx="15" ry="9" fill="#5b7a4a" stroke="#cfc6a8" stroke-opacity=".4"/>');
       h.push('<rect x="94" y="90" width="12" height="9" rx="1.5" fill="#7a4a2c"/><path d="M92 91 L100 85 L108 91z" fill="#a8603a"/><line x1="100" y1="86" x2="100" y2="79" stroke="#a9825c" stroke-width="2.5"/>');
-      // trails off the island: left to the studio, right to the woods; deeper woods and woodshed
-      h.push('<path d="M100 105 Q70 116 '+P.door.join(' ')+'" fill="none" stroke="#cdb48a" stroke-width="2" stroke-dasharray="3 3"/>');
-      h.push('<path d="M100 105 Q130 116 '+P.woods.join(' ')+'" fill="none" stroke="#cdb48a" stroke-width="2" stroke-dasharray="3 3"/>');
-      h.push('<path d="M'+P.woods.join(' ')+' L'+P.woodshed.join(' ')+' M'+P.woods.join(' ')+' L'+P.path.join(' ')+'" fill="none" stroke="#cdb48a" stroke-width="1.5" stroke-dasharray="2 3" opacity="'+(open('path')?'.9':'.35')+'"/>');
-      h.push('<path d="M'+P.woods.join(' ')+' L'+P.graves.join(' ')+' L'+P.post.join(' ')+' M'+P.woods.join(' ')+' L'+P.tomb.join(' ')+' M'+P.dock.join(' ')+' L'+P.bottom.join(' ')+'" fill="none" stroke="#cdb48a" stroke-width="1.5" stroke-dasharray="2 3" opacity=".9"/>');
+      // trails that leave the circle, and every one of them comes back to it
+      function trail(d,on){ h.push('<path d="'+d+'" fill="none" stroke="#cdb48a" stroke-width="1.5" stroke-dasharray="2 3" opacity="'+(on?'.9':'.35')+'"/>') }
+      function to(a,b){ return 'M'+P[a].join(' ')+' L'+P[b].join(' ') }
+      trail(to('boathouse','post')+' M'+P.post.join(' ')+' Q60 4 '+P.reeds.join(' ')+' '+to('shack','graves')+' '+to('graves','cove'),true);
+      trail(to('graves','tomb')+' '+to('tomb','cove'),open('tomb'));
+      trail(to('woods','woodshed')+' M'+P.woodshed.join(' ')+' Q128 136 '+P.exterior.join(' '),true);
+      trail('M'+P.woods.join(' ')+' Q112 164 '+P.path.join(' ')+' L'+P.door.join(' '),open('path'));
+      trail(to('dock','bottom')+' '+to('bottom','shack'),true);
+      // the front path closes the circle: left to the studio, right to the woods
+      h.push('<path d="M'+P.woods.join(' ')+' Q130 116 100 105 Q70 116 '+P.door.join(' ')+'" fill="none" stroke="#9fc6ff" stroke-width="2.5" stroke-linecap="round" opacity=".95"/>');
       // the shore walk, stretch by stretch: lit when open, faint when locked
       for(var i=0;i<ORDER.length-1;i++){ var a=ORDER[i], b=ORDER[i+1], ok=open(a)&&open(b);
         h.push('<path d="'+arc(a,b)+'" fill="none" stroke="'+(ok?'#9fc6ff':'#6d6478')+'" stroke-width="'+(ok?2.5:1.5)+'" stroke-dasharray="'+(ok?'0':'2 4')+'" stroke-linecap="round" opacity="'+(ok?.95:.6)+'"/>') }
@@ -4937,7 +4968,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     $('riteSample').addEventListener('click',function(e){ e.stopPropagation(); perform({id:81,c15:2},true) });
     $('swimUp').addEventListener('click',function(){ show(from) });
     var before=cur, sh=window.__scene; window.__scene=function(n){ if(sh) sh(n); if(n!=='post') out();
-      if(n==='bottom'&&!last) last=requestAnimationFrame(swell); if(n==='bottom'&&before!=='bottom'){ from=before==='shack'?'shack':'dock'; $('s-bottom').dataset.back=from; $('back').dataset.go=from } before=n };
+      if(n==='bottom'&&!last) last=requestAnimationFrame(swell); if(n==='bottom'&&before!=='bottom'){ from=before==='shack'?'shack':'dock'; $('s-bottom').dataset.back=from; $('back').dataset.go=from; var alt=$('swimAlt'); alt.dataset.go=from==='shack'?'dock':'shack'; alt.querySelector('.tag').textContent=from==='shack'?'The dock':'The hole in the ice'; alt.setAttribute('aria-label',from==='shack'?'Swim up to the dock':'Swim up through the hole in the ice') } before=n };
   })();
 
   show(location.hash.slice(1)||'exterior');
