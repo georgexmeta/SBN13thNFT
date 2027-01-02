@@ -861,15 +861,16 @@ body.plotting .mmap,body.plotting #mmap{display:none}
 .cblock{position:absolute;translate:-50% -10%;aspect-ratio:220/239;pointer-events:none}
 .cblock::before{content:"";position:absolute;left:-12%;right:-12%;bottom:-5%;height:20%;border-radius:50%;background:rgba(4,14,13,.6);filter:blur(5px)}
 .cblock img{position:relative;display:block;width:100%;height:100%}
-.lakenav{position:absolute;z-index:40;left:50%;bottom:2.2%;translate:-50% 0;display:flex;align-items:center;gap:4px;white-space:nowrap;font-family:var(--mono);font-size:13px;font-weight:700;color:#e8fbff;background:rgba(5,14,30,.86);border:1px solid rgba(150,230,255,.35);border-radius:999px;padding:4px}
-.lakenav[hidden]{display:none}
+.lakenav{position:fixed;z-index:14;left:50%;bottom:26px;translate:-50% 0;display:flex;align-items:center;gap:4px;white-space:nowrap;font-family:var(--mono);font-size:13px;font-weight:700;color:#e8fbff;background:rgba(5,14,30,.86);border:1px solid rgba(150,230,255,.35);border-radius:999px;padding:4px}
+.lakenav[hidden],body:not(:has(#s-bottom.on)) .lakenav{display:none}
 .lakenav button{appearance:none;border:0;border-radius:999px;min-width:44px;min-height:40px;background:rgba(150,230,255,.16);color:inherit;font:inherit;font-size:19px;cursor:pointer}
 .lakenav button:hover{background:rgba(150,230,255,.32)}
 .lakenav .who{background:none;padding:0 10px;font-size:13px;text-align:center;line-height:1.25}.lakenav small{display:block;font-size:11px;font-weight:600;opacity:.75}
-@media (max-width:700px){.lakenav{position:fixed;bottom:62px}#swimUp{top:20.2%!important}}
+@media (max-width:700px){.lakenav{bottom:62px}#swimUp{top:20.2%!important}}
 #c-bottom [hidden],#c-post [hidden]{display:none!important}
 .sure label{display:block;margin-top:10px;font-weight:700}.sure input{display:block;width:120px;margin-top:4px;padding:8px 10px;border-radius:8px;border:2px solid #ff8a4a;background:#1a0f0a;color:var(--bone);font:700 16px var(--mono)}
 body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
+@media (max-height:480px) and (min-width:701px){.lakenav{bottom:6px}}
 #downList small{display:block;font:600 10px var(--mono);color:#8fe0d0}
 #c-post .pick button{background:rgba(255,138,74,.1)}#c-post .pick button[aria-pressed=true]{border-color:#ff8a4a;background:rgba(255,138,74,.25)}
 .pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px;max-height:300px;overflow:auto;margin:0 0 12px}
@@ -909,6 +910,7 @@ body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
   <button class="back" id="back" type="button" hidden>Back</button>
 </div>
 <div class="hint" id="hint">Swipe to look around</div>
+<div class="lakenav" id="lakeNav" hidden><button type="button" id="lakePrev" aria-label="Previous stretch of lakebed">&lsaquo;</button><button type="button" class="who" id="lakeWho" aria-live="polite" title="See everyone down here"></button><button type="button" id="lakeNext" aria-label="Next stretch of lakebed">&rsaquo;</button></div>
 <div class="mmap" id="mmap" aria-label="Map of Camp Diamond-Hand Lake"><button type="button" class="mt" id="mmapT" aria-expanded="true" title="Drag to move. Tap to fold. Double-tap to send it back to the corner."><span>&#9673; Camp Diamond&#8209;Hand Lake</span><span id="mmapI">&#8211;</span></button><svg id="mmapS" viewBox="0 0 200 150" role="img" aria-label="Top-down map of Camp Diamond-Hand Lake and the places around it"></svg><div class="here" id="mmapH"></div></div>
 <button class="edge l" id="edgeL" type="button" aria-label="Look left">&#8249;</button><button class="edge r" id="edgeR" type="button" aria-label="Look right">&#8250;</button>
 <button class="musicbtn" id="musicbtn" type="button" aria-pressed="false" aria-label="Music">&#9835; Music off</button>
@@ -1165,7 +1167,6 @@ body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
       <div id="blocks" aria-hidden="true"></div>
       <div id="stock"></div>
       <div id="sunken"></div>
-      <div class="lakenav" id="lakeNav" hidden><button type="button" id="lakePrev" aria-label="Previous stretch of lakebed">&lsaquo;</button><button type="button" class="who" id="lakeWho" aria-live="polite" title="See everyone down here"></button><button type="button" id="lakeNext" aria-label="Next stretch of lakebed">&rsaquo;</button></div>
       <button class="secret" type="button" data-look="fish" style="left:57.5%;top:67.5%;width:6.5%;height:6%;z-index:12;cursor:pointer" aria-label="The fish"></button>
       <button class="hot" style="left:55.8%;top:76%;z-index:12;--glow:#7fd8ff" id="blocksHot" data-card="bottom" aria-label="Read about the cement blocks"><span class="ring"></span><span class="tag">The cement blocks</span></button>
       <button class="hot ahead" type="button" id="swimUp" style="left:49.5%;top:17.5%;z-index:12" aria-label="Swim back up"><span class="ring"></span><span class="tag">Swim up</span></button>
@@ -4942,7 +4943,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   show(location.hash.slice(1)||'exterior');
   setTimeout(SAVES.start,900);
   // 2026-12-03: players with an old tab open kept playing an old build (the harpoon ending). Check for a newer build and offer a reload.
-  (function(){ var BUILD='2027-01-01-mudd4k'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
+  (function(){ var BUILD='2027-01-01-laketab'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
     function check(){ if(told) return; fetch(location.pathname+'?build='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():'' }).then(function(t){ var m=/var BUILD='([^']+)'/.exec(t||''); if(m&&m[1]!==BUILD){ told=true;
       var d=document.createElement('div'); d.setAttribute('role','status'); d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#2a1a12;color:#f4e6c8;border-radius:18px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;font-size:14px;max-width:calc(100vw - 32px)';
       d.innerHTML='<span><b>The cabin has been updated.</b> Your karma and keys are kept.</span>'; var b=document.createElement('button'); b.type='button'; b.className='btn green'; b.textContent='Reload'; b.onclick=function(){ location.reload() }; d.appendChild(b); document.body.appendChild(d) } }).catch(function(){}) }
