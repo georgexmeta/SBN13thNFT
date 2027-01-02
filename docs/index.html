@@ -1038,12 +1038,12 @@ body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
       <div class="bubble" id="bub-woods" aria-live="polite"></div>
       <button class="hot right" type="button" id="toWoodshed" data-to="woodshed" style="left:82%;top:91%" aria-label="Go to the old woodshed"><span class="ring"></span><span class="tag">The woodshed</span></button>
       <button class="hot left" style="left:6%;top:54%" data-go="exterior" aria-label="Back along the shore to the front path"><span class="ring"></span><span class="tag">The front path</span></button>
-      <button class="hot left" type="button" id="cobL" data-to="path" style="left:35%;top:83%" aria-label="Take the left path into the deeper woods"><span class="ring"></span><span class="tag">Left path</span></button>
+      <button class="hot left" type="button" id="cobL" data-to="door" style="left:35%;top:83%" aria-label="Take the left path along the left side of the shore to the dead trees"><span class="ring"></span><span class="tag">Left path</span></button>
       <button class="hot right" type="button" id="cobR" data-go="cove" style="left:86%;top:74%" aria-label="Take the right path up the lake shore to the north cove"><span class="ring"></span><span class="tag">Right path</span></button>
     </section>
 
     <!-- The path tree (George 2026-12-02): left or right cobblestones, 2 then 4 then 8 ways, closing into 3 endings -->
-    <section class="scene" id="s-path" data-crumb="The deeper woods" data-back="woods">
+    <section class="scene" id="s-path" data-crumb="The deeper woods" data-back="shed">
       <img class="bg" id="pathImg" src="img/path/n-R.jpg?v=2" alt="" width="1344" height="768">
       <div class="fog"></div>
       <button class="hot left" type="button" id="pathL" style="left:26%;top:64%"><span class="ring"></span><span class="tag">Left path</span></button>
@@ -1070,7 +1070,7 @@ body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
 
     <section class="scene" id="s-shed" data-crumb="The art studio" data-back="exterior">
       <img class="bg" src="img/shed.jpg?v=6" alt="The artist's art studio turned crime scene: the artist, a green clay creature in a slime-dripping mustard hoodie, lies dead inside a chalk outline with a hatchet buried in his head, bleeding black Xs over both dead eyes, his purple tongue flopped out the side of his mouth, and red clay blood everywhere, his green paint roller and a spray can dropped beside him, an easel with a green splatter painting, canvases, shelves of spray cans and paint tins, the splitting axe, a cracked window, a lantern, yellow tape across the posts and muddy prints leading away" width="1344" height="768">
-      <button class="hot right" type="button" id="toTrail" data-to="woods" style="left:58%;top:91%" aria-label="Follow the trail out the back to the woods paths"><span class="ring"></span><span class="tag">The trail to the woods</span></button>
+      <button class="hot left" type="button" id="toTrail" data-to="path" style="left:42%;top:91%" aria-label="Follow the trail behind the studio into the deeper woods"><span class="ring"></span><span class="tag">The deeper woods</span></button>
       <button class="hot left" style="left:7%;top:38%" data-go="camp" aria-label="Follow the boot prints to the campsite"><span class="ring"></span><span class="tag">The campsite</span></button>
       <button class="npc narr" type="button" data-npc="shed" aria-label="Talk to the old hermit"><img src="img/narrator.png?v=1" alt="" width="390" height="520"></button>
       <button class="npc det" type="button" data-case="1" aria-label="Talk to the detective"><img src="img/detective.png?v=1" alt="" width="434" height="520"></button>
@@ -3297,7 +3297,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     var bubT={};
     function say(scene,html,ms){ var el=$('bub-'+scene); if(!el) return; if(vp.scrollWidth>vp.clientWidth+4){ K.toast('<b>The hermit:</b> '+html); return } el.innerHTML=html; el.classList.add('on'); clearTimeout(bubT[scene]); bubT[scene]=setTimeout(function(){ el.classList.remove('on') },ms||9000) }
     var NARR={
-      woods:['Heh! Another one in my woods. Looking for the artist? A month gone now. My old <b>woodshed</b> is down to the right, and there’s a key in it. Once you’ve found him, the <b>left path</b> into the deeper woods will open.','I saw who hid it. I see everything. Ask the one who <b>never blinks</b>.','The trees don’t talk. The scarecrow does. Heh heh heh.','Mind the trap, friend. It bites.'],
+      woods:['Heh! Another one in my woods. Looking for the artist? A month gone now. My old <b>woodshed</b> is down to the right, and there’s a key in it. Once you’ve found him, look behind his <b>studio</b>. That’s the way into the deeper woods.','I saw who hid it. I see everything. Ask the one who <b>never blinks</b>.','The trees don’t talk. The scarecrow does. Heh heh heh.','Mind the trap, friend. It bites.'],
       shed:['So you broke in. There he is: <b>the artist</b>, the one who made every Clayson. A month missing, and here he was all along, in his own studio, paint roller beside him.','The detective can’t find the <b>weapon</b>. Search the studio, then follow the prints <b>around the lake</b>.','Around Camp Diamond-Hand Lake, <b>everything</b> is a weapon. Hee hee!','Talk to the detective when you think you know. Not before. She bites harder than the trap.'],
       camp:['The artist camped here every night. Sketching by the fire. Always sketching.','Something ran through this camp in a hurry. Look at the mess!','I sleep in that tent sometimes. Don’t tell anyone.'],
       boathouse:['The boathouse! Nobody’s rowed a boat here since ’83.','Paddles, hooks, nets, rope. A murderer’s gift shop. Heh!','Mud out back. Mud remembers <b>how heavy</b> you were.'],
@@ -3305,7 +3305,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     }, nIdx={};
     // George 2026-12-19 (player notes): the hermit notices what you've done. Once the body is found he stops asking if you're looking for him,
     // and if you keep tearing his woods apart he turns on you (st.hermitMad). If you have him arrested he's gone from every scene.
-    var NARR_FOUND={woods:['Heh. So you found him. In his own studio, all this time. I told you the woods see everything. The <b>left path</b> into the deeper woods is clear now, if you’ve the nerve.','Ask the one who <b>never blinks</b>. The scarecrow saw who hid the key.','The trees don’t talk. The scarecrow does. Heh heh heh.','Mind the trap, friend. It bites.']};
+    var NARR_FOUND={woods:['Heh. So you found him. In his own studio, all this time. I told you the woods see everything. There’s a trail behind his <b>studio</b>, into the deeper woods, if you’ve the nerve.','Ask the one who <b>never blinks</b>. The scarecrow saw who hid the key.','The trees don’t talk. The scarecrow does. Heh heh heh.','Mind the trap, friend. It bites.']};
     var NARR_DONE={woods:['He’s gone, then. Bits of him bobbing by the dock. The woods are breathing easier.','Walk the whole shore. Go on, see what he left behind.']};
     var NARR_MAD=['Get out of my woods. You rip everything apart like <b>he</b> did.','I’m not telling you anything. Find your own keys.','Tear it all apart, go on. See what it gets you.','I liked the artist. I don’t like you.'];
     function hermitMad(){ return !!K.st.hermitMad }
@@ -4065,8 +4065,8 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       var row=$('fkb'); row.innerHTML=''; opts.forEach(function(o){ var bt=document.createElement('button'); bt.type='button'; bt.className='btn'+(o[2]?' '+o[2]:''); bt.textContent=o[0]; row.appendChild(bt); bt.addEventListener('click',function(ev){ ev.stopPropagation(); closeCard(); o[1]() }) });
       openCard=$('c-fork'); openCard.classList.remove('off'); setTimeout(function(){ var b=row.querySelector('button'); b&&b.focus() },60) }
     // George 2027-01-02: "there should only be one access to the dock", the padlocked back door of the cabin. So nothing in the woods leads to the dock any more, and his trail comes out at the cabin.
-    // The woods' right path goes on up the lake shore to the north cove, and the left one into the deeper woods, so the first fork is asked on the way in.
-    // Once the walk is finished, the left path can still be walked: the same forks, with no karma either way, and they come out at the ending already found. st.route never changes here.
+    // George 2027-01-02: right keeps you on the right side of the shore (the north cove) and left on the left side (the dead trees and the studio). The deeper woods have their own trail, behind the studio.
+    // Once the walk is finished, it can still be walked: the same forks, with no karma either way, and they come out at the ending already found. st.route never changes here.
     var walk=null;
     function stroll(d){ var at=walk.p, L=LORE[at+d]||['','']; walk.p=at+d; squish(.6); K.toast('<b>'+(d==='L'?'Left':'Right')+'.</b> '+L[0]);
       if(walk.p.length===3) walk.end=st.route.end; if(cur!=='path') show('path'); else drawPath();
@@ -4078,7 +4078,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       pL.querySelector('.tag').textContent='Left: '+N[1]; pR.querySelector('.tag').textContent='Right: '+N[2]; $('crumb').textContent='Turn '+(p.length+1)+' of 3' }
     function sideTag(at,d){ return sideOf(at,d)==='K'?'follows him':'follows the artist' }
     function nodeCard(){ var p=(walk||st.route).p, N=PN[p];
-      if(walk){ pathCard('Turn '+(p.length+1)+' of 3','Which way?',N[0],[['Left: '+N[1],function(){ turn('L') }],['Right: '+N[2],function(){ turn('R') }],['Back to the woods',function(){ show('woods') }]],'You’ve been this way before, so it costs nothing. The paths still end where they ended for you.'); return }
+      if(walk){ pathCard('Turn '+(p.length+1)+' of 3','Which way?',N[0],[['Left: '+N[1],function(){ turn('L') }],['Right: '+N[2],function(){ turn('R') }],['Back to the studio',function(){ show('shed') }]],'You’ve been this way before, so it costs nothing. The paths still end where they ended for you.'); return }
       pathCard('Turn '+(p.length+1)+' of 3'+(p?'':' · the cobblestones'),'Which way?',N[0],[['Left: '+N[1]+' ('+sideTag(p,'L')+')',function(){ turn('L') }],['Right: '+N[2]+' ('+sideTag(p,'R')+')',function(){ turn('R') }]],'Both ways go somewhere, and every way costs something. Walk his trail and he may notice you. There is no going back once you choose. &middot; Story '+storyPct()+'%') }
     function turn(d){ if(walk){ if(!walk.end&&walk.p.length<3) stroll(d); return } var R=st.route; if(R.end) return; var at=R.p, side=sideOf(at,d), L=LORE[at+d]||['',''];
       R.p=at+d; if(L[1]&&window.__evid) __evid(L[1]);
@@ -4091,7 +4091,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       if(R.end==='dark'){ crack(1.1); thud(); stutter(); setTimeout(function(){ if(!$('death').hidden) return; st.bad=Math.max(st.bad,13); K.save(); K.add(0,0); changed() },1800);
         pathCard('Ending 3 · '+E[1],'He found you first',E[2],[],''); return }
       // George 2026-12-28 (a player thought the +3 bad karma walk was the only way out): every ending card has a free way back
-      var other=R.end==='true'?'past':'true', free=['Back to the woods (free)',function(){ show('woods') }], studio=['The trail to the studio (free)',function(){ show('shed') }], again=st.ends[other]?[]:[['Walk the woods again (+3 bad karma)',walkAgain]];
+      var other=R.end==='true'?'past':'true', free=['Back to the studio (free)',function(){ show('shed') }], studio=['The front path (free)',function(){ show('exterior') }], again=st.ends[other]?[]:[['Walk the woods again (+3 bad karma)',walkAgain]];
       if(R.end==='true'){ var pct=storyPct(); if(firstEnd) K.add(3,0);
         var gone=!!st.krampusDefeated; pathCard('Ending · '+E[1],'The trail ends at the cabin',gone?'You followed his old trail the whole way. It comes out at the cabin and runs under the back door. Out past it, chunks of grey clay still bob against the dock posts. <b>He’s already in pieces.</b>':E[2],[['Into the cabin',function(){ show('inside') },'red'],free,studio].concat(again),(firstEnd?'+3 good karma for following him all the way. ':'')+(gone?'':pct>=99?'You know '+pct+'% of the story. Open the padlock on the back door with the gold key, and take up the Blue Flame Machete.':'You know <b>'+pct+'%</b> of the story. He only stands and fights once you know 99% or more, so find the rest, then go through the back door to meet him.')+(again.length?' Walk the woods again to follow the artist’s past instead.':'')); return }
       pathCard('Ending · '+E[1],'A box in the snow',E[2],[[st.pastBox&&R.end==='past'?'Look in the box again':'Open the box',openGift,'red'],free,studio].concat(again),'The more of the story you know, the better the box.'+(again.length&&R.end==='past'?' Walk the woods again to follow Krampus instead.':'')) }
@@ -4100,14 +4100,15 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       if(past){ if(!st.pastBox){ var pp=storyPct(); st.pastBox={at:Date.now(),pct:pp,gifts:rollGifts(pp)}; crack(.6) } st.sketchbook=1; if(window.__evid) __evid('d_book') }
       else if(!st.ending2){ var pct=storyPct(), g=rollGifts(pct); st.ending2={at:Date.now(),pct:pct,gifts:g,path:1}; crack(.6) }
       K.save(); var BX=past?st.pastBox:st.ending2;
-      milestone('img/box-still.png?v=2',past?'The artist’s past':'The lost path',(past?'Under the bow, his first sketchbook. Page after page of the same horned, goat-legged figure, drawn by a boy, then a teenager, then a man. On the last page: <b>“I broke him and threw him in the lake. Someone has fished him out and is putting him back together. A horn here, a hoof there. He’ll come for me on a Friday the 13th.”</b><br>':'')+'You knew <b>'+BX.pct+'%</b> of the story when you opened it.<br><b>Inside:</b> '+BX.gifts.join(', ')+'.<br><small>In-game gifts for this run. Krampus’s own trail is the other way through the woods. Either way, the last battle is behind the padlock on the cabin’s back door.</small>','Back to the woods',function(){ show('woods') },'Stay here') }
-    function walkAgain(){ st.route={p:'',end:null}; K.save(); K.add(0,3); if(st.bad>=13) return; show('woods'); setTimeout(function(){ K.toast('Back at the clearing. Take the <b>left path</b> into the deeper woods again, and this time try the other way.') },400) }
-    function enterPath(){ var R=st.route; if(!st.studioOpen){ K.toast('Snow has drifted over the path into the deeper woods. You can’t tell where it goes yet. <b>Find the artist first.</b> Start at the woodshed, down to the right.'); return } if(R.end&&R.end!=='dark'){ walk={p:'',end:null}; nodeCard(); return } if(R.end||R.p){ show('path'); setTimeout(function(){ R.end?arrive():nodeCard() },500); return } nodeCard() }
-    $('cobL').addEventListener('click',function(e){ e.stopPropagation(); enterPath() });
+      milestone('img/box-still.png?v=2',past?'The artist’s past':'The lost path',(past?'Under the bow, his first sketchbook. Page after page of the same horned, goat-legged figure, drawn by a boy, then a teenager, then a man. On the last page: <b>“I broke him and threw him in the lake. Someone has fished him out and is putting him back together. A horn here, a hoof there. He’ll come for me on a Friday the 13th.”</b><br>':'')+'You knew <b>'+BX.pct+'%</b> of the story when you opened it.<br><b>Inside:</b> '+BX.gifts.join(', ')+'.<br><small>In-game gifts for this run. Krampus’s own trail is the other way through the woods. Either way, the last battle is behind the padlock on the cabin’s back door.</small>','Back to the studio',function(){ show('shed') },'Stay here') }
+    function walkAgain(){ st.route={p:'',end:null}; K.save(); K.add(0,3); if(st.bad>=13) return; show('shed'); setTimeout(function(){ K.toast('Back at the studio. Take the trail into the <b>deeper woods</b> again, and this time try the other way.') },400) }
+    function enterPath(){ var R=st.route; if(!st.studioOpen){ K.toast('Snow has drifted over the path into the deeper woods. You can’t tell where it goes yet. <b>Find the artist first.</b> Start at the woodshed.'); return } if(R.end&&R.end!=='dark'){ walk={p:'',end:null}; nodeCard(); return } if(R.end||R.p){ show('path'); setTimeout(function(){ R.end?arrive():nodeCard() },500); return } nodeCard() }
+    $('cobL').addEventListener('click',function(e){ e.stopPropagation(); $('trailL').click() });
+    $('toTrail').addEventListener('click',function(e){ e.stopPropagation(); enterPath() });
     pL.addEventListener('click',function(e){ e.stopPropagation(); turn('L') });
     pR.addEventListener('click',function(e){ e.stopPropagation(); turn('R') });
     pE.addEventListener('click',function(e){ e.stopPropagation(); var R=walk||st.route; if(R.end==='true') show('inside'); else if(R.end==='lost'||R.end==='past') arrive() });
-    var oldScene=window.__scene; window.__scene=function(n){ if(oldScene) oldScene(n); if(n!=='path') walk=null; if(n==='path'){ drawPath(); if(!st.route.p&&!st.route.end) setTimeout(function(){ show('woods') },0) } };
+    var oldScene=window.__scene; window.__scene=function(n){ if(oldScene) oldScene(n); if(n!=='path') walk=null; if(n==='path'){ drawPath(); if(!walk&&!st.route.p&&!st.route.end) setTimeout(function(){ show('shed') },0) } };
     var SCN=['exterior','inside','peddler','tv','tree','parlour','dock','woods','woodshed','door','shed','camp','boathouse','reeds'];
     // George 2026-12-19 (player notes): the karma card lists what's still missing, so 99% isn't a mystery
     var SCN_N={door:'the artist’s boarded-up studio',exterior:'the cabin’s front path',inside:'inside the cabin',peddler:'the Peddler',tv:'the TV',tree:'the Xmas tree',parlour:'the Xmas parlour',dock:'the dock',woods:'the woods',woodshed:'the woodshed',shed:'the art studio',camp:'the campsite',boathouse:'the boathouse',reeds:'the reeds'};
@@ -4200,7 +4201,6 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       UNLOCKFX({keys:['copper'],lock:'iron',title:'Key 1, the Studio key',done:'The chain drops and the rotten planks pull away.'},function(){
         setTimeout(function(){ st.studioOpen=1; K.save(); axeTag(); show('shed');
           setTimeout(function(){ milestone('img/artist.webp?v=2','You found him','The copper key turns, the chain drops, and the rotten planks pull away. Inside, in his own studio, is <b>the artist</b>, the one who made every Clayson. A month of searching, and here he was all along.<br>Now the real work starts: find the other <b>3 keys</b> (one is buried out front by the porch), help the detective find the weapon and the killer, and follow the <b>trail out the back</b> to the woods paths.','Look around') },700) },200) }) });
-    $('toTrail').addEventListener('click',function(e){ e.stopPropagation(); show('woods','30% 88%'); setTimeout(function(){ K.toast('The trail leads back into the woods, right up to the <b>left path</b>. The snow has cleared off it, and it goes on into the deeper woods.') },500) });
     // George 2026-12-19 (player notes): the front page and the cabin intro notice once the body is found, and once Krampus is beaten
     function introText(){ var el=$('introP'); if(!el) return; el.textContent=st.krampusDefeated?'The artist’s cabin. His killer lies in pieces at the bottom of the lake.':st.studioOpen?'The artist’s cabin. He was found dead in his own studio.':'The artist’s cabin. He’s been missing for a month.' }
     introText(); G.introText=introText;
@@ -4499,7 +4499,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       trail(to('boathouse','post')+' M'+P.post.join(' ')+' Q60 4 '+P.reeds.join(' ')+' '+to('shack','graves')+' '+to('graves','cove'),true);
       trail(to('graves','tomb')+' '+to('tomb','shack'),open('tomb'));
       trail(to('woods','woodshed')+' M'+P.woodshed.join(' ')+' Q128 136 '+P.exterior.join(' '),true);
-      trail('M'+P.woods.join(' ')+' Q112 164 '+P.path.join(' ')+' L'+P.door.join(' '),open('path'));
+      trail(to('door','path')+' Q72 136 '+P.exterior.join(' '),open('path'));
       trail(to('dock','bottom')+' '+to('bottom','shack')+' '+to('bottom','cove'),true);
       // the front path closes the circle: left to the studio, right to the woods
       h.push('<path d="M'+P.woods.join(' ')+' Q130 116 100 105 Q70 116 '+P.door.join(' ')+'" fill="none" stroke="#9fc6ff" stroke-width="2.5" stroke-linecap="round" opacity=".95"/>');
