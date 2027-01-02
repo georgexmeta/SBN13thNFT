@@ -282,12 +282,18 @@ def nudge(ca, kind, n):
     key, mark = os.environ.get('OPENSEA_API_KEY'), f'/tmp/opensea-{kind}-{n}'
     mark += '-' + json.load(open(f'{DOCS}/{kind}/{n}.json'))['image'].partition('?')[2]     # a picture that got a new address is asked for again
     if not key or os.path.exists(mark): return
+    asked = mark + '.asked'                                  # one ask is sometimes lost: ask again every 10 minutes, 6 times at most, until OpenSea has a picture
+    times = open(asked).read().split() if os.path.exists(asked) else []
+    if times and time.time() - float(times[-1]) < 600: return
+    chain = os.environ.get('OPENSEA_CHAIN', 'robinhood')
+    at, head = f'https://api.opensea.io/api/v2/chain/{chain}/contract/{ca}/nfts/{n}', {'X-API-KEY': key, 'User-Agent': 'claysons-art'}
     try:
+        if times:
+            if len(times) > 5 or json.load(urllib.request.urlopen(urllib.request.Request(at, headers=head), timeout=20))['nft'].get('image_url'): return open(mark, 'w').close()
         q = urllib.request.Request(f'{SITE}{kind}/{n}.json?t={int(time.time())}', headers={'User-Agent': 'claysons-art'})
         if json.load(urllib.request.urlopen(q, timeout=15)) != json.load(open(f'{DOCS}/{kind}/{n}.json')): return
-        chain = os.environ.get('OPENSEA_CHAIN', 'robinhood')
-        q = urllib.request.Request(f'https://api.opensea.io/api/v2/chain/{chain}/contract/{ca}/nfts/{n}/refresh', b'', {'X-API-KEY': key, 'User-Agent': 'claysons-art'}, method='POST')
-        print(f'OpenSea refresh {kind} #{n}:', urllib.request.urlopen(q, timeout=20).status); open(mark, 'w').close()
+        print(f'OpenSea refresh {kind} #{n}:', urllib.request.urlopen(urllib.request.Request(at + '/refresh', b'', head, method='POST'), timeout=20).status)
+        open(asked, 'a').write(f'{time.time()}\n')
     except Exception as e: print(f'OpenSea refresh {kind} #{n}: {e}')
 
 
