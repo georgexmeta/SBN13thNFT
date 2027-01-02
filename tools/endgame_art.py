@@ -91,7 +91,10 @@ class Unlike(Exception):
 INSIST = {24: ('Show it turned three-quarters to the right like the original, so the gear on its back is in view. '
                'Its pale cream mask with fine cracks covers ONLY the upper half of the face, from forehead to nose, held by a brown strap. The mask has FOUR openings: two dark mesh eyes with black streaks running down from them, and two slanted mesh openings above them like eyebrows. '
                'Below the mask the green chin, cheeks and closed mouth are bare skin. The head is lumpy green with dark stitches on top and one tuft of grey hair behind the ear. '
-               'On its back are two big rusty metal batteries, one above the other, wound with cables. One sleeve is torn off at the elbow and that forearm is bare bone down to the green hand. The green hoodie has a hole in the chest that shows pale ribs.')}
+               'On its back are two big rusty metal batteries, one above the other, wound with cables. One sleeve is torn off at the elbow and that forearm is bare bone down to the green hand. The green hoodie has a hole in the chest that shows pale ribs.'),
+          807: 'There is NO hook anywhere. Both arms end in ordinary empty clay hands with five open fingers, and no metal cuff.'}
+# A picture that was drawn again after OpenSea had it needs a new address, or OpenSea keeps its old copy.
+AGAIN = {('under', 807): 2}
 
 
 PARTS = ('head', 'skin', 'face', 'hair', 'clothes')
@@ -205,7 +208,7 @@ def info(kind, n, c15=None):
         name, text = f'Down the Lake #{n}', f'Claysons #{n}, chained by the neck to a cement block at the bottom of the lake. It comes back up on Friday, August 13, 2027. This picture can\'t be sold or moved.'
         pairs += [('Fate', 'Drowned'), ('Comes back', 'August 13, 2027')]
     waiting = os.path.exists(f'{DOCS}/{kind}/{n}.fallback')
-    return {'name': name, 'description': text, 'image': f'{SITE}{kind}/{n}.jpg' + ('?v=0' if waiting else ''), 'external_url': SITE,
+    return {'name': name, 'description': text, 'image': f'{SITE}{kind}/{n}.jpg' + ('?v=0' if waiting else f'?v={AGAIN[kind, n]}' if (kind, n) in AGAIN else ''), 'external_url': SITE,
             'attributes': [{'trait_type': a, 'value': b} for a, b in pairs]}
 
 
