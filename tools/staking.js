@@ -38,8 +38,8 @@ const CLAY_PER_WEIGHT_DAY = 10, MONTHLY_SHARE = 0.60, LAKE_SHARE = 0.20;
 // month's share and of the Finale Chest weight earned so far. The 90% goes to the Finale Chest like any forfeit.
 const DROWN_KEEP = 0.10;
 // Reward order (George, Dec 28): burning first, drowning second, the cemetery last. Drowned Claysons earn MUDD points
-// (George, Dec 29), not Clay: 8 MUDD a day while under, plus their Lake Pool share in WETH on Aug 13.
-const MUDD_PER_DAY = 8;
+// (George, Dec 29), not Clay: 4,000 MUDD a day while under (8 until Jan 2), plus their Lake Pool share in WETH on Aug 13.
+const MUDD_PER_DAY = 4000;                     // George, Jan 2: slower rates toward a 1,300,000 MUDD Clayson 2.0
 // Bonfire boosts (from the Hooja comparison): Clay spent to raise one staked Clayson's weight for as long as it stays
 // staked. The Clay is gone. Untying ends the boost.
 const BOOSTS = { ember: { cost: 650, mult: 1.25 }, blaze: { cost: 1300, mult: 1.5 } };
@@ -216,48 +216,79 @@ function candleMudd(rows) {
   return out;
 }
 
-// Grave MUDD (George, Jan 2): each buried Clayson gathers up to 13 MUDD a day (candle 3, flowers 5, cleaning 5), until Aug 13.
-// The page's count (graves.mudd) is only a claim. Each grave is paid the lowest of: that claim; 13 x the days since its signed
-// burial; and, when check-in rows are given, the sum over the wallet's visited Pacific days (on or after the burial day) of
-// 3, 5 and 5 for each job with a "tend candle" / "tend flowers" / "tend clean" row that day, each job once a day. One visit
-// tends all of a wallet's graves. It counts only while the burying wallet still owns that Clayson, and never goes into a
-// drowned Clayson's MUDD or depth. The sheet's "Time (UTC)" column really holds Pacific time, so its date is used as written.
-// rows:  [{ wallet, id, buriedAt (unix s, from the signed burial), mudd }]
-// tends: [{ wallet, where, time }] from the Check-ins tab, or undefined to skip that check.
-// owner(id) -> current owner address (lowercase), or undefined to skip the ownership check.
-const GRAVE_MUDD_PER_DAY = 13, TEND_JOBS = { "tend candle": 3, "tend flowers": 5, "tend clean": 5 };
+// MUDD from the daily games (George, Jan 2), counted only from the save script's server-stamped "Visits" tab: one row per
+// wallet, game and Pacific day, games candle / flowers / clean / lake. Nothing is read from a save.
+//  - Graves: each buried Clayson earns candle 1,300, flowers 2,600 and clean 2,600 for each day its wallet did that job,
+//    from its burial day (up to 6,500 a day). One visit tends all of a wallet's graves. It stays with the grave.
+//  - Lake game: each drowned Clayson earns 3,000 for each day its drowner played "lake" while it was under. It counts toward
+//    the 1,300,000 for a 2.0, but never toward depth or the rare entries, which go by time under alone.
+// Both stop after Aug 12 (Pacific), the last day before END.
+// visits: [{ wallet, day: "YYYY-MM-DD", game }]; graves: [{ wallet, id, buriedAt (unix s), dugAt? }]; owner(id) optional.
+const GRAVE_JOBS = { candle: 1300, flowers: 2600, clean: 2600 }, LAKE_GAME_MUDD = 3000, MINT_MUDD = 1300000;
 const pacificDay = unix => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date(unix * 1000));
-function sheetDay(t) {
-  t = String(t).trim(); let m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-  if (m) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
-  m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-  return m ? `${m[3]}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}` : null;
-}
-function graveMudd(rows, until = END, owner, tends) {
-  const byGrave = {}, byWallet = {}, last = pacificDay(Math.min(until, END));
-  let visits = null;                                   // wallet -> day -> Set of jobs
-  if (tends) {
-    visits = {};
-    for (const r of tends) {
-      const job = String(r.where || "").trim().toLowerCase(), d = sheetDay(r.time);
-      if (!TEND_JOBS[job] || !d || d > last) continue;
-      const w = String(r.wallet).toLowerCase();
-      ((visits[w] = visits[w] || {})[d] = visits[w][d] || new Set()).add(job);
-    }
+const lastDay = until => pacificDay(Math.min(until, END) - 1);
+function visitDays(visits, until) {
+  const last = lastDay(until), out = {};                  // wallet -> day -> Set(game)
+  for (const v of visits || []) {
+    const w = String(v.wallet).toLowerCase(), d = String(v.day).slice(0, 10), g = String(v.game).trim().toLowerCase();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d > last) continue;
+    ((out[w] = out[w] || {})[d] = out[w][d] || new Set()).add(g);
   }
-  for (const r of rows) {
+  return out;
+}
+function graveMudd(graves, visits, until = END, owner) {
+  const days = visitDays(visits, until), byGrave = {}, byWallet = {};
+  for (const r of graves) {
     const w = r.wallet.toLowerCase();
     if (owner && owner(r.id) !== w) continue;
-    const days = Math.max(0, Math.ceil((Math.min(until, END) - r.buriedAt) / 86400));
-    let v = Math.min(Number(r.mudd || 0), GRAVE_MUDD_PER_DAY * days);
-    if (visits) {
-      const from = pacificDay(r.buriedAt); let earned = 0;
-      for (const [d, jobs] of Object.entries(visits[w] || {})) if (d >= from) for (const j of jobs) earned += TEND_JOBS[j];
-      v = Math.min(v, earned);
-    }
-    byGrave[r.id] = v; byWallet[w] = (byWallet[w] || 0) + v;
+    if (r.buriedAt >= Math.min(until, END)) continue;
+    const from = pacificDay(r.buriedAt), to = r.dugAt ? pacificDay(r.dugAt) : null;
+    let v = 0;
+    for (const [d, games] of Object.entries(days[w] || {})) if (d >= from && (!to || d < to)) for (const g of games) v += GRAVE_JOBS[g] || 0;
+    byGrave[r.id] = (byGrave[r.id] || 0) + v; byWallet[w] = (byWallet[w] || 0) + v;
   }
   return { byGrave, byWallet };
+}
+// Lake-game MUDD per drowned Clayson, from lake.json events and "lake" visits.
+function lakeGameMudd(drowns, visits, until = END) {
+  const days = visitDays(visits, until), out = {}, under = new Map(), spans = [];
+  for (const e of [...drowns].sort((a, b) => a.time - b.time)) {
+    if (e.type === "drown") { if (e.time < Math.min(until, END)) under.set(e.id, e); }
+    else if (under.has(e.id)) { spans.push([under.get(e.id), e.time]); under.delete(e.id); }
+  }
+  for (const [, e] of under) spans.push([e, null]);
+  for (const [e, back] of spans) {
+    const w = e.wallet.toLowerCase(), from = pacificDay(e.time), to = back ? pacificDay(back) : null;
+    let n = 0; for (const [d, g] of Object.entries(days[w] || {})) if (g.has("lake") && d >= from && (!to || d < to)) n++;
+    out[e.id] = (out[e.id] || 0) + n * LAKE_GAME_MUDD;
+  }
+  return out;
+}
+// Freeze list for the 2.0 mint: one row per Clayson with MUDD, each Clayson on its own (no pooling by wallet).
+function mintList(drowns, graves, visits, until = END, owner) {
+  const lake = muddByToken(drowns, until), game = lakeGameMudd(drowns, visits, until), grave = graveMudd(graves, visits, until, owner).byGrave;
+  const who = {};
+  for (const e of [...drowns].sort((a, b) => a.time - b.time)) if (e.type === "drown") who[e.id] = e.wallet.toLowerCase();
+  for (const g of graves) who[g.id] = who[g.id] || g.wallet.toLowerCase();
+  const ids = [...new Set([...Object.keys(lake), ...Object.keys(game), ...Object.keys(grave)])].map(Number).sort((a, b) => a - b);
+  return ids.map(id => {
+    const src = { lake: Math.floor(lake[id] || 0), lakeGame: game[id] || 0, grave: grave[id] || 0 };
+    const total = src.lake + src.lakeGame + src.grave;
+    return { tokenId: id, wallet: who[id], source: Object.keys(src).filter(k => src[k] > 0).join("+") || "none", ...src, total, reached: total >= MINT_MUDD };
+  });
+}
+// Graves tab rows ({wallet, what, claysons: "no. 5 no. 7", "signed text"}) -> [{wallet, id, buriedAt, dugAt}]. The signed
+// Time line is used (the script checked the signature and the time), newest row per Clayson wins.
+function graveRows(tab) {
+  const open = {}, out = [];
+  const rows = tab.map(r => ({ ...r, t: Math.floor(Date.parse((String(r["signed text"] || "").split("\n")[4] || "").replace(/^Time: /, "")) / 1000) || Math.floor(Date.parse(r.at) / 1000) }))
+    .sort((a, b) => a.t - b.t);
+  for (const r of rows) for (const m of String(r.claysons).matchAll(/\d+/g)) {
+    const id = Number(m[0]), w = String(r.wallet).toLowerCase();
+    if (r.what === "bury" && !open[id]) { open[id] = { wallet: w, id, buriedAt: r.t }; out.push(open[id]); }
+    else if (r.what === "dig up" && open[id] && open[id].wallet === w) { open[id].dugAt = r.t; delete open[id]; }
+  }
+  return out;
 }
 
 // Add C1.5 holding weight to a staking simulation, so payouts() pays it with the monthly share.
@@ -296,9 +327,9 @@ function muddByToken(drowns, until = END) {
 }
 
 // Return list, frozen at END (Aug 13, 00:00 Pacific): token, MUDD, level, and the 13 rare finishes drawn among Deep
-// Claysons with one entry per 130 MUDD, from `seed` (a block hash announced in advance). Same seed, same result.
+// Claysons with one entry per 65,000 lake MUDD (lake-game MUDD never counts here), from `seed` (a block hash announced in advance). Same seed, same result.
 // Depths match DEPTHS on the page (George, Jan 2: only Claysons drowned by Jan 6, 7 PM Pacific reach Deep).
-const LEVELS = [[1745, "Deep"], [500, "Middle"], [0, "Shallows"]], RARE = 13, MUDD_PER_ENTRY = 130;
+const LEVELS = [[872500, "Deep"], [250000, "Middle"], [0, "Shallows"]], RARE = 13, MUDD_PER_ENTRY = 65000;
 function returns(drowns, seed) {
   const mudd = muddByToken(drowns, END);
   const list = Object.entries(mudd).map(([id, m]) => ({ tokenId: Number(id), mudd: Math.floor(m), level: LEVELS.find(([t]) => m >= t)[1], rare: null }));
@@ -410,7 +441,7 @@ async function sync(cfg) {
   return out;
 }
 
-module.exports = { simulate, payouts, held, gameClay, candleMudd, graveMudd, withC15, BOOSTS, GAME_CLAY_CAP, C15_MULT, HELL_BURN_CLAY, HELL_CLAY_PER_DAY, lakeWeights, lakeMudd, muddByToken, returns, rewardTree, rarities, setBonus, BOUNDS, PAYDAYS };
+module.exports = { simulate, payouts, held, gameClay, candleMudd, graveMudd, lakeGameMudd, mintList, graveRows, withC15, BOOSTS, GAME_CLAY_CAP, C15_MULT, HELL_BURN_CLAY, HELL_CLAY_PER_DAY, lakeWeights, lakeMudd, muddByToken, returns, rewardTree, rarities, setBonus, BOUNDS, PAYDAYS };
 
 if (require.main === module) (async () => {
   const [cmd, arg] = process.argv.slice(2);
@@ -483,11 +514,12 @@ if (require.main === module) (async () => {
     for (const [w, v] of Object.entries(gameClay(games))) add(w, v);
     const lakeFile = path.join(DIR, "lake.json"), floor = o => Object.fromEntries(Object.entries(o).map(([w, c]) => [w, Math.floor(c)]));
     const clay = floor(sim.clay), mudd = fs.existsSync(lakeFile) ? floor(lakeMudd(JSON.parse(fs.readFileSync(lakeFile, "utf8")), t)) : {};
-    // Candle MUDD as its own row type stays off; grave MUDD (candle, flowers, cleaning) comes from graves.json.
-    const graves = read("graves.json", null), tends = read("tends.json", null), gm = graves ? graveMudd(graves, t, undefined, tends || undefined) : null;
+    // Game MUDD comes only from the Visits tab (visits.json) and the Graves tab (graves.json), both server-stamped.
+    const visits = read("visits.json", []), graves = graveRows(read("graves.json", [])), gm = graveMudd(graves, visits, t);
+    const lakeGame = fs.existsSync(lakeFile) ? lakeGameMudd(JSON.parse(fs.readFileSync(lakeFile, "utf8")), visits, t) : {};
     const muddTokens = fs.existsSync(lakeFile) ? floor(muddByToken(JSON.parse(fs.readFileSync(lakeFile, "utf8")), t)) : {};
     const perDay = Object.fromEntries(Object.entries(rate).map(([w, v]) => [w, Math.round(v * 100) / 100]));
-    fs.writeFileSync(path.join(DIR, "clay.json"), JSON.stringify({ asOf: t, clay, rate: perDay, mudd, muddTokens, graveMudd: gm ? floor(gm.byWallet) : {}, graveMuddTokens: gm ? floor(gm.byGrave) : {} }, null, 1));
+    fs.writeFileSync(path.join(DIR, "clay.json"), JSON.stringify({ asOf: t, clay, rate: perDay, mudd, muddTokens, graveMudd: floor(gm.byWallet), graveMuddTokens: floor(gm.byGrave), lakeGameTokens: lakeGame }, null, 1));
     return console.log(Object.keys(clay).length, "wallets earning Clay");
   }
   if (cmd === "returns") {
@@ -495,6 +527,12 @@ if (require.main === module) (async () => {
     const list = returns(JSON.parse(fs.readFileSync(path.join(DIR, "lake.json"), "utf8")), arg);
     fs.writeFileSync(path.join(DIR, "returns.json"), JSON.stringify({ frozenAt: END, seed: arg, list }, null, 1));
     return console.log(list.length, "drowned Claysons,", list.filter(r => r.rare).length, "rare finishes");
+  }
+  if (cmd === "mint") {                       // freeze list for the 2.0 mint, at END (or at a given time for a preview)
+    const t = arg ? Number(arg) : END, drowns = read("lake.json", []);
+    const list = mintList(drowns, graveRows(read("graves.json", [])), read("visits.json", []), t);
+    fs.writeFileSync(path.join(DIR, "mint.json"), JSON.stringify({ frozenAt: Math.min(t, END), need: MINT_MUDD, list }, null, 1));
+    return console.log(list.length, "Claysons with MUDD,", list.filter(r => r.reached).length, "reached 1,300,000");
   }
   if (cmd === "payout") {
     const upto = PAYDAYS.indexOf(arg); if (upto < 0) throw new Error("payday must be one of " + PAYDAYS.join(", "));

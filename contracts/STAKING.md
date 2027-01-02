@@ -68,7 +68,7 @@ and earn nothing.
 ## Reward order
 
 Burning first, drowning second, the cemetery last (George, December 28). Drowned Claysons earn MUDD points, not Clay
-(George, December 29): 8 MUDD a day while under, written by `clay` to `staking/clay.json` under `mudd`, from
+(George, December 29; rate set January 2): 4,000 MUDD a day while under, written by `clay` to `staking/clay.json` under `mudd`, from
 `staking/lake.json`. They also get their Lake Pool share in WETH on August 13. Burial earns grave tokens and never WETH.
 It isn't in this script yet, because no trustworthy record of a tended grave exists.
 
@@ -84,8 +84,8 @@ rewards that never run dry. The site and game should never promise a WETH amount
 
 MUDD stops counting at August 13, 00:00 Pacific, even for Claysons taken back later. After that,
 `node tools/staking.js returns <announced block hash>` writes `staking/returns.json`: each drowned Clayson's token, MUDD,
-level (Deep 1,745+, Middle 500 to 1,744, Shallows under 500, matching DEPTHS on the page; George, January 2) and rare finish number, if any. The 13 rare finishes are
-drawn among Deep Claysons with one entry per 130 MUDD, at most one per Clayson; the same hash always gives the same draw.
+level (Deep 872,500+, Middle 250,000 to 872,499, Shallows under 250,000, matching DEPTHS on the page; George, January 2) and rare finish number, if any. The 13 rare finishes are
+drawn among Deep Claysons with one entry per 65,000 lake MUDD (lake-game MUDD never counts), at most one per Clayson; the same hash always gives the same draw.
 The picture job draws every wet and finished picture from this list, and shows the finish 13 hours after TakenBack.
 
 ## Earning by holding, boosts and games
@@ -104,13 +104,18 @@ The picture job draws every wet and finished picture from this list, and shows t
 - **Live counter:** `clay.json` carries `rate`, each wallet's Clay a day at `asOf`, and the dock ticks the balance up
   every second from it.
 
-## Grave MUDD
+## Game MUDD and the Clayson 2.0 freeze list
 
-Each buried Clayson gathers up to 13 MUDD a day from the tending game (candle 3, flowers 5, cleaning 5), until August 13
-(George, January 2). It replaces grave tokens. `staking/graves.json` holds `[{wallet, id, buriedAt, mudd}]`, built from the
-saves (`graves.sigs` for the signed burial, `graves.mudd` for the count). The script caps each grave at 13 x the days since
-its burial and counts it only while that wallet still owns the Clayson. With `staking/tends.json` (`[{wallet, where, time}]` from the
-Check-ins tab), it also caps each grave at 3, 5 and 5 for each "tend candle", "tend flowers" and "tend clean" job with a row on a
-Pacific day from the burial day on, each job once a day. The rows aren't signed, so a bot can still post one daily, and a lost
-row leaves a holder short; a signed tending step in the save script would close both. It's written to `clay.json` as `graveMudd` and
-`graveMuddTokens`, never into a drowned Clayson's MUDD or depth.
+George, January 2: a Clayson 2.0 needs 1,300,000 MUDD, gathered by that one Clayson (no pooling by wallet), one 2.0 at most.
+Game MUDD comes only from the save script's server-stamped Visits tab (`staking/visits.json`, `[{wallet, day, game}]`) and
+its Graves tab (`staking/graves.json`, the tab's rows as written). Nothing is read from a save.
+
+- **Graves:** candle 1,300, flowers 2,600, clean 2,600 for each Pacific day the wallet did that job, from the burial day
+  (at most 6,500 a day). One visit tends all of a wallet's graves; a grave counts only while that wallet owns the Clayson.
+- **Lake game:** 3,000 a day for each drowned Clayson, on each day its drowner played `lake` while it was under. It counts
+  toward the 2.0, never toward depth or the rare entries.
+- Both stop after August 12, the last Pacific day before the freeze.
+
+`node tools/staking.js mint` writes `staking/mint.json` at the freeze: token, wallet, source, lake, lakeGame, grave, total,
+and whether it reached 1,300,000. A later time can be passed for a preview. The Visits rows prove a wallet showed up on a day,
+not that a person did: a bot that posts every day is still counted.

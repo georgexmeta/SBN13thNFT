@@ -81,10 +81,10 @@ console.log("ok  Aug 13: the Finale Chest pays out, all", ethers.formatEther(tot
   assert(Number(ethers.formatEther(7n * 10n ** 18n - paid)) < 1e-9, "all 7 WETH paid with the lake");
   console.log("ok  Aug 13: the Lake Pool pays drowned Claysons by time under, capped at Aug 13");
   const lm = S.lakeMudd([{ time: JAN1, type: "drown", wallet: C, id: 7 }], JAN1 + 10 * DAY);
-  assert(Math.abs(lm[C] - 80) < 1e-9, "8 MUDD a day while drowned");
+  assert(Math.abs(lm[C] - 40000) < 1e-6, "4,000 MUDD a day while drowned");
   const mt = S.muddByToken([{ time: JAN1, type: "drown", wallet: C, id: 7 }, { time: JAN1, type: "drown", wallet: C, id: 8 }], JAN1 + 10 * DAY);
-  assert(Math.abs(mt[7] - 80) < 1e-9 && Math.abs(mt[8] - 80) < 1e-9, "MUDD counted per Clayson, not pooled by wallet");
-  console.log("ok  drowned Claysons earn 8 MUDD a day each, counted per Clayson");
+  assert(Math.abs(mt[7] - 40000) < 1e-6 && Math.abs(mt[8] - 40000) < 1e-6, "MUDD counted per Clayson, not pooled by wallet");
+  console.log("ok  drowned Claysons earn 4,000 MUDD a day each, counted per Clayson");
   const dr = [];
   for (let i = 0; i < 20; i++) dr.push({ time: JAN1 + i * 0.2 * DAY, type: "drown", wallet: C, id: 100 + i });
   dr.push({ time: END - 10 * DAY, type: "drown", wallet: C, id: 200 });
@@ -93,7 +93,7 @@ console.log("ok  Aug 13: the Finale Chest pays out, all", ethers.formatEther(tot
   assert.deepEqual(r1, r2, "same seed, same draw");
   assert.equal(r1.filter(r => r.rare).length, 13); assert(r1.every(r => !r.rare || r.level === "Deep"));
   assert.equal(r1.find(r => r.tokenId === 200).level, "Shallows");
-  assert.equal(r1.find(r => r.tokenId === 100).mudd, Math.floor((END - JAN1) / DAY * 8));
+  assert.equal(r1.find(r => r.tokenId === 100).mudd, Math.floor((END - JAN1) / DAY * 4000));
   console.log("ok  returns frozen at Aug 13: levels by MUDD, 13 rare finishes drawn among Deep from the seed");
 }
 // C1.5s earn by being held; selling one mid-month forfeits that month's share for it.
@@ -137,19 +137,32 @@ console.log("ok  Aug 13: the Finale Chest pays out, all", ethers.formatEther(tot
   console.log("ok  candle rows never count as Clay (candle MUDD is switched off)");
 }
 {
-  const g = S.graveMudd([{ wallet: A, id: 5, buriedAt: JAN1, mudd: 999 }, { wallet: B, id: 6, buriedAt: JAN1, mudd: 10 }, { wallet: B, id: 7, buriedAt: JAN1, mudd: 30 }], JAN1 + 10 * DAY, id => id === 7 ? "0xsold" : (id === 5 ? A : B));
-  assert.equal(g.byGrave[5], 130); assert.equal(g.byGrave[6], 10); assert.equal(g.byGrave[7], undefined);
-  console.log("ok  grave MUDD capped at 13 a day since burial, only while the wallet still owns the Clayson");
-}
-{
-  // A buried Jan 1; visits Jan 1 (candle + candle again + flowers), Jan 3 (clean), and a row before burial day that doesn't count.
-  const tends = [
-    { wallet: A, where: "tend candle", time: "2027-01-01 10:00:00" }, { wallet: A, where: "tend candle", time: "2027-01-01 11:00:00" },
-    { wallet: A, where: "tend flowers", time: "1/1/2027 10:05:00" }, { wallet: A, where: "tend clean", time: "2027-01-03 09:00:00" },
-    { wallet: A, where: "tend clean", time: "2026-12-31 09:00:00" }, { wallet: A, where: "lake", time: "2027-01-02 09:00:00" },
-  ];
-  const g = S.graveMudd([{ wallet: A, id: 5, buriedAt: JAN1 + 3600, mudd: 999 }, { wallet: B, id: 6, buriedAt: JAN1, mudd: 50 }], JAN1 + 10 * DAY, undefined, tends);
-  assert.equal(g.byGrave[5], 3 + 5 + 5); assert.equal(g.byGrave[6], 0);
-  console.log("ok  grave MUDD pays only the jobs the Check-ins tab shows, each once a day, from the burial day");
+  const C = "0x00000000000000000000000000000000000000ce";
+  // Visits rows, as the save script writes them. A buried Jan 1; B's Clayson 7 belongs to someone else now.
+  const V = (wallet, day, game) => ({ wallet, day, game });
+  const visits = [V(A, "2027-01-01", "candle"), V(A, "2027-01-01", "candle"), V(A, "2027-01-01", "flowers"), V(A, "2027-01-03", "clean"),
+    V(A, "2026-12-31", "clean"), V(A, "2027-01-02", "lake"), V(B, "2027-01-02", "candle"), V(A, "2027-08-13", "candle")];
+  const graves = S.graveRows([
+    { wallet: A, what: "bury", claysons: "no. 5", "signed text": "Claysons cabin\nAction: bury\nWallet: a\nDetail: #5\nTime: 2027-01-01T09:00:00Z" },
+    { wallet: B, what: "bury", claysons: "no. 6 no. 7", at: "2027-01-01T08:00:00Z" },
+  ]);
+  assert.equal(graves.length, 3);
+  const g = S.graveMudd(graves, visits, END, id => id === 7 ? "0xsold" : (id === 5 ? A : B));
+  assert.equal(g.byGrave[5], 1300 + 2600 + 2600); assert.equal(g.byGrave[6], 1300); assert.equal(g.byGrave[7], undefined);
+  console.log("ok  grave MUDD counts only Visits rows: 1,300 / 2,600 / 2,600 once a day from burial, while the wallet owns it");
+  // Lake game: C drowned 40 on Jan 2 and 41 on Jan 5, took 41 back Jan 8. C played Jan 2, 4, 6, 9 (and twice on Jan 6).
+  const dr = [{ time: JAN1 + DAY + 3600, type: "drown", wallet: C, id: 40 }, { time: JAN1 + 4 * DAY, type: "drown", wallet: C, id: 41 }, { time: JAN1 + 7 * DAY, type: "return", wallet: C, id: 41 }];
+  const lv = ["2027-01-02", "2027-01-04", "2027-01-06", "2027-01-06", "2027-01-09"].map(d => V(C, d, "lake"));
+  const lg = S.lakeGameMudd(dr, lv);
+  assert.equal(lg[40], 4 * 3000); assert.equal(lg[41], 1 * 3000);
+  const ml = S.mintList(dr, graves, visits.concat(lv), END, id => id === 7 ? "0xsold" : (id === 5 ? A : B));
+  const r40 = ml.find(r => r.tokenId === 40);
+  assert.equal(r40.total, r40.lake + 12000); assert.equal(r40.reached, false); assert.equal(r40.source, "lake+lakeGame");
+  // Depth and rare entries ignore the lake game: the returns list still goes by lake MUDD alone.
+  assert.equal(S.returns(dr, ethers.id("x")).find(r => r.tokenId === 40).mudd, r40.lake);
+  console.log("ok  lake game pays 3,000 a day per drowned Clayson while under; freeze list per Clayson, not pooled");
+  // A Clayson drowned Jan 1 whose drowner plays the lake game every day reaches 1,300,000.
+  const every = []; for (let t = JAN1; t < END; t += DAY) every.push(V(C, new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date(t * 1000)), "lake"));
+  assert(S.mintList([{ time: JAN1, type: "drown", wallet: C, id: 50 }], [], every)[0].reached);
 }
 console.log("all staking maths tests passed");
