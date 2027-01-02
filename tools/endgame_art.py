@@ -93,6 +93,9 @@ INSIST = {24: ('Show it turned three-quarters to the right like the original, so
                'Below the mask the green chin, cheeks and closed mouth are bare skin. The head is lumpy green with dark stitches on top and one tuft of grey hair behind the ear. '
                'On its back are two big rusty metal batteries, one above the other, wound with cables. One sleeve is torn off at the elbow and that forearm is bare bone down to the green hand. The green hoodie has a hole in the chest that shows pale ribs.'),
           807: 'There is NO hook anywhere. Both arms end in ordinary empty clay hands with five open fingers, and no metal cuff.'}
+FLOAT = {20: 'There is NO hammer, machete or any other tool on it: nothing in the hands and nothing sticking out of the backpack.',
+         573: 'There is NO hook anywhere: both arms end in ordinary empty clay hands with five open fingers. Nothing sticks out of the backpack.',
+         807: INSIST[807] + ' Nothing sticks out of the backpack.'}
 # A picture that was drawn again after OpenSea had it needs a new address, or OpenSea keeps its old copy.
 AGAIN = {('under', 807): 2}
 
@@ -167,19 +170,53 @@ def under(n):
     return pic
 
 
+COLLAR = ("This clay character wears one thick rusty chain round its neck like a collar. Another chain will be hooked onto the front of that collar. "
+          "Give the point where it hooks on: the middle of the lowest link at the front of the neck, on the chain itself, not on the chin, chest or clothes. x and y from 0 to 1000, x from the left edge, y from the top edge.")
+
+
+def collar(fig, guess):
+    """Where the chain hooks on, in the cut-out figure. The guess from the outline is used when the answer can't be right."""
+    flat = Image.new('RGB', fig.size, (120, 120, 120)); flat.paste(fig, mask=fig.getchannel('A'))
+    data = io.BytesIO(); flat.save(data, 'JPEG', quality=92)
+    try:
+        said = look([seen(data.getvalue()), {'text': COLLAR}], {k: {'type': 'INTEGER'} for k in 'xy'})
+        x, y = said['x'] / 1000 * fig.width, said['y'] / 1000 * fig.height
+        if fig.getpixel((round(x), round(y)))[3] > 128 and abs(x - guess[0]) + abs(y - guess[1]) < .3 * fig.height: return x, y
+        print('collar: answer', said, 'is off the neck')
+    except Exception as e: print(f'collar: {e}')
+    return guess
+
+
+def floats(n):
+    """True when the floating figure is there, or when TRIES drawings of it were turned down and a person has to look."""
+    try: tried = int(open(f'{DOCS}/lake/f{n}.tried').read().split()[0])
+    except (OSError, ValueError, IndexError): tried = 0
+    return os.path.exists(f'{DOCS}/lake/f{n}.webp') or tried >= TRIES
+
+
 def adrift(n):
-    """The floating figure for the lake in the game. Tried once: without it the page shows the Clayson's own cut-out."""
-    if os.path.exists(f'{DOCS}/lake/f{n}.webp') or os.path.exists(f'{DOCS}/lake/f{n}.tried'): return
+    """The floating figure for the lake in the game. Until it is there, the page shows the drowned picture in a round frame."""
+    if floats(n): return
+    note, pic = f'{DOCS}/lake/f{n}.tried', None
     try:
         try: import numpy, scipy  # noqa: F401
         except ImportError: subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'numpy', 'scipy'], check=True)
         sys.path.insert(0, f'{ROOT}/site/tools'); import lake_float
         with tempfile.TemporaryDirectory() as d:
-            keep = marks(n); lake_float.draw(d, n, must(keep))
-            whole = Image.open(f'{d}/{n}.png').convert('RGB')
-            alike(n, whole.crop((0, 0, whole.width, round(whole.height * .84))), 'floating, drawn full length on plain magenta with empty hands', keep)
-            lake_float.finish(d, n)
-    except Exception as e: print(f'lake figure #{n}: {e}'); open(f'{DOCS}/lake/f{n}.tried', 'w').close()
+            keep = marks(n); lake_float.draw(d, n, must(keep) + ' ' + FLOAT.get(n, ''))
+            fig, weapon = lake_float.parts(*lake_float.lift(Image.open(f'{d}/{n}.png')))
+            whole = Image.new('RGB', (fig.width + 60, fig.height + 60), (255, 0, 255)); whole.paste(fig, (30, 30), fig)   # only the figure: the dropped weapon is not in its hands
+            alike(n, whole, 'floating, drawn full length on plain magenta with empty hands', keep)
+            lake_float.finish(d, n, (fig, weapon), collar(fig, lake_float.neck(fig)))
+        for f in [note] + [f'{DOCS}/lake/f{n}.try{i}.jpg' for i in range(1, TRIES + 1)]:
+            if os.path.exists(f): os.remove(f)
+    except Exception as e:
+        print(f'lake figure #{n}: {e}')
+        if not isinstance(e, Unlike): return                    # nothing was turned down, so the next round simply tries again
+        why = [w for w in (open(note).read().split('\n')[1:] if os.path.exists(note) else []) if w]
+        bad = len(why) + 1
+        if e.pic: e.pic.save(f'{DOCS}/lake/f{n}.try{bad}.jpg', quality=85)
+        open(note, 'w').write('\n'.join([str(bad)] + why + [f'{bad}: {e}'.replace('\n', ' ')]))
 
 
 def grave(n):
@@ -266,7 +303,7 @@ def main():
             if not old and (kind, n) not in todo and turned_down(kind, n) < TRIES: todo.append((kind, n))
     if not seen: return
     with ThreadPoolExecutor(3) as pool: list(pool.map(lambda t: make(*t), todo[:AT_ONCE]))
-    if len(todo) < AT_ONCE: [adrift(n) for n in [s[1] for s in seen if s[0] == 'under' and not os.path.exists(f'{DOCS}/lake/f{s[1]}.webp') and not os.path.exists(f'{DOCS}/lake/f{s[1]}.tried')][:2]]
+    if len(todo) < AT_ONCE: [adrift(n) for n in [s[1] for s in seen if s[0] == 'under' and not floats(s[1])][:2]]
     for kind, n, c15, *_ in seen:
         if not os.path.exists(f'{DOCS}/{kind}/{n}.jpg'): continue
         path, new = f'{DOCS}/{kind}/{n}.json', json.dumps(info(kind, n, c15), indent=1)

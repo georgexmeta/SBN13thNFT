@@ -109,9 +109,10 @@ W, H, NX, NY = 680, 720, 340, 270                  # the finished picture always
 WW, WH = 360, 120                                  # the weapon's picture, on the same scale, lying on the bottom edge
 
 
-def finish(folder, n):
-    fig, weapon = parts(*lift(Image.open(f'{folder}/{n}.png')))
-    x, y = NECKS.get(n) or neck(fig)
+def finish(folder, n, cut=None, at=None):
+    """at: the front of the collar in the cut-out figure, where the chain hooks on. Without it, it is guessed from the outline."""
+    fig, weapon = cut or parts(*lift(Image.open(f'{folder}/{n}.png')))
+    x, y = at or NECKS.get(n) or neck(fig)
     s = min((NY - 4) / y, (H - NY - 4) / (fig.height - y), (NX - 4) / x, (W - NX - 4) / (fig.width - x))
     out = Image.new('RGBA', (W, H))
     small = wet(fig).resize((round(fig.width * s), round(fig.height * s)), 1)
