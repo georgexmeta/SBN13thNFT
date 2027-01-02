@@ -687,7 +687,7 @@ body.mapon .bubble{left:calc(max(12px,env(safe-area-inset-left,0px)) + clamp(150
 .gun.kick{animation:kick .25s steps(3)}
 @keyframes kick{0%{transform:translate(3%,4%) rotate(4deg)}100%{transform:none}}
 .harp{position:absolute;height:3px;background:linear-gradient(90deg,#c9a23a,#fff3b0);transform-origin:0 50%;pointer-events:none;border-radius:2px}
-.hud{position:absolute;left:50%;top:12%;translate:-50% 0;z-index:8;font-family:var(--clay);font-weight:600;font-size:clamp(14px,1.8vw,22px);color:#ffe08a;text-shadow:0 2px 0 #000;background:rgba(20,10,8,.6);padding:6px 16px 8px;border-radius:999px;pointer-events:none}
+.hud{position:absolute;left:50%;top:max(12%,calc(var(--cut,0px) + min(150px,19vh)));translate:-50% 0;z-index:8;font-family:var(--clay);font-weight:600;font-size:clamp(14px,1.8vw,22px);color:#ffe08a;text-shadow:0 2px 0 #000;background:rgba(20,10,8,.6);padding:6px 16px 8px;border-radius:999px;pointer-events:none}
 .chunk{position:absolute;z-index:9;border-radius:40% 55% 45% 50%;background:#2a1d16;pointer-events:none;box-shadow:inset 0 2px 2px rgba(255,255,255,.12)}
 .overlay{position:fixed;inset:0;z-index:60;overflow-y:auto;display:grid;place-items:center;align-content:center;gap:14px;padding:24px 16px;text-align:center;background:radial-gradient(ellipse at 50% 45%,rgba(70,6,6,.92),rgba(5,0,0,.97));color:var(--bone)}
 .overlay[hidden]{display:none}
@@ -962,7 +962,8 @@ body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
       <button class="hot left" style="left:16%;top:50%" data-go="peddler" aria-label="Go left to the Peddler"><span class="ring"></span><span class="tag">The Peddler</span></button>
       <button class="hot" style="left:26.9%;top:40%;--glow:#e9c46a" id="frameHot" aria-label="Get closer to the picture frame"><span class="ring"></span><span class="tag">The portrait</span></button>
       <button class="hot" style="left:33.5%;top:50%;--glow:#ff9a4d" data-go="tv" aria-label="Go to the old TV"><span class="ring"></span><span class="tag">The TV</span></button>
-      <button class="hot ahead" style="left:49%;top:61%;--glow:#9fc6ff" data-go="dock" aria-label="Go through the back door to the dock"><span class="ring"></span><span class="tag">Back door</span></button>
+      <button class="hot ahead" style="left:49%;top:61%;--glow:#9fc6ff" data-go="dock" aria-label="Look through the back door at the dock and the lake"><span class="ring"></span><span class="tag">Back door</span></button>
+      <button class="hot" type="button" id="doorLock" style="left:49.3%;top:51%;--glow:#e9c46a" aria-label="The padlock on the back door"><span class="ring"></span><span class="tag">The padlock</span></button>
       <button class="hot right" style="left:82%;top:50%;--glow:#9be06f" data-go="tree" aria-label="Go right to the Nightmare Xmas tree"><span class="ring"></span><span class="tag">The tree</span></button>
       <button class="hot" style="left:65%;top:33%;--glow:#e9c46a" id="giftsHot" data-card="gifts" aria-label="Your gift shelf, over the fire: everything your boxes gave you"><span class="ring"></span><span class="tag">Your gifts</span></button>
     </section>
@@ -3827,10 +3828,10 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       // George 2026-12-19 (player notes): keys come in any order, so the text names the keys still missing and where each one is
       var WHERE={nightmare:'the Nightmare Box key is buried under the porch steps out front (play the Peddler’s games first)',lake:'the gold Lake key comes last, somewhere in the woods',special:'the Special Box key is in a drawer in the Xmas parlour, under the portrait'};
       var left=['nightmare','special','lake'].filter(function(k){ return st.keys.indexOf(k)<0 }).map(function(k){ return WHERE[k] });
-      var USE={nightmare:'It opens the black and white Nightmare Boxes under the tree, and the gifts inside, when they open on Christmas Day.',lake:'It opens one lock: the padlock on the dock behind the cabin. With 13 good karma you can try it now, but Krampus only fights someone who knows the whole story.',special:'It opens the lavender Special Boxes under the tree, and the gifts inside, when they open on Christmas Day.'};
+      var USE={nightmare:'It opens the black and white Nightmare Boxes under the tree, and the gifts inside, when they open on Christmas Day.',lake:'It opens one lock: the padlock on the cabin’s back door. With 13 good karma you can try it now, but Krampus only fights someone who knows the whole story.',special:'It opens the lavender Special Boxes under the tree, and the gifts inside, when they open on Christmas Day.'};
       var SHKEY={nightmare:'the Nightmare Box key',lake:'the gold Lake key',special:'the Special Box key'};
       if(n<3) milestone('img/key-'+KEYIMG[id]+'.png?v=1','Key '+(n+1)+' of 4',KEYN[id]+'. <small>'+USE[id]+'</small><br>'+(left.length===1?'One left: ':'Still out there: ')+left.join('; and ')+'.',0,0,0,SHARE.key(n+1,SHKEY[id]));
-      else milestone('img/key-'+KEYIMG[id]+'.png?v=1','All 4 keys',function(){ return 'Copper for the studio. Black and white for the Nightmare Boxes. Lavender for the Special Boxes. <b>Gold for the dock.</b> '+(st.good>=13?'When you’re ready, go to the back door and try the padlock.':'Come back with <b>13 good karma</b> (you have '+st.good+') and try the padlock.')+'<br><small>Whatever waits past the dock only stands and fights someone who knows <b>99%</b> of the story. You know '+storyPct()+'%.</small>' },'To the dock',function(){ show('dock') },cur==='path'||cur==='woods'?'Stay in the woods':true,SHARE.key(4,SHKEY[id]));
+      else milestone('img/key-'+KEYIMG[id]+'.png?v=1','All 4 keys',function(){ return 'Copper for the studio. Black and white for the Nightmare Boxes. Lavender for the Special Boxes. <b>Gold for the dock.</b> '+(st.good>=13?'When you’re ready, go to the back door and try the padlock.':'Come back with <b>13 good karma</b> (you have '+st.good+') and try the padlock.')+'<br><small>Whatever waits past the dock only stands and fights someone who knows <b>99%</b> of the story. You know '+storyPct()+'%.</small>' },'To the back door',function(){ show('inside') },cur==='path'||cur==='woods'?'Stay in the woods':true,SHARE.key(4,SHKEY[id]));
       changed() };
     G.tryKey3=function(){
       if(st.spKey||st.keys.indexOf('special')>=0){ K.toast('You already have the Special Box key.'); return }
@@ -3845,8 +3846,20 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       crack(1); stutter(); window.__unlockDock(); K.add(5,0);
       milestone('img/machete.png?v=1','The Legendary Blue Flame Machete','The gold key turns and the chain drops into the lake. Driven into the last dock post all along, burning cold and blue: <b>the Legendary Blue Flame Machete</b>.<br><small>+5 good karma</small>','Take it',function(){
         // George 2026-12-21 (playtest): the padlock no longer names the killer. The reveal waits until you've accused someone, and matches who you named.
-        G.fight() }) });
+        if(cur==='dock') G.fight(); else show('dock') }) }); // walking onto the unlocked dock starts the fight by itself
       return true };
+    // George 2027-01-02: "This pad lock should be using the golden key to access the last battle". The chain on the dock came down on January 2, so the padlock on the back door is the lock now.
+    // The "Back door" spot beside it stays open to everybody: the lake, the boxes and the C1.5s are out there and need no key.
+    G.doorLock=function(){
+      if(st.krampusDefeated){ show('dock'); K.toast('Chunks of grey clay bob against the dock posts. The lake is quiet. The case is closed.'); return }
+      if(st.dockOpen){ show('dock'); return }
+      if(st.keys.indexOf('lake')>=0&&st.good>=13){ G.tryDock(); return }
+      var pct=G.storyPct(), miss=[];
+      if(st.keys.indexOf('lake')<0) miss.push('<b>the gold Lake key</b>'+(st.axe&&st.keys.length>=2?' (ask the scarecrow in the woods)':' (always the last key, once you hold the other three)'));
+      if(st.good<13) miss.push('<b>'+(13-st.good)+' more good karma</b>');
+      if(DOCK_PH==='night') K.done('rattle'); thud(); stutter();
+      milestone('img/key-gold.png?v=1','The padlock won’t give','<b>The last battle is behind this door.</b><br>To open it you still need '+miss.join(' and ')+'.<br><small>Krampus only fights somebody who knows 99% of the story (you know '+pct+'%) and has either done the blade training or earned 25 good karma. The <b>Back door</b> spot under the padlock still lets you out to the lake.</small>','Keep exploring') };
+    $('doorLock').addEventListener('click',function(e){ e.stopPropagation(); G.doorLock() });
 
     // ---------- first visits ----------
     var NAMES={exterior:'Camp Diamond-Hand Lake',inside:'The cabin',peddler:'The Peddler',tv:'The TV',tree:'The tree',parlour:'The parlour',dock:'The dock',woods:'The woods',path:'The deeper woods',woodshed:'The woodshed',door:'The studio door',shed:'The art studio',camp:'The campsite',boathouse:'The boathouse',reeds:'The reeds',shack:'The ice shack',cove:'The north cove',graves:'The cemetery',tomb:'The Tomb of Remembrance',plot:'Your graves',post:'The Sacrificial Post',bottom:'The Bottom of the Lake'};
@@ -3856,7 +3869,9 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       var early=window.SHORE&&!SHORE.story(n); if(early){ st.walked=st.walked||[]; if(st.walked.indexOf(n)<0){ st.walked.push(n); K.save() } }
       if(!early&&st.visited.indexOf(n)<0){ st.visited.push(n); st.good+=1; K.save(); K.add(0,0);
         if(OUT.indexOf(n)>0&&!$('toast').classList.contains('on')) K.toast('First time at <b>'+NAMES[n].toLowerCase()+'</b>.<br><small>+1 good karma</small>') }
-      setTimeout(function(){ changed(); if(n==='dock'&&st.dockOpen&&!st.krampusDefeated&&!fighting&&$('milestone').hidden) setTimeout(function(){ if(cur==='dock') G.fight() },900) },0);
+      setTimeout(function(){ changed(); if(n==='dock'&&st.dockOpen&&!st.krampusDefeated&&!fighting&&$('milestone').hidden) setTimeout(function(){ if(cur==='dock') G.fight() },900);
+        // the gold key is no use out here any more
+        if(n==='dock'&&!st.dockOpen&&!st.krampusDefeated&&st.keys.indexOf('lake')>=0&&!st.doorTip){ st.doorTip=1; K.save(); K.toast('<b>Looking for the last battle?</b> Your gold key fits the <b>padlock on the back door</b>, inside the cabin.') } },0);
       sync() };
 
     // ---------- escalation: prints, glimpses, vignette, the shape across the lake ----------
@@ -3883,7 +3898,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     // the shape across the lake: far shore first, then wading closer as karma sours or the case nears its end
     var pk=$('peekbg'), kst=document.createElement('div'); kst.className='kst'; kst.style.cssText='position:absolute;pointer-events:none;z-index:2'; pk.insertBefore(kst,$('lakeLife'));
     var kd=document.createElement('img'); kd.className='kdock'; kd.src='img/krampus.png?v=1'; kd.alt=''; kd.setAttribute('aria-hidden','true'); kst.appendChild(kd);
-    function fitK(){ var sc=$('s-dock'), r=sc.getBoundingClientRect(); if(!r.width) return; var k=Math.max(r.width/1344,r.height/768), w=1344*k, h=768*k;
+    function fitK(){ var sc=$('s-dock'), r=sc.getBoundingClientRect(); if(!r.width) return; sc.style.setProperty('--cut',Math.max(0,(sc.offsetHeight-vp.clientHeight)/2)+'px'); var k=Math.max(r.width/1344,r.height/768), w=1344*k, h=768*k;
       kst.style.width=w+'px'; kst.style.height=h+'px'; kst.style.left=(r.width-w)/2+'px'; kst.style.top=(r.height-h)/2+'px' }
     window.addEventListener('resize',fitK);
     var FAR={night:[64.6,58.2],dawn:[58,57.6],day:[74.4,57.8],dusk:[38.7,58.1]};
@@ -3899,7 +3914,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     setInterval(function(){ if(cur!=='dock'||kd.style.display==='none') return; kd.style.rotate=(Math.random()*2-1).toFixed(1)+'deg'; kd.style.translate='calc(-50% + '+(Math.random()*2-1).toFixed(1)+'px) -100%' },1000/6);
 
     var dead=false;
-    function changed(){ var p=prox(); prints(); dockK(); fitK(); breath();
+    function changed(){ var p=prox(); $('doorLock').querySelector('.tag').textContent=st.krampusDefeated||st.dockOpen?'Unlocked':st.keys.indexOf('lake')>=0?'Use the gold key':'The padlock'; prints(); dockK(); fitK(); breath();
       $('vign').style.opacity=st.krampusDefeated?0:p>=6?Math.min(1,(p-5)/8).toFixed(2):0;
       // George 2026-12-28: if Krampus catches you (13 bad karma) before he's beaten, you're back on the front path with bad karma at 0. Story, keys and good karma stay.
       if(st.bad>=13&&!dead&&!st.krampusDefeated){ dead=true; endFight(); setTimeout(die,fighting?600:300) }
@@ -3952,7 +3967,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       for(var r=0;r<3;r++) for(var c=0;c<2;c++){ var i=document.createElement('i'); i.style.left=c*50+'%'; i.style.top=r*33.333+'%'; i.style.width='50.5%'; i.style.height='33.8%'; i.style.backgroundPosition=(c*100)+'% '+(r*50)+'%'; kr.appendChild(i) }
       kst.appendChild(kr) }
     function setPx(v){ px=Math.max(16,Math.min(84,v)); $('gun').style.left=px+'%' }
-    function setPy(v){ py=Math.max(0,Math.min(1,v)); var g=$('gun'); g.style.bottom=(-4+py*34)+'%'; g.style.scale=(1-py*.35).toFixed(3); if(fighting) hud() }
+    function setPy(v){ py=Math.max(0,Math.min(1,v)); var g=$('gun'); g.style.bottom='calc('+(-4+py*34)+'% + var(--cut,0px))'; g.style.scale=(1-py*.35).toFixed(3); if(fighting) hud() }
     // George 2026-12-14: he walks in, stop-motion style. 12 poses a second: each stride lifts and drops him, he rocks hoof to hoof,
     // and when walk frames exist (KWALK) the tiles swap to the next sculpted pose instead of one stiff figure sliding forward
     var KWALK=['img/krampus.png?v=1','img/krampus-walk-2.png?v=1','img/krampus-walk-1.png?v=1','img/krampus-walk-0.png?v=1','img/krampus.png?v=1','img/krampus-walk-3.png?v=1'], wk=null, wkPose=0; // a lurching gait: long stride on one leg, short hitch on the other
@@ -4127,7 +4142,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
         ['copper','The Studio key','copper','#d98a4e','Opens the artist’s boarded-up studio.',function(){ return !!st.axe },function(){ return !!st.studioOpen },'In the woodshed drawer. It stays jammed until you’ve been inside the cabin, read the artist’s story behind his portrait and found his boarded-up studio.'],
         ['nightmare','The Nightmare Box key','blackwhite','#e8e4dc','Opens the black and white Nightmare Boxes under the tree.',function(){ return st.keys.indexOf('nightmare')>=0 },null,'Buried under the porch steps out front. The dirt won’t give until you’ve played one of the Peddler’s games and know 35% of the story.'],
         ['special','The Special Box key','lavender','#c7a6ff','Opens the lavender Special Boxes under the tree.',function(){ return st.keys.indexOf('special')>=0 },null,'In the chest of drawers under the portrait in the Xmas parlour.'],
-        ['lake','The gold Lake key','gold','#e9c46a','Opens the padlock on the dock behind the cabin.',function(){ return st.keys.indexOf('lake')>=0 },function(){ return !!st.dockOpen },'Always the last key. Once you hold the other three, ask the scarecrow in the woods.']];
+        ['lake','The gold Lake key','gold','#e9c46a','Opens the padlock on the cabin’s back door, out to the last battle.',function(){ return st.keys.indexOf('lake')>=0 },function(){ return !!st.dockOpen },'Always the last key. Once you hold the other three, ask the scarecrow in the woods.']];
       var last=-1;
       function xmas(){ try{ return xmasState() }catch(e){ return 'open' } }
       function draw(){
