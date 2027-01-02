@@ -216,12 +216,12 @@ function candleMudd(rows) {
   return out;
 }
 
-// Grave MUDD (George, Jan 2): each buried Clayson gathers up to 3 MUDD a day (candle, flowers, cleaning), until Aug 13.
-// The page's count is only a claim, so it's capped at 3 x the days since the signed burial, and counts only while the
+// Grave MUDD (George, Jan 2): each buried Clayson gathers up to 13 MUDD a day (candle 3, flowers 5, cleaning 5), until Aug 13.
+// The page's count is only a claim, so it's capped at 13 x the days since the signed burial, and counts only while the
 // burying wallet still owns that Clayson. It stays with the grave: never in a drowned Clayson's MUDD or depth.
 // rows: [{ wallet, id, buriedAt (unix s, from the signed burial), mudd (the save's graves.mudd[id]) }]
 // owner(id) -> current owner address (lowercase), or undefined to skip the check.
-const GRAVE_MUDD_PER_DAY = 3;
+const GRAVE_MUDD_PER_DAY = 13;
 function graveMudd(rows, until = END, owner) {
   const byGrave = {}, byWallet = {};
   for (const r of rows) {
