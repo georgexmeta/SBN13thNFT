@@ -102,7 +102,7 @@ AGAIN = {('under', 807): 2}
 
 PARTS = ('head', 'skin', 'face', 'hair', 'clothes')
 LIST = ("List what makes this claymation character recognisable to its owner, so that an artist can draw it again in another pose. Up to 9 short lines, the most striking first, each with its colour and place: marks on the skin such as stitches, veins, cuts and holes; odd body parts; eyes and teeth; hair or hat; mask; jewellery or chain; clothes; backpack and what hangs on it. "
-        "Name only things big enough to see at a glance, never splashes of blood or dirt, tiny spots or drawstrings. Leave out every weapon and tool, any tool belt or sheath and anything else that only belongs to them, the background, the pose and the expression.")
+        "Name only things big enough to see at a glance, never splashes of blood or dirt, tiny spots or drawstrings. Leave out every weapon and tool, a hook instead of a hand, any tool belt or sheath and anything else that only belongs to them, the background, the pose and the expression.")
 CHECK = ("The first picture is the original claymation character. The second is a new drawing that must show the SAME character, now @WHAT@. "
          "These changes are wanted, so never count them: pose, expression, an open mouth, lighting and colour cast, flames and singeing, drips, a chain round the neck, legs and boots that the original does not show, the whole background, and every missing weapon, tool or tool belt (a syringe, blade, hook or hook hand too). "
          "First compare: head (shape of head and ears), skin (base colour, or bare bone), face (eyes, nose, teeth, mask), hair (hair or hat), clothes (kind and colour): same or different. Something covered by a hand, a flame or the angle is the same, and so is missing blood or dirt. "
@@ -128,7 +128,8 @@ def original(n): return seen(open(f'{DOCS}/art/{n}.jpg', 'rb').read())
 
 def marks(n):
     """What the owner would know this Clayson by. It goes into the drawing order, and the drawing is checked for it afterwards."""
-    return look([original(n), {'text': LIST}], {'keep': {'type': 'ARRAY', 'items': {'type': 'STRING'}}})['keep'][:9]
+    keep = look([original(n), {'text': LIST}], {'keep': {'type': 'ARRAY', 'items': {'type': 'STRING'}}})['keep'][:9]
+    return [k for k in keep if not re.search(r'\b(hooks?|prosthe\w*)\b', k, re.I)]      # a hook hand becomes an ordinary one, so it must never be asked for again
 
 
 def must(keep): return ' THIS CHARACTER MUST KEEP, clearly visible and in the same place: ' + '; '.join(keep) + '.'
