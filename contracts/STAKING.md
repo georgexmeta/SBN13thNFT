@@ -84,7 +84,7 @@ rewards that never run dry. The site and game should never promise a WETH amount
 
 MUDD stops counting at August 13, 00:00 Pacific, even for Claysons taken back later. After that,
 `node tools/staking.js returns <announced block hash>` writes `staking/returns.json`: each drowned Clayson's token, MUDD,
-level (Deep 1,300+, Middle 500 to 1,299, Shallows under 500) and rare finish number, if any. The 13 rare finishes are
+level (Deep 1,745+, Middle 500 to 1,744, Shallows under 500, matching DEPTHS on the page; working numbers) and rare finish number, if any. The 13 rare finishes are
 drawn among Deep Claysons with one entry per 130 MUDD, at most one per Clayson; the same hash always gives the same draw.
 The picture job draws every wet and finished picture from this list, and shows the finish 13 hours after TakenBack.
 
