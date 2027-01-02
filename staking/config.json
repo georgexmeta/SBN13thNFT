@@ -7,8 +7,10 @@
   ],
   "pools": {},
   "exits": [],
-  "lake": null,
+  "lake": "0x10465A6138aE185848626dB3c1F9C9C2c2Fa0CA1",
   "c15": "0xb0b5b51c2137ebfae1200030506b386ae5009f9d",
   "c15FromBlock": 146230000,
-  "hell": null
+  "hell": "0x1C047686c6fd6E42f3ea583536A327662f99c168",
+  "lakeFromBlock": 151433886,
+  "hellFromBlock": 151433886
 }
