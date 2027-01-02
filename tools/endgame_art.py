@@ -242,6 +242,7 @@ def make(kind, n):
 def nudge(ca, kind, n):
     """Ask OpenSea to look again once the site serves the finished picture."""
     key, mark = os.environ.get('OPENSEA_API_KEY'), f'/tmp/opensea-{kind}-{n}'
+    mark += '-' + json.load(open(f'{DOCS}/{kind}/{n}.json'))['image'].partition('?')[2]     # a picture that got a new address is asked for again
     if not key or os.path.exists(mark): return
     try:
         q = urllib.request.Request(f'{SITE}{kind}/{n}.json?t={int(time.time())}', headers={'User-Agent': 'claysons-art'})
