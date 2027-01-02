@@ -1,0 +1,20 @@
+{
+ "name": "Down the Lake #5",
+ "description": "Claysons #5, chained by the neck to a cement block at the bottom of the lake. It comes back up on Friday, August 13, 2027. This picture can't be sold or moved.",
+ "image": "https://claysons.xyz/under/5.jpg?v=0",
+ "external_url": "https://claysons.xyz/",
+ "attributes": [
+  {
+   "trait_type": "Clayson",
+   "value": "#5"
+  },
+  {
+   "trait_type": "Fate",
+   "value": "Drowned"
+  },
+  {
+   "trait_type": "Comes back",
+   "value": "August 13, 2027"
+  }
+ ]
+}
