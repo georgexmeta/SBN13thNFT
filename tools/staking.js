@@ -277,12 +277,12 @@ function mintList(drowns, graves, visits, until = END, owner) {
     return { tokenId: id, wallet: who[id], source: Object.keys(src).filter(k => src[k] > 0).join("+") || "none", ...src, total, reached: total >= MINT_MUDD };
   });
 }
-// Graves tab rows ({wallet, what, claysons: "no. 5 no. 7", "signed text"}) -> [{wallet, id, buriedAt, dugAt}]. The signed
-// Time line is used (the script checked the signature and the time), newest row per Clayson wins.
+// Graves tab rows ({at, wallet, what, claysons: "no. 5 no. 7"}) -> [{wallet, id, buriedAt, dugAt}]. Dated by the tab's
+// server-written "at", never the signed Time line (that comes from the holder's device and may be backdated to Jan 1,
+// while visits can be logged before any grave exists). Rows are taken in "at" order, so the newest decides.
 function graveRows(tab) {
   const open = {}, out = [];
-  const rows = tab.map(r => ({ ...r, t: Math.floor(Date.parse((String(r["signed text"] || "").split("\n")[4] || "").replace(/^Time: /, "")) / 1000) || Math.floor(Date.parse(r.at) / 1000) }))
-    .sort((a, b) => a.t - b.t);
+  const rows = tab.map(r => ({ ...r, t: Math.floor(Date.parse(r.at) / 1000) })).filter(r => Number.isFinite(r.t)).sort((a, b) => a.t - b.t);
   for (const r of rows) for (const m of String(r.claysons).matchAll(/\d+/g)) {
     const id = Number(m[0]), w = String(r.wallet).toLowerCase();
     if (r.what === "bury" && !open[id]) { open[id] = { wallet: w, id, buriedAt: r.t }; out.push(open[id]); }

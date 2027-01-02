@@ -137,18 +137,21 @@ console.log("ok  Aug 13: the Finale Chest pays out, all", ethers.formatEther(tot
   console.log("ok  candle rows never count as Clay (candle MUDD is switched off)");
 }
 {
-  const C = "0x00000000000000000000000000000000000000ce";
+  const C = "0x00000000000000000000000000000000000000ce", D2 = "0x00000000000000000000000000000000000000d2";
   // Visits rows, as the save script writes them. A buried Jan 1; B's Clayson 7 belongs to someone else now.
   const V = (wallet, day, game) => ({ wallet, day, game });
   const visits = [V(A, "2027-01-01", "candle"), V(A, "2027-01-01", "candle"), V(A, "2027-01-01", "flowers"), V(A, "2027-01-03", "clean"),
-    V(A, "2026-12-31", "clean"), V(A, "2027-01-02", "lake"), V(B, "2027-01-02", "candle"), V(A, "2027-08-13", "candle")];
+    V(A, "2026-12-31", "clean"), V(A, "2027-01-02", "lake"), V(B, "2027-01-02", "candle"), V(A, "2027-08-13", "candle"),
+    V(D2, "2027-01-01", "candle"), V(D2, "2027-01-02", "flowers"), { wallet: D2, "day (Pacific)": "2027-01-03", game: "clean" }];
   const graves = S.graveRows([
-    { wallet: A, what: "bury", claysons: "no. 5", "signed text": "Claysons cabin\nAction: bury\nWallet: a\nDetail: #5\nTime: 2027-01-01T09:00:00Z" },
+    { wallet: A, what: "bury", claysons: "no. 5", at: "2027-01-01T09:00:00Z" },
+    // signed as Jan 1 but reached the sheet Jan 3: counts from Jan 3, so earlier visits can't be claimed
+    { wallet: D2, what: "bury", claysons: "no. 9", at: "2027-01-03T18:00:00Z", "signed text": "Claysons cabin\nAction: bury\nWallet: d\nDetail: #9\nTime: 2027-01-01T09:00:00Z" },
     { wallet: B, what: "bury", claysons: "no. 6 no. 7", at: "2027-01-01T08:00:00Z" },
   ]);
-  assert.equal(graves.length, 3);
-  const g = S.graveMudd(graves, visits, END, id => id === 7 ? "0xsold" : (id === 5 ? A : B));
-  assert.equal(g.byGrave[5], 1300 + 2600 + 2600); assert.equal(g.byGrave[6], 1300); assert.equal(g.byGrave[7], undefined);
+  assert.equal(graves.length, 4);
+  const g = S.graveMudd(graves, visits, END, id => id === 7 ? "0xsold" : id === 9 ? D2 : (id === 5 ? A : B));
+  assert.equal(g.byGrave[5], 1300 + 2600 + 2600); assert.equal(g.byGrave[6], 1300); assert.equal(g.byGrave[7], undefined); assert.equal(g.byGrave[9], 2600);
   console.log("ok  grave MUDD counts only Visits rows: 1,300 / 2,600 / 2,600 once a day from burial, while the wallet owns it");
   // Lake game: C drowned 40 on Jan 2 and 41 on Jan 5, took 41 back Jan 8. C played Jan 2, 4, 6, 9 (and twice on Jan 6).
   const dr = [{ time: JAN1 + DAY + 3600, type: "drown", wallet: C, id: 40 }, { time: JAN1 + 4 * DAY, type: "drown", wallet: C, id: 41 }, { time: JAN1 + 7 * DAY, type: "return", wallet: C, id: 41 }];

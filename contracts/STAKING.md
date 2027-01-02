@@ -108,7 +108,7 @@ The picture job draws every wet and finished picture from this list, and shows t
 
 George, January 2: a Clayson 2.0 needs 1,300,000 MUDD, gathered by that one Clayson (no pooling by wallet), one 2.0 at most.
 Game MUDD comes only from the save script's server-stamped Visits tab (`staking/visits.json`, `[{wallet, day, game}]`) and
-its Graves tab (`staking/graves.json`, the tab's rows as written). Nothing is read from a save.
+its Graves tab (`staking/graves.json`, the tab's rows as written, dated by its server-written `at` column, never the signed Time line). Nothing is read from a save.
 
 - **Graves:** candle 1,300, flowers 2,600, clean 2,600 for each Pacific day the wallet did that job, from the burial day
   (at most 6,500 a day). One visit tends all of a wallet's graves; a grave counts only while that wallet owns the Clayson.
