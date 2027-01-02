@@ -90,12 +90,12 @@ function visit(w, game) {
     return { ok: true, day: day, game: game };
   } finally { lock.releaseLock() }
 }
-// "Graves": one row per signed burial or dig-up. The newest row for a Clayson says whether it is in the ground. Sending the same one again changes nothing.
+// "Graves": one row per signed burial, dig-up or opened coffin. The newest row for a Clayson says where it is. Sending the same one again changes nothing.
 function grave(w, o) {
-  var msg = String(o.msg || ''), sig = String(o.sig || '').toLowerCase(), L = msg.split('\n'), what = (String(L[1]).match(/^Action: (bury|dig up)$/) || [])[1];
+  var msg = String(o.msg || ''), sig = String(o.sig || '').toLowerCase(), L = msg.split('\n'), what = (String(L[1]).match(/^Action: (bury|dig up|open coffin)$/) || [])[1];
   var ids = (String(L[3]).match(/^Detail: (#\d{1,4}(?: #\d{1,4})*)$/) || [])[1], t = Date.parse((String(L[4]).match(/^Time: (.+)$/) || [])[1]), now = new Date();
   if (msg.length > 9000 || L.length !== 5 || L[0] !== 'Claysons cabin' || L[2] !== 'Wallet: ' + w || !what || !ids) return { ok: false, err: 'oath' };
-  // burials signed before this script knew about them are sent in late; a dig-up is always fresh
+  // burials signed before this script knew about them are sent in late; the others are always fresh
   if (!(t < now.getTime() + 864e5 && t > (what === 'bury' ? Date.parse('2027-01-01T08:00:00Z') : now.getTime() - 864e5))) return { ok: false, err: 'oath' };
   if (!/^0x[0-9a-f]{130}$/.test(sig) || signer(msg, sig) !== w) return { ok: false, err: 'oath' };
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
