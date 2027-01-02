@@ -25,9 +25,9 @@ POSES = ['the whole body leans to one side, one arm stretches straight up toward
          'swimming upwards, chin lifted, one arm reaching up and the other pushing down, both legs kicked back behind the body with bent knees']
 
 
-def draw(folder, n):
+def draw(folder, n, more=''):
     art = base64.b64encode(open(f'{ART}{n}.jpg', 'rb').read()).decode()
-    ask = {'contents': [{'parts': [{'inline_data': {'mime_type': 'image/jpeg', 'data': art}}, {'text': PROMPT.replace('@POSE@', POSES[n % 4])}]}],
+    ask = {'contents': [{'parts': [{'inline_data': {'mime_type': 'image/jpeg', 'data': art}}, {'text': PROMPT.replace('@POSE@', POSES[n % 4]) + more}]}],
            'generationConfig': {'responseModalities': ['IMAGE'], 'imageConfig': {'aspectRatio': '3:4'}}}
     problem = 'no picture came back'
     for _ in range(4):
