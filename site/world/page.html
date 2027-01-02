@@ -1373,7 +1373,7 @@ body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
   <div class="row"><button class="btn green" type="button" id="swapGo">Trade masks</button></div>
 </div>
 
-<!-- George 2026-12-31: burning and drowning wait for an outside contract review, with no date yet. Until the two contract addresses (LAKE_CA, HELL_CA) and the opening time (OPENS) are filled in, these cards only explain them -->
+<!-- George 2026-12-31: burning and drowning open on Friday, January 1, 2027, at 7 PM Pacific (George 2027-01-01). Until the two contract addresses (LAKE_CA, HELL_CA) are filled in and that time (OPENS) comes, these cards only explain them -->
 <div class="card off" id="c-post" role="dialog" aria-labelledby="posth" style="--glow:#ff8a4a">
   <div class="eyebrow">The Sacrificial Post</div>
   <h2 id="posth">Burn the old self</h2>
@@ -1399,6 +1399,7 @@ body:has(#c-bottom:not(.off)) #lakeNav{visibility:hidden}
   <div class="epics" id="drownSample"><figure><img src="img/endgame/under-7.jpg?v=2" alt="Clayson #7 sinking in the lake with a chain around its neck tied to a cement block" width="480" height="480" loading="lazy"><figcaption>Sample: #7, going under</figcaption></figure></div>
   <ul class="erules">
     <li>Only <b>unmasked</b> originals can be drowned: the ones that never made a <b>C1.5</b>.</li>
+    <li>The lake takes new Claysons until <b>Friday, January 15, at 7 PM Pacific</b>. Then it closes until August 13.</li>
     <li><b>Bury it or drown it, never both.</b> Either way, you&rsquo;re locked in until Friday, August 13, 2027.</li>
     <li>The Clayson you choose is the one chained to the block, with its number. Every holder gets their own stretch of lakebed.</li>
     <li>A drowned Clayson leaves your wallet and stays down here until <b>Friday, August 13, 2027</b>. Then you can take it back, and it won&rsquo;t look the same.</li>
@@ -4609,15 +4610,17 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       buriedAnywhere:function(id){ return PV||Date.now()>=LOCK_END?Promise.resolve(false):locked(id)?Promise.resolve(true):SAVES.graves().then(function(l){ return l.indexOf(id)>=0 }) },buried:buried,see:function(id){ at=Math.max(0,buried().indexOf(id)); if(cur==='plot') draw() }} })();
 
   // ---- George 2026-12-27: the Sacrificial Post, the Bottom of the Lake and the cemetery ----
-  // Burning and drowning open on January 1, 2027, midnight Pacific (George 2026-12-28), and only once LAKE_CA and HELL_CA hold the live contracts. Either one works without the other.
+  // Burning and drowning open on January 1, 2027, at 7 PM Pacific (OPENS, George 2027-01-01), and only once LAKE_CA and HELL_CA hold the live contracts. Either one works without the other.
   (function(){
-    var ash=[], CLAY_ON=false, LAKE_CA='', HELL_CA='', GRAVE_CA='', OPENS=Infinity, EARLY=/[?&]early\b/.test(location.search), CHECKED=false, CLAYSONS_CA='0xebeea5e9b5483d53df59da10dd753ee5a33baa19', DEAD='0x0000000000000000000000000000000000000000', dead=[], lost=[], known=false, from='dock';
+    var ash=[], CLAY_ON=false, LAKE_CA='0x10465a6138ae185848626db3c1f9c9c2c2fa0ca1', HELL_CA='0x1c047686c6fd6e42f3ea583536a327662f99c168', GRAVE_CA='', OPENS=1798858800000, SHUT=1800068400000, EARLY=/[?&]early\b/.test(location.search), CHECKED=false, CLAYSONS_CA='0xebeea5e9b5483d53df59da10dd753ee5a33baa19', DEAD='0x0000000000000000000000000000000000000000', dead=[], lost=[], known=false, from='dock';
     var FRONT=[[17.6,65.5,8.4],[34.9,65,8.4],[66.2,59.5,7.2],[80.6,59,7.2],[25.6,51.5,6.2],[38.3,50.5,6.2],[61.2,48.5,5.6],[74.4,48.5,5.8]]; // the eight stones in the picture: x, y, width
     var row=0;
     // the made-up figures: spot, picture, what happens when you touch the chain
     var STOCK=[[4,2,'His coat keeps trying to swim away without him.'],[5,5,'One of his eyes follows you. The other one has given up. His hat never quite leaves.'],[6,3,'She looks at you like you’re late.'],[7,1,'He sighs, and one bubble comes out. He’s been down here longer than the dock.'],[8,4,'The button eyes don’t blink. Something behind the sack does.']];
     // ?early lets George try both for real in the hour before they open. CHECKED turns true once an outside reviewer has cleared both contracts
     function isOpen(ca){ return !!ca&&Date.now()>=OPENS-(EARLY?36e5:0) }
+    // George 2027-01-01: the lake stops taking new Claysons at SHUT (the contract's own closes). Burning has no end date
+    function lakeShut(){ return Date.now()>=SHUT }
     var WARN=CHECKED?'':'<p class="warnme"><b>Know this first:</b> nobody outside the team has reviewed this contract yet.</p>';
     function pic(id){ return ART+id+'.jpg' }
     // ---- the lakebed. George 2026-12-28: the Clayson a holder drowns is the one on the block, and a holder of 40+ has to fit ----
@@ -4717,6 +4720,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     function inGrave(id){ var g=K.st.graves; return !!(g&&g.w===wkey()&&g.ids&&g.ids.indexOf(id)>=0) }
     function say(t){ var e=$('drownSay'); e.textContent=t||''; e.hidden=!t }
     function pickUI(){ if(!isOpen(LAKE_CA)||busy) return; var w=wkey(), box=$('drownBox'), go=$('drownGo'), ids=w&&mineNow[w]||[];
+      if(lakeShut()){ step=0; box.hidden=true; $('drownNot').hidden=false; $('drownNot').textContent='The lake is closed'; go.disabled=true; go.textContent='The lake is closed'; return }
       $('drownNot').hidden=true; $('drownSample').hidden=true; box.hidden=false; go.disabled=false;
       if(!w){ box.innerHTML=''; go.textContent='Connect your wallet'; return }
       var ask=ids.filter(function(id){ return free[id]===undefined });
@@ -4729,7 +4733,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       box.innerHTML='<p>Choose the one to drown. Masked and buried ones stay dry.</p><div class="pick">'+ids.slice().sort(function(a,b){ return (free[b]&&!inGrave(b))-(free[a]&&!inGrave(a))||a-b }).map(function(id){ return '<button type="button" data-pick="'+id+'" aria-pressed="'+(id===pickId)+'"'+(free[id]&&!inGrave(id)?'':' disabled')+'><img src="'+pic(id)+'" alt="" loading="lazy">#'+id+(!free[id]?'<small>made a C1.5</small>':inGrave(id)?'<small>buried</small>':'')+'</button>' }).join('')+'</div>';
       box.querySelector('.pick').scrollTop=at; go.disabled=!pickId; go.textContent=pickId?'Next: #'+pickId:'Choose a Clayson' }
     $('drownBox').addEventListener('click',function(e){ var b=e.target.closest('[data-pick]'); if(b){ pickId=+b.dataset.pick; say(''); pickUI() } else if(e.target.closest('#drownBack')){ step=0; say(''); pickUI() } });
-    $('drownGo').addEventListener('click',function(){ if(!isOpen(LAKE_CA)||busy) return; var w=wkey(), id=pickId; if(!w){ WALLET.open(); return } if(!id) return; if(!step){ step=1; pickUI(); return }
+    $('drownGo').addEventListener('click',function(){ if(!isOpen(LAKE_CA)||busy) return; if(lakeShut()){ pickUI(); return } var w=wkey(), id=pickId; if(!w){ WALLET.open(); return } if(!id) return; if(!step){ step=1; pickUI(); return }
       var data='0xb88d4fde'+w32(w)+w32(LAKE_CA)+w32(id)+w32(128)+w32(5)+'64726f776e'+'0'.repeat(54), go=$('drownGo');
       busy=true; go.disabled=true; var back=$('drownBack'); if(back) back.disabled=true; say('Checking #'+id+' with the chain\u2026');
       many([{to:CLAYSONS_CA,data:'0x6352211e'+w32(id)},{to:UPGRADES_CA,data:'0x4a7fc7ad'+w32(id)},{from:w,to:CLAYSONS_CA,data:data}]).then(function(r){
@@ -4739,6 +4743,12 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
         if(!/^0xf{256}$/.test(r[1].result)){ free[id]=false; throw {say:'#'+id+' made a C1.5, so it can\u2019t be drowned. Nothing was sent.'} }
         if(inGrave(id)) throw {say:'#'+id+' is buried, so it can\u2019t be drowned. Nothing was sent.'};
         if(r[2].error) throw {say:NO[revertMsg(r[2].error)]||'The lake won\u2019t take #'+id+' right now. Nothing was sent.'};
+        if(!PLOT.buriedAnywhere) return false;
+        // the wallet's saved game knows graves dug on its other devices. No answer, no drowning
+        say('Checking your graves\u2026 If your wallet asks for a signature, it\u2019s free.');
+        return Promise.resolve().then(function(){ return PLOT.buriedAnywhere(id) }).catch(function(){ throw {say:'We couldn\u2019t check whether #'+id+' is buried. Nothing was sent. Try again in a minute.'} }) })
+      .then(function(grave){
+        if(grave) throw {say:'#'+id+' is buried, so it can\u2019t be drowned. Nothing was sent.'};
         if(wkey()!==w) throw {say:'You switched wallets. Nothing was sent.'};
         say('Confirm it in your wallet. Check that it says #'+id+'.'); return WALLET.send({to:CLAYSONS_CA,data:data}) })
       .then(function(tx){ say('#'+id+' is sinking\u2026');
@@ -4864,7 +4874,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       .catch(function(e){ burning=false; if($('burnType')) $('burnType').disabled=false; if($('burnBack')) $('burnBack').disabled=false; burnUI(); tellBurn(e&&e.code===4001?'Changed your mind? #'+id+' is still in your wallet.':e==='chain'?'Switch your wallet to Robinhood Chain, then try again.':e==='connect'?'Connect your wallet first.':(e&&e.say)||(done?'Something slipped. Check your wallet before you try again.':'Something slipped. Nothing was burned.')) }) });
     document.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('[data-card="post"]')) setTimeout(function(){ if(burning) return; burnStep=0; $('burnBox').innerHTML=''; tellBurn(''); burnUI() },0) });
     // a page left open over midnight wakes up by itself
-    (function(){ var t=OPENS-Date.now(); if((LAKE_CA||HELL_CA)&&t>0&&t<2e9) setTimeout(function(){ pickUI(); burnUI() },t+500) })();
+    [OPENS,SHUT].forEach(function(at){ var t=at-Date.now(); if((LAKE_CA||HELL_CA)&&t>0&&t<2e9) setTimeout(function(){ pickUI(); burnUI() },t+500) });
     $('riteSample').addEventListener('click',function(e){ e.stopPropagation(); perform({id:81,c15:2},true) });
     $('swimUp').addEventListener('click',function(){ show(from) });
     var before=cur, sh=window.__scene; window.__scene=function(n){ if(sh) sh(n); if(n!=='post') out();
@@ -4874,7 +4884,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   show(location.hash.slice(1)||'exterior');
   setTimeout(SAVES.start,900);
   // 2026-12-03: players with an old tab open kept playing an old build (the harpoon ending). Check for a newer build and offer a reload.
-  (function(){ var BUILD='2026-12-31-no-date'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
+  (function(){ var BUILD='2027-01-01-seven-f'; if(!/claysons\.xyz$/.test(location.hostname)) return; var told=false;
     function check(){ if(told) return; fetch(location.pathname+'?build='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.text():'' }).then(function(t){ var m=/var BUILD='([^']+)'/.exec(t||''); if(m&&m[1]!==BUILD){ told=true;
       var d=document.createElement('div'); d.setAttribute('role','status'); d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;background:#2a1a12;color:#f4e6c8;border-radius:18px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;gap:10px;align-items:center;font-size:14px;max-width:calc(100vw - 32px)';
       d.innerHTML='<span><b>The cabin has been updated.</b> Your karma and keys are kept.</span>'; var b=document.createElement('button'); b.type='button'; b.className='btn green'; b.textContent='Reload'; b.onclick=function(){ location.reload() }; d.appendChild(b); document.body.appendChild(d) } }).catch(function(){}) }
