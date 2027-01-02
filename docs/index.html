@@ -827,7 +827,10 @@ body.plotting .mmap,body.plotting #mmap{display:none}
 #pCandle i,#pMatch::before{content:"";position:absolute;left:50%;top:-20%;width:34%;height:28%;translate:-50% 0;border-radius:50% 50% 50% 50%/68% 68% 32% 32%;background:radial-gradient(ellipse at 50% 78%,#fff6c8 0 22%,#ffc94d 45%,#f2811d 78%);box-shadow:0 0 34px 14px rgba(255,180,70,.38);animation:pFlame .7s steps(4) infinite alternate;display:none}
 #pCandle.lit i{display:block}@keyframes pFlame{from{transform:scale(1) rotate(-3deg)}to{transform:scale(.9,1.12) rotate(4deg)}}
 #pCandle u{position:absolute;inset:-34% -45% auto;aspect-ratio:1;border-radius:50%;display:none;background:conic-gradient(#ffd23f calc(var(--h,0)*1%),rgba(255,255,255,.18) 0);-webkit-mask:radial-gradient(closest-side,transparent 82%,#000 84%);mask:radial-gradient(closest-side,transparent 82%,#000 84%)}
-#pCandle.hold u{display:block}#pCandle.hold img{animation:pNudge .5s steps(3) infinite}
+#pCandle.hold u{display:block}#pCandle.hold i{display:block;scale:calc(.35 + var(--h,0)*.0075)}#pCandle.cup u{background:conic-gradient(#8fd46a calc(var(--h,0)*1%),rgba(255,255,255,.18) 0)}
+#plot.gust #pCandle:not(.cup) i{rotate:-38deg;translate:-90% 12%}
+#pWind{position:absolute;right:-6%;bottom:30%;z-index:9;white-space:nowrap;padding:5px 12px 7px;border-radius:14px;background:#2b1a14;color:#fbe9c8;font:700 14px/1.2 var(--clay),sans-serif;box-shadow:inset 0 1px 1px rgba(255,236,214,.2),0 2px 0 #170d0a;pointer-events:none}#pWind[hidden]{display:none}#plot.gust #pWind{background:#7d2a1c}
+#plot::after{content:"";position:absolute;inset:25% -45% 4%;z-index:8;pointer-events:none;opacity:0;background:repeating-linear-gradient(176deg,transparent 0 46px,rgba(255,255,255,.34) 47px 49px,transparent 51px 88px);-webkit-mask:linear-gradient(90deg,transparent,#000 30% 60%,transparent);mask:linear-gradient(90deg,transparent,#000 30% 60%,transparent);-webkit-mask-size:45% 100%;mask-size:45% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}#plot.gust::after{opacity:1;animation:pWindy .55s linear infinite}@keyframes pWindy{from{-webkit-mask-position:160% 0;mask-position:160% 0}to{-webkit-mask-position:-60% 0;mask-position:-60% 0}}
 #pCrow{width:27%;transition:left .35s,bottom .35s;cursor:pointer!important}#pCrow.flip{transform:scaleX(-1)}
 #pHand{left:57%;width:21%;bottom:14%;cursor:pointer!important;overflow:hidden}#pHand img{animation:pWave 1.6s steps(6) infinite alternate;transform-origin:50% 100%}@keyframes pWave{from{rotate:-5deg}to{rotate:6deg}}
 #coffin{position:absolute;z-index:4;left:50.4%;top:51%;width:23%;translate:-50% -50%;transition:width 1.9s steps(16),filter 1.9s}
@@ -845,7 +848,7 @@ body.plotting .mmap,body.plotting #mmap{display:none}
 #pHud .pv{margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,236,214,.15);font-size:12px;color:#d8c8b4}#pHud .pv button{appearance:none;border:0;border-radius:99px;margin:3px 2px 0;padding:5px 10px;background:#5a4136;color:#fff;font:inherit;cursor:pointer}
 #pHud .ppick{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:8px;max-height:min(34vh,250px);overflow:auto;margin:9px 0 0;padding:3px}#pHud .ppick button{appearance:none;border:0;border-radius:12px;padding:3px 3px 5px;background:#1b110c;color:#f3e6d0;font:inherit;font-size:12px;cursor:pointer}#pHud .ppick img{display:block;width:100%;aspect-ratio:1;border-radius:10px;margin-bottom:3px}#pHud .ppick [aria-pressed=true]{box-shadow:0 0 0 3px #e9c46a}
 #pHud .pgo{appearance:none;border:0;border-radius:50%;width:34px;height:34px;margin:0 10px;background:#5a4136;color:#fff;font-size:22px;line-height:1;cursor:pointer}#pHud .plink{appearance:none;border:0;background:none;color:#ffd98a;font:inherit;font-size:12px;text-decoration:underline;padding:4px 6px;cursor:pointer}
-@media (prefers-reduced-motion:reduce){#pStone.rise,#pHand img,#pCandle i,#soil img{animation:none}#coffin,#coffin *{transition-duration:.01s!important}}
+@media (prefers-reduced-motion:reduce){#pStone.rise,#pHand img,#pCandle i,#soil img,#plot.gust::after{animation:none}#coffin,#coffin *{transition-duration:.01s!important}}
 /* one drowned Clayson: the box is its chain, from the ring on the block (bottom) up to the collar (top). The picture hangs from the top, collar on the chain */
 .sunk,.stock{position:absolute;z-index:4;translate:-50% -100%;appearance:none;border:0;background:none;padding:0;cursor:pointer;transform-origin:50% 100%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .sunk{cursor:grab}.stock{cursor:grab}.held .sunk,.held .stock{cursor:grabbing}
@@ -2312,7 +2315,13 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       location.replace(location.pathname+location.search+'#exterior'); location.reload() }
     // the graves with more visits win, but every Clayson buried in either game stays buried
     function bothGraves(a,b){ if(!a||!b||a.w!==b.w) return !a||b&&(b.n||0)>(a.n||0)?b:a; var g=JSON.parse(JSON.stringify((b.n||0)>(a.n||0)?b:a)), x=(b.n||0)>(a.n||0)?a:b;
-      x.ids.forEach(function(id){ if(g.ids.indexOf(id)<0){ g.ids.push(id); g.at[id]=x.at[id] } }); (x.sigs||[]).forEach(function(q){ if(!(g.sigs=g.sigs||[]).some(function(y){ return y.sig===q.sig })) g.sigs.push(q) }); return g }
+      if(a.mudd||b.mudd){ g.mudd=g.mudd||{}; Object.keys(x.mudd||{}).forEach(function(id){ g.mudd[id]=Math.max(g.mudd[id]||0,x.mudd[id]) }) }
+      x.ids.forEach(function(id){ if(g.ids.indexOf(id)<0){ g.ids.push(id); g.at[id]=x.at[id] } }); (x.sigs||[]).forEach(function(q){ if(!(g.sigs=g.sigs||[]).some(function(y){ return y.sig===q.sig })) g.sigs.push(q) });
+      // dug up in either game means dug up, unless it was buried again later. Its MUDD is then what the game that knows about the digging says
+      (x.digs||[]).forEach(function(q){ if(!(g.digs=g.digs||[]).some(function(y){ return y.sig===q.sig })) g.digs.push(q) });
+      var gu=g.up||{}, xu=x.up||{}; Object.keys(xu).concat(Object.keys(gu)).forEach(function(id){ var k=(xu[id]||0)>(gu[id]||0)?x:g, u=Math.max(xu[id]||0,gu[id]||0); if(xu[id]!==gu[id]&&g.mudd) g.mudd[id]=((k===x?x:(b.n||0)>(a.n||0)?b:a).mudd||{})[id]||0;
+        (g.up=g.up||{})[id]=u; if(u>=Math.max(a.at[id]||0,b.at[id]||0)) g.ids=g.ids.filter(function(i){ return i!==+id }); else g.at[id]=Math.max(a.at[id]||0,b.at[id]||0) });
+      return g }
     function merge(n,o){ var a=n.opened, b=o.opened; if(a||b) n.opened={n:Math.max(a&&a.n||0,b&&b.n||0),s:Math.max(a&&a.s||0,b&&b.s||0)};
       var ab=n.openedBy||{}, bb=o.openedBy||{}; Object.keys(bb).forEach(function(w){ var x=ab[w]||{n:0,s:0}, y=bb[w]; ab[w]={n:Math.max(x.n||0,y.n||0),s:Math.max(x.s||0,y.s||0)} }); if(Object.keys(ab).length) n.openedBy=ab;
       var g=(n.gifts||[]).slice(); (o.gifts||[]).forEach(function(x){ var m=g.filter(function(y){ return y.id===x.id&&y.at===x.at })[0]; if(!m) g.push(x); else if(x.traded&&!m.traded) for(var k in x) m[k]=x[k] }); if(g.length) n.gifts=g;
@@ -2368,7 +2377,9 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       // Phones keep the page open in the background, so coming back to it checks for a newer game from another device. Not while the wallet is being asked something.
       var left=0; document.addEventListener('visibilitychange',function(){ if(document.hidden){ left=Date.now(); push(false,true); return }
         var d=$('okpop'); if(left&&Date.now()-left>20000&&active()&&!window.__noSave&&!WALLET.asking()&&!(d&&!d.hidden)) pull() }) }
-    return {on:ON,ui:ui,enable:enable,off:off,start:start,push:push,use:use,graves:graves,kept:kept,mine:function(){ return active()&&ready&&!pick },never:function(){ return !!K.st.verified&&c.no===K.st.verified }} })();
+    // a visit or a signed burial, for the server to write down with its own clock. Nothing here touches the saved game
+    function tell(o){ return active()?call(o):Promise.reject('save') }
+    return {on:ON,tell:tell,ui:ui,enable:enable,off:off,start:start,push:push,use:use,graves:graves,kept:kept,mine:function(){ return active()&&ready&&!pick },never:function(){ return !!K.st.verified&&c.no===K.st.verified }} })();
   $('wskipB').addEventListener('click',function(){ closeCard() });
   WALLET.label(); SAVES.ui();
   $('pform').addEventListener('submit',function(e){
@@ -4478,7 +4489,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   })();
 
   // ---- George 2026-12-28: your own graves. Any original with no mask that wasn't drowned or burned
-  // can be laid to rest here, and its holder comes back daily to tend the plot for grave tokens. George 2026-12-31: holders of just one can bury it too. Holdings are checked when they bury and
+  // can be laid to rest here, and its holder comes back daily to tend the plot for MUDD. George 2026-12-31: holders of just one can bury it too. Holdings are checked when they bury and
   // every day they earn. Later, once everything is over, a wallet with just one finds it in a coffin instead, and gets it back the day it holds a second ----
   // Nothing on chain yet, and the holder keeps the Clayson. Burial goes on the chain later for whoever buried, so each burial is signed
   // (free, the Claysons' numbers are in the signed text) and kept in K.st.graves.sigs, which the wallet's save carries to George's sheet. No record, no burial. One visit a day looks after all of a wallet's graves. The day turns over at midnight Pacific.
@@ -4486,14 +4497,21 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   // The lone coffin has its own switch and stays OFF until George says so: set COFFIN_OPEN to true. Until then a wallet with just one sees no coffin. A lone Clayson that was buried never gets it.
   // ?grave=93,81#plot previews the game and ?grave=93#plot the lone coffin; neither saves anything.
   var GRAVES_FROM=Date.parse('2027-01-01T00:00:00-08:00'), COFFIN_OPEN=false, LOCK_END=Date.parse('2027-08-13T00:00:00-07:00');
-  // George 2026-12-28: burial has no liquidity and earns less than drowning. Grave tokens are points only, never WETH, and nothing here may suggest they are worth money.
-  // They sit in the player's save. The save lives in the browser and can be faked, so before they count for anything outside this game the visits have to be checked on a server.
-  // GRAVE_REWARD is the plug for that: set it to a function and it gets {wallet,ids,day,streak,visits,earned,tokens} once per finished day.
-  var TOKENS={visit:1,7:3,13:6,30:15}; // one a day, plus a bonus on the 7th, 13th and 30th day in a row
-  var GRAVE_REWARD=null;
+  // George 2027-01-02: "a candle lighting game as well as a Tend to their Tomb game, providing flowers and cleaning their plot to earn more MUDD". Three jobs a day, MUDD for each, and every
+  // grave gathers its own: it stays with that grave, and never adds to a drowned Clayson's MUDD. It ends when the lake's MUDD does, August 13, 2027.
+  // MUDD is points, and nothing here may suggest it is worth money. The jobs happen in the player's browser and can be faked, so K.st.graves.mudd is only a note: whatever pays from it has to cap
+  // it at a full day's PAY for each day since the signed burial, for as long as the chain shows that wallet owning the Clayson.
+  // George agreed 2027-01-02: 6,500 a day for a fully tended grave
+  var PAY={candle:1300,flowers:2600,clean:2600};
+  // George 2027-01-02: "only the buried can be unburied". Digging up is built but OFF: what it costs isn't decided, and nothing on the site may mention it until George says so. ?grave=93,81&dig#plot shows it.
+  // Before August 13 it costs that share of the grave's MUDD and the streak, and the Clayson can't go back in the ground for that many days. After that it's free.
+  // Before switching it on: the lake's contract still refuses a dug-up Clayson until its number is taken off the burial list there, and the drowning card doesn't know that.
+  var DIG_OPEN=false, DIG={cost:.5,wait:13};
   var PLOT=window.PLOT=(function(){
     var own={}, ready=false, skip=0, pv=((/[?&]grave=([\d,]+)/.exec(location.search)||[])[1]||'').split(',').map(Number).filter(function(n,i,a){ return n>0&&n<1301&&a.indexOf(n)===i }), PV=pv.length>0, OPEN=PV||Date.now()>=GRAVES_FROM, pg=null, step=0, at=0, pick=null, chosen=[], bare={}, masks={}, asking=false, out=0, sworn=null, BURY=ONSITE?'bury/':'https://claysons.xyz/bury/', box=$('plot'), hud=$('pHud'), IMG='img/plot/', calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-    var DO={leaves:['Sweep the leaves','Swipe the leaves away.'],moss:['Scrub the moss','Rub the moss until it comes off.'],weeds:['Pull the weeds','Drag each weed up and out.'],candle:['Light the candle','Press and hold the candle, and keep still.'],flowers:['Leave flowers','Pick the three daisies.'],crow:['Chase the crow','Tap the crow. It won\u2019t go easily.']}, KINDS=Object.keys(DO);
+    var DO={candle:['Light the candle','Press the candle to strike a match. Hold when the wind blows, and let go when it drops.'],flowers:['Leave flowers','Pick the three daisies.'],leaves:['Sweep the leaves','Swipe the leaves away.'],moss:['Scrub the moss','Rub the moss until it comes off.'],weeds:['Pull the weeds','Drag each weed up and out.'],crow:['Chase the crow','Tap the crow. It won\u2019t go easily.']}, CLEAN=['leaves','moss','weeds','crow'];
+    function job(k){ return CLEAN.indexOf(k)<0?k:'clean' }
+    var JOB={candle:'Candle',flowers:'Flowers',clean:'Cleaning'};
     function day(){ var p={}; new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date()).forEach(function(x){ p[x.type]=+x.value }); return Date.UTC(p.year,p.month-1,p.day)/864e5+skip }
     function date(d){ return new Date(d*864e5).toLocaleDateString('en-US',{timeZone:'UTC',month:'long',day:'numeric',year:'numeric'}) }
     // the originals this wallet holds. A drowned one belongs to the lake and a burned one to nobody, so neither is ever in here
@@ -4510,26 +4528,39 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     function buried(){ var g=rec(), m=held(); return g?g.ids.filter(function(id){ return m.indexOf(id)>=0&&bare[id]!==false }):[] }
     // the ones that can still be laid to rest: no C1.5 was ever made from them. Unknown until the chain has answered
     function over(){ return !PV&&Date.now()>=BURIAL_END }
-    function above(){ if(over()) return []; var b=buried(); return held().filter(function(id){ return b.indexOf(id)<0&&(PV||bare[id]===true) }) }
+    function above(){ if(over()) return []; var b=buried(); return held().filter(function(id){ return b.indexOf(id)<0&&(PV||bare[id]===true)&&!resting(id) }) }
+    // dug up too recently to go back in
+    function resting(id){ var g=rec(), u=g&&g.up&&g.up[id]; return !!u&&paying()&&day()-u<DIG.wait }
     function known(){ return PV||ready&&!!masks[wkey()]&&held().every(function(id){ return bare[id]!==undefined }) }
     function ask(){ var w=wkey(), m=masks[w]; if(PV||!OPEN||!w||asking||!ready||!window.GRAVES||known()&&Date.now()-m.t<60000) return; asking=true;
       Promise.all([GRAVES.unmasked(held()),standHex(UPGRADES_CA,'0x70a08231'+w32(w)),GRAVES.lake()?standHex(GRAVES.lake(),'0x70a08231'+w32(w)):'0x0']).then(function(r){ for(var k in r[0]) bare[k]=r[0][k]; masks[w]={n:(parseInt(r[1],16)||0)+(parseInt(r[2],16)||0),t:Date.now()}; asking=false; refresh() }).catch(function(){ setTimeout(function(){ asking=false },5000) }) }
     function save(){ if(!PV) K.save() }
     function shuffle(a,seed){ a=a.slice(); for(var i=a.length;i>1;){ seed=(seed*1103515245+12345)&0x7fffffff; var j=(seed>>8)%i--, t=a[i]; a[i]=a[j]; a[j]=t } return a }
-    // a new day: what the missed days did to the grave, topped up to three chores
+    // a new day: the candle is out, the flowers are gone and there is cleaning to do, and more of it the longer nobody came
     function roll(g){ var t=day(); if(t<=g.seen) return; var miss=Math.max(0,t-g.last-1), m=g.mess;
       function add(k){ if(m.indexOf(k)<0) m.push(k) }
-      if(miss>=1){ add('candle'); add('leaves') } if(miss>=3){ add('weeds'); add('flowers'); g.wilt=1 } if(miss>=7){ add('moss'); add('crow') } if(miss>=13) g.lean=g.hand=1;
-      shuffle(KINDS,(g.ids[0]||1)*31+t*7).forEach(function(k){ if(m.length<3) add(k) }); g.did=[]; g.miss=miss; g.seen=t; save() }
-    function finish(k){ var g=rec(); if(!g||!buried().length||g.mess.indexOf(k)<0) return; g.mess.splice(g.mess.indexOf(k),1); g.did.push(k); if(k==='flowers') g.wilt=0;
-      if(g.did.length>=3&&g.last<day()){ g.streak=g.miss?1:g.streak+1; g.best=Math.max(g.best,g.streak); g.n++; g.last=day(); g.lean=0; var e=TOKENS.visit+(TOKENS[g.streak]||0); g.pts=(g.pts||0)+e; $('pStone').classList.remove('lean');
-        if(GRAVE_REWARD&&!PV) try{ GRAVE_REWARD({wallet:g.w,ids:buried(),day:g.last,streak:g.streak,visits:g.n,earned:e,tokens:g.pts}) }catch(e){}
-        K.toast((TOKENS[g.streak]?'<b>'+g.streak+' days in a row.</b> The crow is starting to respect you.':'<b>'+name()+' easy tonight.</b> Come back tomorrow.')+'<br><small>+'+e+' grave token'+(e===1?'':'s')+'</small>') }
-      save(); say() }
+      add('candle'); add('flowers'); if(miss>=1) add('leaves'); if(miss>=3){ add('weeds'); g.wilt=1 } if(miss>=7){ add('moss'); add('crow') } if(miss>=13) g.lean=g.hand=1;
+      shuffle(CLEAN,(g.ids[0]||1)*31+t*7).forEach(function(k){ if(m.length<4) add(k) }); g.did=[]; g.paid=[]; g.miss=miss; g.seen=t; save() }
+    function finish(k){ var g=rec(), b=buried(), j=job(k), t=day(), p, all; if(!g||!b.length||g.mess.indexOf(k)<0) return; g.mess.splice(g.mess.indexOf(k),1); g.did.push(k); if(k==='flowers') g.wilt=0; g.paid=g.paid||[];
+      if(g.paid.indexOf(j)<0&&!g.mess.some(function(x){ return job(x)===j })){ g.paid.push(j); p=paying()?PAY[j]:0; g.mudd=g.mudd||{}; if(p) b.forEach(function(id){ g.mudd[id]=(g.mudd[id]||0)+p });
+        // a row in the check-in sheet, dated by its server: a visit can't be claimed for a day that has passed, or a day's work counted twice
+        if(!PV&&p){ if(window.CHECKIN) CHECKIN(g.w,'tend '+j,b.length); (g.owe=g.owe||[]).push({j:j,t:t}); tell() }
+        all=g.paid.length>=3&&g.last<t; if(all){ g.streak=g.miss?1:g.streak+1; g.best=Math.max(g.best,g.streak); g.n++; g.last=t; g.lean=0; $('pStone').classList.remove('lean') }
+        K.toast((all?'<b>'+name()+' easy tonight.</b> Come back tomorrow.':'<b>'+{candle:'The candle is lit.',flowers:'Fresh daisies.',clean:'Spotless.'}[j]+'</b>')+(p?'<br><small>+'+p.toLocaleString('en-US')+' MUDD'+(b.length>1?' in each of your '+b.length+' graves':' in #'+b[0]+'\u2019s grave')+'</small>':'')) }
+      save(); if(all&&!PV) SAVES.push(); say() }
+    // George 2027-01-02: MUDD decides who can make something later, so the save server writes each visit and each burial down with its own clock (the Visits and Graves tabs).
+    // Sent one at a time and tried again until it answers. A visit that never got through by midnight is lost. An older script that doesn't know these answers "op", and then only the check-in rows count
+    var telling=false, hush=0;
+    function tell(){ var g=PV?null:rec(), t=day(), q, v; if(!g||telling||Date.now()<hush||!SAVES.mine()) return; g.owe=(g.owe||[]).filter(function(x){ return x.t===t });
+      q=(g.sigs||[]).filter(function(x){ return !x.on })[0]; v=g.owe[0]; if(!q&&!v) return; telling=true;
+      SAVES.tell(q?{op:'grave',oath:{msg:q.msg,sig:q.sig}}:{op:'visit',game:v.j}).then(function(r){ telling=false; if(r.err==='op'){ hush=Date.now()+36e5; return }
+        if(r.ok||r.err==='oath'||r.err==='game'||r.err==='over'){ if(q) q.on=r.ok?1:-1; else g.owe=g.owe.filter(function(x){ return x!==v }); save(); tell() } else hush=Date.now()+3e4 }).catch(function(){ telling=false; hush=Date.now()+3e4 }) }
+    function paying(){ return day()<Date.UTC(2027,7,13)/864e5 }
+    function mudd(id){ var g=rec(); return g&&g.mudd&&g.mudd[id]||0 }
     function name(){ var b=buried(); return b.length>1?'All '+b.length+' graves rest':'#'+b[0]+' rests' }
     // ---- drawing ----
     function it(cls,style,img,label,k){ return '<button type="button" class="it '+cls+'" data-k="'+k+'" style="'+style+'" aria-label="'+label+'"><img src="'+IMG+img+'.webp?v=1" alt=""></button>' }
-    function draw(rise){ var b=buried(), g=b.length?rec():null, h=''; at=(at+b.length)%Math.max(1,b.length); var id=b[at];
+    function draw(rise){ stopHold(); var b=buried(), g=b.length?rec():null, h=''; at=(at+b.length)%Math.max(1,b.length); var id=b[at];
       h='<div id="pStone" class="'+(g&&g.lean?'lean':'')+(rise?' rise':'')+'"><img src="'+IMG+'stone.webp?v=1" alt="'+(g?'The headstone of Clayson #'+id:'A blank headstone')+'"><div id="pFace">'+(g?'<img src="'+ART+id+'.jpg" alt=""><b>#'+id+'</b><small>'+date(g.at[id]||g.last)+'</small>':'')+'</div>';
       function has(k){ return g&&g.mess.indexOf(k)>=0 }
       if(has('moss')) [[4,56,-6],[50,60,8],[24,30,3],[62,24,-10]].forEach(function(p,i){ h+=it('moss','left:'+p[0]+'%;top:'+p[1]+'%;width:46%;--r:'+p[2]+'deg','moss'+(i%2+1),'Moss on the stone','moss') });
@@ -4541,7 +4572,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
         if(has('leaves')) [[6,20,1,20],[26,10,2,-30],[45,18,3,10],[64,10,1,120],[79,21,2,60],[24,24,3,-70]].forEach(function(p){ h+=it('leaf','left:'+p[0]+'%;bottom:'+p[1]+'%;--r:'+p[3]+'deg','leaf'+p[2],'A fallen leaf','leaves') });
         if(g.hand) h+=it('','','hand','A hand coming out of the dirt','hand').replace('<button','<button id="pHand"');
         if(has('crow')) h+=it('','left:36%;bottom:73%','crow','The crow','crow').replace('<button','<button id="pCrow"');
-        h+='<button type="button" id="pCandle" class="it'+(has('candle')?'':' lit')+'" data-k="candle" aria-label="'+(has('candle')?'The candle, unlit':'The candle, lit')+'"><img src="'+IMG+'candle.webp?v=1" alt=""><i></i><u></u></button>' }
+        h+='<button type="button" id="pCandle" class="it'+(has('candle')?'':' lit')+'" data-k="candle" aria-label="'+(has('candle')?'The candle, unlit':'The candle, lit')+'"><img src="'+IMG+'candle.webp?v=1" alt=""><i></i><u></u></button><span id="pWind" role="status" hidden></span>' }
       box.innerHTML=h; say(); fit() }
     // the grave stands just above the panel, whatever the screen
     function fit(){ if(cur!=='plot') return; var s=$('s-plot').getBoundingClientRect(), p=hud.getBoundingClientRect(), top=innerWidth<700?112:70, h=Math.max(190,Math.min(p.top-top-4,innerWidth*1.25,600)); box.style.width=h*.75+'px'; box.style.top=(p.top-6-h/2-s.top)+'px' }
@@ -4557,16 +4588,27 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
           if(e!=='connect') K.toast('<b>Nothing was recorded.</b> '+(e==='chain'?'We couldn\u2019t check your Claysons just now. Try again in a minute.':e==='gone'?(ids.length>1?'One of these isn\u2019t':'#'+ids[0]+' isn\u2019t')+' in your wallet any more.':e==='never'?'This wallet type can\u2019t sign a burial record yet.':e==='save'?'Turn on saving for this wallet first. It\u2019s free.':e&&e.code===4001?'You can sign whenever you\u2019re ready.':'Your wallet didn\u2019t sign. Try again.'),true); if(cur==='plot') say() }) }
     // buried before the signing was added: still needs its signature
     function unsigned(){ var g=rec(), done=[]; if(PV||!g||over()) return []; (g.sigs||[]).forEach(function(q){ done=done.concat(q.ids) }); return buried().filter(function(id){ return done.indexOf(id)<0 }) }
-    function post(){ SAVES.push().then(function(){ if(cur==='plot') say() }) }
+    function post(){ tell(); SAVES.push().then(function(){ if(cur==='plot') say() }) }
     function record(){ var w=wkey(); oath(unsigned(),w,function(q){ var g=rec(); if(!g) return; (g.sigs=g.sigs||[]).push(q); save(); CHECKIN(w,'bury #'+q.ids[0]+(q.ids.length>1?' +'+(q.ids.length-1):''),q.ids.length); post() }) }
     function onward(){ var ids=chosen.slice(), id=ids[0], w=wkey(); if(!id) return; if(!PV&&!step&&!sworn) return oath(ids,w,function(q){ sworn=q; onward() }); step++;
       if(step===1) $('coffin').classList.add('shut'); if(step===2) $('coffin').classList.add('down');
       if(step>2) for(var i=0;i<33;i++) if(i%3===step-3){ var d=new Image(); d.src=IMG+'mound.webp?v=1'; d.alt=''; d.style.cssText='left:'+(-8+(i*7%5-2)*4)+'%;top:'+(i*2.75-3)+'%;scale:'+(i*5%7<3?-1:1)+' 1;z-index:'+i+';animation-delay:'+(i/80)+'s'; $('soil').appendChild(d) }
       if(step<5){ say(); return } hud.querySelectorAll('button').forEach(function(b){ b.disabled=true });
       setTimeout(function(){ if(wkey()!==w||ids.some(function(x){ return above().indexOf(x)<0 })){ enter(); return } var t=day(), g=rec(), first=!buried().length;
-        if(!g) g={w:w,ids:[],at:{},best:1,n:0,pts:0}; if(first&&g.last!==t){ g.last=g.seen=t; g.streak=1; g.n++; g.pts+=TOKENS.visit; g.mess=[]; g.did=[]; g.miss=g.lean=g.hand=g.wilt=0 }
-        ids.forEach(function(x){ if(g.ids.indexOf(x)<0) g.ids.push(x); g.at[x]=t }); if(PV) pg=g; else { K.st.graves=g; (g.sigs=g.sigs||[]).push(sworn) } save(); if(!PV){ if(window.CHECKIN) CHECKIN(w,'bury #'+id+(ids.length>1?' +'+(ids.length-1):''),ids.length); post() } sworn=null; step=0; chosen=[]; pick=null; at=buried().indexOf(id); $('s-plot').classList.remove('bury'); draw(true); if(window.GRAVES) GRAVES.draw();
+        if(!g) g={w:w,ids:[],at:{},best:0,n:0,mudd:{}}; if(first&&g.last!==t){ g.last=g.seen=t-1; g.streak=0; g.mess=[]; g.did=[]; g.miss=g.lean=g.hand=g.wilt=0 }
+        ids.forEach(function(x){ if(g.ids.indexOf(x)<0) g.ids.push(x); g.at[x]=t }); roll(g); if(PV) pg=g; else { K.st.graves=g; (g.sigs=g.sigs||[]).push(sworn) } save(); if(!PV){ if(window.CHECKIN) CHECKIN(w,'bury #'+id+(ids.length>1?' +'+(ids.length-1):''),ids.length); post() } sworn=null; step=0; chosen=[]; pick=null; at=buried().indexOf(id); $('s-plot').classList.remove('bury'); draw(true); if(window.GRAVES) GRAVES.draw();
         if(cur==='plot') K.toast('<b>Here '+(ids.length>1?'lie '+ids.length+' Claysons':'lies Clayson #'+id)+'.</b> '+(ids.length>1?'Their graves are':'The grave is')+' yours to look after.') },calm?300:1500) }
+    // ---- digging one up ----
+    var digging=0, loss=0;
+    function cost(id){ return paying()?Math.floor(mudd(id)*DIG.cost):0 }
+    function unearth(id){ var w=wkey(), q, lost; if(PV) return up2(id);
+      hud.querySelectorAll('button').forEach(function(b){ b.disabled=true });
+      (SAVES.mine()?Promise.resolve():SAVES.enable()).then(function(){ if(!SAVES.mine()) throw 'save'; return WALLET.sign('dig up','#'+id) }).then(function(R){ q={ids:[id],msg:R.msg,sig:R.sig}; if(R.w!==w||wkey()!==w) throw 'gone'; return SAVES.tell({op:'grave',oath:{msg:R.msg,sig:R.sig}}) })
+        .then(function(r){ if(!r.ok) throw 'server'; q.on=1; var g=rec(); if(!g) return; (g.digs=g.digs||[]).push(q); if(window.CHECKIN) CHECKIN(w,'dig up #'+id,1); up2(id); SAVES.push() })
+        .catch(function(e){ if(e!=='connect') K.toast('<b>The dirt didn\u2019t move.</b> '+(e==='save'?'Turn on saving for this wallet first. It\u2019s free.':e==='server'||e instanceof TypeError?'We couldn\u2019t record it just now. Try again in a minute.':'Your wallet didn\u2019t sign. Try again.'),true); if(cur==='plot') say() }) }
+    function up2(id){ var g=rec(), c=$('coffin'); loss=cost(id); g.ids=g.ids.filter(function(x){ return x!==id }); (g.up=g.up||{})[id]=day(); if(loss) g.mudd[id]-=loss; if(paying()) g.streak=0; save(); digging=0; out=id;
+      if(cur!=='plot') return; coffin(id,true); $('s-plot').classList.add('bury'); say(); if(window.GRAVES) GRAVES.draw();
+      setTimeout(function(){ c.classList.remove('down') },60); setTimeout(function(){ c.classList.remove('shut'); c.classList.add('up') },calm?100:1900) }
     // George 2026-12-28: the coffin comes back up, the lid goes, and the first Clayson is back
     function rise(){ var id=rising(), c=$('coffin'); if(!id) return; out=id; if(PV) pg.lone=0; else delete K.st.coffin; save(); say(); c.classList.remove('down');
       setTimeout(function(){ c.classList.remove('shut'); c.classList.add('up'); K.toast('<b>#'+id+' is back.</b> You found it some company.') },calm?100:1900) }
@@ -4575,54 +4617,67 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     function row(h){ return '<div class="row">'+h+'</div>' }
     function bt(p,t,c){ return '<button class="btn'+(c||'')+'" type="button" data-p="'+p+'">'+t+'</button>' }
     function say(){ var b=buried(), g=b.length?rec():null, up=above(), h='', r=rising();
-      if(out) h='<h3>#'+out+' rose from the grave</h3><p>It isn\u2019t alone any more, so it doesn\u2019t need the coffin.</p>'+row(bt('back','Good to see you',' green'));
+      if(digging&&!out){ var d=cost(digging); h='<h3>Dig up #'+digging+'?</h3><p>'+(paying()?(d?'You lose <b>'+d.toLocaleString('en-US')+' of its '+mudd(digging).toLocaleString('en-US')+' MUDD</b>, and your':'Your')+' streak starts over. It can\u2019t be buried again for '+DIG.wait+' days. You keep the Clayson.':'The wait is over, so it costs nothing.')+'</p>'+row(bt('unearth',PV?'Dig it up':'Sign and dig')+bt('rest','Let it rest',' green')) }
+      else if(out&&rec()&&(rec().up||{})[out]) h='<h3>#'+out+' is out of the ground</h3><p>'+(loss?loss.toLocaleString('en-US')+' MUDD stayed in the dirt. ':'')+'It blinks at you. It was sleeping.</p>'+row(bt('back','Come on, then',' green'));
+      else if(out) h='<h3>#'+out+' rose from the grave</h3><p>It isn\u2019t alone any more, so it doesn\u2019t need the coffin.</p>'+row(bt('back','Good to see you',' green'));
       else if(!OPEN) h='<h3>The ground is still frozen</h3><p>Nobody can be laid to rest yet. Come back soon.</p>';
       else if(over()&&!b.length) h='<h3>Burial is over</h3><p>No more Claysons can be laid to rest.</p>';
       else if(r) h='<h3>Something is knocking</h3><p>You hold more than one Clayson now. #'+r+' wants out.</p>'+row(bt('rise','Let it out',' green'));
       else if(alone()) h='<h3>#'+alone()+' is all alone</h3><p>One Clayson on its own gets a coffin. Bring it a second one and it climbs back out. </p>';
       else if(chosen.length&&!pick){ var s=STEPS[Math.min(step,4)]; h='<h3>Lay '+who()+' to rest</h3><p>'+s[1]+'</p>'+row(bt('next',s[0],' green')) }
       else if(pick) h='<h3>Who goes in the ground?</h3><p>Buried Claysons can\u2019t be drowned. They\u2019re locked in until Friday, August 13, 2027.</p><div class="ppick">'+up.map(function(id){ return '<button type="button" data-id="'+id+'" aria-pressed="'+(chosen.indexOf(id)>=0)+'"><img src="'+ART+id+'.jpg" alt="" loading="lazy">#'+id+'</button>' }).join('')+'</div>'+row((chosen.length?bt('dig','Bury '+who(),' green'):'')+bt('all','Pick all '+up.length)+(b.length?bt('no','Not now'):''));
-      else if(!g) h=!wkey()&&!PV?'<h3>Lay a Clayson to rest</h3><p>Connect your wallet to bury a Clayson and look after its grave.</p>'+row(bt('wallet','Connect wallet')):!known()?'<h3>Looking through your Claysons\u2026</h3>':'<h3>Nobody to bury</h3><p>Only originals that never got a mask, and weren\u2019t drowned or burned, are laid to rest here.</p>';
+      else if(!g) h=!wkey()&&!PV?'<h3>Lay a Clayson to rest</h3><p>Connect your wallet to bury a Clayson and look after its grave.</p>'+row(bt('wallet','Connect wallet')):!known()?'<h3>Looking through your Claysons\u2026</h3>':held().some(resting)?'<h3>The ground is still loose</h3><p>A dug-up Clayson has to wait '+DIG.wait+' days before it can be buried again.</p>':'<h3>Nobody to bury</h3><p>Only originals that never got a mask, and weren\u2019t drowned or burned, are laid to rest here.</p>';
       else { var done=g.last>=day(), left=g.mess, c=left[0], many=b.length>1;
         h='<h3>'+(many?'<button type="button" class="pgo" data-turn="-1" aria-label="The grave before">\u2039</button>':'')+(done?name()+' easy':g.miss>=13?'Something is getting out':g.miss?'You were missed':'Look after '+(many?'your graves':'#'+b[0]))+(many?'<button type="button" class="pgo" data-turn="1" aria-label="The next grave">\u203A</button>':'')+'</h3>';
-        h+='<p>'+(done?(left.length?'Today counts. You can keep tidying.':'All done. Come back tomorrow.'):g.miss?'Nobody came for '+days(g.miss)+'. Any three chores start a new streak.':'Three chores today'+(many?' cover all '+b.length+' graves':'')+'.')+(c?' '+DO[c][1]:'')+'</p>';
-        if(left.length||g.did.length) h+='<ul>'+g.did.map(function(k){ return '<li class="ok">\u2713 '+DO[k][0]+'</li>' }).join('')+left.map(function(k,i){ return '<li'+(i?'':' class="now"')+'>'+DO[k][0]+'</li>' }).join('')+'</ul>';
-        h+='<p><small>'+(many?'Grave '+(at+1)+' of '+b.length+' \u00B7 ':'')+'Streak: <b>'+days(g.miss&&!done?0:g.streak)+'</b> \u00B7 Grave tokens: <b>'+(g.pts||0)+'</b></small>'+(up.length?' <button type="button" class="plink" data-p="more">Bury another</button>':'')+'</p>'+(PV?'':'<p><small>'+(unsigned().length?'<b>Your burial still needs your signature.</b> It\u2019s free. <button type="button" class="plink" data-p="record">Sign for it</button>':SAVES.kept()?'\u2713 Your burial is on record.':'<b>Your burial isn\u2019t on record yet.</b> '+(SAVES.mine()?'Keep this page open until this line changes.':'<button type="button" class="plink" data-p="saving">Turn on saving</button>'))+'</small></p>') }
+        h+='<p>'+(done?'All done. Come back tomorrow.':g.miss?'Nobody came for '+days(g.miss)+'. All three jobs start a new streak.':'Three jobs a day'+(paying()?', worth '+(PAY.candle+PAY.flowers+PAY.clean).toLocaleString('en-US')+' MUDD':'')+(many?', and they cover all '+b.length+' graves':'')+'.')+(c?' '+DO[c][1]:'')+'</p>';
+        h+='<ul>'+Object.keys(JOB).map(function(j){ var n=left.filter(function(k){ return job(k)===j }).length, ok=(g.paid||[]).indexOf(j)>=0; return '<li class="'+(ok?'ok':c&&job(c)===j?'now':'')+'">'+(ok?'\u2713 ':'')+JOB[j]+(paying()?' <small>+'+PAY[j].toLocaleString('en-US')+'</small>':'')+(!ok&&n>1?' ('+n+' left)':'')+'</li>' }).join('')+'</ul>';
+        h+='<p><small>'+(many?'Grave '+(at+1)+' of '+b.length+' \u00B7 ':'')+'Streak: <b>'+days(g.miss&&!done?0:g.streak)+'</b> \u00B7 MUDD in '+(many?'this grave':'the grave')+': <b>'+mudd(b[at]).toLocaleString('en-US')+'</b></small>'+(up.length?' <button type="button" class="plink" data-p="more">Bury another</button>':'')+(DIG_OPEN||PV&&/[?&]dig\b/.test(location.search)?' <button type="button" class="plink" data-p="digup">Dig it up</button>':'')+'</p>'+(PV?'':'<p><small>'+(unsigned().length?'<b>Your burial still needs your signature.</b> It\u2019s free. <button type="button" class="plink" data-p="record">Sign for it</button>':SAVES.kept()?'\u2713 Your burial is on record.':'<b>Your burial isn\u2019t on record yet.</b> '+(SAVES.mine()?'Keep this page open until this line changes.':'<button type="button" class="plink" data-p="saving">Turn on saving</button>'))+'</small></p>') }
       if(PV) h+='<div class="pv">Preview, not saved.'+(g&&!pick&&!chosen.length&&!out&&!r?' Skip '+[1,2,4,8,14].map(function(n){ return '<button type="button" data-skip="'+n+'">'+n+'d</button>' }).join('')+'<button type="button" data-p="sell">Sell down to one</button>':alone()?' <button type="button" data-p="buy">Get a second Clayson</button>':'')+'</div>';
       var sc=hud.querySelector('.ppick'), y=sc?sc.scrollTop:0; hud.innerHTML=h; sc=hud.querySelector('.ppick'); if(sc) sc.scrollTop=y }
     function dig(){ pick=null; step=0; $('s-plot').classList.add('bury'); coffin(chosen[0]); say() }
-    function enter(){ document.body.classList.toggle('plotting',cur==='plot'); hud.hidden=cur!=='plot'; if(cur!=='plot') return; ask();
-      var b=buried(), up=above(); one=alone(), r=rising(); step=out=0; sworn=null; chosen=[]; pick=null; $('s-plot').classList.toggle('bury',!!(one||r));
-      if(one){ if(PV){ pg=pg||{w:'',ids:[],at:{},best:1,n:0,pts:0}; pg.lone=one } else if(K.st.coffin!==one){ K.st.coffin=one; save() } } if(one||r){ coffin(one||r,true,true); say(); return }
+    function enter(){ stopHold(); document.body.classList.toggle('plotting',cur==='plot'); hud.hidden=cur!=='plot'; if(cur!=='plot') return; ask();
+      var b=buried(), up=above(); one=alone(), r=rising(); step=out=digging=0; sworn=null; chosen=[]; pick=null; $('s-plot').classList.toggle('bury',!!(one||r));
+      if(one){ if(PV){ pg=pg||{w:'',ids:[],at:{},best:0,n:0,mudd:{}}; pg.lone=one } else if(K.st.coffin!==one){ K.st.coffin=one; save() } } if(one||r){ coffin(one||r,true,true); say(); return }
       if(b.length) roll(rec());
       if(known()&&!b.length&&up.length&&!one) pick=1; draw() }
     hud.addEventListener('click',function(e){ e.stopPropagation(); var b=e.target.closest('button'); if(!b||b.disabled) return; var p=b.dataset.p, id=+b.dataset.id;
       if(id){ var i=chosen.indexOf(id); if(i<0) chosen.push(id); else chosen.splice(i,1); say() } else if(p==='all'){ chosen=above(); say() } else if(p==='dig') dig(); else if(p==='no'){ pick=null; chosen=[]; draw() } else if(p==='more'){ chosen=[]; pick=1; draw() }
-      else if(b.dataset.turn){ at+=+b.dataset.turn; draw() } else if(p==='rise') rise(); else if(p==='back') enter(); else if(p==='buy'){ pv=pv.concat(pv[0]===81?93:81); enter() } else if(p==='sell'){ pv=pv.slice(0,1); enter() } else if(p==='next') onward(); else if(p==='record') record(); else if(p==='saving') SAVES.enable().then(post); else if(p==='wallet') WALLET.open(); else if(b.dataset.skip){ skip+=+b.dataset.skip; enter() } });
+      else if(b.dataset.turn){ at+=+b.dataset.turn; draw() } else if(p==='rise') rise(); else if(p==='back') enter(); else if(p==='buy'){ pv=pv.concat(pv[0]===81?93:81); enter() } else if(p==='sell'){ pv=pv.slice(0,1); enter() } else if(p==='next') onward(); else if(p==='record') record(); else if(p==='digup'){ stopHold(); digging=buried()[at]; say() } else if(p==='rest'){ digging=0; say() } else if(p==='unearth') unearth(digging); else if(p==='saving') SAVES.enable().then(post); else if(p==='wallet') WALLET.open(); else if(b.dataset.skip){ skip+=+b.dataset.skip; enter() } });
     // ---- hands on the grave: swipe, rub, pull, hold, tap ----
     var on=null, timer=0;
     function gone(el,x,y,r){ if(el.classList.contains('gone')) return; var k=el.dataset.k; el.classList.add('gone'); el.disabled=true; el.style.opacity=''; el.style.transform='translate('+x+'px,'+y+'px) rotate('+r+'deg)'; if(!box.querySelector('.it[data-k="'+k+'"]:not(.gone)')) finish(k) }
     function rub(el,d){ var o=(el._o==null?1:el._o)-d; el._o=o; el.style.opacity=Math.max(.15,o); if(o<=0) gone(el,0,14,0) }
     function light(){ stopHold(); var c=$('pCandle'); if(!c||c.classList.contains('lit')) return; c.classList.add('lit'); c.setAttribute('aria-label','The candle, lit'); finish('candle') }
-    function stopHold(){ clearInterval(timer); timer=0; var c=$('pCandle'); if(c) c.classList.remove('hold') }
+    // George 2027-01-02: "a candle lighting game". The match catches, then the wind comes and goes: cup the flame (hold) while it blows, let it breathe (let go) when it drops. Full ring, lit candle
+    var flame=0, cup=false, gust=false, turn=0, then=0;
+    function wind(t){ var w=$('pWind'); if(w){ w.textContent=t; w.hidden=!t } }
+    function strike(){ var c=$('pCandle'); flame=34; gust=false; then=performance.now(); turn=then+1300; c.classList.add('hold'); c.style.setProperty('--h',flame); wind('It caught! Let it breathe'); timer=setInterval(blow,50) }
+    function blow(){ var c=$('pCandle'), t=performance.now(), d=Math.min(.2,(t-then)/1000); then=t; if(!c||cur!=='plot'||c.classList.contains('lit')){ stopHold(); return }
+      if(t>turn){ gust=!gust; turn=t+(gust?1000+Math.random()*500:1000+Math.random()*800); box.classList.toggle('gust',gust) }
+      // a moment's warning before each gust, when holding already does no harm
+      var soon=!gust&&turn-t<600;
+      flame+=d*(gust?(cup?5:-62):soon?(cup?0:20):(cup?-16:28)); c.style.setProperty('--h',Math.max(0,Math.min(100,flame))); c.classList.toggle('cup',cup);
+      wind(gust||soon?(cup?'Good. Keep holding':'Wind! Hold the candle'):cup?'It\u2019s calm. Let go':'Calm. Let it breathe');
+      if(flame>=100) light(); else if(flame<=0){ var blew=gust; stopHold(); K.toast('<b>'+(blew?'The wind took it.':'It couldn\u2019t breathe.')+'</b> Press the candle to strike another match.',true) } }
+    function stopHold(){ clearInterval(timer); timer=0; cup=gust=false; box.classList.remove('gust'); wind(''); var c=$('pCandle'); if(c) c.classList.remove('hold','cup') }
     function pluck(el){ if(el.classList.contains('gone')) return; gone(el,0,-70,40); if(!box.querySelector('.daisy:not(.gone)')){ var b=$('pBunch'); if(!b){ b=new Image(); b.id='pBunch'; box.appendChild(b) } b.src=IMG+'daisies.webp?v=1'; b.alt='Fresh daisies' } }
     function shoo(el){ var n=el._n=(el._n||0)+1; if(n>2){ gone(el,-260,-240,-14); return } var p=[[70,24],[2,25]][n-1]; el.style.left=p[0]+'%'; el.style.bottom=p[1]+'%'; el.classList.toggle('flip',n===2) }
     function push(el){ var n=el._n=(el._n||0)+1, g=rec(); el.firstChild.style.translate='0 '+n*34+'%'; if(n>2){ el.classList.add('gone'); el.disabled=true; if(g){ g.hand=0; save() } K.toast('<b>Back you go.</b> It waves on the way down.') } }
     function tap(el){ var k=el.dataset.k; if(k==='crow') shoo(el); else if(k==='hand') push(el); else if(k==='flowers') pluck(el) }
     box.addEventListener('pointerdown',function(e){ var el=e.target.closest('.it'); if(!el||on||e.button>0||el.classList.contains('gone')) return; e.preventDefault(); on={el:el,k:el.dataset.k,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,id:e.pointerId};
-      if(on.k==='candle'&&!el.classList.contains('lit')){ var h=0; el.classList.add('hold'); el.style.setProperty('--h',0); timer=setInterval(function(){ h+=4; el.style.setProperty('--h',h); if(h>=100) light() },60) }
+      if(on.k==='candle'&&!el.classList.contains('lit')){ if(timer) cup=true; else strike() }
       else tap(el) });
     window.addEventListener('pointermove',function(e){ if(!on||e.pointerId!==on.id) return; var dx=e.clientX-on.x, dy=e.clientY-on.y, sx=e.clientX-on.lx, sy=e.clientY-on.ly, d=Math.hypot(sx,sy); on.lx=e.clientX; on.ly=e.clientY;
-      if(on.k==='candle'){ if(timer&&Math.hypot(dx,dy)>26){ stopHold(); K.toast('<b>The wind took it.</b> Keep still and try again.',true) } return }
+      if(on.k==='candle') return;
       if(on.k==='weeds'){ if(on.el.classList.contains('gone')) return; var up=Math.max(0,-dy); on.el.firstChild.style.transform='translateY('+-Math.min(up,60)*.4+'px) scaleY('+(1+Math.min(up,60)/300)+')'; if(up>48){ on.el.classList.add('out'); gone(on.el,dx,-110,dx>0?35:-35) } return }
       if(on.k!=='leaves'&&on.k!=='moss') return; var u=document.elementFromPoint(e.clientX,e.clientY), el=u&&u.closest&&u.closest('#plot .it'); if(!el||el.dataset.k!==on.k||el.classList.contains('gone')) return;
       if(on.k==='moss') rub(el,d/190); else if(Math.hypot(dx,dy)>12) gone(el,(sx||dx)/(d||1)*170,(sy||dy)/(d||1)*120-30,200) });
-    function up(e){ if(!on||e.pointerId!==on.id) return; var el=on.el; stopHold(); if(on.k==='weeds'&&!el.classList.contains('gone')) el.firstChild.style.transform=''; if(on.k==='leaves'&&!el.classList.contains('gone')){ el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge') } on=null }
+    function up(e){ if(!on||e.pointerId!==on.id) return; var el=on.el; cup=false; if(on.k==='weeds'&&!el.classList.contains('gone')) el.firstChild.style.transform=''; if(on.k==='leaves'&&!el.classList.contains('gone')){ el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge') } on=null }
     window.addEventListener('pointerup',up); window.addEventListener('pointercancel',up); box.addEventListener('contextmenu',function(e){ e.preventDefault() });
     // the keyboard (and screen readers) do each one with a single press
     box.addEventListener('click',function(e){ var el=e.target.closest('.it'); if(!el||e.detail!==0||el.classList.contains('gone')) return; var k=el.dataset.k; if(k==='candle') light(); else if(k==='moss'||k==='leaves'||k==='weeds') gone(el,60,-80,60); else tap(el) });
     var sc=window.__scene; window.__scene=function(n){ if(sc) sc(n); enter() };
-    var last='', was; function refresh(){ if(!OPEN&&Date.now()>=GRAVES_FROM) OPEN=true; ask(); var k=wkey()+held().join()+'|'+buried().length+day()+known()+count()+OPEN+over(), y=SAVES.kept(); if(k===last){ if(y!==was&&cur==='plot'&&!out) say(); was=y; return } was=y; last=k; if(window.GRAVES) GRAVES.draw(); if(cur==='plot'&&!step&&!chosen.length&&!out) enter() }
+    var last='', was; function refresh(){ if(!OPEN&&Date.now()>=GRAVES_FROM) OPEN=true; ask(); tell(); var k=wkey()+held().join()+'|'+buried().length+day()+known()+count()+OPEN+over(), y=SAVES.kept(); if(k===last){ if(y!==was&&cur==='plot'&&!out) say(); was=y; return } was=y; last=k; if(window.GRAVES) GRAVES.draw(); if(cur==='plot'&&!step&&!chosen.length&&!out&&!digging) enter() }
     CHAIN.on(function(o){ own=o; ready=Object.keys(o).length>0; refresh() }); setInterval(refresh,3000);
     window.addEventListener('resize',function(){ setTimeout(fit,60) });
     if(cur==='plot') setTimeout(enter,0);
@@ -4813,7 +4868,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       $('stones').innerHTML=FRONT.map(function(f,i){ var id=all[row*8+i], burnt=row*8+i>=me.length; return '<button type="button" class="stone'+(!id?'':burnt?' burnt':' mine')+'" data-id="'+(id||'')+'" style="left:'+f[0]+'%;top:'+f[1]+'%;width:'+f[2]+'%;height:'+(f[2]*2.3)+'%" aria-label="'+(id?'The grave of Clayson #'+id:'A blank headstone')+'">'+(id?'<img src="'+pic(id)+'" alt=""><b>#'+id+'</b>':'')+'</button>' }).join('');
       $('rowHot').hidden=$('rowBack').hidden=rows<2; $('rowHot').querySelector('.tag').textContent='Next row ('+(row+1)+' of '+rows+')';
       $('plotHot').hidden=!PLOT.open()||PLOT.over()&&!me.length; $('plotHot').querySelector('.tag').textContent=me.length?'Look after '+(me.length>1?'your '+me.length+' graves':'#'+me[0]):'Lay a Clayson to rest';
-      $('plotP').hidden=!PLOT.open(); $('plotP').innerHTML=PLOT.over()&&!me.length?'<b>Burial is over.</b> No more Claysons can be laid to rest.':me.length?'<b>'+(me.length>1?me.length+' graves here are':'One grave here is')+' yours.</b> Come by every day to look after '+(me.length>1?'them.':'it.'):'<b>Originals that never got a mask, and weren\u2019t drowned or burned, can be laid to rest here, even if it\u2019s the only one you hold.</b> You can bury a Clayson or drown it, not both, and your choice is locked in until Friday, August 13, 2027. You sign for it, which is free, and confirm it on the chain later. They stay in your wallet for now, and you get graves to look after. Daily visits earn grave tokens, which are points in this game.'; $('plotList').hidden=!me.length; $('plotList').innerHTML=me.map(look).join('');
+      $('plotP').hidden=!PLOT.open(); $('plotP').innerHTML=PLOT.over()&&!me.length?'<b>Burial is over.</b> No more Claysons can be laid to rest.':me.length?'<b>'+(me.length>1?me.length+' graves here are':'One grave here is')+' yours.</b> Come by every day to look after '+(me.length>1?'them.':'it.'):'<b>Originals that never got a mask, and weren\u2019t drowned or burned, can be laid to rest here, even if it\u2019s the only one you hold.</b> You can bury a Clayson or drown it, not both, and your choice is locked in until Friday, August 13, 2027. You sign for it, which is free, and confirm it on the chain later. They stay in your wallet for now, and you get graves to look after. Light the candle, leave flowers and clean the plot every day, and each grave gathers '+(PAY.candle+PAY.flowers+PAY.clean).toLocaleString('en-US')+' MUDD a day.'; $('plotList').hidden=!me.length; $('plotList').innerHTML=me.map(look).join('');
       bed();
       var n=known?1300-dead.length-lost.length:null;
       $('gDead').textContent=known?dead.length:'\u2026'; $('gLost').textContent=known?lost.length:'\u2026'; $('gWalk').textContent=known?n.toLocaleString('en-US'):'\u2026';
