@@ -2306,6 +2306,9 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       return WALLET.sign('save progress','Free, no gas. Lets claysons.xyz save and load this wallet\u2019s game.').then(function(R){ c={w:R.w,msg:R.msg,sig:R.sig}; keep(); ready=false; pick=null; return pull() })
         .then(function(){ if(state==='ok'&&!pick&&!window.__noSave){ closeCard(); K.toast('<b>Saving is on.</b> Your game follows your wallet now.') } })
         .catch(function(e){ if(e!=='connect'){ state='nosign'; ui() } }) }
+    // the Claysons this wallet has buried in its saved game, on any device. Reads only: the game on screen isn't touched. Asks for the free save signature if saving is off here
+    function graves(){ if(!ON) return Promise.resolve([]); return (active()?Promise.resolve(c):WALLET.sign('save progress','Free, no gas. Lets claysons.xyz save and load this wallet\u2019s game.')).then(function(k){
+      return fetch(SAVE_URL,{method:'POST',body:JSON.stringify({op:'load',wallet:k.w,msg:k.msg,sig:k.sig})}).then(function(r){ if(!r.ok) throw 'http'; return r.json() }).then(function(r){ if(!r.ok&&r.err!=='sig') throw r.err; var g=r.data&&r.data.graves; return g&&g.w===k.w&&g.ids||[] }) }) }
     function off(){ push(false,true); c={}; keep(); pick=null; ready=false; state='' }
     function ago(t){ var m=Math.floor((Date.now()-t)/60000); return m<1?'just now':m<60?m+' min ago':new Date(t).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}) }
     function game(p,k,g){ return Number(p||0)+'% of the story, '+Number(k||0)+' key'+(+k===1?'':'s')+', '+Number(g||0)+' good karma' }
@@ -2329,7 +2332,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       // Phones keep the page open in the background, so coming back to it checks for a newer game from another device. Not while the wallet is being asked something.
       var left=0; document.addEventListener('visibilitychange',function(){ if(document.hidden){ left=Date.now(); push(false,true); return }
         var d=$('okpop'); if(left&&Date.now()-left>20000&&active()&&!window.__noSave&&!WALLET.asking()&&!(d&&!d.hidden)) pull() }) }
-    return {on:ON,ui:ui,enable:enable,off:off,start:start,push:push,use:use,kept:kept,mine:function(){ return active()&&ready&&!pick },never:function(){ return !!K.st.verified&&c.no===K.st.verified }} })();
+    return {on:ON,ui:ui,enable:enable,off:off,start:start,push:push,use:use,graves:graves,kept:kept,mine:function(){ return active()&&ready&&!pick },never:function(){ return !!K.st.verified&&c.no===K.st.verified }} })();
   $('wskipB').addEventListener('click',function(){ closeCard() });
   WALLET.label(); SAVES.ui();
   $('pform').addEventListener('submit',function(e){
@@ -4394,14 +4397,14 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
 
   // ---- George 2026-12-13: the walk round the lake opens up as you progress, until you can circle the whole lake ----
   // Clockwise from the front door: the dead trees and studio, then the campsite, boathouse, reeds, ice shack and north cove, and back into the woods.
-  // George 2026-12-31: "after this weekend is over burial will be over and the cemetary will require the gold key to unlock to reach the Tomb of Remembrance".
-  // Both switch over by themselves at the end of Sunday, January 3, 2027, Pacific time
-  var BURIAL_END=Date.parse('2027-01-04T00:00:00-08:00');
+  // George 2027-01-01: "maybe we should close the lake by a certain time & cemetary can be visited anytime?" So the cemetery has no closing date and no locked gate.
+  // To end burial and lock the gate behind the gold key after all, set a date here: both follow it by themselves.
+  var BURIAL_END=Infinity;
   window.SHORE=(function(){
     var st=K.st;
     // Whoever has a grave here can always walk in to look after it, but the tomb needs the gold key from everybody
-    var YARD={graves:1,plot:1,tomb:1};
-    function barred(n){ var g=st.graves; return !!YARD[n]&&Date.now()>=BURIAL_END&&(st.keys||[]).indexOf('lake')<0&&!(n!=='tomb'&&(/[?&]grave=/.test(location.search)||g&&g.w===wkey()&&g.ids.length)) }
+    var YARD={graves:1,plot:1};
+    function barred(n){ var g=st.graves; return (n==='tomb'||!!YARD[n]&&Date.now()>=BURIAL_END)&&(st.keys||[]).indexOf('lake')<0&&!(n!=='tomb'&&(/[?&]grave=/.test(location.search)||g&&g.w===wkey()&&g.ids.length)) }
     var RING=[ // [scene, opens when, what blocks it, how to open it]
       ['camp',function(){ return !!st.studioOpen },'Fallen dead trees block the shore past the studio.','Open the <b>art studio</b> with Key 1 first.'],
       // George 2026-12-19: each key opens only its own lock, so the shore opens with the story instead of with keys
@@ -4509,7 +4512,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
   // ---- George 2026-12-28: your own graves. Any original with no mask that wasn't drowned or burned
   // can be laid to rest here, and its holder comes back daily to tend the plot for grave tokens. George 2026-12-31: holders of just one can bury it too. Holdings are checked when they bury and
   // every day they earn. Later, once everything is over, a wallet with just one finds it in a coffin instead, and gets it back the day it holds a second ----
-  // Nothing on chain yet, and the holder keeps the Clayson. George 2026-12-31: burial is one weekend only, and goes on the chain later for whoever buried, so each burial is signed
+  // Nothing on chain yet, and the holder keeps the Clayson. Burial goes on the chain later for whoever buried, so each burial is signed
   // (free, the Claysons' numbers are in the signed text) and kept in K.st.graves.sigs, which the wallet's save carries to George's sheet. No record, no burial. One visit a day looks after all of a wallet's graves. The day turns over at midnight Pacific.
   // George 2026-12-28: burial opens January 1, 2027. It opens by itself at midnight Pacific; to hold it back, set GRAVES_FROM to Infinity.
   // The lone coffin has its own switch and stays OFF until George says so: set COFFIN_OPEN to true. Until then a wallet with just one sees no coffin. A lone Clayson that was buried never gets it.
@@ -4606,11 +4609,11 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     function say(){ var b=buried(), g=b.length?rec():null, up=above(), h='', r=rising();
       if(out) h='<h3>#'+out+' rose from the grave</h3><p>It isn\u2019t alone any more, so it doesn\u2019t need the coffin.</p>'+row(bt('back','Good to see you',' green'));
       else if(!OPEN) h='<h3>The ground is still frozen</h3><p>Nobody can be laid to rest yet. Come back soon.</p>';
-      else if(over()&&!b.length) h='<h3>Burial is over</h3><p>The last Claysons were laid to rest on Sunday, January 3, 2027.</p>';
+      else if(over()&&!b.length) h='<h3>Burial is over</h3><p>No more Claysons can be laid to rest.</p>';
       else if(r) h='<h3>Something is knocking</h3><p>You hold more than one Clayson now. #'+r+' wants out.</p>'+row(bt('rise','Let it out',' green'));
       else if(alone()) h='<h3>#'+alone()+' is all alone</h3><p>One Clayson on its own gets a coffin. Bring it a second one and it climbs back out. </p>';
       else if(chosen.length&&!pick){ var s=STEPS[Math.min(step,4)]; h='<h3>Lay '+who()+' to rest</h3><p>'+s[1]+'</p>'+row(bt('next',s[0],' green')) }
-      else if(pick) h='<h3>Who goes in the ground?</h3><p>Buried Claysons can\u2019t be drowned. They\u2019re locked in until Friday, August 13, 2027. <b>Burial ends Sunday, January 3, at 11:59 PM Pacific.</b></p><div class="ppick">'+up.map(function(id){ return '<button type="button" data-id="'+id+'" aria-pressed="'+(chosen.indexOf(id)>=0)+'"><img src="'+ART+id+'.jpg" alt="" loading="lazy">#'+id+'</button>' }).join('')+'</div>'+row((chosen.length?bt('dig','Bury '+who(),' green'):'')+bt('all','Pick all '+up.length)+(b.length?bt('no','Not now'):''));
+      else if(pick) h='<h3>Who goes in the ground?</h3><p>Buried Claysons can\u2019t be drowned. They\u2019re locked in until Friday, August 13, 2027.</p><div class="ppick">'+up.map(function(id){ return '<button type="button" data-id="'+id+'" aria-pressed="'+(chosen.indexOf(id)>=0)+'"><img src="'+ART+id+'.jpg" alt="" loading="lazy">#'+id+'</button>' }).join('')+'</div>'+row((chosen.length?bt('dig','Bury '+who(),' green'):'')+bt('all','Pick all '+up.length)+(b.length?bt('no','Not now'):''));
       else if(!g) h=!wkey()&&!PV?'<h3>Lay a Clayson to rest</h3><p>Connect your wallet to bury a Clayson and look after its grave.</p>'+row(bt('wallet','Connect wallet')):!known()?'<h3>Looking through your Claysons\u2026</h3>':'<h3>Nobody to bury</h3><p>Only originals that never got a mask, and weren\u2019t drowned or burned, are laid to rest here.</p>';
       else { var done=g.last>=day(), left=g.mess, c=left[0], many=b.length>1;
         h='<h3>'+(many?'<button type="button" class="pgo" data-turn="-1" aria-label="The grave before">\u2039</button>':'')+(done?name()+' easy':g.miss>=13?'Something is getting out':g.miss?'You were missed':'Look after '+(many?'your graves':'#'+b[0]))+(many?'<button type="button" class="pgo" data-turn="1" aria-label="The next grave">\u203A</button>':'')+'</h3>';
@@ -4658,7 +4661,9 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
     // George 2026-12-31: "you can either bury or drown but not both ... youre locked in until August Friday the 13th 2027". The drowning picker asks this before it lets one go under.
     // It only knows burials made in this browser: a full block needs a burial record on a server
     function locked(id){ var g=PV?null:rec(); return !!g&&Date.now()<LOCK_END&&g.ids.indexOf(+id)>=0 }
-    return {open:function(){ return OPEN },over:over,locked:locked,buried:buried,see:function(id){ at=Math.max(0,buried().indexOf(id)); if(cur==='plot') draw() }} })();
+    return {open:function(){ return OPEN },over:over,locked:locked,
+      // for the drowning card: true if this Clayson is buried, here or in the wallet's saved game from another device. Rejects if that couldn't be checked
+      buriedAnywhere:function(id){ return PV||Date.now()>=LOCK_END?Promise.resolve(false):locked(id)?Promise.resolve(true):SAVES.graves().then(function(l){ return l.indexOf(id)>=0 }) },buried:buried,see:function(id){ at=Math.max(0,buried().indexOf(id)); if(cur==='plot') draw() }} })();
 
   // ---- George 2026-12-27: the Sacrificial Post, the Bottom of the Lake and the cemetery ----
   // Burning and drowning open on January 1, 2027, at 7 PM Pacific (OPENS, George 2027-01-01), and only once LAKE_CA and HELL_CA hold the live contracts. Either one works without the other.
@@ -4819,7 +4824,7 @@ var SV=window.SAVES&&SAVES.on; document.querySelector('#c-wallet .demo').hidden=
       $('stones').innerHTML=FRONT.map(function(f,i){ var id=all[row*8+i], burnt=row*8+i>=me.length; return '<button type="button" class="stone'+(!id?'':burnt?' burnt':' mine')+'" data-id="'+(id||'')+'" style="left:'+f[0]+'%;top:'+f[1]+'%;width:'+f[2]+'%;height:'+(f[2]*2.3)+'%" aria-label="'+(id?'The grave of Clayson #'+id:'A blank headstone')+'">'+(id?'<img src="'+pic(id)+'" alt=""><b>#'+id+'</b>':'')+'</button>' }).join('');
       $('rowHot').hidden=$('rowBack').hidden=rows<2; $('rowHot').querySelector('.tag').textContent='Next row ('+(row+1)+' of '+rows+')';
       $('plotHot').hidden=!PLOT.open()||PLOT.over()&&!me.length; $('plotHot').querySelector('.tag').textContent=me.length?'Look after '+(me.length>1?'your '+me.length+' graves':'#'+me[0]):'Lay a Clayson to rest';
-      $('plotP').hidden=!PLOT.open(); $('plotP').innerHTML=PLOT.over()&&!me.length?'<b>Burial is over.</b> The last Claysons were laid to rest on Sunday, January 3, 2027.':me.length?'<b>'+(me.length>1?me.length+' graves here are':'One grave here is')+' yours.</b> Come by every day to look after '+(me.length>1?'them.':'it.'):'<b>Originals that never got a mask, and weren\u2019t drowned or burned, can be laid to rest here, even if it\u2019s the only one you hold.</b> You can bury a Clayson or drown it, not both, and your choice is locked in until Friday, August 13, 2027. Burial ends Sunday, January 3, at 11:59 PM Pacific. You sign for it, which is free, and confirm it on the chain later. They stay in your wallet for now, and you get graves to look after. Daily visits earn grave tokens, which are points in this game.'; $('plotList').hidden=!me.length; $('plotList').innerHTML=me.map(look).join('');
+      $('plotP').hidden=!PLOT.open(); $('plotP').innerHTML=PLOT.over()&&!me.length?'<b>Burial is over.</b> No more Claysons can be laid to rest.':me.length?'<b>'+(me.length>1?me.length+' graves here are':'One grave here is')+' yours.</b> Come by every day to look after '+(me.length>1?'them.':'it.'):'<b>Originals that never got a mask, and weren\u2019t drowned or burned, can be laid to rest here, even if it\u2019s the only one you hold.</b> You can bury a Clayson or drown it, not both, and your choice is locked in until Friday, August 13, 2027. You sign for it, which is free, and confirm it on the chain later. They stay in your wallet for now, and you get graves to look after. Daily visits earn grave tokens, which are points in this game.'; $('plotList').hidden=!me.length; $('plotList').innerHTML=me.map(look).join('');
       bed();
       var n=known?1300-dead.length-lost.length:null;
       $('gDead').textContent=known?dead.length:'\u2026'; $('gLost').textContent=known?lost.length:'\u2026'; $('gWalk').textContent=known?n.toLocaleString('en-US'):'\u2026';
